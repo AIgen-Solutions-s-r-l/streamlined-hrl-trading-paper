@@ -138,3 +138,19 @@ In order of how little they change the experiment:
   before the freeze, identically for every arm.
 - A stateful (streaming) ELTRA would cost one LSTM step per hour instead of 24, but it is a
   different model from the paper's windowed T = 24 encoder: a protocol and paper decision.
+
+## 6. Relation to `docs/m1-gpu-sizing-review-codex.md`
+
+That review (merged on `v2` while this work was in progress) sizes a different, hypothetical
+design: 20 assets, 90-day training episodes, 5M ticks per fit, 40 fits per arm, and GPU timings
+supplied to it, which were not measured in this repository. The implementation here follows v1's
+single instrument, 30-day episodes, 20M env-steps per run and 30 fits per arm (10 seeds x 3
+configurations), so its totals do not transfer. Points where the two agree: one persistent process
+per GPU with independent fits vmapped inside it; 128-256 environments per independent policy
+rather than one huge batch (here 128 per run, 217 PPO iterations, full 720-hour episodes per
+rollout, so the SPA sees 30 consecutive daily decisions per path and update); one frozen ELTRA per
+seed shared across matched arms; ELTRA inference and compilation as the main risks; and a timed
+one-card pilot before any deadline is committed (Section 4, steps 1-3). Its remark that a Flax
+LSTM has 79,689 parameters, 512 fewer than 80,201, is the second bias vector per gate: this
+implementation keeps PyTorch's two bias vectors so that the paper's count is reproduced
+(`tests/test_eltra.py`).
