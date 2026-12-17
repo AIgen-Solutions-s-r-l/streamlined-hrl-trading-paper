@@ -1,0 +1,8 @@
+[2026-12-17T20:25:59] scale=full devices=['cuda:0'] seeds=1
+[2026-12-17T20:27:36] ELTRA: 12800000 samples in 57.0s (224,677/s), compile 27.6s, banks 11.3s
+[2026-12-17T20:29:24] hrl2: 59,996,160 env-steps in 36.9s (1,627,996/s), compile 37.4s
+[2026-12-17T20:32:23] flat: 59,996,160 env-steps in 148.6s (403,746/s), compile 16.3s
+[2026-12-17T20:32:42] test hrl2: done
+[2026-12-17T20:32:50] test flat: done
+[2026-12-17T20:33:20] test baselines: done
+[2026-12-17T20:33:24] done in 444s -> /root/repo/results/m1/partial-4090/summary.md

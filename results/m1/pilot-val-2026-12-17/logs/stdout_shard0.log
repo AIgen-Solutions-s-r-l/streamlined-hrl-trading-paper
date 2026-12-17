@@ -1,0 +1,31 @@
+NVIDIA GeForce RTX 4090, 24564 MiB
+[2026-12-17T21:21:20] ELTRA: 12800000 samples in 56.7s (225,904/s), compile 21.6s, banks 8.1s
+[2026-12-17T21:22:52] hrl2: 59,996,160 env-steps in 36.4s (1,649,954/s), compile 29.0s
+[2026-12-17T21:24:39] hrl3: 59,996,160 env-steps in 74.8s (802,121/s), compile 22.8s
+[2026-12-17T21:27:29] flat: 59,996,160 env-steps in 149.0s (402,629/s), compile 13.2s
+[2026-12-17T21:28:13] hrl2_no_eltra: 59,996,160 env-steps in 20.1s (2,991,862/s), compile 18.5s
+[2026-12-17T21:29:12] hrl2_no_skb: 59,996,160 env-steps in 36.2s (1,655,657/s), compile 17.4s
+
+real	9m33.840s
+user	16m14.181s
+sys	4m56.724s
+../../results/m1/pilot-val:
+total 4
+drwxr-xr-x 4 root root   41 Dec 17 21:19 .
+drwxrwxr-x 4 root root  131 Dec 17 21:19 ..
+drwxr-xr-x 2 root root   26 Dec 17 21:21 logs
+drwxr-xr-x 2 root root 4096 Dec 17 21:29 raw
+
+../../results/m1/pilot-val/raw:
+total 3464
+drwxr-xr-x 2 root root   4096 Dec 17 21:29 .
+drwxr-xr-x 4 root root     41 Dec 17 21:19 ..
+-rw-r--r-- 1 root root 582775 Dec 17 21:21 eltra_shard0.pkl
+-rw-r--r-- 1 root root   2588 Dec 17 21:29 throughput_a_shard0.json
+-rw-r--r-- 1 root root 409393 Dec 17 21:27 train_flat_shard0.pkl
+-rw-r--r-- 1 root root 614795 Dec 17 21:28 train_hrl2_no_eltra_shard0.pkl
+-rw-r--r-- 1 root root 505728 Dec 17 21:29 train_hrl2_no_skb_shard0.pkl
+-rw-r--r-- 1 root root 518018 Dec 17 21:23 train_hrl2_shard0.pkl
+-rw-r--r-- 1 root root 896306 Dec 17 21:24 train_hrl3_shard0.pkl
+
+--- stderr ---

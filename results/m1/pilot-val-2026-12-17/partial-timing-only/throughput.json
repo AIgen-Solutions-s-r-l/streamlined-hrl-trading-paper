@@ -1,0 +1,60 @@
+{
+  "eltra": [
+    {
+      "seeds": 1,
+      "steps": 20000,
+      "conf_steps": 5000,
+      "batch": 512,
+      "samples": 12800000,
+      "wall_s": 56.97065326792654,
+      "compile_s": 27.644616342964582,
+      "bank_generation_s": 11.263680623960681,
+      "samples_per_s": 224677.0796150616,
+      "flops_forward_per_window": 3390464,
+      "flops_total_analytic": 130193817600000
+    }
+  ],
+  "hrl2": [
+    {
+      "runs": 3,
+      "updates": 217,
+      "n_envs": 128,
+      "horizon": 720,
+      "env_steps": 59996160,
+      "wall_s": 36.85276251495816,
+      "compile_s": 37.43314726790413,
+      "env_steps_per_s": 1627996.2723458838,
+      "flops_per_run": {
+        "policy": 6038546841600,
+        "eltra_inference": 67804940206080,
+        "total": 73843487047680
+      },
+      "params": {
+        "eoa": 10627,
+        "spa": 30405
+      },
+      "uses_eltra": true
+    }
+  ],
+  "flat": [
+    {
+      "runs": 3,
+      "updates": 217,
+      "n_envs": 128,
+      "horizon": 720,
+      "env_steps": 59996160,
+      "wall_s": 148.598813876044,
+      "compile_s": 16.295638320967555,
+      "env_steps_per_s": 403745.8875684346,
+      "flops_per_run": {
+        "policy": 16838602260480,
+        "eltra_inference": 0,
+        "total": 16838602260480
+      },
+      "params": {
+        "flat": 32899
+      },
+      "uses_eltra": false
+    }
+  ]
+}
