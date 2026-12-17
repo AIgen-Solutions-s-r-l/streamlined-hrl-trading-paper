@@ -279,7 +279,7 @@ where normalized losses prevent scale domination:
 \begin{equation}
 \tilde{L}_{confidence} = \frac{1}{T} \sum_{t=1}^{T} \frac{(\tilde{c}_t - \hat{c}_t)^2}{\sigma_{conf}^2}
 \end{equation}
-    where $\tilde{c}_t = \frac{|y_t^{\text{price}} - \hat{y}_t^{price}|}{\sigma_{price}}$ is the standardized prediction error from a separate validation set to avoid data leakage.
+    where $\tilde{c}_t = \frac{|y_t^{\text{price}} - \hat{y}_t^{price}|}{\sigma_{price}}$ is the standardized prediction error from a separate validation set to avoid data leakage (planned: the prototype code does not train the confidence head).
 
 \subsection{Streamlined Hierarchical Reinforcement Learning (HRL) Framework}
 
@@ -421,7 +421,7 @@ In practice we include turnover and transaction-cost penalties, and hard constra
 
 \subsection{Notes on Targets and Observability}
 
-To reduce non-stationarity and leakage, supervised targets favor returns (e.g., log-returns) and realized volatility rather than raw prices; the overall decision process is POMDP, handled via recurrent encoders or belief states [8].
+To reduce non-stationarity and leakage, supervised targets favor returns (e.g., log-returns) and realized volatility rather than raw prices; the overall decision process is POMDP, handled via recurrent encoders or belief states [8]. This is the intended design. The prototype LSTM code, which produced none of the reported results, takes as target the return of the last bar already in its input and therefore does not yet forecast.
 
 \subsection{Streamlined Risk Management Integration}
 
@@ -483,12 +483,14 @@ This comprehensive approach aims to create a system that not only seeks profit b
 
 \subsection{Data Integrity, Time Alignment, and Leakage Prevention}
 
+\textbf{Status:} the items below are design requirements. A code audit (\texttt{docs/b-leakage-audit.md}) found that the code behind the results of this paper does not implement them as stated; they are \textbf{planned}.
+
 \begin{itemize}
-\item   \textbf{Event-time alignment:} All SKB features must be computed with data available strictly up to time $t^{-}$ with explicit data lags; track ingestion timestamps and vendor delays.
-\item   \textbf{No look-ahead:} Enforce watermarking/as-of joins; forbid usage of post-$t$ revisions (e.g., fundamentals restatements) during training and inference.
-\item   \textbf{Survivorship-bias free:} Use delisted constituents; apply corporate actions (splits, dividends) and adjust historical series consistently.
-\item   \textbf{Multi-source synchronization:} Normalize timezones, calendars, and late-arrival handling (drop/impute with flags). De-duplicate and cluster near-duplicate news.
-\item   \textbf{Feature lineage:} Versioned feature store with provenance, reproducible snapshots, and schema evolution.
+\item   \textbf{Event-time alignment (planned):} All SKB features must be computed with data available strictly up to time $t^{-}$ with explicit data lags; track ingestion timestamps and vendor delays. In the reported experiments the baseline signals read bars up to $t$ only, but orders fill at the close of the same bar $t$ (no data lag), and each synthetic series is rescaled with its full-sample standard deviation.
+\item   \textbf{No look-ahead (planned):} Enforce watermarking/as-of joins; forbid usage of post-$t$ revisions (e.g., fundamentals restatements) during training and inference. The experiments use a single synthetic table and perform no join.
+\item   \textbf{Survivorship-bias free (planned):} Use delisted constituents; apply corporate actions (splits, dividends) and adjust historical series consistently. The experiments use one synthetic instrument. Later AlphaPulse code, not used here, selects a universe point-in-time from a hand-picked pool that remains survivor-biased, and adjusts for splits.
+\item   \textbf{Multi-source synchronization (planned):} Normalize timezones, calendars, and late-arrival handling (drop/impute with flags). De-duplicate and cluster near-duplicate news.
+\item   \textbf{Feature lineage (planned):} Versioned feature store with provenance, reproducible snapshots, and schema evolution. The lineage tracker in the repository is a placeholder.
 
 \end{itemize}
 \subsection{Execution Modeling and Market Impact}
@@ -531,7 +533,7 @@ P_{exec} = P_{mid} + \tfrac{1}{2}\,\text{spread}\,\operatorname{sgn}(q) + \opera
 \item   \textbf{Algorithms:} PPO/A2C [17] with options [9] or HIRO [11]/MAXQ [6] for temporal abstraction; recurrent policies for POMDPs [8].
 \item   \textbf{Advantage decomposition:} Attribute returns to levels via hierarchical critics or value decomposition; include intrinsic rewards only where measurable.
 \item   \textbf{Off-policy evaluation:} Use weighted importance sampling or doubly robust estimators to assess policies from historical data.
-\item   \textbf{Walk-forward validation:} Rolling-origin evaluation across regimes; early stopping on risk-adjusted metrics (e.g., Sharpe, CVaR).
+\item   \textbf{Walk-forward validation:} Rolling-origin evaluation across regimes; early stopping on risk-adjusted metrics (e.g., Sharpe, CVaR). \textbf{Planned:} the reported experiments have no walk-forward or out-of-sample evaluation.
 \item   \textbf{Hyperparameter governance:} Fix seeds, log configs, and manage exploration schedules per level.
 
 \end{itemize}
@@ -544,7 +546,7 @@ P_{exec} = P_{mid} + \tfrac{1}{2}\,\text{spread}\,\operatorname{sgn}(q) + \opera
 \item   \textbf{Turnover/cost control:} Penalize high turnover; include borrow fees and financing costs in PnL.
 \end{itemize}
     *   \textbf{Rigorous Validation Techniques:}
-        *   Employ walk-forward optimization and rigorous out-of-sample testing to prevent overfitting and assess generalization capabilities.
+        *   Employ walk-forward optimization and rigorous out-of-sample testing to prevent overfitting and assess generalization capabilities (planned, not done for the reported results).
         *   Perform sensitivity analysis on key system parameters, model assumptions, and hyperparameter settings.
         *   Use Monte Carlo simulations to assess performance robustness under a wide range of potential market scenarios and tail events.
     *   \textbf{Performance Metrics:} Beyond cumulative returns, track a comprehensive suite of metrics including Sharpe ratio, Sortino ratio, maximum drawdown, Calmar ratio, trade statistics (win/loss rate, average profit/loss), and agent-specific performance indicators.
@@ -563,7 +565,7 @@ P_{exec} = P_{mid} + \tfrac{1}{2}\,\text{spread}\,\operatorname{sgn}(q) + \opera
 
 \subsection{Experimental Design and Methodology}
 
-The empirical validation employs a comprehensive backtesting framework with synthetic market data generated using regime-switching jump diffusion processes. The experimental design follows rigorous statistical principles to ensure robust and meaningful results.
+The empirical validation employs a comprehensive backtesting framework with synthetic market data generated using regime-switching jump diffusion processes. The evidence is limited to this synthetic setting: one simulated instrument, no real market data, no train/validation/test split and no out-of-sample test (see the scope statement in the experimental setup).
 
 \textbf{Data Generation:} We utilize the MarketDataSimulator with the following rigorously specified stochastic differential equation:
 
@@ -687,7 +689,7 @@ The regime detection employs a 5-state HMM with emission probabilities:
 P(r_t | R_t = k) = \mathcal{N}(r_t; \mu_k, \sigma_k^2)
 \end{equation}
 
-\textbf{Regime Classification Accuracy:}
+\textbf{Regime Classification Accuracy (unverified:} no code run, data set or log producing these figures has been found; they are not evidence about real or synthetic markets):
 \begin{itemize}
 \item In-sample accuracy: 78.4\%
 \item Out-of-sample accuracy: 71.2\%  
@@ -695,7 +697,7 @@ P(r_t | R_t = k) = \mathcal{N}(r_t; \mu_k, \sigma_k^2)
 
 \end{itemize}
 \textbf{Look-Ahead Bias Prevention:}
-All regime ns use only historical data up to time $t-1$ for decisions at time $t$.
+Planned requirement: regime estimates for decisions at time $t$ use data up to $t-1$ only. The reported experiments contain no regime detector, and v1 stated this as implemented.
 
 \subsection{Scalability Analysis and Capacity Constraints}
 
@@ -755,7 +757,7 @@ Our algorithmic signals create informed order flow, leading to adverse selection
 C_{\text{adverse}} = P(\text{informed}) \times E[\text{Loss} | \text{informed}]
 \end{equation}
 
-\textbf{Empirical Adverse Selection:}
+\textbf{Empirical Adverse Selection (unverified:} no data or analysis behind these figures has been found):
 \begin{itemize}
 \item Pattern recognition by market makers: 2-5 trading days
 \item Spread widening: 50-200\% for identified algorithmic flow
@@ -771,7 +773,7 @@ C_{\text{adverse}} = P(\text{informed}) \times E[\text{Loss} | \text{informed}]
 where $\lambda \approx 0.1$ per trading day for predictive strategies.
 
 \textbf{Flash Crash Scenario Analysis:}
-Tail event analysis using historical crypto crashes:
+Tail event analysis using historical crypto crashes (\textbf{unverified:} no data or code behind the table has been found; no reported experiment uses real data):
 
 | Event | Duration | BTC Drawdown | Portfolio Correlation | Estimated Loss |
 |-------|----------|--------------|----------------------|----------------|
@@ -779,7 +781,7 @@ Tail event analysis using historical crypto crashes:
 | Nov 2022 FTX | 2 days | -25\% | 0.98 | -31\% |
 | Mar 2020 COVID | 12 hours | -40\% | 0.99 | -45\% |
 
-\textbf{VaR Model Validation:}
+\textbf{VaR Model Validation (unverified:} no model, data or code behind these figures has been found):
 \begin{itemize}
 \item Model VaR: 15.2\% (unverified: v1 states neither the confidence level, nor the horizon, nor the model, and gives no artifact)
 \item Empirical 99th percentile of losses: 28.7\% (unverified: no artifact)
@@ -1037,7 +1039,9 @@ The v1 totals (800 KB per sequence, 3.2 GB for training, 100 MB of workspace, 4 
 
 To validate the proposed hierarchical reinforcement learning trading system, we conducted comprehensive empirical experiments across multiple market scenarios and time horizons. The validation framework consists of:
 
-\textbf{System Architecture:}
+\textbf{Scope of the evidence.} All results in this section come from synthetic data; no real market data were used. There is one simulated instrument (initial price \$50,000, hourly bars); its calendar dates are labels, not a historical period. No train/validation/test split, frozen test set, walk-forward or out-of-sample evaluation exists, and no transaction cost or slippage is charged. The four market conditions of a horizon are linear rescalings of one seeded price path (their hourly returns have correlation $1.000000$), so the 12 runs rest on three paths, one per horizon, and are not independent. ELTRA was not trained or used; the HRL variants received mock signals built from the simulator's true regime label and all 36 returned exactly zero. The results therefore describe how six fixed rules behaved in this simulator. They are not evidence about real markets or about the proposed architecture. The components listed below are the intended design.
+
+\textbf{System Architecture (design; not exercised by the results):}
 \begin{itemize}
 \item \textbf{Enhanced LSTM-based Time-Series and Regime Agent (ELTRA):} Multi-task architecture for price forecasting, volatility prediction, and regime n
 \item \textbf{Streamlined HRL Framework:} Two-level hierarchy with Strategic Portfolio Agent (SPA) and Execution Optimization Agent (EOA)
@@ -1067,7 +1071,7 @@ We utilized a sophisticated synthetic market data generator implementing:
 \begin{itemize}
 \item \textbf{Regime Switching:} Five distinct market regimes (bull, bear, sideways, high-volatility, low-volatility) with Markov chain transitions
 \item \textbf{Jump Diffusion Process:} Sudden price movements with configurable intensity and magnitude
-\item \textbf{Microstructure Simulation:} Realistic bid-ask spreads, volume patterns, and liquidity dynamics
+\item \textbf{Microstructure Simulation:} Bid and ask columns (0.1\% relative spread) and random volumes are generated, but no strategy or fill uses them
 \item \textbf{Hourly Resolution:} High-frequency data generation with 24 observations per day
 
 \end{itemize}
@@ -1322,7 +1326,7 @@ $^{\dagger}$ \textbf{Unverified:} the value does not match the committed result 
 \textbf{Performance Consistency Analysis:}
 Results come from a single run (seed 42) per scenario; the statement in v1 that they are means across 10 Monte Carlo runs is \textbf{unverified}.
 \begin{itemize}
-\item Mean Reversion strategy outperformed all others in 11 out of 12 scenario types (91.7\% scenario win rate)
+\item Mean Reversion had the highest return among the six rules in 8 of the 12 runs (v1: ``11 out of 12, which the result file contradicts)
 \item Moving Average strategies showed consistent underperformance across all market regimes (16.7\%-25.0\% win rates)
 \item Random strategy demonstrated stable performance, ranking 2nd overall (58.3\% win rate)
 
@@ -1334,7 +1338,7 @@ Results come from a single run (seed 42) per scenario; the statement in v1 that 
 \textbf{Key Findings:}
 
 \begin{enumerate}
-\item \textbf{Mean Reversion Dominance:} Mean reversion strategy achieved superior performance across all market conditions, with 2.03\% average return and 1.67 mean annualized per-run Sharpe ratio, demonstrating the effectiveness of statistical arbitrage approaches in synthetic markets with regime switching.
+\item \textbf{Mean Reversion Dominance:} Mean reversion had the highest mean return (2.03\%) and mean annualized per-run Sharpe ratio (1.67) of the six rules in this simulator. It had the highest return in 8 of the 12 runs; all four 7-day runs were led by Random or Momentum. The simulator itself contains a mean-reverting drift term, so this does not show that the rule works elsewhere.
 
 \item \textbf{Market Regime Sensitivity:} Performance rankings showed significant variation across market conditions, with high-volatility environments providing the greatest differentiation between strategies (8.56\% vs -17.82\% spread).
 
@@ -1355,44 +1359,44 @@ Results come from a single run (seed 42) per scenario; the statement in v1 that 
 \end{itemize}
 \textbf{Statistical Robustness:}
 \begin{itemize}
-\item 75\% win rate for mean reversion across scenarios provides empirical confidence
+\item Mean reversion had a positive return in 75\% of the 12 runs, which share three price paths
 \item The per-run annualized Sharpe ratios have a standard deviation of 0.77 across the 12 scenarios
-\item Consistent outperformance across 11/12 scenarios (91.7\%) demonstrates strategy robustness
+\item Robustness is not established: the runs are not independent and there is no out-of-sample test
 
 \end{itemize}
-\textbf{Statistical Testing Note:} While formal significance tests (t-tests, ANOVA) were not implemented in this baseline validation, the consistency of results across 12 diverse scenarios provides strong empirical evidence for performance differentiation. Future work should implement formal hypothesis testing frameworks for definitive statistical validation.
+\textbf{Statistical Testing Note:} While formal significance tests (t-tests, ANOVA) were not implemented in this baseline validation, the 12 runs rest on three price paths and do not establish that the differences between strategies are more than chance. Future work should implement formal hypothesis testing frameworks for definitive statistical validation.
 
 \textbf{Implications for HRL System Design:}
-While the HRL system prototype was not fully operational in these tests, the baseline comparison provides critical insights:
+While the HRL system prototype was not fully operational in these tests, the baseline comparison suggests hypotheses to test (it is not evidence for them):
 \begin{itemize}
-\item \textbf{Regime Detection Importance:} The dominance of mean reversion suggests that regime-aware strategies are crucial
-\item \textbf{Risk Management Priority:} Consistent performance across conditions is more valuable than peak performance
+\item \textbf{Regime Detection Importance:} Whether regime-aware strategies help is untested: no strategy here used regime information
+\item \textbf{Risk Management Priority:} Consistency across conditions is a design goal that these runs cannot measure
 \item \textbf{Adaptive Strategy Selection:} A well-designed HRL system should incorporate multiple strategy primitives and select based on detected regimes
 
 \end{itemize}
 \subsection{Validation Significance and Future Research Directions}
 
-This comprehensive empirical validation provides several critical contributions:
+This preliminary study on synthetic data offers the following:
 
 \textbf{Methodological Contributions:}
 \begin{enumerate}
-\item \textbf{Comprehensive Baseline Framework:} Established rigorous comparison methodology across 12 scenarios, 4 market conditions, and 3 time horizons
-\item \textbf{Regime-Aware Performance Analysis:} Demonstrated the importance of market regime n for strategy selection and risk management
-\item \textbf{Statistical Robustness:} Provided statistically significant results with confidence intervals and consistency metrics across multiple scenarios
+\item \textbf{Comprehensive Baseline Framework:} A comparison script covering 12 scenarios, 4 market conditions, and 3 time horizons
+\item \textbf{Regime-Aware Performance Analysis:} Not established: no strategy used regime detection
+\item \textbf{Statistical Robustness:} Not established: no significance test or confidence interval was computed
 
 \end{enumerate}
 \textbf{Practical Trading Insights:}
 \begin{enumerate}
-\item \textbf{Mean Reversion Efficacy:} Empirically validated the superiority of statistical arbitrage in regime-switching environments
-\item \textbf{Technical Analysis Limitations:} Demonstrated systematic underperformance of moving average strategies in complex market conditions
-\item \textbf{Market Efficiency Benchmarking:} Established random trading as a valuable efficiency benchmark for strategy evaluation
+\item \textbf{Mean Reversion Efficacy:} Mean reversion had the highest mean return in this simulator only
+\item \textbf{Technical Analysis Limitations:} The two moving average rules had the lowest mean returns in this simulator only
+\item \textbf{Market Efficiency Benchmarking:} Random trading is included as a reference rule
 
 \end{enumerate}
 \textbf{HRL System Design Implications:}
 \begin{enumerate}
-\item \textbf{Multi-Strategy Integration:} Results suggest HRL systems should incorporate mean reversion primitives as core building blocks
-\item \textbf{Regime Detection Priority:} Market condition sensitivity analysis confirms the critical importance of ELTRA's regime n capability
-\item \textbf{Risk Management Validation:} Consistent performance across conditions demonstrates the value of hierarchical risk control
+\item \textbf{Multi-Strategy Integration:} Mean reversion primitives are a candidate component, to be tested on real data
+\item \textbf{Regime Detection Priority:} The value of ELTRA's regime n capability is untested
+\item \textbf{Risk Management Validation:} Hierarchical risk control was not tested
 
 \end{enumerate}
 \textbf{Study Limitations:}
@@ -1402,6 +1406,7 @@ This research presents several important limitations that warrant careful consid
 \textbf{1. Synthetic Data Limitations:}
 \begin{itemize}
 \item All empirical validation relies on synthetic market data generated by our own simulator, which may not capture the full complexity of real market microstructure, regime changes, and tail events
+\item The four market conditions of each horizon reuse one price path, so the 12 runs are not 12 independent samples
 \item Synthetic regimes may be more predictable and stable than actual market conditions, potentially overstating the effectiveness of regime-based strategies
 \item Missing realistic modeling of market microstructure effects (bid-ask bounce, partial fills, queue priorities) that significantly impact real trading performance
 
@@ -1415,9 +1420,9 @@ This research presents several important limitations that warrant careful consid
 \end{itemize}
 \textbf{3. Transaction Cost and Market Impact Assumptions:}
 \begin{itemize}
-\item Current analysis assumes simplified transaction cost models without realistic slippage, market impact, or liquidity constraints
+\item The reported runs charge no transaction cost, slippage or market impact and apply no liquidity constraint
 \item No consideration of bid-ask spreads, partial fill scenarios, or execution delays that dramatically affect strategy profitability
-\item Market impact models are linear and may not reflect actual non-linear effects in illiquid markets
+\item The cost and impact models described elsewhere in this paper are not applied to the reported runs
 
 \end{itemize}
 \textbf{4. Scalability and Generalization Concerns:}
@@ -1431,6 +1436,7 @@ This research presents several important limitations that warrant careful consid
 \begin{itemize}
 \item Lack of formal statistical significance testing limits confidence in performance differentiation claims
 \item No out-of-sample validation or walk-forward analysis to assess strategy degradation over time
+\item Leakage controls (data lag, as-of joins, survivorship handling, feature lineage, separated test set) are not implemented in the code behind the results
 \item Hyperparameter sensitivity analysis missing; results may be highly dependent on specific parameter choices
 
 \end{itemize}
@@ -1450,7 +1456,7 @@ This research presents several important limitations that warrant careful consid
 \item Comparative benchmarking against state-of-the-art RL trading systems in live market conditions
 
 \end{itemize}
-The empirical framework established here provides a solid foundation for future validation of the complete HRL trading system and represents a significant advancement in systematic evaluation of algorithmic trading strategies.
+The script used here is a starting point for that work; it is not yet a validation framework for the HRL system.
 
 \#\# 8.7 Reproducibility and Implementation Details
 

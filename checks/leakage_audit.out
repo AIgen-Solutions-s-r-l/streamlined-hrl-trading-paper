@@ -1,0 +1,28 @@
+1. Provenance: regenerated market return vs result file
+   12 of 12 runs match within 1e-9
+2. Correlation of hourly returns between market conditions, same horizon
+   Short-term (7 days): minimum over the 6 pairs = 1.000000
+   Medium-term (30 days): minimum over the 6 pairs = 1.000000
+   Long-term (90 days): minimum over the 6 pairs = 1.000000
+3. Highest total return per run (HRL variants excluded)
+   Short-term (7 days)_Bull Market: Random 0.223%
+   Short-term (7 days)_Bear Market: Momentum (12h, 2.0%) 1.014%
+   Short-term (7 days)_Sideways Market: Random 0.170%
+   Short-term (7 days)_High Volatility: Momentum (12h, 2.0%) 0.635%
+   Medium-term (30 days)_Bull Market: Mean Reversion (z>2.0) 0.873%
+   Medium-term (30 days)_Bear Market: Mean Reversion (z>2.0) 1.320%
+   Medium-term (30 days)_Sideways Market: Mean Reversion (z>2.0) 0.663%
+   Medium-term (30 days)_High Volatility: Mean Reversion (z>2.0) 1.891%
+   Long-term (90 days)_Bull Market: Mean Reversion (z>2.0) 3.396%
+   Long-term (90 days)_Bear Market: Mean Reversion (z>2.0) 4.951%
+   Long-term (90 days)_Sideways Market: Mean Reversion (z>2.0) 2.443%
+   Long-term (90 days)_High Volatility: Mean Reversion (z>2.0) 8.563%
+   Mean Reversion (z>2.0): 8 of 12
+   Random: 2 of 12
+   Momentum (12h, 2.0%): 2 of 12
+4. HRL variants
+   36 values, 36 equal to zero total return
+5. Statistical tests stored in the result file
+   hrl_vs_baseline_ttest: placeholder
+   regime_performance_anova: placeholder
+   sharpe_ratio_significance: placeholder
