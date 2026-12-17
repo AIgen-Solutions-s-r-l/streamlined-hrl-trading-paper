@@ -1,10 +1,12 @@
 # Protocol: comparison of hierarchical and flat RL architectures (review item M1)
 
-**Status: DRAFT.** Not frozen. The campaign (`run_campaign.py --scale full`) may run only after a
-person has reviewed this file, resolved the open questions in Section 13, set the status to
-FROZEN with the date, the commit hash of `experiments/m1/` and their name, and committed it. After
-the freeze, every change is an amendment appended in Section 14 with date and reason; outcomes
-seen before an amendment are stated in it.
+**Status: READY TO FREEZE: awaiting the author's sign-off.** Not frozen. The open questions of
+Section 13 were decided by the author on 2026-12-17 and are applied below (amendment A4); the
+validation pilot was repeated with the recurrent EOA (amendment A3). The campaign
+(`run_campaign.py --scale full`, primary and cost-sensitivity runs) must not start before the
+author has filled the **Freeze record** (Section 16: date, commit hash, name), set this status to
+FROZEN, and committed it. After the freeze, every change is an amendment appended in Section 14
+with date and reason; outcomes seen before an amendment are stated in it.
 
 The constants below are the defaults in `experiments/m1/m1/config.py` and
 `experiments/m1/run_campaign.py`. Changing one there without changing it here (or vice versa) is a
@@ -26,9 +28,11 @@ Confirmatory hypotheses (one family, Section 8), all on the primary endpoint:
 | H4 | `hrl2` vs `hrl2_no_skb` | superiority (two-sided) | the EOA's access to the knowledge base matters |
 | H5 | `hrl2` vs `buy_and_hold` | superiority (two-sided) | the hierarchy differs from holding the asset |
 
-Everything else is exploratory and labelled so: per-scenario results, secondary endpoints, the
-other baselines, ELTRA diagnostics, cost sensitivity. The v1 finding that Mean Reversion did best
-is not a hypothesis here: it came from three dependent paths and is exploratory.
+Everything else is exploratory or secondary and labelled so: per-scenario results, secondary
+endpoints, the other baselines, ELTRA diagnostics, and the cost-sensitivity campaigns (Section 8,
+secondary analyses outside the Holm family). Mean exposure and turnover are reported next to every
+hypothesis (Section 7); they are reporting, not endpoints. The v1 finding that Mean Reversion did
+best is not a hypothesis here: it came from three dependent paths and is exploratory.
 
 ## 2. Data and scenarios
 
@@ -37,11 +41,19 @@ is not a hypothesis here: it came from three dependent paths and is exploratory.
   uncompensated jumps, mean reversion (M2). Distributional equivalence with the original:
   `tests/test_simulator_equivalence.py`. Results say nothing about real markets (item B); a real-data
   study follows `docs/b-evaluation-plan.md` and is not part of this protocol.
+- **v1's dynamics are kept on purpose** (author's decision 2): the jumps stay uncompensated and the
+  mean-reversion term stays, so that the comparison is made in the setting v1 used. The
+  mean-reversion term pulls the log price back towards its starting level, which **favours the
+  mean-reversion rules** (`mean_reversion_z2`) and any learned policy that exploits the same pull;
+  results, including any ranking of the rules, are read with this in mind and do not transfer to a
+  simulator without it.
 - **Scenarios** (equal weight): `base` (untransformed), and v1's `bull`, `bear`, `sideways`,
   `high_vol` (trend and target volatility of v1, scaled by the model's stationary volatility, not
   by each path's realized volatility).
 - **Episode:** 720 hourly decisions (30 days), 96 bars of warm-up, start in cash with capital
-  1,000,000. Long-only, $L_{\max}=1$.
+  1,000,000 (author's decision 4; v1: 100,000). The simulator's unitless volume is read as currency
+  notional per bar, so a full rebalance is about 0.6 of an hour's volume. No capital-sensitivity
+  campaigns are run. Long-only, $L_{\max}=1$.
 - **Costs:** half spread 5 bps, fee 10 bps, impact $1\cdot\sigma_t\sqrt{\text{participation}}$;
   decide at close $t$, fill at $\text{close}_t$ plus costs, mark at $\text{close}_{t+1}$.
 
@@ -59,13 +71,29 @@ selection, for the selected configuration of each arm. Validation: 256 episodes 
 
 | Arm | Levels | Decision intervals | Inputs | Policies |
 |---|---|---|---|---|
-| `hrl2` (proposal) | ELTRA, SPA, EOA | 24 h, 1 h | SKB = ELTRA outputs, for both agents | SPA GRU, EOA MLP |
-| `hrl3` | ELTRA, SPA, TAA, EOA | 24 h, 4 h, 1 h | SKB for all | SPA, TAA GRU; EOA MLP |
+| `hrl2` (proposal) | ELTRA, SPA, EOA | 24 h, 1 h | SKB = ELTRA outputs, for both agents | SPA GRU, EOA GRU |
+| `hrl3` | ELTRA, SPA, TAA, EOA | 24 h, 4 h, 1 h | SKB for all | SPA, TAA, EOA GRU |
 | `flat` | one policy | 1 h | 50 raw features | GRU |
 | `hrl2_no_eltra` | SPA, EOA | 24 h, 1 h | SKB = 50 raw features | as `hrl2` |
-| `hrl2_no_skb` | ELTRA, SPA, EOA | 24 h, 1 h | SKB for SPA only | as `hrl2` |
+| `hrl2_no_skb` | ELTRA, SPA, EOA | 24 h, 1 h | SKB for the SPA only; the EOA sees its directive and the market | as `hrl2` |
 | v1 rules | - | 1 h | closes | `buy_and_hold`, `ma_5_20`, `ma_10_50`, `mean_reversion_z2`, `momentum_12h`, `random` |
 | `cash` | - | - | - | never trades |
+
+- **Policies.** Every learned policy is a recurrent actor-critic with a GRU of 64 units (author's
+  decision 6, PR #30): SPA, TAA, EOA and the flat agent. The EOA's hidden state is reset to zero
+  at the start of each 720-hour episode and carried across parent orders; PPO's task boundary is
+  still the parent order.
+- **Decision intervals** (author's decision 5): SPA every 24 h; in `hrl3` the tactical agent (TAA)
+  every 4 h chooses a target position inside the band set by the SPA (band centre and
+  half-width) and issues the parent order; EOA every hour.
+- **SKB ablation** (author's decision 3): `hrl2_no_skb` removes only the EOA's direct access to the
+  shared knowledge base. The SPA still reads it, so ELTRA still reaches the system through the SPA.
+- **ELTRA** has a five-class regime head (author's decision 1; the simulator's five states, as in
+  M2): 80,136 parameters.
+- Every other choice the paper leaves unspecified (reward weights $\lambda_{risk}=0.1$,
+  $\lambda_{dd}=0.01$, $\lambda_{speed}=10^{-4}$, $\lambda_{fees}=1$, $\lambda_{impact}=0$; feature
+  set; cost model; PPO hyper-parameters; network sizes) is accepted as implemented (author's
+  decision 6).
 
 Specification of each level, rewards and deviations from the paper: `docs/decisions/M1.md`.
 Parameter counts and compute per method are reported (Section 9).
@@ -85,7 +113,8 @@ Parameter counts and compute per method are reported (Section 9).
 
 ## 6. Seeds and pairing
 
-- **10 seeds** (0-9) per learned arm, as a minimum; Section 10 may raise it before the freeze.
+- **10 seeds** (0-9) per learned arm: the protocol's minimum, which binds after the repeated
+  pilot (Section 10, amendment A3; author's decision 7).
 - Seed $s$ gives every arm the same ELTRA, the same RL-training market stream and the same
   initialization key; every method and seed is evaluated on the same test episodes. The random
   baseline draws its trades from a per-seed key.
@@ -103,6 +132,12 @@ Parameter counts and compute per method are reported (Section 9).
   cost (wall-clock, device-seconds, analytic FLOPs); coordination overhead (parent orders per day,
   policy decisions per day, mean $|w-w^{target}|$, latency added by non-execution levels).
   Definitions: `experiments/m1/m1/metrics.py`.
+- **Reported next to every hypothesis** (reporting only; no test, no change to hypotheses,
+  endpoints, margins or the Holm family): the mean exposure (mean portfolio weight over hours and
+  test episodes) and the turnover of both arms, mean over seeds with the range over seeds. Reason:
+  near-cash policies can be non-inferior (H2) or indistinguishable without the result meaning
+  much; the reader must see how much either arm traded. `run_campaign.py` writes them next to each
+  comparison in `analysis.json` (`exposure`) and `summary.md`.
 
 ## 8. Statistical analysis
 
@@ -127,6 +162,19 @@ Parameter counts and compute per method are reported (Section 9).
   loses less than this relative to three levels is considered not worse. It may be changed only
   before the freeze.
 - Per-scenario results, per-seed tables and effect sizes are published for every method.
+- **Cost sensitivity (secondary, outside the Holm family; author's decision 8).** Two further
+  complete campaigns, identical to the primary one except that every cost component (half
+  spread, impact, fee) is multiplied by 0.5 and by 2:
+  `run_campaign.py --scale full --cost-scale 0.5` and `--cost-scale 2.0`. Same seeds (0-9), keys,
+  splits, scenarios, budget and tuning grid; each campaign trains its own agents (the policies
+  learn under the scaled costs), selects its configuration on its own validation results by the
+  rule of Section 5, and evaluates the selected configurations and the rules once on the same
+  frozen test split. For each, the same five comparisons are reported with the same statistics
+  (mean paired difference, 95% $t$-interval over seeds, the crossed bootstrap, exposure and
+  turnover) next to the primary results; their p-values are unadjusted, labelled descriptive and
+  never enter the Holm family of H1-H5 or any claim of Section 11. Where a cost-sensitivity result
+  differs in sign or in practical relevance from the primary one, the paper says so. The primary
+  analysis is the campaign at cost scale 1.
 
 ## 9. Compute and capacity reporting
 
@@ -136,7 +184,7 @@ on the campaign hardware, and the tuning budget. Budgets are equal across learne
 env-steps and configurations, not in FLOPs or parameters; differences in parameters and FLOPs are
 reported, not equalized.
 
-## 10. Power (to be done before the freeze)
+## 10. Power (done before the freeze)
 
 The between-seed standard deviation of the paired differences is unknown. Before the freeze, a
 **pilot on the validation split only** (full-scale training, 3-5 seeds, no test evaluation)
@@ -144,6 +192,13 @@ estimates it; a simulation of the paired $t$-test with Holm then gives the numbe
 for 80% power at the minimum relevant effect (and at $\delta$ for H2). If the budget does not allow
 that many seeds, the protocol says so and every non-significant result is reported as inconclusive.
 The smoke run is not a pilot.
+
+Done twice: with the feed-forward EOA (amendment A2, `checks/m1_power.out`) and, after the EOA was
+made recurrent, with the code to be frozen (amendment A3, `checks/m1_power_eoa_gru.out`). Both
+give power above 0.99 from 5 seeds, so the minimum of 10 seeds binds. The pilot SDs describe
+near-cash policies; with 10 seeds, 80% power holds for between-seed SDs up to 0.375 pp
+(superiority) and 0.211 pp (H2) at Bonferroni $\alpha/5$, about 4 and 3.5 times the largest upper
+80% bounds seen (0.097 pp for H1, 0.060 pp for H2).
 
 ## 11. Decision rules
 
@@ -167,30 +222,36 @@ The smoke run is not a pilot.
   as it is; if evaluation is impossible, its primary endpoint is set to -100% (total loss) for the
   confirmatory analysis, and a sensitivity analysis without it is reported.
 - Failed campaign jobs (infrastructure) are rerun with the same seeds and code; the log keeps
-  both attempts.
+  both attempts. GPU training is not bitwise reproducible (amendment A3): a rerun is a fresh
+  draw of the same seed's training, not a copy, so a job is rerun only when it produced no
+  output or did not finish, never because of its outcome.
 - Raw per-episode outputs, logs, configuration, commit and device information are kept
   (`run_campaign.py` output directory).
 
-## 13. Open questions to resolve before the freeze
+## 13. Questions resolved before the freeze
 
-1. ELTRA's regime head: five classes (M2; 80,136 parameters, used) or the six of Sec. 6.2.1
-   (80,201). The paper sentence needs to follow the decision.
-2. Simulator SDE: keep uncompensated jumps and the mean-reversion term (code of v1; used), or
-   change them (M2 left this to the protocol). Mean reversion favours mean-reversion rules.
-3. Definition of the SKB ablation (EOA without SKB access; used) or another reading.
-4. Capital and volume units: 1,000,000 with volume read as notional (used); add 100,000 (v1) and
-   10,000,000 as sensitivity scenarios?
-5. Decision intervals (24/4/1 h) and the tactical level's role (band within SPA's directive).
-6. Reward weights ($\lambda_{risk}=0.1$, $\lambda_{dd}=0.01$, $\lambda_{speed}=10^{-4}$) and the
-   EOA's feed-forward policy (the paper wants recurrent policies).
-7. Number of seeds after the pilot (Section 10). Pilot done: 10 derived (amendment A2); 20 is
-   an option for margin at negligible cost.
-8. Cost sensitivity (0.5x/2x) as exploratory runs: yes/no.
+All eight were decided by the author on 2026-12-17 and are applied in the sections named
+(amendment A4).
+
+1. **ELTRA's regime head: five classes** (as M2 and the simulator), 80,136 parameters (Sections 4
+   and 9). The paper's Sec. 6.2.1 now gives five classes and 80,136 (`docs/errata.md`).
+2. **Simulator dynamics: v1's** (uncompensated jumps, mean reversion), so that the comparison is
+   with v1's setting; mean reversion favours the mean-reversion rules, stated in Section 2.
+3. **SKB ablation: `hrl2_no_skb` removes only the EOA's direct access to the SKB** (Section 4).
+4. **Capital 1,000,000, simulator volume read as notional** (Section 2). No capital-sensitivity
+   campaigns.
+5. **Decision intervals 24 h (SPA) / 4 h (tactical, a position inside the SPA's band) / 1 h (EOA)**
+   (Section 4).
+6. **The choices the paper leaves unspecified are accepted as implemented, except that the EOA is
+   recurrent** (GRU like the other agents, state reset at episode start; PR #30) (Section 4).
+7. **Number of seeds from the repeated pilot: 10** (Sections 6 and 10, amendment A3).
+8. **Cost sensitivity: runs at 0.5x and 2x costs**, secondary analyses reported next to the
+   primary, outside the Holm family (Section 8; `run_campaign.py --cost-scale`).
 
 ## 14. Amendments
 
-The protocol is still a draft; these entries are dated so that what was seen before the freeze is
-on record.
+The protocol is not yet frozen; these entries are dated so that what was seen before the freeze
+is on record.
 
 **A1, 2026-12-17: test split evaluated by a timing run; outputs deleted unread.** A timing run of
 `run_campaign.py --scale full --seeds 1 --arms hrl2,flat` on one RTX 4090 (code `8468893`,
@@ -216,13 +277,71 @@ hypotheses and the selection rule are unchanged. If the reward, scenarios or tra
 change before the freeze, the pilot is repeated, because its SDs describe these near-cash
 policies.
 
+**A3, 2026-12-17: recurrent EOA and repeated validation pilot.** By the author's decision 6 the
+EOA is a GRU actor-critic like the other agents, its state reset at the start of each episode
+(PR #30, merged as `c7a3a2b`; `docs/decisions/M1.md`, "Recurrent execution agent"). Because the
+EOA is part of four of the five learned arms and of every hypothesis, the pilot of A2 no longer
+described the code, and it was repeated: phase A of `--scale full` (training and validation only,
+**no test evaluation**) for seeds 0-4, all five learned arms, one RTX 4090 per seed, code
+`c7a3a2b` (the training, environment and evaluation code in `experiments/m1/m1/` is identical
+in the freeze candidate; `run_campaign.py` differs only by the additions of A4: `--cost-scale`
+with default 1.0, separately runnable phases, exposure and turnover in the reports); outputs
+`results/m1/pilot-val-eoa-gru-2026-12-17/`, analysis `checks/m1_power.py`, output
+`checks/m1_power_eoa_gru.out`. Seeds 0, 2, 3 and 4 ran as one batch of pods (18.1-18.8 minutes
+each). **Seed 1's first pod timed out with no output**: no arm had finished after 35 minutes, the
+command's `timeout` ended it (exit 124) and nothing was written; seed 1 was rerun alone on a fresh
+pod with the same commit (18.7 minutes), and only that attempt exists. The rules and `cash` were
+evaluated on the same validation episodes on CPU (`baselines_val.json`, identical to A2's). Outcomes
+seen (validation only, pp of 30-day net return, selected configurations): hrl2 +0.007, hrl3
++0.012, hrl2_no_skb +0.004, flat -0.023, hrl2_no_eltra -0.024; `cash` 0; buy-and-hold -0.105.
+No learned arm is distinguishable from `cash` (every 95% $t$-interval over seeds contains 0), so
+by the reading of Section 11 the hierarchies again did not learn to beat cash; mean exposure of
+the selected configurations 0.014-0.105 (flat 0.200: one seed near fully invested, the others
+near cash), turnover 0.17-0.29 per episode. No run failed (75 of 75 finite). Between-seed SDs of
+the paired differences H1-H5: 0.007-0.050 pp (upper 80% bounds 0.013-0.097); simulated power at
+the minimum relevant effect (and at $\delta$ for H2) exceeds 0.99 from 5 seeds on, so the minimum
+of 10 seeds binds (author's decision 7). Also seen: the GPU runs are not bitwise reproducible.
+`flat` and ELTRA have the same code and keys in A2 and A3, yet their parameters and training
+curves differ from the first PPO updates on; their summary statistics agree (e.g. `flat`
+selected configuration -0.023 pp in both). Section 12 states the consequence for reruns.
+Endpoints, margins, hypotheses and the selection rule are unchanged.
+
+**A4, 2026-12-17: the author's decisions on Section 13, and a reporting addition.** The eight
+questions of Section 13 were decided as listed there and are applied in Sections 2, 4, 6, 8 and
+13: five-class ELTRA head (80,136 parameters; the paper sentence is corrected); v1's simulator
+dynamics, with the statement that mean reversion favours the mean-reversion rules; `hrl2_no_skb`
+removes only the EOA's SKB access; capital 1,000,000 with volume as notional; intervals 24/4/1 h
+with the tactical level choosing a position inside the SPA's band; the implemented choices
+accepted, with a recurrent EOA (A3); 10 seeds (A3); cost sensitivity at 0.5x and 2x costs as two
+further campaigns, secondary and outside the Holm family (Section 8), run with the new option
+`run_campaign.py --cost-scale` (default 1.0; it scales every cost component; tested in
+`experiments/m1/tests/test_cost_scale.py`). Reporting addition (pilot PR #27, suggestion 2): mean
+exposure and turnover of both arms are reported next to every hypothesis, H2 in particular
+(Section 7); this changes no hypothesis, endpoint, margin or the Holm family. Outcomes seen
+before this amendment: the validation outcomes of A2 and A3 only; the test split is untouched
+apart from A1, whose outputs were deleted unread.
+
 ## 15. Reproduction
 
 ```bash
 cd experiments/m1 && uv sync --extra cuda
 uv run pytest tests
-uv run python run_campaign.py --scale full --out ../../results/m1/<run-id>/
+uv run python run_campaign.py --scale full --out ../../results/m1/<run-id>/                    # primary
+uv run python run_campaign.py --scale full --cost-scale 0.5 --out ../../results/m1/<run-id>-cost0.5/
+uv run python run_campaign.py --scale full --cost-scale 2.0 --out ../../results/m1/<run-id>-cost2/
 ```
 
-The output directory holds `config.json` (commit, devices, constants), logs, raw per-episode
-outputs, `selection.json`, `per_seed.json`, `analysis.json`, `accounting.json` and `summary.md`.
+On one machine with several GPUs, each command starts one worker per GPU. With one GPU per seed
+on separate machines (`tools/runpod_run.py`, as in the pilots), the phases are run separately;
+the exact commands are in `docs/m1-sizing.md`, "Running the campaign". The output directory holds
+`config.json` (commit, devices, constants, cost multiplier), logs, raw per-episode outputs,
+`selection.json`, `per_seed.json`, `analysis.json`, `accounting.json` and `summary.md`.
+
+## 16. Freeze record
+
+To be filled by the author. The campaign must not start before every field is filled and this
+file, with its status set to FROZEN, is committed.
+
+- Date:
+- Commit (of `experiments/m1/` and this file):
+- Signed off by:

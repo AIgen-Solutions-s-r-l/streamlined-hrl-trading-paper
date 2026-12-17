@@ -11,16 +11,21 @@ the median of 3 runs; the ELTRA rates come from one run (ELTRA code unchanged). 
 7502P) and are kept as a record; do not compare their rates with these. No GPU throughput is assumed
 anywhere: Section 4 gives the formula and the rates a GPU must reach. Section 4a gives the rates
 measured on an RTX 4090 on 2026-12-17 (`results/m1/pilot-val-2026-12-17/`) **with the previous,
-feed-forward EOA**.
+feed-forward EOA**; Section 4b those **with the recurrent EOA** (the code to be frozen;
+`results/m1/pilot-val-eoa-gru-2026-12-17/`), and the campaign cost for the protocol's 10 seeds with
+the cost-sensitivity campaigns. Section 4c gives the exact commands to run the campaign with
+`tools/runpod_run.py`.
 
 The benchmark and smoke files record commits from before the branch was rebased: `8eb92c8` has the
 same experiment code as `688fd60`, and `e4f3069` the same as `e521fb9`.
 
 ## 1. Total work of `--scale full`
 
-Scale (DRAFT protocol, `docs/protocol-m1.md`): 5 learned arms x 10 seeds x 3 tuning configurations
-= 150 training runs; each run has 128 environments x 720-hour episodes per PPO iteration and 217
-iterations = 19,998,720 hourly env-steps.
+Scale (protocol `docs/protocol-m1.md`, ready to freeze): 5 learned arms x 10 seeds x 3 tuning
+configurations = 150 training runs per campaign; each run has 128 environments x 720-hour episodes
+per PPO iteration and 217 iterations = 19,998,720 hourly env-steps. The protocol has three
+campaigns of this size: the primary one (costs x 1) and the cost-sensitivity ones (x 0.5, x 2);
+the totals below are for one campaign.
 
 | Item | Work | Analytic FLOPs |
 |---|---|---|
@@ -131,9 +136,11 @@ exactly what has to be measured: such models use a small fraction of a GPU's pea
 3. A timed partial run, e.g. `run_campaign.py --scale full --seeds 1 --arms hrl2,flat`, for the
    per-worker overhead (compilation, evaluation, I/O) and peak memory.
 
-## 4a. Measured on RTX 4090 (2026-12-17)
+## 4a. Measured on RTX 4090 (2026-12-17), feed-forward EOA (superseded by 4b)
 
-**These measurements predate the recurrent EOA** (code `8468893`, feed-forward EOA). `flat` and
+**These measurements predate the recurrent EOA** (code `8468893`, feed-forward EOA). The rates,
+wall-clock and cost of this section are kept as a record; Section 4b replaces them for the code
+to be frozen. `flat` and
 ELTRA are unchanged. For `hrl2`, `hrl3`, `hrl2_no_eltra` and `hrl2_no_skb` the rates, wall-clock,
 memory and cost below no longer describe the code, and they have not been re-measured on a GPU;
 the statement that the 30-minute target is met is unverified for the current code.
@@ -190,6 +197,105 @@ and runs phase B only after all phase-A workers finish (selection needs every se
 wall-clock is set by the slowest worker. The 30-minute target of Section 4 is met with one GPU
 per one or two seeds. The levers of Section 5 are not needed.
 
+## 4b. Measured on RTX 4090 (2026-12-17), recurrent EOA (the code to be frozen)
+
+Source: the repeated validation pilot (`docs/protocol-m1.md`, amendment A3), phase A of
+`--scale full` for seeds 0-4, one RunPod RTX 4090 24 GB per seed, code `c7a3a2b`:
+`results/m1/pilot-val-eoa-gru-2026-12-17/raw/throughput_a_shard*.json` (rates) and
+`logs/stdout_shard*.log` (`time` of the whole worker). Batch: 384 environments per program
+(1 seed x 3 configurations x 128), as in the campaign with one GPU per seed. Range over the five
+GPUs, excluding compilation:
+
+| Arm | env-steps/s, recurrent EOA | feed-forward EOA (4a) | training time per seed (3 configs) | compile |
+|---|---|---|---|---|
+| hrl2 | 0.336-0.355 M | 1.65-1.80 M | 169-179 s | 20-31 s |
+| hrl3 | 0.274-0.291 M | 0.80-0.84 M | 206-219 s | 16-23 s |
+| flat (unchanged) | 0.383-0.412 M | 0.40-0.41 M | 146-157 s | 8-12 s |
+| hrl2_no_eltra | 0.369-0.396 M | 2.99-3.52 M | 151-163 s | 12-17 s |
+| hrl2_no_skb | 0.338-0.361 M | 1.66-1.81 M | 166-177 s | 12-18 s |
+| ELTRA training (samples/s, batch 512) | 215,048-230,133 | 219,656-226,265 | 56-60 s | 15-25 s |
+
+At this batch the hourly GRU step of the EOA (720 sequential steps per episode, as `flat`'s) sets
+the pace: every arm now runs at roughly `flat`'s rate, 4-9 times slower than with the MLP EOA for
+`hrl2`, `hrl2_no_skb` and `hrl2_no_eltra`. RL training takes 14.0-14.9 minutes per seed (839-894
+s) instead of about 5.
+
+**Wall-clock per seed (phase A):** 18.2, 18.7, 18.8, 18.7 and 18.1 minutes (mean 18.5, max 18.8)
+for ELTRA, the five arms x three learning rates, validation of all 15 runs, compilation and
+process start. Seed 1's first pod produced nothing in 35 minutes (no arm finished; ended by the
+`timeout`, exit 124) and was rerun on a fresh pod (18.7 min, the figure above); the failed
+attempt's GPU time was paid and is not in the figures below. **Phase B** (test evaluation of
+the selected configurations and the rules) has not been timed with the recurrent EOA; it is taken
+as 1-2 minutes per seed, as in 4a. In the pilot, validating the three configurations of an arm
+(3,840 episodes) took about 7 s between log lines, so the 25,600 learned-arm episodes and the
+rules of phase B should fit in that allowance plus compilation, but this is an estimate.
+**Memory** was not sampled in this pilot.
+
+**Campaign cost** (`checks/m1_power.py`, section 5, `checks/m1_power_eoa_gru.out`; $0.89 per RTX
+4090 GPU-hour; one GPU per seed; GPU-hours = seeds x (18.5-18.8 min phase A + 1-2 min phase B);
+pod start-up, package installation, data transfer, the merge pod and idle time are not included
+and were not measured):
+
+| Seeds | Campaigns | GPU-hours | Cost | Wall-clock, one GPU per seed |
+|---|---|---|---|---|
+| 10 | primary only | 3.26-3.47 | $2.90-$3.09 | about 21 min of GPU work + start-up, per campaign |
+| **10** | **primary + 0.5x + 2x costs (the protocol)** | **9.77-10.42** | **$8.69-$9.28** | the same, if the three campaigns run side by side (30 pods for phase A) |
+| 20 | primary only | 6.51-6.95 | $5.79-$6.19 | about 21 min + start-up |
+| 20 | primary + 0.5x + 2x | 19.53-20.85 | $17.38-$18.56 | about 21 min + start-up |
+
+The running time does not depend on the cost scale in the code (the same programs run with a
+different constant); that the sensitivity campaigns take as long as the primary one is assumed,
+not measured. With the start-up of the pilots (pod deployment, `uv sync` with CUDA wheels) an
+allowance of about 10 minutes per pod and step would add about 5 GPU-hours (about $4.50) to the
+protocol's 10 + 10 + 10 seeds over the three pod steps of Section 4c; this allowance is a guess,
+not a measurement.
+
+## 4c. Running the campaign with `tools/runpod_run.py` (one GPU per seed)
+
+`tools/runpod_run.py` (the launcher used for both pilots) starts N one-GPU pods, sends each a
+`git archive` of a commit (no credentials), sets `SHARD=i NSHARDS=N SOURCE_COMMIT=<sha>`, runs a
+command, fetches one directory back and always terminates the pods. It needs `RUNPOD_API_KEY` in
+`~/.config/runpod/env` and an SSH key in `~/.ssh/id_ed25519.pub`. Phase B needs the selection
+over all seeds, so the campaign is three pod steps with a local selection in between. With
+`FROZEN` the commit of the Freeze record, `RUN=m1-campaign-<date>` and `CS=1.0` (primary; then
+`0.5` and `2.0` with `RUN=m1-campaign-<date>-cost0.5`, `...-cost2`), from the repository root:
+
+```bash
+FROZEN=<commit of the Freeze record>; RUN=m1-campaign-<date>; CS=1.0
+OUT=results/m1/$RUN; W="cd experiments/m1 && uv sync -q --extra cuda && uv run python run_campaign.py --scale full --cost-scale $CS --out ../../$OUT"
+
+# 1. phase A: ELTRA, training, validation; one pod per seed (seed = SHARD)
+python tools/runpod_run.py --gpus 10 --ref $FROZEN --max-minutes 45 --fetch $OUT --out runs/$RUN-a --cmd "$W --phase a --shard-seeds \$SHARD --shard-tag _shard\$SHARD"
+mkdir -p $OUT && for i in $(seq 0 9); do cp -r runs/$RUN-a/shard$i/$RUN/. $OUT/; cp runs/$RUN-a/shard$i/stdout.log $OUT/logs/stdout_a_shard$i.log; done
+ls $OUT/raw/train_hrl2_shard*.pkl | wc -l   # must be 10 before going on
+
+# 2. selection on validation only (CPU, local)
+(cd experiments/m1 && uv run python run_campaign.py --scale full --cost-scale $CS --out ../../$OUT --phase select)
+
+# 3. phase B: test evaluation of the selected configurations and the rules; one pod per seed
+python tools/runpod_run.py --gpus 10 --ref $FROZEN --max-minutes 30 --upload $OUT --fetch $OUT --out runs/$RUN-b --cmd "$W --phase b --shard-seeds \$SHARD --shard-tag _shard\$SHARD"
+for i in $(seq 0 9); do cp runs/$RUN-b/shard$i/$RUN/raw/test_shard$i.pkl $OUT/raw/; cp runs/$RUN-b/shard$i/$RUN/logs/campaign_shard$i.log $OUT/logs/; cp runs/$RUN-b/shard$i/stdout.log $OUT/logs/stdout_b_shard$i.log; done
+
+# 4. phase C on one GPU (latency on the campaign hardware): merge, analysis, summary
+python tools/runpod_run.py --gpus 1 --ref $FROZEN --max-minutes 30 --upload $OUT --fetch $OUT --out runs/$RUN-c --cmd "$W --phase merge"
+cp runs/$RUN-c/shard0/$RUN/{config.json,per_seed.json,analysis.json,accounting.json,throughput.json,summary.md} $OUT/
+cp runs/$RUN-c/shard0/$RUN/logs/campaign.log $OUT/logs/
+```
+
+Each fetched directory sits at `runs/<step>/shard<i>/<basename of --fetch>/`; the `cp` lines
+above gather them into one run directory, which then holds what `--phase all` would have written
+(`config.json` comes from step 4 and records the commit through `SOURCE_COMMIT`). A pod that
+fails or times out (as seed 1's did in the pilot) is rerun alone with the same command and
+`--gpus 1`, after setting `SHARD` to its seed: the launcher numbers pods from 0, so for one pod
+replace `\$SHARD` in `--cmd` by the seed. Rerun only failed jobs (protocol §12). Phase A of the
+three campaigns can run side by side (30 pods) as long as the RunPod account has that many 4090s
+available. The same steps at `--scale smoke` on CPU, with two shards in separate directories,
+were used to check the sequence (`docs/decisions/M1.md`, 2026-12-18); the pods themselves were
+not exercised with `--upload` or `--phase merge`.
+
+On one machine with G GPUs, `run_campaign.py --scale full --cost-scale $CS --out ...` alone does
+all of this (one worker per GPU, seeds `i::G` on GPU i).
+
 ## 5. Levers if the measured rates are too low
 
 In order of how little they change the experiment:
@@ -218,6 +324,6 @@ rather than one huge batch (here 128 per run, 217 PPO iterations, full 720-hour 
 rollout, so the SPA sees 30 consecutive daily decisions per path and update); one frozen ELTRA per
 seed shared across matched arms; ELTRA inference and compilation as the main risks; and a timed
 one-card pilot before any deadline is committed (Section 4, steps 1-3). Its remark that a Flax
-LSTM has 79,689 parameters, 512 fewer than 80,201, is the second bias vector per gate: this
-implementation keeps PyTorch's two bias vectors so that the paper's count is reproduced
-(`tests/test_eltra.py`).
+LSTM has 79,689 parameters, 512 fewer than 80,201 (the count with v1's six regime classes), is
+the second bias vector per gate: this implementation keeps PyTorch's two bias vectors, so the
+paper's count, now 80,136 with five classes, is reproduced (`tests/test_eltra.py`).
