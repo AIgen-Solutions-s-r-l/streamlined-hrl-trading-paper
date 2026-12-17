@@ -1,0 +1,115 @@
+{
+  "eltra": {
+    "seeds": 1,
+    "steps": 20000,
+    "conf_steps": 5000,
+    "batch": 512,
+    "samples": 12800000,
+    "wall_s": 55.620009514008416,
+    "compile_s": 20.644208678990253,
+    "bank_generation_s": 8.615207151000504,
+    "samples_per_s": 230133.0063019173,
+    "flops_forward_per_window": 3390464,
+    "flops_total_analytic": 130193817600000
+  },
+  "hrl2": {
+    "runs": 3,
+    "updates": 217,
+    "n_envs": 128,
+    "horizon": 720,
+    "env_steps": 59996160,
+    "wall_s": 168.84824080599356,
+    "compile_s": 25.65878275501018,
+    "env_steps_per_s": 355325.9407004158,
+    "flops_per_run": {
+      "policy": 16155019345920,
+      "eltra_inference": 67804940206080,
+      "total": 83959959552000
+    },
+    "params": {
+      "eoa": 30339,
+      "spa": 30405
+    },
+    "uses_eltra": true
+  },
+  "hrl3": {
+    "runs": 3,
+    "updates": 217,
+    "n_envs": 128,
+    "horizon": 720,
+    "env_steps": 59996160,
+    "wall_s": 206.2217132599908,
+    "compile_s": 22.021613452001475,
+    "env_steps_per_s": 290930.3731967389,
+    "flops_per_run": {
+      "policy": 20065169080320,
+      "eltra_inference": 67804940206080,
+      "total": 87870109286400
+    },
+    "params": {
+      "eoa": 30339,
+      "spa": 30405,
+      "taa": 30597
+    },
+    "uses_eltra": true
+  },
+  "flat": {
+    "runs": 3,
+    "updates": 217,
+    "n_envs": 128,
+    "horizon": 720,
+    "env_steps": 59996160,
+    "wall_s": 145.6903760950081,
+    "compile_s": 11.551125181998941,
+    "env_steps_per_s": 411805.9243726236,
+    "flops_per_run": {
+      "policy": 16838602260480,
+      "eltra_inference": 0,
+      "total": 16838602260480
+    },
+    "params": {
+      "flat": 32899
+    },
+    "uses_eltra": false
+  },
+  "hrl2_no_eltra": {
+    "runs": 3,
+    "updates": 217,
+    "n_envs": 128,
+    "horizon": 720,
+    "env_steps": 59996160,
+    "wall_s": 151.47320656599186,
+    "compile_s": 16.595446783991065,
+    "env_steps_per_s": 396084.3066582978,
+    "flops_per_run": {
+      "policy": 17610926161920,
+      "eltra_inference": 0,
+      "total": 17610926161920
+    },
+    "params": {
+      "eoa": 33027,
+      "spa": 33093
+    },
+    "uses_eltra": false
+  },
+  "hrl2_no_skb": {
+    "runs": 3,
+    "updates": 217,
+    "n_envs": 128,
+    "horizon": 720,
+    "env_steps": 59996160,
+    "wall_s": 166.32779480899626,
+    "compile_s": 16.983516471009352,
+    "env_steps_per_s": 360710.367554004,
+    "flops_per_run": {
+      "policy": 15888796385280,
+      "eltra_inference": 67804940206080,
+      "total": 83693736591360
+    },
+    "params": {
+      "eoa": 29827,
+      "spa": 30405
+    },
+    "uses_eltra": true
+  }
+}
