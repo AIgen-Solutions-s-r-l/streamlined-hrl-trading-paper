@@ -1,0 +1,107 @@
+M1 validation pilot (results/m1/pilot-val-2026-12-17): phase A, --scale full, seeds [0, 1, 2, 3, 4] ; validation split only (1,280 episodes, 256 per scenario); test not evaluated.
+Primary endpoint: mean 30-day net return after costs over validation episodes, per seed.
+All values in percentage points (pp) of 30-day net return.
+
+1. Configuration selection (protocol Sec. 5) and configurations within noise
+  hrl2           mean over seeds: lr 1e-04 -0.0204, lr 3e-04 +0.0002, lr 1e-03 +0.0038  -> selected lr 1e-03
+      selected - lr 1e-04: mean +0.0242, SD 0.0390, 95% t-CI [-0.0242, +0.0726] -> within noise
+      selected - lr 3e-04: mean +0.0036, SD 0.0197, 95% t-CI [-0.0209, +0.0281] -> within noise
+      configurations within noise of the selected one: 2 of 2 (so 3 of 3 are indistinguishable at 5 seeds)
+  hrl3           mean over seeds: lr 1e-04 -0.0006, lr 3e-04 +0.0011, lr 1e-03 +0.0084  -> selected lr 1e-03
+      selected - lr 1e-04: mean +0.0090, SD 0.0168, 95% t-CI [-0.0118, +0.0299] -> within noise
+      selected - lr 3e-04: mean +0.0073, SD 0.0166, 95% t-CI [-0.0133, +0.0278] -> within noise
+      configurations within noise of the selected one: 2 of 2 (so 3 of 3 are indistinguishable at 5 seeds)
+  flat           mean over seeds: lr 1e-04 -0.0323, lr 3e-04 -0.0230, lr 1e-03 -0.2149  -> selected lr 3e-04
+      selected - lr 1e-04: mean +0.0092, SD 0.0149, 95% t-CI [-0.0093, +0.0277] -> within noise
+      selected - lr 1e-03: mean +0.1919, SD 0.1767, 95% t-CI [-0.0275, +0.4113] -> within noise
+      configurations within noise of the selected one: 2 of 2 (so 3 of 3 are indistinguishable at 5 seeds)
+  hrl2_no_eltra  mean over seeds: lr 1e-04 -0.0979, lr 3e-04 -0.0246, lr 1e-03 -0.0720  -> selected lr 3e-04
+      selected - lr 1e-04: mean +0.0732, SD 0.0665, 95% t-CI [-0.0093, +0.1558] -> within noise
+      selected - lr 1e-03: mean +0.0474, SD 0.0543, 95% t-CI [-0.0200, +0.1148] -> within noise
+      configurations within noise of the selected one: 2 of 2 (so 3 of 3 are indistinguishable at 5 seeds)
+  hrl2_no_skb    mean over seeds: lr 1e-04 -0.0213, lr 3e-04 +0.0002, lr 1e-03 +0.0073  -> selected lr 1e-03
+      selected - lr 1e-04: mean +0.0286, SD 0.0395, 95% t-CI [-0.0204, +0.0776] -> within noise
+      selected - lr 3e-04: mean +0.0071, SD 0.0198, 95% t-CI [-0.0175, +0.0316] -> within noise
+      configurations within noise of the selected one: 2 of 2 (so 3 of 3 are indistinguishable at 5 seeds)
+
+2. Per-seed paired differences on validation, selected configurations
+  per-seed endpoint: hrl2 [0.0011, 0.0348, -0.0050, 0.0065, -0.0186]; hrl3 [-0.0056, -0.0018, -0.0007, 0.0154, 0.0345]; flat [-0.0205, -0.0819, -0.0027, -0.0055, -0.0045]; hrl2_no_eltra [-0.0038, -0.0425, -0.0247, -0.0474, -0.0047]; hrl2_no_skb [-0.0036, 0.0418, -0.0082, 0.0057, 0.0007]; buy_and_hold [-0.1054, -0.1054, -0.1054, -0.1054, -0.1054]; cash [0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+       comparison                 per-seed differences (seeds 0,1,2,3,4)                    mean       SD           SD 80% CI
+  H1   hrl2 - flat                [+0.0216, +0.1167, -0.0023, +0.0120, -0.0140]   +0.0268   0.0521 [0.0373, 0.1010]
+  H2   hrl2 - hrl3                [+0.0067, +0.0366, -0.0043, -0.0089, -0.0531]   -0.0046   0.0324 [0.0232, 0.0628]
+  H3   hrl2 - hrl2_no_eltra       [+0.0050, +0.0773, +0.0196, +0.0540, -0.0139]   +0.0284   0.0370 [0.0265, 0.0717]
+  H4   hrl2 - hrl2_no_skb         [+0.0047, -0.0069, +0.0032, +0.0008, -0.0193]   -0.0035   0.0099 [0.0071, 0.0192]
+  H5   hrl2 - buy_and_hold        [+0.1066, +0.1403, +0.1004, +0.1120, +0.0869]   +0.1092   0.0197 [0.0141, 0.0383]
+  SD used for power = upper end of the 80% CI (factor 1.939 x the sample SD at n = 5).
+  Caveat: these are validation means of the configuration chosen on the same validation
+  data (selection optimism), over 1,280 episodes instead of the 5,120 of test.
+
+3. Learning sanity (training curves = mean net return of the 128 training episodes of each
+   PPO update, stochastic policy; validation is evaluated only after training)
+   217 PPO updates per run. Columns: update 1, mean of updates 100-117, mean of the last 20;
+   then validation endpoint and mean portfolio weight of the deterministic policy.
+  hrl2           lr 1e-04            train  -1.401 ->  -1.653 ->  -0.279   val mean -0.0204 (min -0.0760, max -0.0016), seeds > cash: 0/5, mean weight 0.032
+  hrl2           lr 3e-04            train  -1.401 ->  -0.118 ->  -0.006   val mean +0.0002 (min -0.0004, max +0.0008), seeds > cash: 3/5, mean weight 0.001
+  hrl2           lr 1e-03 (selected) train  -1.401 ->  -0.323 ->  -0.089   val mean +0.0038 (min -0.0186, max +0.0348), seeds > cash: 3/5, mean weight 0.049
+  hrl3           lr 1e-04            train  -5.559 ->  -1.361 ->  -0.006   val mean -0.0006 (min -0.0013, max -0.0002), seeds > cash: 0/5, mean weight 0.000
+  hrl3           lr 3e-04            train  -5.559 ->  -0.246 ->  -0.012   val mean +0.0011 (min -0.0002, max +0.0034), seeds > cash: 4/5, mean weight 0.002
+  hrl3           lr 1e-03 (selected) train  -5.559 ->  -0.706 ->  -0.229   val mean +0.0084 (min -0.0056, max +0.0345), seeds > cash: 2/5, mean weight 0.091
+  flat           lr 1e-04            train -37.699 ->  -1.286 ->  -0.221   val mean -0.0323 (min -0.0651, max -0.0188), seeds > cash: 0/5, mean weight 0.200
+  flat           lr 3e-04 (selected) train -37.699 ->  -1.787 ->  -0.276   val mean -0.0230 (min -0.0819, max -0.0027), seeds > cash: 0/5, mean weight 0.200
+  flat           lr 1e-03            train -37.699 ->  -5.038 ->  -1.435   val mean -0.2149 (min -0.3962, max -0.0292), seeds > cash: 0/5, mean weight 0.478
+  hrl2_no_eltra  lr 1e-04            train  -1.402 ->  -1.699 ->  -1.319   val mean -0.0979 (min -0.1499, max -0.0455), seeds > cash: 0/5, mean weight 0.280
+  hrl2_no_eltra  lr 3e-04 (selected) train  -1.402 ->  -0.607 ->  -0.095   val mean -0.0246 (min -0.0474, max -0.0038), seeds > cash: 0/5, mean weight 0.015
+  hrl2_no_eltra  lr 1e-03            train  -1.402 ->  -0.671 ->  -0.340   val mean -0.0720 (min -0.1646, max +0.0086), seeds > cash: 1/5, mean weight 0.161
+  hrl2_no_skb    lr 1e-04            train  -1.401 ->  -1.652 ->  -0.266   val mean -0.0213 (min -0.0807, max -0.0017), seeds > cash: 0/5, mean weight 0.028
+  hrl2_no_skb    lr 3e-04            train  -1.401 ->  -0.113 ->  -0.005   val mean +0.0002 (min -0.0003, max +0.0008), seeds > cash: 4/5, mean weight 0.001
+  hrl2_no_skb    lr 1e-03 (selected) train  -1.401 ->  -0.317 ->  -0.090   val mean +0.0073 (min -0.0082, max +0.0418), seeds > cash: 3/5, mean weight 0.052
+  runs with non-finite parameters or logs: 0 of 75 
+  hrl2           selected config, policy entropy first -> last update per level eoa 1.41 -> 0.35, spa 2.84 -> 1.35; max approx-KL 0.0257
+  hrl3           selected config, policy entropy first -> last update per level eoa 1.41 -> 0.29, spa 2.84 -> 0.88, taa 2.83 -> 1.24; max approx-KL 0.0409
+  flat           selected config, policy entropy first -> last update per level flat 1.42 -> 0.80; max approx-KL 0.0041
+  hrl2_no_eltra  selected config, policy entropy first -> last update per level eoa 1.42 -> 0.97, spa 2.84 -> 2.29; max approx-KL 0.0061
+  hrl2_no_skb    selected config, policy entropy first -> last update per level eoa 1.41 -> 0.43, spa 2.84 -> 1.35; max approx-KL 0.0265
+  Rules on validation (mean over seeds; same episodes):
+    buy_and_hold       -0.1054   by scenario (seed 0): base +1.7009, bull -0.2098, bear -0.9007, sideways -0.1597, high_vol -0.9579
+    ma_5_20            -23.5509   by scenario (seed 0): base -30.9255, bull -19.2449, bear -22.9802, sideways -17.7890, high_vol -26.8147
+    ma_10_50           -12.2402   by scenario (seed 0): base -16.2674, bull -9.7610, bear -12.0187, sideways -9.2734, high_vol -13.8803
+    mean_reversion_z2  -3.7301   by scenario (seed 0): base -4.6352, bull -3.0229, bear -3.8481, sideways -2.7316, high_vol -4.4127
+    momentum_12h       -3.5489   by scenario (seed 0): base -9.1914, bull -0.2325, bear -2.3703, sideways -0.1139, high_vol -5.8364
+    random             -0.6108   by scenario (seed 0): base -0.1362, bull -0.5829, bear -0.8189, sideways -0.4824, high_vol -1.0366
+    cash               +0.0000   by scenario (seed 0): base +0.0000, bull +0.0000, bear +0.0000, sideways +0.0000, high_vol +0.0000
+
+4. Power of the protocol's analysis (paired t, Holm over H1-H5, familywise 0.05)
+   sigma = upper 80% CI bound from the pilot; effects: H1,H3-H5 mu = 0.5 pp; H2 mu = 0 vs margin 0.25 pp.
+   20000 simulated campaigns per cell, generator seed 20261217; the Holm step of every
+   simulation is checked against m1.analysis.holm/paired_t/noninferiority on 50 draws.
+     n                          H1                          H2                          H3                          H4                          H5
+        (a) one false  (b) all  exact a/5  (a) one false  (b) all  exact a/5  (a) one false  (b) all  exact a/5  (a) one false  (b) all  exact a/5  (a) one false  (b) all  exact a/5
+     5      1.000    1.000   0.999      0.999    1.000   0.999      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000
+    10      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000
+    15      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000
+    20      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000
+    30      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000
+    40      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000
+    60      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000      1.000    1.000   1.000
+   smallest n in the grid with power >= 0.80 under (a): H1 5, H2 5, H3 5, H4 5, H5 5
+
+   Stress: largest between-seed SD of the paired differences (pp) that still gives 80% power
+   at alpha/5 (Bonferroni, a lower bound for Holm), and pilot SDs for comparison.
+     n   sup: 0.5 pp two-sided   H2: 0.25 pp one-sided
+     5                   0.190                   0.115
+    10                   0.375                   0.211
+    15                   0.498                   0.275
+    20                   0.596                   0.327
+    30                   0.755                   0.412
+    40                   0.886                   0.482
+    60                   1.101                   0.597
+   pilot SD (upper 80%) of the selected configurations: H1 0.1010, H2 0.0628, H3 0.0717, H4 0.0192, H5 0.0383
+   largest sample SD over all 3x3 configuration pairs (any lr for either arm): H1 0.1684, H2 0.0394, H3 0.0813, H4 0.0408, H5 0.0313
+   largest sample SD of a single arm's endpoint over seeds, any config: 0.1647
+
+5. Seeds and cost
+   n for 80% power on every hypothesis under (a), with the protocol minimum of 10: 10
+   phase A wall-clock per seed (one RTX 4090, all five arms, incl. compilation): 9.6, 7.3, 7.6, 8.4, 7.2 min; mean 8.0, max 9.6
+   n = 10: 1.50-1.93 GPU-h, $1.34-$1.72; wall-clock one GPU per seed (10 GPUs) about 12 min + setup; 2 seeds per GPU (5 GPUs) at most about 23 min (not measured; vmapping two seeds is expected to be faster than 2x, bench-4090.json)
+   n = 20: 3.00-3.85 GPU-h, $2.67-$3.43; wall-clock one GPU per seed (20 GPUs) about 12 min + setup; 2 seeds per GPU (10 GPUs) at most about 23 min (not measured; vmapping two seeds is expected to be faster than 2x, bench-4090.json)
+   n = 30: 4.51-5.78 GPU-h, $4.01-$5.15; wall-clock one GPU per seed (30 GPUs) about 12 min + setup; 2 seeds per GPU (15 GPUs) at most about 23 min (not measured; vmapping two seeds is expected to be faster than 2x, bench-4090.json)

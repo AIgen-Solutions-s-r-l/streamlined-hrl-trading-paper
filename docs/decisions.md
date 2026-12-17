@@ -65,3 +65,11 @@ access to that repository's history. No experiment was rerun.
 11,904 replaces 17,424 because it is the count the result file supports. Sharpe values that differ
 from the file are daggered, not replaced: they sit in table rows whose other columns are item M5's
 to rebuild, and replacing one column would give rows that mix two sources.
+
+## 2026-12-17: M1, validation pilot and seed count
+
+The power analysis that the M1 protocol requires before its freeze (Sec. 10) used a validation-only
+pilot (5 seeds, RTX 4090). Decisions and reasons are in `docs/decisions/M1.md` ("Validation
+pilot"): a timing run's accidental test outputs were deleted unread and inform nothing
+(protocol amendment A1); the derived seed count is 10, the protocol's minimum (amendment A2). No
+paper text changes.
