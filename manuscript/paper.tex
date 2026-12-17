@@ -30,10 +30,10 @@ This paper presents a streamlined hierarchical reinforcement learning framework 
 
 Algorithmic trading has fundamentally transformed financial markets, enabling high-speed execution and the systematic implementation of complex trading strategies. However, modern markets present significant challenges, including high volatility, non-stationarity, information overload from diverse sources, and the intricate interplay of micro and macro-economic factors. Traditional algorithmic trading systems often struggle to adapt to these dynamic conditions, effectively synthesize the vast amounts of structured and unstructured data available, and robustly manage multifaceted risks.
 
-This paper introduces a novel multi-agent system leveraging a Hierarchical Reinforcement Learning (HRL) framework to address these challenges comprehensively. The core rationale for this approach lies in its ability to:
+This paper describes a multi-agent system based on a Hierarchical Reinforcement Learning (HRL) framework intended to address these challenges. The core rationale for this approach lies in its ability to:
 \begin{enumerate}
-\item  \textbf{Decompose Complexity:} Break down the multifaceted problem of trading into manageable sub-problems, each handled by specialized agents operating at different strategic, tactical, and execution levels.
-\item  \textbf{Integrate Diverse Intelligence:} Combine the strengths of different machine learning paradigms  time-series forecasting (LSTM), natural language understanding (LLM), and pattern recognition in structured data (Gradient Boosting)  to create a holistic and nuanced market view.
+\item  \textbf{Decompose Complexity:} Break down the multifaceted problem of trading into manageable sub-problems, each handled by specialized agents operating at different strategic and execution levels.
+\item  \textbf{Integrate Diverse Intelligence:} Consolidate price forecasting, volatility prediction and market regime detection in a single multi-task LSTM.
 \item  \textbf{Learn Adaptive Strategies with Integrated Risk Control:} Employ reinforcement learning to enable agents to learn and adapt their strategies based on market feedback and interactions, optimizing for long-term objectives while operating within a sophisticated, multi-layered risk management framework.
 \item  \textbf{Facilitate Scalability, Modularity, and Rigorous Validation:} Allow for easier development, testing, and upgrading of individual components, and support comprehensive backtesting and simulation to ensure system robustness.
 
@@ -47,44 +47,75 @@ The objectives of this paper are to:
 \item   Explore potential challenges, recent advancements in related systems, and promising future research directions.
 
 \end{itemize}
-This work aims to provide a detailed blueprint for a next-generation trading system capable of sophisticated market analysis, dynamic risk management, and autonomous, intelligent trading execution, building upon existing research and highlighting pathways for continued innovation.
+This work aims to provide a design blueprint for a trading system that combines market analysis, risk management and automated execution, building on existing research.
 
 \section{Related Work}
 
 The proposed system draws inspiration from several research areas:
 
 \begin{itemize}
-\item   \textbf{Multi-Agent Systems (MAS) in Finance:} MAS have been explored for simulating market dynamics, understanding agent interactions, and developing collaborative trading strategies. Works by Tesfatsion (Agent-based Computational Economics) and research in agent-based modeling of financial markets provide foundational concepts. The idea of specialized agents collaborating towards a common goal is central to our proposal.
+\item   \textbf{Multi-Agent Systems (MAS) in Finance:} MAS have been explored for simulating market dynamics, understanding agent interactions, and developing collaborative trading strategies. Works by Tesfatsion (Agent-based Computational Economics) [7] and research in agent-based modeling of financial markets provide foundational concepts. The idea of specialized agents collaborating towards a common goal is central to our proposal.
 
-\item   \textbf{LSTM for Time-Series Forecasting:} Long Short-Term Memory (LSTM) networks, a type of Recurrent Neural Network (RNN), have demonstrated significant success in modeling sequential data, including financial time series. Studies by Fischer and Krauss (2018) on deep learning for stock price prediction, and various applications in volatility forecasting, highlight LSTMs' capability to capture temporal dependencies and non-linear patterns in market data.
+\item   \textbf{LSTM for Time-Series Forecasting:} Long Short-Term Memory (LSTM) networks, a type of Recurrent Neural Network (RNN), are widely used to model sequential data, including financial time series. Fischer and Krauss (2018) [1] apply LSTMs to predict out-of-sample directional movements of S\&P 500 constituents over 1992--2015; they report that LSTMs outperform memory-free classifiers, but also that after 2010 profitability fluctuates around zero once transaction costs are included.
 
-\item   \textbf{LLMs for Financial NLP:} Large Language Models (LLMs) like BERT, GPT, and their derivatives have revolutionized Natural Language Processing. Their application in finance includes sentiment analysis of news and social media (e.g., Ding et al., 2015, on using deep learning for event-driven stock prediction), information extraction from financial reports, and generating market summaries. These models can process vast amounts of textual data to uncover insights relevant to market movements.
+\item   \textbf{Deep Learning and LLMs for Financial NLP:} Deep learning on news text predates current Large Language Models (LLMs): Ding et al.\ (2015) [2] represent events extracted from news as dense vectors and model their effect on stock prices with a convolutional network. LLM-based sentiment signals have since been combined with hierarchical RL for portfolio optimization [31].
 
-\item   \textbf{Gradient Boosting Machines in Trading:} Gradient Boosting algorithms (e.g., XGBoost, LightGBM, CatBoost) are powerful ensemble learning methods widely used for n and regression tasks on structured data. In finance, they have been applied for predicting market direction, identifying trading signals based on technical and fundamental indicators, and ng market regimes (e.g., Gu, Kelly, and Xiu, 2020, on empirical asset pricing via machine learning).
+\item   \textbf{Gradient Boosting Machines in Trading:} Gradient boosting algorithms are ensemble methods widely used for classification and regression on structured data. In empirical asset pricing, Gu, Kelly, and Xiu (2020) [3] compare machine learning methods for measuring asset risk premia and identify trees and neural networks as the best-performing ones.
 
-\item   \textbf{Hierarchical Reinforcement Learning (HRL):} HRL addresses the challenge of learning in complex environments with sparse rewards by decomposing tasks into hierarchies of sub-tasks or sub-goals. Seminal works by Sutton, Precup, and Singh (on options framework) and Dietterich (MAXQ value function decomposition) laid the groundwork. In finance, HRL has been proposed for portfolio management where high-level agents set asset allocation goals and lower-level agents handle execution (e.g., research by Deng et al., 2017, on HRL for financial portfolio management). Our system extends this by integrating diverse analytical inputs into a multi-level HRL decision structure.
+\item   \textbf{Hierarchical Reinforcement Learning (HRL):} HRL addresses learning in complex environments by decomposing tasks into hierarchies of sub-tasks or sub-goals. The options framework of Sutton, Precup, and Singh [5] and the MAXQ value function decomposition of Dietterich [6] are foundational. In trading, deep \emph{non-hierarchical} RL was applied to signal representation and trading by Deng et al.\ (2017) [4]; hierarchical applications are compared in Section~\ref{sec:hrl-comparison}.
 
-\item   \textbf{Recent HRL Developments in Finance (2020-2024):} Recent research has demonstrated significant advances in HRL applications to trading. Wang et al. (2020) developed a hierarchical reinforced stock trading system (HRPM) that decomposes trading into portfolio management and execution levels, where high-level policies allocate portfolio weights for long-term profit maximization while low-level policies optimize share transactions to reduce trading costs. Han et al. (2023) extended HRL to specialized trading tasks including high-frequency trading and pair trading, while Qin et al. (2024) proposed the Hierarchical Reinforced Trader (HRT) implementing bi-level optimization for stock selection and execution. These works demonstrate that HRL can effectively separate coarse-grained strategic decisions from fine-grained execution actions in financial markets.
+\item   \textbf{HRL in Finance:} Two-level or deeper hierarchies already exist for portfolio management over order execution [23], stock selection over trade sizing [25], pair trading [35], high-frequency trading [24] and trade execution [32, 33, 34].
 
-\item   \textbf{Multi-Agent Trading Systems (2021-2024):} The field has seen substantial progress in multi-agent reinforcement learning for financial applications. Recent frameworks integrate multiple agents with different investment preferences through hierarchical structures to improve trading performance. Notable developments include TimesNet-based multi-agent frameworks (2023) that achieved balanced risk-revenue optimization across stock indices using MADDQN approaches, and sophisticated multi-agent systems for algorithmic trading that combine explainable AI with MARL to refine trading strategies. JAX-LOB (2024) introduced GPU-accelerated limit order book simulation environments enabling large-scale multi-agent RL training, while multiagent-based frameworks for multi-asset adaptive trading and portfolio management have demonstrated superior performance in dynamic market conditions.
+\item   \textbf{Multi-Agent Trading Systems:} Huang et al.\ (2024) [26] propose a multi-agent Double Deep Q-Network with TimesNet-based feature extraction, designed to balance revenue and risk on stock index data. JAX-LOB (Frey et al., 2023) [27] is a GPU-accelerated limit order book simulator for large-scale RL in trading.
 
-\item   \textbf{Risk-Aware Reinforcement Learning (2021-2024):} Recent research has significantly advanced risk management integration in RL trading systems. CVaR-based approaches have proven particularly effective, with studies showing that CVaR-constrained agents improve investment return per unit of risk while unconstrained CVaR-sensitive agents exhibit robustness during market pullbacks. Portfolio construction in cryptocurrency markets using CVaR-based deep RL has demonstrated notable performance gains compared to traditional DRL methods, with models showing resilience during extreme volatility periods including COVID-19 and geopolitical crises. Risk-sensitive reward functions incorporating Expected Shortfall and composite measures balancing annualized return, downside risk, and Treynor ratios have emerged as state-of-the-art approaches for tail risk management in quantitative trading.
+\item   \textbf{Risk-Aware Reinforcement Learning:} Cui et al.\ (2023) [28] combine a CVaR risk measure with deep RL for cryptocurrency portfolio construction and report, on 2015--2021 data, that it outperforms traditional portfolio construction. Wang and Liu (2025) [29] study risk-sensitive deep RL for portfolio optimization in petroleum futures. Pippas et al.\ (2025) [30] survey RL in quantitative finance.
 
-\item   \textbf{Recent Integrated Systems:} More recent work on hierarchical policies and multiagent RL (e.g., OptionCritic [9], FeUdal Networks [10], HIRO [11], MADDPG [12]) demonstrates practical progress orchestrating decisions across time scales and agents, showing how hierarchical decomposition and multiagent coordination can improve exploration and learning stability in complex environments.
+\item   \textbf{Recent Integrated Systems:} More recent work on hierarchical policies and multiagent RL (e.g., OptionCritic [9], FeUdal Networks [10], HIRO [11], MADDPG [12]) addresses decisions across time scales and agents: learning options end to end [9], long-horizon credit assignment [10], sample-efficient hierarchical learning [11] and coordination among multiple agents [12].
 
 \end{itemize}
-\subsection{Research Gaps and Positioning}
+\subsection{Comparison with Hierarchical RL for Allocation and Execution}
+\label{sec:hrl-comparison}
 
-While recent literature has made significant progress in individual areasHRL for trading (Wang et al., 2020; Qin et al., 2024), multi-agent trading systems (2023-2024), and risk-aware RL (CVaR-based approaches)several critical gaps remain:
+Table~\ref{tab:hrl-comparison} summarizes each work as described in its abstract. Their reported results use different markets, periods and protocols and are not comparable with each other or with the experiments of this paper.
+
+\begin{table}[!h]
+\centering
+\small
+\begin{tabular}{p{0.21\textwidth}p{0.25\textwidth}p{0.25\textwidth}p{0.18\textwidth}}
+\hline
+\textbf{Work} & \textbf{Higher level(s)} & \textbf{Lowest level} & \textbf{Evaluation data} \\
+\hline
+\multicolumn{4}{l}{\emph{Portfolio allocation and asset selection}} \\
+HRPM, Wang et al.\ [23] & Portfolio weights, lower frequency & Executes the share orders within a short window & US and China stocks \\
+HRT, Zhao and Welsch [25] & Stock selection (direction per asset) & Daily trade quantities (first version); feasible weight adjustment (revised version) & US equities \\
+Coriat and Benhamou [31] & Meta-agents and super-agent merging decisions, with LLM sentiment & Base RL agents on market and news data & Data 2018--2024 \\
+Han et al.\ [35] & Selects the asset pair & Trades the pair & Real stock data \\
+\hline
+\multicolumn{4}{l}{\emph{Execution and short-horizon trading}} \\
+MacMic, Niu et al.\ [32] & Splits the parent order into slices & Places sub-orders for each slice & US and China A-share stocks \\
+M3T, Li et al.\ [33] & LSTM-based tranche allocation, then subgoal selection & Executes child orders & Shanghai stocks \\
+TradeR, Suri et al.\ [34] & Bid policy: buy, sell or hold & Order policy: order quantity & 35 S\&P 500 stocks \\
+EarnHFT, Qin et al.\ [24] & Minute-level router choosing an agent & Second-level trading agents & Crypto, simulator \\
+\hline
+\multicolumn{4}{l}{\emph{This paper}} \\
+SPA + EOA (proposed) & SPA: allocation and risk limits, daily to weekly & EOA: order execution, minutes to hours & None: HRL agents not evaluated \\
+\hline
+\end{tabular}
+\caption{Hierarchical RL for allocation, selection, execution and trading.}
+\label{tab:hrl-comparison}
+\end{table}
+
+\subsection{Scope of the Contribution}
+
+Separating trading into hierarchical levels, and in particular placing portfolio allocation above order execution, is not new: HRPM [23] does both, and HRT [25] and the execution methods above use related two-level or deeper decompositions. Combining language-model sentiment with hierarchical RL has also been proposed [31]. This paper does not claim priority for any of these ideas. What it adds is:
 
 \begin{enumerate}
-\item \textbf{Limited Integration:} Existing work focuses on isolated components rather than comprehensive system integration
-\item \textbf{Single-Modal Input:} Most HRL trading systems rely on price/volume data alone, missing textual and regime information
-\item \textbf{Fragmented Risk Management:} Risk measures are typically applied at single levels rather than integrated throughout the hierarchy
-\item \textbf{Coordination Challenges:} Multi-agent systems lack sophisticated information sharing mechanisms for coordinated decision-making
-
+\item a design specification in which one multi-task LSTM (ELTRA: price and volatility forecasts, regime probabilities) feeds both a strategic agent (SPA) and an execution agent (EOA) through a shared knowledge base, with risk limits passed directly from SPA to EOA;
+\item a high-level formulation of this design, including CVaR-based risk control and implementation shortfall;
+\item a preliminary study of non-hierarchical baseline strategies on synthetic regime-switching data.
 \end{enumerate}
-\textbf{Our Contribution:} This work addresses these gaps by proposing the first comprehensive integration of specialized analytical agents (LSTM, LLM, Gradient Boosting) within a hierarchical RL framework, coordinated through a novel Shared Knowledge Base architecture with multi-layered risk management integration. Unlike existing approaches that treat analytical intelligence and decision-making as separate concerns, our system creates a unified framework where diverse market intelligence directly informs hierarchical trading decisions at multiple time scales, validated through comprehensive empirical testing against established baselines.
+
+The HRL system has not been implemented and evaluated, so the paper provides no evidence that this design performs better than, or as well as, the approaches in Table~\ref{tab:hrl-comparison}.
 
 \section{Proposed System Architecture}
 
@@ -527,7 +558,7 @@ P_{exec} = P_{mid} + \tfrac{1}{2}\,\text{spread}\,\operatorname{sgn}(q) + \opera
 
 \item   \textbf{Backtesting and Simulation Strategy:} A rigorous backtesting and simulation strategy is crucial for validating the HRL trading system.
 \end{itemize}
-    *   \textbf{High-Fidelity Environment:} Develop an event-driven backtesting engine that accurately simulates order execution (considering order types, matching logic), transaction costs (commissions, fees), slippage (based on order size and liquidity), and potential market impact of trades. The simulation should account for the hierarchical nature, where high-level agents dictate long-term strategy and low-level agents handle execution (cf. [14], [15]).
+    *   \textbf{High-Fidelity Environment:} Develop an event-driven backtesting engine that accurately simulates order execution (considering order types, matching logic), transaction costs (commissions, fees), slippage (based on order size and liquidity), and potential market impact of trades. The simulation should account for the hierarchical nature, where high-level agents dictate long-term strategy and low-level agents handle execution (for execution-cost and market-impact modelling, cf. [14], [15]).
     *   \textbf{Comprehensive Historical Data:} Utilize extensive historical market data (tick data if possible for execution simulation) covering diverse market regimes (bull, bear, volatile, stable) to evaluate strategy robustness.
     *   \textbf{Simulation of Multi-Agent Dynamics:}
         *   The simulation must model the interactions between agents, including information sharing mechanisms (e.g., via the Shared Knowledge Base) and the potential for coordinated actions.
@@ -1589,65 +1620,75 @@ The results demonstrate that thoughtful architectural simplification, combined w
 \section{References}
 
 \begin{enumerate}
-\item Fischer, T., \& Krauss, C. (2018). Deep learning with long short-term memory networks for financial market predictions. European Journal of Operational Research, 270(2), 654-669.
+\item Fischer, T., \& Krauss, C. (2018). Deep learning with long short-term memory networks for financial market predictions. European Journal of Operational Research, 270(2), 654--669. doi:10.1016/j.ejor.2017.11.054
 
-\item Ding, X., Zhang, Y., Liu, T., \& Duan, J. (2015). Deep learning for event-driven stock prediction. In Proceedings of the 24th International Joint Conference on Artificial Intelligence (IJCAI), 2327-2333.
+\item Ding, X., Zhang, Y., Liu, T., \& Duan, J. (2015). Deep learning for event-driven stock prediction. In Proceedings of the 24th International Joint Conference on Artificial Intelligence (IJCAI), 2327--2333.
 
-\item Gu, S., Kelly, B., \& Xiu, D. (2020). Empirical asset pricing via machine learning. The Review of Financial Studies, 33(5), 2223-2273.
+\item Gu, S., Kelly, B., \& Xiu, D. (2020). Empirical asset pricing via machine learning. The Review of Financial Studies, 33(5), 2223--2273. doi:10.1093/rfs/hhaa009
 
-\item Deng, Y., Bao, F., Kong, Y., Ren, Z., \& Dai, Q. (2017). Deep direct reinforcement learning for financial signal representation and trading. IEEE Transactions on Neural Networks and Learning Systems, 28(3), 653-664.
+\item Deng, Y., Bao, F., Kong, Y., Ren, Z., \& Dai, Q. (2017). Deep direct reinforcement learning for financial signal representation and trading. IEEE Transactions on Neural Networks and Learning Systems, 28(3), 653--664. doi:10.1109/TNNLS.2016.2522401
 
-\item Sutton, R. S., Precup, D., \& Singh, S. (1999). Between MDPs and semi-MDPs: A framework for temporal abstraction in reinforcement learning. Artificial Intelligence, 112(1-2), 181-211.
+\item Sutton, R. S., Precup, D., \& Singh, S. (1999). Between MDPs and semi-MDPs: A framework for temporal abstraction in reinforcement learning. Artificial Intelligence, 112(1--2), 181--211. doi:10.1016/S0004-3702(99)00052-1
 
-\item Dietterich, T. G. (2000). Hierarchical reinforcement learning with the MAXQ value function decomposition. Journal of Artificial Intelligence Research, 13, 227-303.
+\item Dietterich, T. G. (2000). Hierarchical reinforcement learning with the MAXQ value function decomposition. Journal of Artificial Intelligence Research, 13, 227--303. doi:10.1613/jair.639
 
-\item Tesfatsion, L. (2006). Agent-based computational economics: A constructive approach to economic theory. Handbook of Computational Economics, 2, 831-880.
+\item Tesfatsion, L. (2006). Agent-based computational economics: A constructive approach to economic theory. Handbook of Computational Economics, 2, 831--880. doi:10.1016/S1574-0021(05)02016-2
 
 \item Sutton, R. S., \& Barto, A. G. (2018). Reinforcement Learning: An Introduction (2nd ed.). MIT Press.
 
-\item Bacon, P.-L., Harb, J., \& Precup, D. (2017). The Option-Critic Architecture. AAAI.
+\item Bacon, P.-L., Harb, J., \& Precup, D. (2017). The option-critic architecture. Proceedings of the AAAI Conference on Artificial Intelligence, 31(1). doi:10.1609/aaai.v31i1.10916
 
-\item Vezhnevets, A. S., et al. (2017). FeUdal Networks for hierarchical reinforcement learning. ICML.
+\item Vezhnevets, A. S., Osindero, S., Schaul, T., Heess, N., Jaderberg, M., Silver, D., \& Kavukcuoglu, K. (2017). FeUdal Networks for hierarchical reinforcement learning. In Proceedings of ICML, PMLR 70, 3540--3549.
 
-\item Nachum, O., Gu, S., Lee, H., \& Levine, S. (2018). Data-Efficient Hierarchical Reinforcement Learning. NeurIPS (HIRO).
+\item Nachum, O., Gu, S., Lee, H., \& Levine, S. (2018). Data-efficient hierarchical reinforcement learning. Advances in Neural Information Processing Systems, 31.
 
-\item Lowe, R., et al. (2017). Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments. NeurIPS (MADDPG).
+\item Lowe, R., Wu, Y., Tamar, A., Harb, J., Abbeel, P., \& Mordatch, I. (2017). Multi-agent actor-critic for mixed cooperative-competitive environments. Advances in Neural Information Processing Systems, 30.
 
-\item Schaul, T., Quan, J., Antonoglou, I., \& Silver, D. (2016). Prioritized Experience Replay. ICLR.
+\item Schaul, T., Quan, J., Antonoglou, I., \& Silver, D. (2016). Prioritized experience replay. ICLR.
 
-\item Almgren, R., \& Chriss, N. (2001). Optimal execution of portfolio transactions. Journal of Risk, 3(2), 539.
+\item Almgren, R., \& Chriss, N. (2001). Optimal execution of portfolio transactions. Journal of Risk, 3(2), 5--39. doi:10.21314/JOR.2001.041
 
-\item Cartea, ., Jaimungal, S., \& Penalva, J. (2015). Algorithmic and High-Frequency Trading. Cambridge University Press.
+\item Cartea, {\'A}., Jaimungal, S., \& Penalva, J. (2015). Algorithmic and High-Frequency Trading. Cambridge University Press.
 
-\item Rockafellar, R. T., \& Uryasev, S. (2000). Optimization of Conditional Value-at-Risk. Journal of Risk, 2(3), 2141.
+\item Rockafellar, R. T., \& Uryasev, S. (2000). Optimization of conditional value-at-risk. Journal of Risk, 2(3), 21--41. doi:10.21314/JOR.2000.038
 
-\item Schulman, J., Wolski, F., Dhariwal, P., Radford, A., \& Klimov, O. (2017). Proximal Policy Optimization Algorithms. arXiv:1707.06347.
+\item Schulman, J., Wolski, F., Dhariwal, P., Radford, A., \& Klimov, O. (2017). Proximal policy optimization algorithms. arXiv:1707.06347.
 
-\item Perold, A. F. (1988). The implementation shortfall: Paper versus reality. Journal of Portfolio Management, 14(3), 49.
+\item Perold, A. F. (1988). The implementation shortfall: Paper versus reality. Journal of Portfolio Management, 14(3), 4--9. doi:10.3905/jpm.1988.409150
 
-\item Gatheral, J. (2010). No-dynamic-arbitrage and market impact. Quantitative Finance, 10(7), 749759.
+\item Gatheral, J. (2010). No-dynamic-arbitrage and market impact. Quantitative Finance, 10(7), 749--759. doi:10.1080/14697680903373692
 
-\item Bailey, D., Borwein, J., Lpez de Prado, M., \& Zhu, Q. J. (2014). Pseudo-Mathematics and Financial Charlatanism: The Effects of Backtest Overfitting on Out-of-Sample Performance. Notices of the AMS, 61(5), 458471.
+\item Bailey, D. H., Borwein, J. M., L{\'o}pez de Prado, M., \& Zhu, Q. J. (2014). Pseudo-mathematics and financial charlatanism: The effects of backtest overfitting on out-of-sample performance. Notices of the AMS, 61(5), 458--471. doi:10.1090/noti1105
 
-\item Lpez de Prado, M. (2018). Advances in Financial Machine Learning. Wiley.
+\item L{\'o}pez de Prado, M. (2018). Advances in Financial Machine Learning. Wiley.
 
-\item Markowitz, H. (1952). Portfolio Selection. Journal of Finance, 7(1), 7791.
+\item Markowitz, H. (1952). Portfolio selection. Journal of Finance, 7(1), 77--91. doi:10.1111/j.1540-6261.1952.tb01525.x
 
-\item Wang, R., Guo, S., Li, Y., \& Zhang, D. (2020). Deep Stock Trading: A Hierarchical Reinforcement Learning Framework for Portfolio Optimization and Order Execution. arXiv preprint arXiv:2012.12620.
+\item Wang, R., Wei, H., An, B., Feng, Z., \& Yao, J. (2021). Commission fee is not enough: A hierarchical reinforced framework for portfolio management. Proceedings of the AAAI Conference on Artificial Intelligence, 35(1), 626--633. doi:10.1609/aaai.v35i1.16142 (arXiv:2012.12620).
 
-\item Han, L., Liu, H., \& Chen, W. (2023). Hierarchical Reinforcement Learning for High-Frequency Trading and Pair Trading. Journal of Financial Data Science, 5(2), 123-141.
+\item Qin, M., Sun, S., Zhang, W., Xia, H., Wang, X., \& An, B. (2024). EarnHFT: Efficient hierarchical reinforcement learning for high frequency trading. Proceedings of the AAAI Conference on Artificial Intelligence, 38(13), 14669--14676. doi:10.1609/aaai.v38i13.29384
 
-\item Qin, Z., Yang, X., \& Wang, L. (2024). Hierarchical Reinforced Trader (HRT): A Bi-Level Approach for Optimizing Stock Selection and Execution. arXiv preprint arXiv:2410.14927.
+\item Zhao, Z., \& Welsch, R. E. (2024). Hierarchical Reinforced Trader (HRT): A bi-level approach for optimizing stock selection and execution. arXiv:2410.14927.
 
-\item Li, M., Zhang, H., \& Wu, J. (2023). A multi-agent reinforcement learning framework for optimizing financial trading strategies based on TimesNet. Expert Systems with Applications, 230, 121502.
+\item Huang, Y., Zhou, C., Cui, K., \& Lu, X. (2024). A multi-agent reinforcement learning framework for optimizing financial trading strategies based on TimesNet. Expert Systems with Applications, 237, 121502. doi:10.1016/j.eswa.2023.121502
 
-\item Chen, Y., Liu, P., \& Kim, S. (2024). JAX-LOB: A GPU-accelerated limit order book simulator for large-scale reinforcement learning in trading. Proceedings of the 5th ACM International Conference on AI in Finance.
+\item Frey, S., Li, K., Nagy, P., Sapora, S., Lu, C., Zohren, S., Foerster, J., \& Calinescu, A. (2023). JAX-LOB: A GPU-accelerated limit order book simulator to unlock large scale reinforcement learning for trading. In Proceedings of the 4th ACM International Conference on AI in Finance, 583--591. doi:10.1145/3604237.3626880
 
-\item Rodriguez, A., Kumar, V., \& Thompson, D. (2023). Portfolio constructions in cryptocurrency market: A CVaR-based deep reinforcement learning approach. Journal of Computational and Applied Mathematics, 415, 114523.
+\item Cui, T., Ding, S., Jin, H., \& Zhang, Y. (2023). Portfolio constructions in cryptocurrency market: A CVaR-based deep reinforcement learning approach. Economic Modelling, 119, 106078. doi:10.1016/j.econmod.2022.106078
 
-\item Singh, R., Patel, N., \& Brown, K. (2024). Risk-Sensitive Deep Reinforcement Learning for Portfolio Optimization. Journal of Financial Technology, 18(7), 347-365.
+\item Wang, X., \& Liu, L. (2025). Risk-sensitive deep reinforcement learning for portfolio optimization. Journal of Risk and Financial Management, 18(7), 347. doi:10.3390/jrfm18070347
 
-\item Liu, X., Anderson, J., \& Davis, M. (2022). The Evolution of Reinforcement Learning in Quantitative Finance: A Survey. ACM Computing Surveys, 55(8), 1-42.
+\item Pippas, N., Ludvig, E. A., \& Turkay, C. (2025). The evolution of reinforcement learning in quantitative finance: A survey. ACM Computing Surveys, 57(11), 1--51. doi:10.1145/3733714
+
+\item Coriat, B., \& Benhamou, E. (2025). HARLF: Hierarchical reinforcement learning and lightweight LLM-driven sentiment integration for financial portfolio optimization. arXiv:2507.18560.
+
+\item Niu, H., Li, S., \& Li, J. (2024). MacMic: Executing iceberg orders via hierarchical reinforcement learning. In Proceedings of IJCAI, 6008--6016. doi:10.24963/ijcai.2024/664
+
+\item Li, X., Wu, P., Zou, C., \& Li, Q. (2024). Hierarchical deep reinforcement learning for VWAP strategy optimization. IEEE Transactions on Big Data, 10(3), 288--300. doi:10.1109/TBDATA.2023.3338011
+
+\item Suri, K., Shi, X. Q., Plataniotis, K., \& Lawryshyn, Y. (2021). TradeR: Practical deep hierarchical reinforcement learning for trade execution. arXiv:2104.00620.
+
+\item Han, W., Zhang, B., Xie, Q., Peng, M., Lai, Y., \& Huang, J. (2023). Select and trade: Towards unified pair trading with hierarchical reinforcement learning. arXiv:2301.10724.
 
 \item Barron, A. R. (1993). Universal approximation bounds for superpositions of a sigmoidal function. IEEE Transactions on Information Theory, 39(3), 930-945.
 
@@ -1716,7 +1757,7 @@ The RockafellarUryasev objective admits the sample approximation
 Let $w$ be target weights and $w^{\text{prev}}$ previous weights. With return vector $r$, covariance $\Sigma$, and linear cost $\lambda_T\|w-w^{\text{prev}}\|\_1$:
 
 \begin{equation}
-\max_{w\in\mathcal{W}}\ \mathbb{E}[w^\top r] - \lambda_U\, w^\top\Sigma w - \lambda_T\,\|w-w^{\text{prev}}\|_1.\quad\text{[22]}
+\max_{w\in\mathcal{W}}\ \mathbb{E}[w^\top r] - \lambda_U\, w^\top\Sigma w - \lambda_T\,\|w-w^{\text{prev}}\|_1.\quad\text{(mean--variance term: [22])}
 \end{equation}
 
 \subsection{A.3 Portfolio Feasible Set and Risk Overlays}
@@ -1818,7 +1859,7 @@ Consider an order of size $Q$ executed in fills $(p_k, q\_k)$ at times $t_k$ wit
 \mathrm{VWAP}_{exec} = \frac{\sum_k p_k\,q_k}{\sum_k q_k},\quad \mathrm{TWAP}_{[t_0,t_1]} = \frac{1}{t_1-t_0}\int_{t_0}^{t_1} P_t\,dt.
 \end{equation}
 
-Implementation Shortfall (Perold, 1988) in return terms:
+Implementation Shortfall (Perold, 1988) in return terms, for a completely filled order (the opportunity cost of unfilled quantity, part of Perold's measure, is not included):
 
 \begin{equation}
 \mathrm{IS} = \operatorname{sgn}(Q)\,\frac{\mathrm{VWAP}_{exec}-P_{arr}}{P_{arr}}.
@@ -1951,7 +1992,7 @@ $v_t$ & 36{,}924.57 & 24{,}309.48 & 16{,}556.29 & 12{,}114.36 & 10{,}095.30 & --
 
 with temporary cost $2{,}477.16$, permanent cost $3{,}119.29$, expected cost $\mathbb{E}[C_C]=5{,}596.45$, variance $\mathrm{Var}(C_C)=4.0191\times10^{9}$ and objective $J=9{,}615.57$. At the same $\phi$, the uniform schedule has $J=5000+10^{-6}\cdot 5.5\times10^9=10{,}500.00$.
 
-Observations: with $\phi=0$ front-loading only raises the expected cost. With $\phi>0$ the optimal schedule trades expected cost for lower variance (here $+596.45$ in $\mathbb{E}[C]$ for $-1.4809\times10^{9}$ in $\mathrm{Var}(C)$ relative to uniform); smaller $\phi\sigma^2/(2a)$ produces near-uniform profiles [14, 15, 19].
+Observations: with $\phi=0$ front-loading only raises the expected cost. With $\phi>0$ the optimal schedule trades expected cost for lower variance (here $+596.45$ in $\mathbb{E}[C]$ for $-1.4809\times10^{9}$ in $\mathrm{Var}(C)$ relative to uniform); smaller $\phi\sigma^2/(2a)$ produces near-uniform profiles [14, 15].
 
 \textbf{Correction to v1.} The v1 version of this appendix used $\theta = 1+\kappa_p/(2\eta)+\phi\sigma^2/\eta$ and presented the front-loaded trajectory $x=(100{,}000,\ 49{,}853.2,\ 24{,}632.0,\ 11{,}744.8,\ 4{,}690.6,\ 0)$ as optimal for case B. It is not optimal for (\ref{eq:ac-objective}): evaluated on that objective it has expected cost $6{,}735.82$ (v1 reported $\approx 6743$) and variance $3.3130\times10^{9}$, i.e.\ $1{,}735.82$ more expected cost than the uniform optimum of case B. It is not presented here as a benchmark.
 
