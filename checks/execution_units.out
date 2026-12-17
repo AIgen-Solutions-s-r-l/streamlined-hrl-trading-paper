@@ -1,0 +1,43 @@
+result file sha256: 18ffb079b52b40df455863c7b5669e93177e8f0ef79ea96168e7f458d99b2bbd
+
+[data points]
+nominal rows, one run per scenario: 12192
+rows per run (7/30/90 days): [144, 696, 2136]
+rows in result file, 12 runs: 11904
+portfolio values per run after 20-bar warm-up: [124, 676, 2116]
+portfolio values, 12 runs, per strategy: 11664
+hourly returns per run: [123, 675, 2115]
+v1 figure 17424 minus nominal: 5232; minus result file: 5520
+runs per scenario in the result file: 1 (seed 42 in comprehensive_validation.py)
+
+[Sharpe]
+Mean Reversion (z>2.0): 12 total returns, mean 2.03%, std(ddof=0) 2.46%, mean/std 0.82 (not annualized, no risk-free rate, mixed horizons)
+Mean Reversion (z>2.0): mean of 12 per-run Sharpe ratios 1.67, std(ddof=0) 0.77
+per-run Sharpe: mean(r)/std(r, ddof=1) * sqrt(8760) = mean/std * 93.59, hourly r, risk-free rate 0
+
+strategy | ratio: v1 / file | mean per-run Sharpe: v1 / file
+Mean Reversion (z>2.0) | 0.82 / 0.82 | 1.67 / 1.67
+Random | 0.14 / -0.51 | 0.75 / 0.75
+Momentum (12h, 2.0%) | -0.05 / -0.05 | 0.44 / 0.44
+Buy and Hold | -0.18 / -0.59 | -0.18 / -0.31
+MA Crossover (10,50) | -0.66 / -0.91 | -0.66 / -1.04
+MA Crossover (5,20) | -1.40 / -1.03 | -1.40 / -3.27
+ratio not matching the file: Random, Buy and Hold, MA Crossover (10,50), MA Crossover (5,20)
+mean Sharpe not matching the file: Buy and Hold, MA Crossover (10,50), MA Crossover (5,20)
+
+[Appendix B.1]
+VWAP_exec = 100.125
+IS = 0.00125 = 0.125% = 12.5 bps = 1250 currency units
+slippage = 0.035 per share = 3.5 bps of P_arr = 3.497 bps of VWAP_mkt = 350 currency units
+
+[annual transaction cost estimate]
+spread 5000 USD, impact 10000 USD, total 0.15% of the portfolio per year
+
+[corrected return calculations]
+net 30-day 1.98%; simple annualization gross 24.7%, net 24.1%, cost drag 0.6%
+
+[capacity table, net alpha = expected alpha - market impact, percent]
+28.47 - 0.15 = 28.32 (arithmetic only; inputs are unverified, item M5)
+24.20 - 0.75 = 23.45 (arithmetic only; inputs are unverified, item M5)
+19.93 - 1.50 = 18.43 (arithmetic only; inputs are unverified, item M5)
+11.38 - 7.50 = 3.88 (arithmetic only; inputs are unverified, item M5)

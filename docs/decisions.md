@@ -28,3 +28,16 @@ front-loading. It is labelled in the text as an illustrative v2 choice, not a v1
 `.gitignore` ignored `*.out` (LaTeX `hyperref` output). The check output `checks/almgren_chriss.out`
 must be committed so that paper numbers are traceable, so `.gitignore` gets the exception
 `!checks/*.out`.
+
+## 2026-12-17: E, result file copied into `checks/data/`
+
+The experiment figures of item E can only be traced to
+`comprehensive_validation_results_20250906_133138.json` in AlphaPulse (commit `7e29554d`; the file was
+later deleted from `main`). A verbatim copy is kept in `checks/data/`, so that the check runs without
+access to that repository's history. No experiment was rerun.
+
+## 2026-12-17: E, report 11,904 observations and keep unmatched Sharpe values
+
+11,904 replaces 17,424 because it is the count the result file supports. Sharpe values that differ
+from the file are daggered, not replaced: they sit in table rows whose other columns are item M5's
+to rebuild, and replacing one column would give rows that mix two sources.
