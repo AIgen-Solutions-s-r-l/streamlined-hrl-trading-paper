@@ -389,7 +389,8 @@ def main() -> None:
         sp9.append((np.array(Sc), np.array(S)))
     lg, ob, ib, ch = cscv(R, groups9, sp9)
     pbo9 = float(np.mean(lg <= 0))
-    emit(f"   nine blocks, {len(sp9)} splits: PBO = {pbo9:.4f}; mean IS SR of IS-best "
+    emit(f"   nine blocks, {len(sp9)} splits: PBO = {int((lg <= 0).sum())}/{len(sp9)} = "
+         f"{pbo9:.5f}; mean IS SR of IS-best "
          f"{fmt(ann(np.nanmean(ib)), 3)}, mean OOS SR {fmt(ann(np.nanmean(ob)), 3)}, "
          f"P(OOS SR of IS-best < 0) = {np.mean(np.nan_to_num(ob, nan=-1) < 0):.3f}")
     emit("   IS-best frequency: " + ", ".join(
@@ -403,7 +404,8 @@ def main() -> None:
         Sc = tuple(sorted(set(range(18)) - set(S)))
         sp18.append((np.array(S), np.array(Sc)))
     lg18, ob18, ib18, _ = cscv(R, q, sp18)
-    emit(f"   sensitivity, 18 quarters, {len(sp18)} splits: PBO = {np.mean(lg18 <= 0):.4f}; "
+    emit(f"   sensitivity, 18 quarters, {len(sp18)} splits: PBO = {int((lg18 <= 0).sum())}/"
+         f"{len(sp18)} = {np.mean(lg18 <= 0):.5f}; "
          f"mean OOS SR of IS-best {fmt(ann(np.nanmean(ob18)), 3)}")
     emit()
 
