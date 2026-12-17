@@ -1,0 +1,29 @@
+Full scale: 10 seeds x 3 configs x 5 learned arms; 128 envs x 720 h per PPO iteration; 217 iterations; 19,998,720 env-steps per run
+
+1. Work
+   hrl2           training env-steps    599,961,600  analytic FLOPs/env-step    3,692,411  total 2.215e+15  eval env-steps 64,512,000
+   hrl3           training env-steps    599,961,600  analytic FLOPs/env-step    3,887,931  total 2.333e+15  eval env-steps 64,512,000
+   flat           training env-steps    599,961,600  analytic FLOPs/env-step      841,984  total 5.052e+14  eval env-steps 64,512,000
+   hrl2_no_eltra  training env-steps    599,961,600  analytic FLOPs/env-step      444,635  total 2.668e+14  eval env-steps 64,512,000
+   hrl2_no_skb    training env-steps    599,961,600  analytic FLOPs/env-step    3,665,787  total 2.199e+15  eval env-steps 64,512,000
+   RL training total: 2,999,808,000 env-steps, 7.519e+15 FLOPs (analytic; simulator and element-wise work not counted)
+   ELTRA training: 128,000,000 samples, 1.302e+15 FLOPs
+   ELTRA inference during evaluation: 193,536,000 windows
+   rule baselines (test only): 258,048,000 env-steps
+
+2. Time at the rates of bench-4090.json (commit , cpu affinity 80, XLA_FLAGS '')
+   hrl2            2,864,111 env-steps/s (n_envs 3840) ->      0.1 h
+   hrl3            2,204,594 env-steps/s (n_envs 3840) ->      0.1 h
+   flat            2,110,389 env-steps/s (n_envs 3840) ->      0.1 h
+   hrl2_no_eltra  10,021,090 env-steps/s (n_envs 3840) ->      0.0 h
+   hrl2_no_skb     2,994,443 env-steps/s (n_envs 3840) ->      0.1 h
+   ELTRA training 161,648 samples/s -> 0.2 h
+   ELTRA inference in evaluation 3,136,558 windows/s -> 0.0 h (policy forward passes of the evaluation not included)
+   total (RL training + ELTRA training + ELTRA in evaluation): 0.5 h on this process
+
+3. Per-device rates needed to finish within T_target on G devices (work split evenly; compile and evaluation policy passes excluded)
+   T_rl_budget = 0.8 * T_target for RL, 0.1 for ELTRA training, 0.1 for ELTRA in evaluation; rates are per device
+   G=1: mean RL training rate >= 2,083,200 env-steps/s per device, ELTRA >= 711,111 samples/s, ELTRA inference >= 1,075,200 windows/s (T = 30 min)
+   G=2: mean RL training rate >= 1,041,600 env-steps/s per device, ELTRA >= 355,556 samples/s, ELTRA inference >= 537,600 windows/s (T = 30 min)
+   G=4: mean RL training rate >= 520,800 env-steps/s per device, ELTRA >= 177,778 samples/s, ELTRA inference >= 268,800 windows/s (T = 30 min)
+   G=8: mean RL training rate >= 260,400 env-steps/s per device, ELTRA >= 88,889 samples/s, ELTRA inference >= 134,400 windows/s (T = 30 min)
