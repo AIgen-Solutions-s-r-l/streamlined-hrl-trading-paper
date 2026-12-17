@@ -1,0 +1,40 @@
+1. LSTM parameter count: formula vs torch.nn.LSTM
+   d=50 h=64 L=2: formula 62,976  torch 62,976  textbook (one bias per gate) 62,464
+   d=50 h=64 L=1: formula 29,696  torch 29,696  textbook (one bias per gate) 29,440
+   d=50 h=200 L=1: formula 201,600  torch 201,600  textbook (one bias per gate) 200,800
+   d=7 h=13 L=3: formula 4,056  torch 4,056  textbook (one bias per gate) 3,900
+
+2. LSTM forward MACs, one example: formula vs instrumented forward pass
+   T=24 d=50 h=64 L=2: formula 1,486,848  counted 1,486,848  (outputs match torch within 1e-10)
+   T=24 d=50 h=64 L=1: formula 700,416  counted 700,416  (outputs match torch within 1e-10)
+   T=1000 d=50 h=200 L=1: formula 200,000,000  counted 200,000,000  (outputs match torch within 1e-10)
+   T=11 d=7 h=13 L=3: formula 41,184  counted 41,184  (outputs match torch within 1e-10)
+
+3. Attention and linear heads (assumed layout)
+   attention parameters: formula 16,640  torch 16,640
+   head parameters (9 outputs): 585
+   encoder + attention + heads: 80,201
+   attention MACs per example (T=24, h=64): 466,944
+   head MACs per example: 576
+   forward MACs per example, total: 1,954,368  (FLOPs about 3,908,736)
+   backward (BPTT) estimate, about 2 x forward MACs: 3,908,736
+
+4. v1 practical example T=1000, d=50, h=200 (single layer)
+   forward MACs 200,000,000  FLOPs about 400,000,000
+   v1 formula T d^2 h + h^3 = 508,000,000  (v1 text: about 1 billion)
+
+5. Memory, bytes (lower bounds; framework overhead and solver workspace excluded)
+   inference, B=1: 335,076
+   training with Adam, B=32: 4,656,272
+   portfolio data, float64, 8(n^2 + N_s n), n=100, N_s=10,000: 8,080,000
+
+6. Portfolio example n=100, N_s=10,000
+   dense Cholesky, n^3/3 FLOPs per interior-point iteration: 333,333
+   loss evaluation for CVaR, n N_s MACs: 1,000,000
+   Rockafellar-Uryasev Schur complement, N_s n^2 MACs per iteration (order): 100,000,000
+
+7. Decision interval per level = hard upper bound on decision latency (seconds)
+   SPA, daily: 86,400
+   SPA, weekly: 604,800
+   ELTRA, hourly bars: 3,600
+   EOA, shortest (1 minute): 60

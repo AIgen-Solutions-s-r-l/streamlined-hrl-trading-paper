@@ -134,7 +134,7 @@ The simplified architecture enables more efficient coordination with reduced com
 
 \begin{itemize}
 \item   \textbf{Enhanced Shared Knowledge Base (SKB):} Centralized repository where ELTRA publishes market intelligence (price forecasts, volatility predictions, regime probabilities) with timestamps, confidence levels, and regime-specific indicators. Both HRL agents access this information synchronously, ensuring consistent market view.
-\item   \textbf{Direct Strategic-Execution Coordination:} SPA directives (position targets, risk limits) are passed directly to EOA, eliminating intermediate coordination layers. This reduces latency and simplifies credit assignment while maintaining decision quality.
+\item   \textbf{Direct Strategic-Execution Coordination:} SPA directives (position targets, risk limits) are passed directly to EOA, eliminating intermediate coordination layers. This is expected to reduce latency (not measured) and simplify credit assignment while maintaining decision quality.
 \item   \textbf{Integrated Feedback Loops:} Execution performance metrics from EOA (slippage, market impact, fill rates) feed back to SPA for strategy adaptation, while ELTRA receives market outcome data to improve prediction accuracy.
 \item   \textbf{Risk-Integrated Communication:} Risk constraints and portfolio limits are embedded in all communications, ensuring consistent risk management across all decision levels without requiring separate risk overlay systems.
 
@@ -779,7 +779,8 @@ Tail event analysis using historical crypto crashes:
 \end{itemize}
 \subsection{Infrastructure and Operational Requirements}
 
-\textbf{Hardware Requirements:}
+\textbf{Hardware Requirements (unverified v1 assumptions):} the hardware, bandwidth and co-location figures below are not derived from the complexity analysis or from any measurement. The decision frequencies of this architecture (Section 6.2.3) do not by themselves require co-location or a GPU cluster.
+
 \begin{equation}
 \text{Total Power} = P_{\text{GPU}} + P_{\text{CPU}} + P_{\text{cooling}} + P_{\text{network}}
 \end{equation}
@@ -866,9 +867,8 @@ where $P_t$ and $P_{t-\tau}$ are distributions at current and historical periods
 \end{itemize}
 \textbf{Online Learning Computational Overhead:}
 \begin{itemize}
-\item Incremental model updates: +15-25\% computational cost
-\item Real-time adaptation latency: +50-100ms per decision
-\item Storage requirements: +2-5GB for experience replay
+\item Incremental model updates: +15-25\% computational cost (unverified assumption)
+\item Storage requirements: +2-5GB for experience replay (unverified assumption)
 
 \end{itemize}
 \subsection{Competitive Landscape and Alpha Decay}
@@ -899,104 +899,114 @@ Successful algorithmic strategies face inevitable alpha decay due to competition
 \end{itemize}
 \#\# 6.2 Computational Complexity Analysis
 
-The hierarchical RL trading system presents significant computational challenges that must be carefully analyzed for practical deployment feasibility.
+This section gives theoretical operation, parameter and memory counts. \textbf{No latency has been measured} for any component: the complete HRL system was not operational, and no timing log, hardware description or benchmark exists for the wall-clock figures printed in v1, which are therefore removed. The counts are reproduced by \texttt{checks/complexity.py}.
 
 \subsection{6.2.1 LSTM Component Complexity}
 
-The Enhanced LSTM-based Time-Series and Regime Agent (ELTRA) exhibits the following computational complexity:
+\textbf{Notation:} $B$ batch size, $T$ sequence length, $d$ input features, $h$ hidden units, $L$ stacked unidirectional LSTM layers without projection, $N$ training examples, $E$ epochs. One MAC (multiply--accumulate) counts as two FLOPs.
 
-\textbf{Forward Pass Operations:}
+\textbf{Forward Pass:} at each time step the first layer evaluates four affine maps $\mathbb{R}^{d+h} \to \mathbb{R}^{h}$ and each further layer four maps $\mathbb{R}^{2h} \to \mathbb{R}^{h}$, plus $\mathcal{O}(h)$ element-wise operations. Hence, for a batch,
 \begin{equation}
-\mathcal{O}_{\text{forward}} = \mathcal{O}(T \times d^2 \times h + h^3)
+\mathcal{O}_{\text{forward}} = \Theta\big(B \, T \, h \, (d + L h)\big),
 \end{equation}
-\end{equation}
+with $4 B T h \, [(d+h) + 2h(L-1)]$ matrix--vector MACs. For $L=1$ and $B=1$ this is $\mathcal{O}(T h (d+h))$. The number of parameters, with the two bias vectors per gate of PyTorch's \texttt{nn.LSTM}, is
+\begin{equation*}
+P_{\text{LSTM}} = 4\big[h(d+h) + 2h\big] + 4(L-1)\big[2h^2 + 2h\big],
+\end{equation*}
+independent of $T$ and $B$.
 
-where $T$ is sequence length, $d$ is feature dimension, and $h$ is hidden units.
-
-\textbf{Attention Mechanism:}
+\textbf{Attention Mechanism:} v1 does not specify the attention layer. Assuming single-head scaled dot-product self-attention over the $T$ hidden states of dimension $h$, with four $h \times h$ projections,
 \begin{equation}
-\mathcal{O}_{\text{attention}} = \mathcal{O}(T^2 \times d)
+\mathcal{O}_{\text{attention}} = \Theta\big(B \, (T^2 h + T h^2)\big).
 \end{equation}
-for self-attention over temporal sequences.
+It acts on hidden states, so the input dimension $d$ does not appear.
 
-\textbf{Gradient Computation (BPTT):}
+\textbf{Gradient Computation (BPTT):} full backpropagation through time has the same order as the forward pass, with about twice its MACs, and must store the activations of every step:
 \begin{equation}
-\mathcal{O}_{\text{backward}} = \mathcal{O}(T \times d^2 \times h)
+\mathcal{O}_{\text{backward}} = \Theta\big(B \, T \, h \, (d + L h)\big), \qquad \text{activation memory } \Theta(B \, T \, L \, h).
 \end{equation}
 
-\textbf{Total Training Complexity:}
+\textbf{Total Training Complexity} (encoder and attention), with $E \lceil N/B \rceil$ optimizer steps:
 \begin{equation}
-\mathcal{O}_{\text{training}} = \mathcal{O}(E \times B \times T \times d^2 \times h)
+\mathcal{O}_{\text{training}} = \Theta\Big(E \, N \, \big[T h (d + L h) + T^2 h\big] + E \lceil N/B \rceil P\Big),
 \end{equation}
-for $E$ epochs and batch size $B$.
+where $P$ is the total number of trainable parameters. The cost per epoch of the first term does not depend on $B$. The term $T h^2$ of the attention is absorbed by $T h (d + L h)$.
 
-\textbf{Practical Example:} For $T=1000$ timesteps, $d=50$ features, $h=200$ hidden units:
+\textbf{Configuration of this paper} ($T=24$, $d=50$, $h=64$, $L=2$, $B=1$; theoretical counts):
 \begin{itemize}
-\item Forward pass: $\approx 1$ billion operations  
-\item Training iteration: $\approx 10$ billion operations
-\item Wall-clock time: 50-200ms per inference on RTX 4090
-
+\item LSTM encoder: 62,976 parameters and 1,486,848 MACs per forward pass
+\item Assumed attention layer: 16,640 parameters and 466,944 MACs
+\item Assumed linear heads (9 outputs: price, volatility, six regime classes, confidence): 585 parameters and 576 MACs
+\item Total: 80,201 parameters, 1,954,368 MACs (about 3.9 million FLOPs) per forward pass; a backward pass adds roughly twice the forward MACs
 \end{itemize}
+v1 gave a different example ($T=1000$, $d=50$, $h=200$, one layer) with about 1 billion forward operations; the count is 200 million MACs, about 400 million FLOPs.
+
+The SPA and EOA policy and value networks are not specified, so their complexity and parameter counts are not estimated.
+
 \subsection{6.2.2 Portfolio Optimization Complexity}
 
-\textbf{Quadratic Programming Solver:}
+\textbf{Quadratic Programming Solver:} for $n$ assets and a dense interior-point method,
 \begin{equation}
-\mathcal{O}_{\text{QP}} = \mathcal{O}(n^3)
+\mathcal{O}_{\text{QP}} = \mathcal{O}(n^3) \quad \text{per iteration};
 \end{equation}
-for $n$ assets using interior-point methods.
+the total also scales with the number of iterations.
 
-\textbf{CVaR Risk Constraint Evaluation:}
+\textbf{CVaR Evaluation} of a given portfolio over $N_{\text{scenarios}}$ scenarios (loss computation, then linear-time selection of the quantile):
 \begin{equation}
 \mathcal{O}_{\text{CVaR}} = \mathcal{O}(n \times N_{\text{scenarios}})
 \end{equation}
+Optimizing under a CVaR constraint in the Rockafellar--Uryasev form is more expensive: it adds $N_{\text{scenarios}}$ variables and constraints, and an interior-point iteration that exploits their structure costs $\mathcal{O}(N_{\text{scenarios}} n^2 + n^3)$.
 
 \textbf{Covariance Matrix Computation:}
 \begin{equation}
 \mathcal{O}_{\text{cov}} = \mathcal{O}(n^2 \times T_{\text{history}})
 \end{equation}
 
-\textbf{Practical Example:} For $n=100$ assets, $N_{\text{scenarios}}=10,000$:
-\begin{itemize}
-\item QP solver: $\approx 1$ million operations
-\item Wall-clock time: 500-2000ms depending on solver (CVXOPT vs MOSEK)
+\textbf{Example} ($n=100$, $N_{\text{scenarios}}=10{,}000$; theoretical orders of magnitude): a dense Cholesky factorization takes about $3.3 \times 10^5$ FLOPs per iteration without scenario constraints; one CVaR evaluation takes $10^6$ MACs; with the Rockafellar--Uryasev constraints an iteration takes of order $10^8$ MACs. Solver wall-clock time has not been measured.
 
-\end{itemize}
-\subsection{6.2.3 Real-Time Performance Requirements}
+\subsection{6.2.3 Decision Frequency and Latency Budget}
 
-\textbf{Latency Budget Analysis:}
-\begin{itemize}
-\item Market data ingestion: $\leq 1$ms
-\item Signal generation (LSTM): $\leq 10$ms target ($\mathbf{current: 50-200ms}$)
-\item Portfolio optimization: $\leq 100$ms target ($\mathbf{current: 500-2000ms}$)
-\item Order routing: $\leq 10$ms
-\item \textbf{Total system latency: $\leq 121$ms target ($\mathbf{current: 561-2211ms}$)}
+The only latency requirement that follows from the architecture is that a decision must be available before the next one is due. The decision interval is therefore a hard upper bound on the latency of each level, not a target.
 
-\end{itemize}
-\textbf{Critical Gap:} Current implementation is \textbf{5-18 slower} than required for real-time trading in crypto markets where price opportunities last 100-500ms.
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Component & Decision frequency & Upper bound on latency \\
+\hline
+SPA (strategic) & daily to weekly & 86,400 s to 604,800 s \\
+ELTRA & hourly (assumed: data resolution) & 3,600 s \\
+EOA (execution) & minutes to hours & 60 s at one-minute decisions \\
+\hline
+\end{tabular}
+\end{center}
+
+A tighter budget, in particular for order placement by the EOA, would need a measured relation between delay and implementation shortfall, which this paper does not have. No millisecond requirement is imposed, and the SPA in particular is not a high-frequency component. A future latency report must state hardware, batch size, numerical precision and latency percentiles (e.g.\ p50, p95, p99).
 
 \subsection{6.2.4 Memory Requirements}
 
-\textbf{LSTM Model Memory:}
+Theoretical lower bounds, excluding framework overhead and solver workspace.
+
+\textbf{LSTM Model Memory} at inference, single precision (4 bytes per value):
 \begin{equation}
-\text{Memory}_{\text{LSTM}} = 4 \times (T \times h + 2P + B \times T \times d)
+\text{Memory}_{\text{LSTM}} = 4 \times (P + B T d + 2 B L h + B T h + B T^2),
 \end{equation}
-\end{equation}
+that is parameters, inputs, recurrent states, attention outputs and attention scores. Training additionally stores gradients, optimizer state ($3P$ more values with Adam) and the BPTT activations, $\Theta(B T L h)$.
 
-where $P$ is total parameters and $B$ is batch size.
-
-\textbf{Portfolio Optimization Memory:}
+\textbf{Portfolio Optimization Memory,} double precision:
 \begin{equation}
-\text{Memory}_{\text{portfolio}} = 8 \times (n^2 + N_{\text{scenarios}} \times n + \text{solver workspace})
+\text{Memory}_{\text{portfolio}} = 8 \times (n^2 + N_{\text{scenarios}} \times n) + \text{solver workspace}
 \end{equation}
 
-\textbf{Practical Requirements:}
+\textbf{Estimates for the configurations above} (counts, not measurements):
 \begin{itemize}
-\item LSTM inference: $\approx 800$KB per sequence
-\item Training: $\approx 3.2$GB for batch size 32
-\item Portfolio optimization: $\approx 100$MB workspace
-\item \textbf{Total system memory: $\approx 4$GB+ per trading instance}
+\item ELTRA inference, $B=1$: about 0.34 MB
+\item ELTRA training with Adam, $B=32$, six stored $h$-vectors per LSTM cell: about 4.7 MB of tensors
+\item Portfolio data, $n=100$, $N_{\text{scenarios}}=10{,}000$: about 8.1 MB
+\end{itemize}
+The v1 totals (800 KB per sequence, 3.2 GB for training, 100 MB of workspace, 4 GB or more per instance) have no measurement or derivation behind them and are removed; process memory has not been measured.
 
-\item   \textbf{Computational Complexity:} The analysis reveals substantial computational challenges requiring GPU acceleration and optimized implementations for practical deployment.
+\begin{itemize}
+\item   \textbf{Computational Complexity:} The theoretical counts for the encoder are small (Section 6.2); the cost of the unspecified RL policies, of training at scale and of scenario-based optimization, and all actual latencies, remain to be measured. These counts do not establish a need for GPU acceleration.
 \item   \textbf{Data Quality and Availability:} Access to high-quality, clean, and synchronized data from diverse sources is critical and can be costly.
 \item   \textbf{Reward Function Design for HRL:} Crafting appropriate reward functions for each level of the hierarchy that align with the overall system goal without leading to unintended behaviors is complex.
 \item   \textbf{Credit Assignment in HRL:} Determining which agent or which action at which level contributed to an overall outcome (profit or loss) is a persistent challenge in HRL.
@@ -1090,7 +1100,7 @@ For training set $S = \{(x_i, y\_i)\}\_{i=1}^n$:
 \end{equation}
 \end{equation}
 
-where $P \approx 35,000$ is the number of parameters.
+where $P$ is the number of parameters (62,976 for the two-layer encoder above; v1 stated $P \approx 35{,}000$, which does not match this configuration).
 
 \textbf{Generalization Bound:}
 With probability $1-\delta$:
@@ -1494,7 +1504,7 @@ To facilitate replication and extension of this research, we provide comprehensi
 Synthetic market data and baseline strategy implementations are generated using the provided simulator configuration. Code implementing the market simulator, baseline strategies, and validation framework is available through the project repository, enabling full replication of results.
 
 \textbf{Computational Requirements:}
-Experiments executed on standard hardware (Python 3.11+, pandas, numpy, matplotlib). Total runtime approximately 5-10 minutes for complete 12-scenario validation on modern systems.
+Experiments executed on standard hardware (Python 3.11+, pandas, numpy, matplotlib). The total runtime of the 12-scenario validation was not logged and the hardware is not recorded; v1's figure of 5--10 minutes is an unverified estimate.
 
 \section{Conclusion}
 
