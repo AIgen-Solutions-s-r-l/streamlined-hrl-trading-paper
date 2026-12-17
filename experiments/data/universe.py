@@ -8,8 +8,9 @@ Two sets are selected; the panel is their union.
 
 1. **Point-in-time top 20 (item B rule).** At each month start m (2018-02 on), the pairs listed at
    m are ranked by the median daily quote volume of the 30 days before m (a missing day counts as
-   0). Listed at m: first bar at least 30 days before m and at least one bar in the 7 days before
-   m. Uses only data before m. Every pair that is ever in a monthly top 20 is in the panel, so
+   0). Listed at m: a bar on the day before m, in a listing episode that started at least 30 days
+   before m (a gap of more than 7 days starts a new episode, so a reused ticker starts afresh).
+   Uses only data before m. Every pair that is ever in a monthly top 20 is in the panel, so
    the point-in-time top N (N <= 20) is exact.
 2. **Top 60 over the period (task rule).** For each calendar month, a pair's share of the total
    quote volume of all candidates listed that month; the 60 pairs with the highest mean share
@@ -30,7 +31,7 @@ K_PIT = 20
 N_TOP = 60
 SCORE_DAYS = 30
 MIN_AGE_DAYS = 30
-ALIVE_DAYS = 7
+ALIVE_DAYS = 1  # listed at m: a daily bar on the day before m
 EPISODE_GAP_DAYS = 7  # a gap longer than this splits a pair into separate listing episodes
 DAY_MS = C.INTERVAL_MS["1d"]
 
@@ -72,13 +73,28 @@ def episodes(present: np.ndarray, gap: int = EPISODE_GAP_DAYS) -> list[tuple[int
     return list(zip(starts.tolist(), ends.tolist()))
 
 
+def episode_start_asof(present: np.ndarray, gap: int = EPISODE_GAP_DAYS) -> np.ndarray:
+    """[D, S] first day of the listing episode of the last bar at or before each day (-1 if
+    none). Causal: a bar starts a new episode if the previous bar is more than `gap` days older,
+    so a reused ticker (LUNA 2.0) does not inherit the age of its predecessor."""
+    D = present.shape[0]
+    t = np.arange(D)[:, None]
+    last = np.maximum.accumulate(np.where(present, t, -1), axis=0)
+    prev = np.vstack([np.full((1, present.shape[1]), -1), last[:-1]])
+    new = present & ((prev < 0) | (t - prev > gap + 1))
+    start = np.maximum.accumulate(np.where(new, t, -1), axis=0)
+    return np.where(last >= 0, np.take_along_axis(start, np.maximum(last, 0), axis=0), -1)
+
+
 def pit_ranking(days: np.ndarray, qv: np.ndarray, months: list[str]) -> dict[str, list[int]]:
     """Month -> column indices of the listed pairs, ordered by trailing 30-day median volume.
 
-    Only rows strictly before the month start are read.
+    Listed at month start m: a daily bar on day m-1, and the current listing episode started at
+    least MIN_AGE_DAYS before m (so the 30-day window lies inside that episode). Only rows strictly
+    before m are read.
     """
     present = ~np.isnan(qv)
-    first = np.where(present.any(0), present.argmax(0), np.iinfo(np.int64).max)
+    start = episode_start_asof(present)
     out = {}
     for m in months:
         d = int((C.month_start_ms(m) - C.T0_MS) // DAY_MS)
@@ -86,7 +102,7 @@ def pit_ranking(days: np.ndarray, qv: np.ndarray, months: list[str]) -> dict[str
             continue
         window = qv[d - SCORE_DAYS:d]
         alive = present[d - ALIVE_DAYS:d].any(0)
-        old = first <= d - MIN_AGE_DAYS
+        old = (start[d - 1] >= 0) & (start[d - 1] <= d - MIN_AGE_DAYS)
         listed = np.nonzero(alive & old)[0]
         score = np.median(np.nan_to_num(window[:, listed], nan=0.0), axis=0)
         order = listed[np.lexsort((listed, -score))]  # ties: by column index (alphabetical)

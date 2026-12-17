@@ -32,7 +32,8 @@ def same(a, b):
     np.testing.assert_array_equal(np.nan_to_num(a), np.nan_to_num(b))
 
 
-@pytest.mark.parametrize("t", [60, 102, 400, 1499, 1500 + 24 * 9 + 5, 2400, 2998])
+@pytest.mark.parametrize("t", [60, 101, 102, 400, 1499, 1505, 1500 + 24 * 6,
+                               1500 + 24 * 8, 1500 + 24 * 9 + 5, 2400, 2998])
 def test_shuffling_future_rows_leaves_past_features_unchanged(t):
     x, pit = synth()
     base = feats(x, pit)
@@ -58,7 +59,23 @@ def test_no_window_crosses_a_listing_episode():
     same(full[s:], alone)
     k = F.NAMES.index("ret_1h")
     assert np.isnan(full[s, k])
-    assert np.all(np.isnan(full[1500:s, :-1]))  # outside episodes: nothing, no fill
+    assert np.all(np.isnan(full[1500 + 24 * 7:s, :-1]))  # gap older than 7 days: no episode
+    assert np.all(np.isnan(full[1500:s, k]))             # nothing filled inside the gap
+
+
+def test_episode_membership_is_causal():
+    p = np.ones(400, bool)
+    p[100:110] = False      # short outage
+    p[200:] = False         # delisting at 200 ...
+    p[380:] = True          # ... relisting 180 bars later
+    ep = F.episodes_from_presence(p, gap=168)
+    assert (ep[:200] == 0).all()
+    assert (ep[200:200 + 168] == 0).all() and (ep[200 + 168:380] == -1).all()
+    assert (ep[380:] == 1).all()
+    for t in (105, 250, 370, 390):  # identical when the future is erased
+        q = p.copy()
+        q[t + 1:] = False
+        assert F.episodes_from_presence(q, gap=168)[t] == ep[t]
 
 
 def test_missing_bars_are_not_filled():

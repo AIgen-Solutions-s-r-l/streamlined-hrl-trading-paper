@@ -23,7 +23,26 @@ def test_pit_ranking_synthetic():
     r = U.pit_ranking(days, qv, months)
     assert r["2018-02"] == [0, 1]          # C not listed yet
     assert r["2018-03"] == [0, 1]          # C younger than 30 days on Mar 1 (day 59)
-    assert r["2018-04"] == [2, 1]          # A delisted (no bar in the 7 days before Apr 1)
+    assert r["2018-04"] == [2, 1]          # A delisted (no bar on the day before Apr 1)
+
+
+def test_pit_ranking_relisted_ticker_starts_afresh():
+    days = np.arange(C.T0_MS, C.T0_MS + 150 * U.DAY_MS, U.DAY_MS)
+    qv = np.full((150, 2), np.nan)
+    qv[:, 0] = 1.0
+    qv[:50, 1] = 9.0          # B trades until day 49 ...
+    qv[70:, 1] = 9.0          # ... and its ticker is reused from day 70 (gap of 20 days)
+    r = U.pit_ranking(days, qv, ["2018-02", "2018-03", "2018-04", "2018-05"])
+    assert r["2018-02"] == [1, 0]          # day 31: B listed and liquid
+    assert r["2018-03"] == [0]             # day 59: B not trading
+    assert r["2018-04"] == [0]             # day 90: new B only 20 days old
+    assert r["2018-05"] == [1, 0]          # day 120: new B 50 days old
+
+
+def test_pit_member_traded_on_the_day_before_the_rebalance():
+    """BCHABC stopped on 2019-11-28 and must not rank on 2019-12-01 (review finding)."""
+    assert "BCHABCUSDT" not in UNI["pit_top20_by_month"]["2019-12"]
+    assert all(len(v) == 20 for m, v in UNI["pit_top20_by_month"].items() if m >= "2019-03")
 
 
 def test_pit_ranking_ignores_the_future():
@@ -58,13 +77,16 @@ def test_delisted_pairs_are_in_the_universe():
 
 
 def test_membership_only_while_listed():
-    cand = UNI["candidates_first_last_status"]
+    """Every member traded on the day before the month start, in a listing episode that had
+    started at least MIN_AGE_DAYS earlier."""
+    eps = {p["symbol"]: p["episodes"] for p in UNI["panel"]}
     for m, members in UNI["pit_top20_by_month"].items():
         start = np.datetime64(f"{m}-01")
+        day_before = start - np.timedelta64(1, "D")
         for s in members:
-            first, last, _ = cand[s]
-            assert np.datetime64(first) <= start - np.timedelta64(U.MIN_AGE_DAYS, "D"), (m, s)
-            assert np.datetime64(last) >= start - np.timedelta64(U.ALIVE_DAYS, "D"), (m, s)
+            cur = [e for e in eps[s] if np.datetime64(e[0]) <= day_before <= np.datetime64(e[1])]
+            assert len(cur) == 1, (m, s)
+            assert np.datetime64(cur[0][0]) <= start - np.timedelta64(U.MIN_AGE_DAYS, "D"), (m, s)
 
 
 def test_delisted_pairs_present_in_their_period_and_absent_after():

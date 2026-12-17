@@ -6,9 +6,11 @@ exchange at the bar close, T0 + h + 1h. With publication lag L (seconds), the fe
 at t_avail(h) is executed from the first 5-minute bar that opens at or after t_avail(h).
 
 Episodes. A pair's bars are split into listing episodes at gaps longer than 7 days (delisting
-and relisting, e.g. a ticker reused for a different token). No window crosses an episode start, so
-no value is carried across a delisting. Missing bars inside an episode stay NaN and are counted
-by `missing_24h`; they are never filled.
+and relisting, e.g. a ticker reused for a different token). Episode membership is causal: a bar
+belongs to the current episode while the last observed bar is at most 7 days old, so an outage
+and the first week after a delisting look alike. No window crosses an episode start, so no value
+is carried across a delisting. Missing bars inside an episode stay NaN and are counted by
+`missing_24h`; they are never filled.
 """
 from __future__ import annotations
 
@@ -66,18 +68,20 @@ NAMES = tuple(f.name for f in REGISTRY)
 
 
 def episodes_from_presence(present: np.ndarray, gap: int = EPISODE_GAP_HOURS) -> np.ndarray:
-    """Episode id per bar (-1 outside episodes). Episode k spans first..last present bar, so a
-    missing bar inside an episode gets its id. Only past bars decide where an episode starts."""
-    ep = np.full(present.shape, -1, dtype=np.int32)
-    idx = np.nonzero(present)[0]
-    if idx.size == 0:
-        return ep
-    cut = np.nonzero(np.diff(idx) > gap)[0]
-    starts = np.r_[idx[0], idx[cut + 1]]
-    ends = np.r_[idx[cut], idx[-1]]
-    for k, (a, b) in enumerate(zip(starts, ends)):
-        ep[a:b + 1] = k
-    return ep
+    """Causal episode id per bar (-1 outside episodes), from presence up to each bar only.
+
+    An observed bar starts a new episode if the previous observed bar is more than `gap` bars
+    earlier. A missing bar belongs to the episode of the last observed bar if that bar is at most
+    `gap` bars earlier, else to none. Whether a gap is an outage or a delisting is therefore not
+    known while it lasts: features and eligibility treat both alike for up to `gap` bars."""
+    T = present.shape[0]
+    t = np.arange(T)
+    last = np.maximum.accumulate(np.where(present, t, -1))
+    prev = np.r_[-1, last[:-1]]  # last observed bar strictly before t
+    new = present & ((prev < 0) | (t - prev > gap))
+    ep_obs = np.cumsum(new) - 1  # episode of the last observed bar, valid where last >= 0
+    ep = np.where(last >= 0, ep_obs[np.maximum(last, 0)], -1)
+    return np.where((last >= 0) & (t - last <= gap), ep, -1).astype(np.int32)
 
 
 def _roll(x: np.ndarray, w: int, mp: int, how: str) -> np.ndarray:

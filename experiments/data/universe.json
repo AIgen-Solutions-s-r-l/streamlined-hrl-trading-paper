@@ -1,11 +1,11 @@
 {
- "rule": "Survivorship-aware universe selection from daily klines of *every* candidate USDT pair.\n\nCandidates: all USDT spot pairs that ever had a monthly kline file on data.binance.vision from\n2018-01 on, delisted pairs included, minus fiat-pegged bases and leveraged tokens (common.py).\nLiquidity = daily quote volume in USDT.\n\nTwo sets are selected; the panel is their union.\n\n1. **Point-in-time top 20 (item B rule).** At each month start m (2018-02 on), the pairs listed at\n   m are ranked by the median daily quote volume of the 30 days before m (a missing day counts as\n   0). Listed at m: first bar at least 30 days before m and at least one bar in the 7 days before\n   m. Uses only data before m. Every pair that is ever in a monthly top 20 is in the panel, so\n   the point-in-time top N (N <= 20) is exact.\n2. **Top 60 over the period (task rule).** For each calendar month, a pair's share of the total\n   quote volume of all candidates listed that month; the 60 pairs with the highest mean share\n   over all months 2018-01..last (a month in which a pair did not trade counts as 0). The mean of\n   monthly shares keeps 2018 as heavy as 2025, whatever the growth of total volume. This set is\n   chosen with hindsight; it fixes *which columns* exist, never *when* a pair may be traded.",
+ "rule": "Survivorship-aware universe selection from daily klines of *every* candidate USDT pair.\n\nCandidates: all USDT spot pairs that ever had a monthly kline file on data.binance.vision from\n2018-01 on, delisted pairs included, minus fiat-pegged bases and leveraged tokens (common.py).\nLiquidity = daily quote volume in USDT.\n\nTwo sets are selected; the panel is their union.\n\n1. **Point-in-time top 20 (item B rule).** At each month start m (2018-02 on), the pairs listed at\n   m are ranked by the median daily quote volume of the 30 days before m (a missing day counts as\n   0). Listed at m: a bar on the day before m, in a listing episode that started at least 30 days\n   before m (a gap of more than 7 days starts a new episode, so a reused ticker starts afresh).\n   Uses only data before m. Every pair that is ever in a monthly top 20 is in the panel, so\n   the point-in-time top N (N <= 20) is exact.\n2. **Top 60 over the period (task rule).** For each calendar month, a pair's share of the total\n   quote volume of all candidates listed that month; the 60 pairs with the highest mean share\n   over all months 2018-01..last (a month in which a pair did not trade counts as 0). The mean of\n   monthly shares keeps 2018 as heavy as 2025, whatever the growth of total volume. This set is\n   chosen with hindsight; it fixes *which columns* exist, never *when* a pair may be traded.",
  "params": {
   "k_pit": 20,
   "n_top": 60,
   "score_days": 30,
   "min_age_days": 30,
-  "alive_days": 7,
+  "alive_days": 1,
   "episode_gap_days": 7,
   "liquidity": "daily quote volume (USDT)"
  },
@@ -751,7 +751,7 @@
    "balanced_share": 0.004783833645161425,
    "balanced_share_rank": 23,
    "in_top60": true,
-   "months_in_pit_top20": 12
+   "months_in_pit_top20": 11
   },
   {
    "symbol": "BCHSVUSDT",
@@ -1690,7 +1690,7 @@
    "balanced_share": 0.0010336256406031981,
    "balanced_share_rank": 89,
    "in_top60": false,
-   "months_in_pit_top20": 1
+   "months_in_pit_top20": 2
   },
   {
    "symbol": "KITEUSDT",
@@ -3575,7 +3575,6 @@
    "BTCUSDT",
    "ETHUSDT",
    "BNBUSDT",
-   "BCHABCUSDT",
    "EOSUSDT",
    "XRPUSDT",
    "LTCUSDT",
@@ -3591,7 +3590,8 @@
    "FETUSDT",
    "ETCUSDT",
    "QTUMUSDT",
-   "MATICUSDT"
+   "MATICUSDT",
+   "KAVAUSDT"
   ],
   "2020-01": [
    "BTCUSDT",

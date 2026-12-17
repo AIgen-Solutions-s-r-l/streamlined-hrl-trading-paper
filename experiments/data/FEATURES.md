@@ -8,9 +8,11 @@ exchange at the bar close, T0 + h + 1h. With publication lag L (seconds), the fe
 at t_avail(h) is executed from the first 5-minute bar that opens at or after t_avail(h).
 
 Episodes. A pair's bars are split into listing episodes at gaps longer than 7 days (delisting
-and relisting, e.g. a ticker reused for a different token). No window crosses an episode start, so
-no value is carried across a delisting. Missing bars inside an episode stay NaN and are counted
-by `missing_24h`; they are never filled.
+and relisting, e.g. a ticker reused for a different token). Episode membership is causal: a bar
+belongs to the current episode while the last observed bar is at most 7 days old, so an outage
+and the first week after a delisting look alike. No window crosses an episode start, so no value
+is carried across a delisting. Missing bars inside an episode stay NaN and are counted by
+`missing_24h`; they are never filled.
 
 Publication lag L = 0 s for all kline-derived features: the archive on data.binance.vision holds the same bars the exchange publishes at each bar close. Latency between that close and the first fill is modelled in the environment (`exec_delay_5m`, default 0, sensitivity 1-2 bars as in item B), not by shifting features.
 
