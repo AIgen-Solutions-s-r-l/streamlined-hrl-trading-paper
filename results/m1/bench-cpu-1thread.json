@@ -1,0 +1,132 @@
+{
+  "git": {
+    "commit": "69b1a9786a0b0b1d72a9fc5e6c3a086885dbd886",
+    "dirty": true
+  },
+  "device": {
+    "backend": "cpu",
+    "n_devices": 1,
+    "devices": [
+      "cpu:0"
+    ],
+    "device_kinds": [
+      "cpu"
+    ],
+    "jax_version": "0.12.1"
+  },
+  "host": "x86_64",
+  "cpu_count": 64,
+  "xla_flags": "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1",
+  "affinity": 1,
+  "horizon": 720,
+  "rl": {
+    "hrl2/64": {
+      "arm": "hrl2",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 7.596381316892803,
+      "compile_s": 20.384308396838605,
+      "env_steps_per_s": 12132.092394447729
+    },
+    "hrl2/256": {
+      "arm": "hrl2",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 30.39314679382369,
+      "compile_s": 19.305802502203733,
+      "env_steps_per_s": 12129.05009477047
+    },
+    "hrl3/64": {
+      "arm": "hrl3",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 8.32332373270765,
+      "compile_s": 25.230296744033694,
+      "env_steps_per_s": 11072.499756058334
+    },
+    "hrl3/256": {
+      "arm": "hrl3",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 33.35850623389706,
+      "compile_s": 24.68390330998227,
+      "env_steps_per_s": 11050.854538127025
+    },
+    "flat/64": {
+      "arm": "flat",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 4.378653898369521,
+      "compile_s": 13.671570776030421,
+      "env_steps_per_s": 21047.56442027026
+    },
+    "flat/256": {
+      "arm": "flat",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 15.938395957928151,
+      "compile_s": 13.47875148942694,
+      "env_steps_per_s": 23129.052695960247
+    },
+    "hrl2_no_eltra/64": {
+      "arm": "hrl2_no_eltra",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 2.1258009169250727,
+      "compile_s": 19.266069813165814,
+      "env_steps_per_s": 43353.07190162828
+    },
+    "hrl2_no_eltra/256": {
+      "arm": "hrl2_no_eltra",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 8.73201541416347,
+      "compile_s": 19.288370084948838,
+      "env_steps_per_s": 42217.057862960246
+    },
+    "hrl2_no_skb/64": {
+      "arm": "hrl2_no_skb",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 7.542628570925444,
+      "compile_s": 20.568903035949916,
+      "env_steps_per_s": 12218.55207815071
+    },
+    "hrl2_no_skb/256": {
+      "arm": "hrl2_no_skb",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 30.955593198072165,
+      "compile_s": 20.057359262835234,
+      "env_steps_per_s": 11908.67180742503
+    }
+  },
+  "eltra_train": {
+    "256": {
+      "batch": 256,
+      "samples": 12800,
+      "wall_s": 2.688324999064207,
+      "compile_s": 9.08623410994187,
+      "samples_per_s": 4761.329082032722
+    },
+    "512": {
+      "batch": 512,
+      "samples": 25600,
+      "wall_s": 5.489536979235709,
+      "compile_s": 8.882550972048193,
+      "samples_per_s": 4663.416987048735
+    }
+  },
+  "eltra_inference": {
+    "1024": {
+      "windows": 11520,
+      "wall_s": 0.695599190890789,
+      "windows_per_s": 16561.261356913612
+    },
+    "4096": {
+      "windows": 11520,
+      "wall_s": 0.8005379592068493,
+      "windows_per_s": 14390.323241403436
+    }
+  }
+}
