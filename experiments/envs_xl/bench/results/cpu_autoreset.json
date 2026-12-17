@@ -1,0 +1,72 @@
+{
+  "host": {
+    "cpu": "AMD EPYC 9455 48-Core Processor",
+    "logical_cpus": 96,
+    "loadavg_at_start": [
+      12.19189453125,
+      39.578125,
+      33.98583984375
+    ],
+    "jax": "0.12.1",
+    "backend": "cpu",
+    "devices": [
+      "cpu:0"
+    ],
+    "xla_flags": "",
+    "python": "3.12.16",
+    "date": "2026-12-17 21:01:41"
+  },
+  "args": {
+    "presets": "m",
+    "modes": "hourly-auto",
+    "batches": "256,4096",
+    "steps": 128,
+    "repeats": 5,
+    "cost_batch": 1024,
+    "out": "bench/results/cpu_autoreset.json"
+  },
+  "rows": [
+    {
+      "preset": "m",
+      "n_assets": 20,
+      "mode": "hourly-auto",
+      "batch": 256,
+      "steps": 128,
+      "compile_s": 0.9,
+      "median_s": 0.061864511109888554,
+      "env_steps_per_s": 529673.6272884293,
+      "sim_hours_per_s": 529673.6272884293,
+      "slices_per_s": null,
+      "asset_hours_per_s": 10593472.545768585,
+      "state_bytes_per_env": 1901,
+      "obs_bytes_per_env": 492,
+      "params_bytes_shared": 2416,
+      "xla_bytes_per_env": 3858.90625
+    },
+    {
+      "preset": "m",
+      "n_assets": 20,
+      "mode": "hourly-auto",
+      "batch": 4096,
+      "steps": 128,
+      "compile_s": 0.96,
+      "median_s": 0.7845675270073116,
+      "env_steps_per_s": 668250.9560392678,
+      "sim_hours_per_s": 668250.9560392678,
+      "slices_per_s": null,
+      "asset_hours_per_s": 13365019.120785356,
+      "state_bytes_per_env": 1901,
+      "obs_bytes_per_env": 492,
+      "params_bytes_shared": 2416,
+      "xla_bytes_per_env": 3851.056640625
+    }
+  ],
+  "xla_cost_per_env_step": [
+    {
+      "flops_per_env_step": 20091.65234375,
+      "bytes_accessed_per_env_step": 33667.89453125,
+      "preset": "m",
+      "mode": "hourly-auto"
+    }
+  ]
+}
