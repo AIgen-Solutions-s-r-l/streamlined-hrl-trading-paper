@@ -1,0 +1,58 @@
+panel (74472, 165, 16) loaded in 13s
+data id a45b74863d337557
+fold 0: ridge [ 0.0165   0.004   -0.01059  0.00551 -0.00079] n_dates 842
+  fold 0 base: 20s
+  fold 0 cost_x2: 19s
+  fold 0 size_half: 19s
+  fold 0 size_double: 19s
+  fold 0 delay_plus1: 19s
+fold 1: ridge [ 0.01081  0.00399 -0.00886  0.00547  0.00232] n_dates 1026
+  fold 1 base: 19s
+  fold 1 cost_x2: 19s
+  fold 1 size_half: 19s
+  fold 1 size_double: 19s
+  fold 1 delay_plus1: 19s
+fold 2: ridge [ 0.00941  0.00403 -0.01176  0.00509  0.00021] n_dates 1207
+  fold 2 base: 19s
+  fold 2 cost_x2: 19s
+  fold 2 size_half: 19s
+  fold 2 size_double: 19s
+  fold 2 delay_plus1: 19s
+fold 3: ridge [ 0.01101  0.00363 -0.01398  0.00702 -0.00274] n_dates 1391
+  fold 3 base: 18s
+  fold 3 cost_x2: 19s
+  fold 3 size_half: 19s
+  fold 3 size_double: 19s
+  fold 3 delay_plus1: 19s
+fold 4: ridge [ 0.01114  0.00404 -0.01285  0.00575 -0.00293] n_dates 1572
+  fold 4 base: 19s
+  fold 4 cost_x2: 19s
+  fold 4 size_half: 19s
+  fold 4 size_double: 19s
+  fold 4 delay_plus1: 19s
+fold 5: ridge [ 0.01095  0.0038  -0.01168  0.00601 -0.00208] n_dates 1756
+  fold 5 base: 19s
+  fold 5 cost_x2: 19s
+  fold 5 size_half: 20s
+  fold 5 size_double: 20s
+  fold 5 delay_plus1: 19s
+fold 6: ridge [ 0.01173  0.00309 -0.01021  0.00619 -0.00279] n_dates 1938
+  fold 6 base: 19s
+  fold 6 cost_x2: 19s
+  fold 6 size_half: 19s
+  fold 6 size_double: 19s
+  fold 6 delay_plus1: 19s
+fold 7: ridge [ 0.00926  0.00209 -0.00888  0.00611 -0.00134] n_dates 2122
+  fold 7 base: 19s
+  fold 7 cost_x2: 20s
+  fold 7 size_half: 19s
+  fold 7 size_double: 19s
+  fold 7 delay_plus1: 19s
+fold 8: ridge [ 0.00975  0.00141 -0.01044  0.00543 -0.00021] n_dates 2303
+  fold 8 base: 19s
+  fold 8 cost_x2: 19s
+  fold 8 size_half: 19s
+  fold 8 size_double: 19s
+  fold 8 delay_plus1: 19s
+wrote <repo>/results/edge/e1/ledger.jsonl.gz (6.0 MB), 1134 rows, 896s
+EXIT 0

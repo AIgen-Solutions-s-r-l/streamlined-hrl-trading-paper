@@ -79,3 +79,11 @@ paper text changes.
 Author's decision (protocol Sec. 13, point 6): the EOA policy is recurrent like every other agent.
 Details and consequences for the validation pilot are in `docs/decisions/M1.md` ("Recurrent
 execution agent"). No paper text changes.
+
+## 2026-12-17: Edge search, batch E1 is negative
+
+The preregistered batch E1 (`docs/protocol-real-e1.md`; ten long-only spot rules on the nine
+development test blocks, 2022-01 to 2026-06) found no promising strategy under its fixed rule.
+The best net Sharpe was 0.56 against a required 2.716 at K = 10. Results are in
+`docs/e1-results.md` and the decisions in `docs/decisions/EDGE.md`. These are development data
+only, so no paper text changes and no erratum applies.

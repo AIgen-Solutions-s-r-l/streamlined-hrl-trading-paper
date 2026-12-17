@@ -12,3 +12,11 @@ m1/smoke-*/*
 !m1/smoke-*/throughput.json
 !m1/smoke-*/accounting.json
 !m1/smoke-*/selection.json
+# Edge batch E1 (docs/protocol-real-e1.md): the ledger (gzip, 6 MB), run record and logs.
+!edge/
+edge/*
+!edge/e1/
+edge/e1/*
+!edge/e1/ledger.jsonl.gz
+!edge/e1/run.json
+!edge/e1/run_attempt*.log
