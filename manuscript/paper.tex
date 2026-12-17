@@ -21,7 +21,7 @@ AlphaPulse Research\\
 \maketitle
 
 \begin{abstract}
-This paper presents a streamlined hierarchical reinforcement learning framework for algorithmic trading that addresses the complexity of multi-scale financial decision making through systematic architectural design and comprehensive empirical validation. The system integrates an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA) with a two-level hierarchical RL framework, representing a significant advancement in the application of parsimony principles to trading system design. ELTRA employs a multi-task architecture combining price forecasting, volatility prediction, and market regime n through a shared encoder with specialized heads. The hierarchical framework consists of a Strategic Portfolio Agent (SPA) for portfolio-wide allocation decisions and risk management, coordinated with an Execution Optimization Agent (EOA) for optimal trade execution and market impact minimization. Through comprehensive empirical validation across 12 scenarios encompassing multiple market conditions and time horizons (11,904 simulated hourly observations), we provide evidence supporting the effectiveness of simplified architectural approaches. Our baseline analysis reveals mean reversion strategies achieving superior performance (2.03% average return, 1.67 mean annualized per-run Sharpe ratio) across all market regimes, providing crucial insights for HRL system design. The results validate that thoughtful architectural simplification, combined with rigorous empirical methodology, produces trading systems that are both theoretically sound and practically implementable, establishing a framework for systematic alpha generation with robust risk management across diverse market conditions.
+This paper presents a streamlined hierarchical reinforcement learning framework for algorithmic trading that addresses the complexity of multi-scale financial decision making through systematic architectural design and comprehensive empirical validation. The system integrates an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA) with a two-level hierarchical RL framework, representing a significant advancement in the application of parsimony principles to trading system design. ELTRA employs a multi-task architecture combining price forecasting, volatility prediction, and market regime n through a shared encoder with specialized heads. The hierarchical framework consists of a Strategic Portfolio Agent (SPA) for portfolio-wide allocation decisions and risk management, coordinated with an Execution Optimization Agent (EOA) for optimal trade execution and market impact minimization. Through comprehensive empirical validation across 12 scenarios encompassing multiple market conditions and time horizons (11,904 simulated hourly observations), we provide evidence supporting the effectiveness of simplified architectural approaches. Our baseline analysis reveals mean reversion strategies achieving superior performance (2.03% average return, 1.67 mean annualized per-run Sharpe ratio) across all market regimes, providing crucial insights for HRL system design. The results validate that thoughtful architectural simplification, combined with rigorous empirical methodology, produces trading systems that are practically implementable, establishing a framework for systematic alpha generation with robust risk management across diverse market conditions.
 \end{abstract}
 
 \textbf{Keywords:} Hierarchical Reinforcement Learning, Algorithmic Trading, Market Regime Detection, LSTM, Architecture Simplification, Empirical Validation, Mean Reversion, Financial Machine Learning
@@ -284,7 +284,7 @@ where normalized losses prevent scale domination:
 
 \subsection{Streamlined Hierarchical Reinforcement Learning (HRL) Framework}
 
-The simplified system operates with a two-level HRL architecture where both agents are modeled as Partially Observable Semi-Markov Decision Processes (PO-SMDPs) due to the incomplete market observability. Each agent employs recurrent policies to maintain belief states over time [8].
+The simplified system operates with a two-level HRL architecture in which both agents act under partial observability, because the market state (in particular the regime) is not observed. The SPA level is a Partially Observable Semi-Markov Decision Process (PO-SMDP): each SPA directive is executed by the EOA over a random number of primitive steps. The EOA acts on the primitive clock and is a goal-conditioned POMDP. Each agent employs recurrent policies to maintain belief states over time [8]. The conventions shared with Section~\ref{sec:hrl-mdp} (value functions and Bellman equations) are fixed at the end of this subsection.
 
 \textbf{Strategic Portfolio Agent (SPA) - HRL Level 1:}
 
@@ -343,15 +343,15 @@ where $\mathcal{W}_{LO}$ is the long-only feasible set defined in Section~\ref{s
 
 \textbf{Filtration:} $\{\mathcal{F}_t\}_{t \geq 0}$ represents the information available at time $t$, where $\mathcal{F}_t$ includes market prices, regime states, and portfolio positions.
 
-\textbf{EOA Optimization with Convergence Conditions:}
+\textbf{EOA Objective and Conditions for It to Be Well Defined:}
 \begin{equation}
 \pi_{EOA}^* = \arg\max_{\pi_{EOA}} \mathbb{E}^P\Big[\sum_{t=0}^{\infty} \gamma^t (R_{EOA,t+1} - \beta\,\|\mathbf{w}_{executed} - \mathbf{w}^{target}\|_2) \Big| \mathcal{F}_0\Big]
 \end{equation}
 subject to:
 \begin{itemize}
-\item $\gamma \in (0,1)$ ensures geometric convergence
-\item $\sup_t |R_{EOA,t}| < M$ (bounded rewards) ensures integrability
+\item $\gamma \in (0,1)$ and bounded rewards, $\sup_t |R_{EOA,t}| \leq M$ almost surely. If both weight vectors lie in $\mathcal{W}_{LO}$ (as in the constraints above: $w \geq 0$, $\mathbf{1}^\top w \leq L_{\max}$), then $\|\mathbf{w}_{executed} - \mathbf{w}^{target}\|_2^2 \leq \|\mathbf{w}_{executed}\|_2^2 + \|\mathbf{w}^{target}\|_2^2 \leq 2L_{\max}^2$, so every summand is bounded by $M + \sqrt{2}\,\beta L_{\max}$. The series in the objective then converges absolutely, its absolute value is at most $(M + \sqrt{2}\,\beta L_{\max})/(1-\gamma)$, and the expectation is finite. On the simplex, $L_{\max} = 1$.
 \item $\beta > 0$ penalty ensures constraint violation costs
+\item These conditions make the objective well defined. They do not imply that a maximizing policy exists (the $\arg\max$ is attained) or that any learning algorithm converges to one. Discounting bounds the return; it does not make the optimizer converge (Section~\ref{sec:hrl-mdp}, ``Policy Gradient Methods''; numerical illustration in \texttt{checks/m6\_theory.out}, part B).
 
 \end{itemize}
 \textbf{SPA Optimization with Proper Conditional Expectation:}
@@ -364,18 +364,27 @@ Define the execution constraint as a stopping time:
 \tau_\epsilon = \inf\{t \geq 0: \|\mathbf{w}_{executed}(t) - \mathbf{w}^{target}\|_2 \leq \epsilon\}
 \end{equation}
 
-\textbf{Mathematically Correct SPA Objective:}
+\textbf{SPA Objective (One Directive):}
 \begin{equation}
 \pi_{SPA}^* = \arg\max_{\pi_{SPA}} \mathbb{E}^P\left[\sum_{t=0}^{\tau_\epsilon \wedge T} \gamma^t R_{SPA,t+1} \Big| \mathcal{F}_0\right]
 \end{equation}
 subject to:
 \begin{itemize}
-\item $\pi_{SPA}$ is $\{\mathcal{F}_t\}$-adapted
+\item the actions chosen by $\pi_{SPA}$ are $\{\mathcal{F}_t\}$-adapted, and so is $\mathbf{w}_{executed}(t)$; then $\tau_\epsilon$, the first time an adapted discrete-time process enters a closed set, is a stopping time
 \item $\mathbb{E}[|R_{SPA,t}|] < \infty$ for all $t \leq T$
-\item $\sum_{t=0}^T \gamma^t < \infty$ (finite horizon or $\gamma < 1$)
+\item with $T < \infty$ the sum has at most $T+1$ terms, so the previous condition makes the expectation finite for any $\gamma > 0$. With $T = \infty$ it is not enough: one needs $\gamma < 1$ and $\sup_t \mathbb{E}[|R_{SPA,t}|] < \infty$ (for example bounded rewards). v1 listed the condition $\sum_{t=0}^T \gamma^t < \infty$, which holds trivially for finite $T$ and does not by itself make the expectation finite when $T = \infty$
 
 \end{itemize}
 This formulation ensures true hierarchical control where SPA directives are binding constraints, not merely conditioning variables.
+
+\textbf{Decision Model and Conventions (v2):}\label{sec:decision-conventions} The following conventions apply here and in Section~\ref{sec:hrl-mdp}.
+\begin{itemize}
+\item \emph{One clock and one discount factor.} $t$ counts primitive (EOA) steps, and $\gamma$ is the discount per primitive step at both levels. A SPA directive that lasts $\tau$ primitive steps is discounted by $\gamma^{\tau}$, as for options in a semi-MDP (Sutton, Precup and Singh, 1999 [5]).
+\item \emph{Option duration.} A directive $\mathbf{d}$ (goal $g$ in Section~\ref{sec:hrl-mdp}) is issued at a SPA decision epoch and terminates at $\tau_\epsilon \wedge T$. Section~\ref{sec:hrl-mdp} writes this time $\tau_g$, and $\tau$ for a generic SPA option duration. The SPA objective above is the return over one directive; across directives the SPA value satisfies the semi-MDP recursion of Section~\ref{sec:hrl-mdp}.
+\item \emph{Horizon of the EOA.} The EOA objective is written with an infinite horizon. Within the hierarchy its return for a directive stops at $\tau_g$; equivalently, its rewards are zero after termination. The bound above holds in both cases.
+\item \emph{Observability.} The regime is latent, so the decision process is a POMDP (Section~4.4). The value functions and Bellman equations in Section~\ref{sec:hrl-mdp} are written for a Markov state $s$. They apply to the belief-state MDP, or to the agents' recurrent state if that state is a sufficient statistic of the observation history. v2 states this as an assumption; it is not verified.
+\item \emph{$V^{\pi}$ versus $V^{*}$.} $V^{\pi}$ is the value of a fixed policy $\pi$ and satisfies a Bellman equation with an expectation over $\pi$'s actions. A maximum over actions appears only in the optimality equations, for $V^{*}$.
+\end{itemize}
 
 \subsection{Overall System Objective}
 
@@ -1100,67 +1109,66 @@ We utilized a sophisticated synthetic market data generator implementing:
 \item Input features: $d = 50$ (OHLCV, technical indicators, volatility measures)
 
 \end{itemize}
-\textbf{Universal Approximation Analysis:}
-For the function \mathcal{F} = \{f: \mathbb{R}^{T \times d} \to \mathbb{R}^3\}$ of sequence-to-prediction mappings:
+\textbf{Approximation Capacity (v2: stated as a hypothesis, not a result):}
+v1 stated $\sup_{f \in \mathcal{F}} \inf_{\hat{f} \in \mathcal{H}_h} \|f - \hat{f}\|_{L^2} \leq C \cdot h^{-1/2}$ for the class $\mathcal{F} = \{f: \mathbb{R}^{T \times d} \to \mathbb{R}^3\}$ of all sequence-to-prediction maps, with $\mathcal{H}_h$ the LSTM hypothesis class with $h$ hidden units. v2 removes it, for two reasons.
+\begin{itemize}
+\item As written it is false. The class contains functions that are not in $L^2(\mu)$ (for example, for Gaussian inputs, $f(x) = e^{\|x\|^2}$). An LSTM with a linear read-out of $\mathbf{h}_T \in (-1,1)^h$ is bounded, so for such $f$ the distance is infinite for every $h$.
+\item Even for bounded targets, a rate in $h$ requires a regularity class for the target, a measure, a domain, and a bound on the weights. v1 states none of these.
+\end{itemize}
+The closest verified result is for a different architecture. Barron (1993, Theorem 1) considers networks with one hidden layer of $n$ sigmoidal units, $f_n(x) = \sum_{k=1}^n c_k \phi(a_k \cdot x + b_k) + c_0$. Let $B$ be a bounded set containing $0$, $\mu$ any probability measure on $B$, and $f$ a function with a Fourier representation on $B$ such that $\int |\omega|_B\, F(d\omega) \leq C$, where $|\omega|_B = \sup_{x \in B} |\omega \cdot x|$. Then some $f_n$ with $c_0 = f(0)$ and $\sum_k |c_k| \leq 2C$ satisfies $\int_B (f - f_n)^2\, d\mu \leq (2C)^2/n$. On a ball of radius $r$, $C = r C_f$ with $C_f = \int |\omega|\, |\tilde{f}(\omega)|\, d\omega$. We found no published theorem with an $O(h^{-1/2})$ rate for LSTMs or RNNs on inputs in $\mathbb{R}^{T \times d}$. Known rates for recurrent networks concern other target classes and norms; for example, Li, Han, E and Li (2022) give rates for linear functionals approximated by linear continuous-time RNNs.
 
-\textbf{Approximation Capacity:}
+\emph{Hypothesis H1 (to be studied; nothing in this paper depends on it).} Make the following assumptions:
+\begin{itemize}
+\item Inputs are standardized windows restricted to the domain $B_r = \{x \in \mathbb{R}^{T \times d}: \|x\|_F \leq r\}$.
+\item $\mu$ is the distribution of these windows, a probability measure on $B_r$.
+\item Each output coordinate $f_j$ of the target belongs to Barron's class on $B_r$, with $\int |\omega|_{B_r} F_j(d\omega) \leq C$.
+\item $\mathcal{H}_h(K)$ is the set of LSTMs with $h$ hidden units whose read-out weights have $\ell_1$ norm at most $K$.
+\end{itemize}
+H1 states that for some $K$ and $C'$ depending on $C$, $r$ and $T$, $\inf_{\hat{f} \in \mathcal{H}_h(K)} \big(\sum_{j=1}^3 \|f_j - \hat{f}_j\|^2_{L^2(\mu)}\big)^{1/2} \leq C' h^{-1/2}$. Barron's theorem gives this bound with $C' = 2\sqrt{3}\,C$ and $K = 2C$ for one-hidden-layer networks on the flattened window with $h$ hidden units per output coordinate, not for LSTMs.
+
+\textbf{Rademacher Complexity (v1 eq. 46, removed):}
+v1 bounded $\mathcal{R}_S(\mathcal{H}_h)$ by $\frac{2\sqrt{2\log 2}}{\sqrt{n}}\sqrt{P \log(P/\delta)}$, with $P \approx 35{,}000$ parameters. No source was found for this bound. It is also ill-formed: the Rademacher complexity of a class on a sample does not depend on a confidence level $\delta$. Verified bounds in terms of the number of hypotheses or the growth function (Mohri, Rostamizadeh and Talwalkar, 2018, Theorem 3.7 and Corollary 3.8) have a different form. The parameter count is also inconsistent with the architecture specified above: a 2-layer LSTM with $d = 50$ and $h = 64$ has 62,464 parameters (one bias vector per gate) or 62,976 (two, as in PyTorch) in the encoder alone, before the output heads (\texttt{checks/m6\_theory.out}, part A).
+
+\textbf{Generalization Bound (v2: stated with its assumptions, which are not met here):}
+Let $\mathcal{G}$ be a class of loss functions with values in $[0,1]$, and let $S$ be an i.i.d.\ sample of size $n$. Then with probability at least $1-\delta$, for all $g \in \mathcal{G}$ (Mohri, Rostamizadeh and Talwalkar, 2018, Theorem 3.3, eq. (3.4)):
 \begin{equation}
-\sup_{f \in \mathcal{F}} \inf_{\hat{f} \in \mathcal{H}_h} \|f - \hat{f}\|_{L^2} \leq C \cdot h^{-1/2}
+\mathbb{E}[g] \leq \hat{\mathbb{E}}_S[g] + 2\hat{\mathcal{R}}_S(\mathcal{G}) + 3\sqrt{\frac{\log(2/\delta)}{2n}}
 \end{equation}
-\end{equation}
+Here $\hat{\mathcal{R}}_S(\mathcal{G})$ is the empirical Rademacher complexity of the loss class, not of $\mathcal{H}_h$. The paper's setting does not meet these assumptions:
+\begin{itemize}
+\item the training examples are overlapping 24-hour windows of the same simulated series, so they are dependent, not i.i.d.;
+\item the squared loss is unbounded unless predictions and targets are clipped;
+\item no bound on $\hat{\mathcal{R}}_S$ of the loss class is available (see above).
+\end{itemize}
+Bounds for dependent data need further assumptions. Mohri and Rostamizadeh (2009, Theorems 1--2) assume a stationary $\beta$-mixing process, and the effective sample size is then the number of blocks, not $n$; Kuznetsov and Mohri (2014, Theorem 1) treat non-stationary $\beta$-mixing processes and add a discrepancy term. Stationarity and mixing of the regime-switching simulator are not established here. v2 therefore claims no generalization guarantee for ELTRA.
 
-where $\mathcal{H}_h$ is the LSTM hypothesis n units.
+\textbf{Optimization (v2: no convergence guarantee is claimed):}
 
-\textbf{Rademacher Complexity Bound:}
-For training set $S = \{(x_i, y\_i)\}\_{i=1}^n$:
-\begin{equation}
-\mathcal{R}_S(\mathcal{H}_h) \leq \frac{2\sqrt{2\log(2)}}{\sqrt{n}} \sqrt{P \log(P/\delta)}
-\end{equation}
-\end{equation}
+v1 stated that Adam satisfies $\min_{t \leq T} \mathbb{E}[\|\nabla L(\theta_t)\|^2] \leq C/\sqrt{T}$ on the (non-convex) training loss if $L$ is $L$-smooth, $\|\nabla L(\theta)\| \leq G$ for all $\theta$, and $\beta_1^2 < \sqrt{\beta_2}$. v2 removes this statement: we found no theorem that proves it. The condition $\beta_1^2/\sqrt{\beta_2} < 1$ comes from Theorem 4.1 of Kingma and Ba (2015), a regret bound for \emph{convex} online losses that also needs a decaying step $\alpha_t = \alpha/\sqrt{t}$ and a decaying $\beta_{1,t} = \beta_1\lambda^{t-1}$, and whose proof is incorrect (Reddi, Kale and Kumar, 2018). Reddi et al.\ (2018, Theorem 1) give a one-dimensional online convex problem that meets this condition and on which plain Adam ($\beta_1 = 0$, $\beta_2 = 1/(1+C^2)$, $\alpha_t = \alpha/\sqrt{t}$) converges to the worst feasible point; \texttt{checks/m6\_theory.out}, part D, reproduces it (Adam ends at $x_T = +1.0000$ with average regret $0.6668$; AMSGrad ends at $x_T = -0.9999$ with average regret $0.0054$, after $T = 300{,}000$ steps).
 
-where $P$ is the number of parameters (62,976 for the two-layer encoder above; v1 stated $P \approx 35{,}000$, which does not match this configuration).
+Verified results for the non-convex stochastic case hold for specific variants or schedules, each with its own type of convergence:
+\begin{itemize}
+\item \emph{AMSGrad} (Chen, Liu, Sun and Hong, 2019, Corollary 3.1): $f$ bounded below with $L$-Lipschitz gradient, stochastic gradients unbiased and independent across steps, $\|\nabla f(x_t)\| \leq H$ and $\|g_t\| \leq H$ along the iterates, step $\alpha_t = 1/\sqrt{t}$, and a lower bound on the first gradient's coordinates. Then $\min_{t \leq T} \mathbb{E}[\|\nabla f(x_t)\|^2] \leq (Q_1 + Q_2 \log T)/\sqrt{T}$.
+\item \emph{Adam with horizon-dependent hyper-parameters} (D\'efossez, Bottou, Bach and Usunier, 2022, Theorem 4): $F$ bounded below with $L$-Lipschitz gradient, stochastic gradients bounded in $\ell_\infty$ almost surely, $0 \leq \beta_1 < \beta_2 < 1$. The bound is on $\mathbb{E}[\|\nabla F(x_\tau)\|^2]$ for an iterate $\tau$ drawn at random. With constant $\alpha$ and $\beta_2$ it does not vanish as $N \to \infty$. The rate $O(d \ln N/\sqrt{N})$ needs $\alpha \propto 1/\sqrt{N}$ and $\beta_2 = 1 - 1/N$, both tied to the horizon $N$.
+\item \emph{Unmodified Adam with large $\beta_2$} (Zhang, Chen, Shi, Sun and Luo, 2022, Theorem 3.1): finite-sum losses with random reshuffling, each $f_i$ $L$-smooth, $\sum_i \|\nabla f_i\|^2 \leq D_1\|\nabla f\|^2 + D_0$, $\beta_1 < \sqrt{\beta_2} < 1$ with $\beta_2$ above a problem-dependent threshold, and step $\eta_k = \eta_1/\sqrt{nk}$. Adam then converges to a neighbourhood of stationary points of size $O(\sqrt{D_0})$, at rate $O(\log T/\sqrt{T})$. Convergence to stationary points holds only if $D_0 = 0$ (Corollary 3.2). The same paper shows divergence for small $\beta_2$ (Proposition 3.3).
+\end{itemize}
+None of these is claimed for ELTRA. The paper reports neither the step-size schedule nor $\beta_1, \beta_2$, and does not establish smoothness or bounded gradients for its LSTM loss. At best, each result gives convergence to (a neighbourhood of) a stationary point, not to a global minimum.
 
-\textbf{Generalization Bound:}
-With probability $1-\delta$:
-\begin{equation}
-\mathbb{E}[\text{Loss}(\hat{f})] \leq \hat{\mathbb{E}}[\text{Loss}(\hat{f})] + 2\mathcal{R}_S(\mathcal{H}_h) + 3\sqrt{\frac{\log(2/\delta)}{2n}}
-\end{equation}
-
-\textbf{Optimization Convergence Analysis:}
-
-\textbf{Adam Optimizer Convergence:}
-Under assumptions:
-\begin{enumerate}
-\item Loss function $L(\theta)$ is $L$-smooth: $\|\nabla L(\theta_1) - \nabla L(\theta\_2)\| \leq L\|\theta\_1 - \theta\_2\|$
-\item Bounded gradients: $\|\nabla L(\theta)\| \leq G$ for all $\theta$
-\item Hyperparameters: $\beta_1 \in [0,1), \beta\_2 \in [0,1), \beta\_1^2 < \sqrt{\beta\_2}$
-
-\end{enumerate}
-\textbf{Convergence Rate:}
-\begin{equation}
-\min_{t \leq T} \mathbb{E}[\|\nabla L(\theta_t)\|^2] \leq \frac{C}{\sqrt{T}}
-\end{equation}
-\end{equation}
-
-where $C$ depends on $L, G, \beta_1, \beta\_2$ and initial conditions.
-
-\textbf{Dropout as Approximate Bayesian Inference:}
-Dropout with probability $p$ approximates variational Bayesian inference with:
-\begin{equation}
-q(\theta) = \prod_{i} \text{Bernoulli}(\theta_i; 1-p) \cdot \mathcal{N}(\theta_i; \mu_i, \sigma_i^2)
-\end{equation}
+\textbf{Dropout as Approximate Bayesian Inference (v2: restated with its source and conditions):}
+v1 wrote the variational distribution as $q(\theta) = \prod_{i} \text{Bernoulli}(\theta_i; 1-p) \cdot \mathcal{N}(\theta_i; \mu_i, \sigma_i^2)$. This is not a distribution over $\theta$: it multiplies a Bernoulli mass and a Gaussian density of the same variable. In Gal and Ghahramani (2016a, Section 3) the variational family is $W_i = M_i \operatorname{diag}(z_i)$ with $z_{i,j} \sim \text{Bernoulli}(p_i)$, where $p_i$ is the probability of keeping a unit ($1-p$ here). The correspondence between dropout training and variational inference involves the weight decay and the model precision $\tau$ (their eq. 7). For recurrent networks, Gal and Ghahramani (2016b, Section 4) require the same dropout mask at every time step, including on the recurrent connections. The paper does not state whether ELTRA's implementation does this; this is not verified.
 
 \textbf{Uncertainty Quantification:}
-Predictive uncertainty via Monte Carlo dropout:
+The Monte Carlo dropout estimate of the predictive variance of output $y$ (Gal and Ghahramani, 2016a, Section 4) is
 \begin{equation}
-\text{Var}[y|x] \approx \frac{1}{K} \sum_{k=1}^K [f(x; \theta_k)]^2 - \left[\frac{1}{K} \sum_{k=1}^K f(x; \theta_k)\right]^2
+\text{Var}[y|x] \approx \tau^{-1} + \frac{1}{K} \sum_{k=1}^K [f(x; \theta_k)]^2 - \left[\frac{1}{K} \sum_{k=1}^K f(x; \theta_k)\right]^2
 \end{equation}
+where $\theta_k$ are $K$ dropout samples. v1 omitted the inverse model precision $\tau^{-1}$, so its expression estimates only the part of the variance due to the uncertainty in the weights.
 
 \textbf{Hierarchical Reinforcement Learning Framework:}
 
-\textbf{Formal MDP Specification:}
+\textbf{Formal MDP Specification (v2: underlying process; the agents face a POMDP):}
 \label{sec:hrl-mdp}
-Define the hierarchical MDP as $(\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma)$ where:
+The underlying controlled process is described by the tuple $(\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma)$. The regime component of the state is latent (ELTRA only estimates it), so the agents face a POMDP over this process, and the SPA level a PO-SMDP (Section~\ref{sec:decision-conventions}, ``Decision Model and Conventions (v2)''). The value functions and Bellman equations below are written for a Markov state $s$: the belief state, or the recurrent state under the unverified assumption that it is a sufficient statistic of the history. The components are:
 
 \textbf{State Space:} $\mathcal{S} = \mathcal{S}_{\text{market}} \times \mathcal{S}\_{\text{portfolio}} \times \mathcal{S}\_{\text{regime}}$
 \begin{itemize}
@@ -1179,40 +1187,56 @@ Define the hierarchical MDP as $(\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal
 
 where $\Delta^{n-1} = \{w \in \mathbb{R}^n: w \geq 0, \sum w_i = 1\}$ is the probability simplex.
 
-\textbf{Value Function Decomposition (MAXQ Framework):}
+\textbf{Value Functions (Semi-MDP Form):}
+
+Conventions as in Section~\ref{sec:decision-conventions} (``Decision Model and Conventions (v2)''). $t$ counts primitive steps, $\gamma$ is the discount per primitive step, and $r_{\cdot,t}$ is the reward on the transition from $t$ to $t+1$. A SPA action $a$ is a directive (an option) executed by the EOA. It terminates at the random time $\tau_a$ ($\tau$ for the current option; $\tau_g$ for goal $g$), a stopping time.
 
 \textbf{Strategic Agent Value Function:}
 \begin{equation}
-V^{\pi}_{SPA}(s) = \mathbb{E}^{\pi}\left[\sum_{t=0}^{\tau} \gamma^t r_{SPA,t} + \gamma^{\tau} V^{\pi}_{SPA}(s_{\tau}) \Big| s_0 = s\right]
-\end{equation}
+V^{\pi}_{SPA}(s) = \mathbb{E}^{\pi}\left[\sum_{t=0}^{\tau-1} \gamma^t r_{SPA,t} + \gamma^{\tau} V^{\pi}_{SPA}(s_{\tau}) \Big| s_0 = s\right]
 \end{equation}
 
-where $\tau$ is the strategic decision horizon.
+where $\tau$ is the duration of the first SPA option, in primitive steps. This is the value of an options policy in a semi-MDP (Sutton, Precup and Singh, 1999, eq. 8). v1 summed to $t = \tau$, which counts $r_{SPA,\tau}$ twice, once in the sum and once in $V^{\pi}_{SPA}(s_\tau)$ (\texttt{checks/m6\_theory.out}, part C1).
 
 \textbf{Execution Agent Value Function:}
 \begin{equation}
-V^{\pi}_{EOA}(s, g) = \mathbb{E}^{\pi}\left[\sum_{t=0}^{\tau_g} \gamma^t r_{EOA,t} \Big| s_0 = s, \text{goal} = g\right]
-\end{equation}
+V^{\pi}_{EOA}(s, g) = \mathbb{E}^{\pi}\left[\sum_{t=0}^{\tau_g-1} \gamma^t r_{EOA,t} \Big| s_0 = s, \text{goal} = g\right]
 \end{equation}
 
-where $g \in \mathcal{G}$ represents the execution goal from SPA and $\tau_g$ is goal completion time.
+where $g \in \mathcal{G}$ represents the execution goal from SPA and $\tau_g$ is goal completion time (the transition into completion earns $r_{EOA,\tau_g-1}$).
 
 \textbf{Completion Function:}
 \begin{equation}
-C^{\pi}(s, a_{SPA}) = \mathbb{E}^{\pi}[V^{\pi}_{SPA}(s') | s, a_{SPA}, \text{goal completed}]
+C^{\pi}(s, a) = \mathbb{E}^{\pi}\left[\gamma^{\tau_a} V^{\pi}_{SPA}(s_{\tau_a}) \,\Big|\, s_0 = s,\ a_{SPA} = a\right]
 \end{equation}
+This is the expected discounted value of continuing after directive $a$ terminates. As in MAXQ (Dietterich, 2000, eq. 9), it includes the discount $\gamma^{\tau_a}$ over the option's duration, which v1 omitted.
 
 \textbf{Hierarchical Bellman Equations:}
 
-\textbf{Strategic Level:}
+\textbf{Strategic Level, Fixed Policy:} with $R^{\pi}_{SPA}(s,a) = \mathbb{E}^{\pi}\big[\sum_{t=0}^{\tau_a-1} \gamma^t r_{SPA,t} \,\big|\, s_0 = s,\ a_{SPA} = a\big]$, the SPA reward accumulated while $a$ is executed,
 \begin{equation}
-V^{\pi}_{SPA}(s) = \max_{a \in \mathcal{A}_{SPA}} \left\{V^{\pi}_{EOA}(s, a) + C^{\pi}(s, a)\right\}
+V^{\pi}_{SPA}(s) = \sum_{a} \pi_{SPA}(a|s) \left\{R^{\pi}_{SPA}(s, a) + C^{\pi}(s, a)\right\}
 \end{equation}
+(a sum over $a$ stands for an integral when $\mathcal{A}_{SPA}$ is continuous). v1 wrote $\max_a \{V^{\pi}_{EOA}(s,a) + C^{\pi}(s,a)\}$, which has two errors.
+\begin{itemize}
+\item $V^{\pi}$ is the value of a fixed policy, so it averages over the policy's actions; a maximum belongs only to the optimality equation below (\texttt{checks/m6\_theory.out}, part C2).
+\item The MAXQ identity ``parent value $=$ child value $+$ completion'' (Dietterich, 2000, eqs. 7--10 and Theorem 1) holds when the child's value is computed with the parent's reward. Here $r_{EOA} \neq r_{SPA}$, so $V^{\pi}_{EOA}$ cannot replace $R^{\pi}_{SPA}$ (\texttt{checks/m6\_theory.out}, part C3).
+\end{itemize}
 
-\textbf{Execution Level:}
+\textbf{Strategic Level, Optimality (EOA policy fixed):}
 \begin{equation}
-V^{\pi}_{EOA}(s, g) = \max_{a \in \mathcal{A}_{EOA}} \left\{r(s, a) + \gamma \mathbb{E}[V^{\pi}_{EOA}(s', g) | s, a]\right\}
+V^{*}_{SPA}(s) = \sup_{a \in \mathcal{A}_{SPA}} \left\{R_{SPA}(s, a) + \mathbb{E}\left[\gamma^{\tau_a} V^{*}_{SPA}(s_{\tau_a}) \,\big|\, s_0 = s,\ a_{SPA} = a\right]\right\}
 \end{equation}
+This is the optimal value over options (Sutton, Precup and Singh, 1999, eqs. 10--11).
+
+\textbf{Execution Level, Fixed Policy and Optimality:} with $\kappa_g(s') = 1$ if $s'$ completes goal $g$ and $0$ otherwise,
+\begin{equation}
+V^{\pi}_{EOA}(s, g) = \sum_{a} \pi_{EOA}(a|s,g) \left\{r_{EOA}(s, a, g) + \gamma\, \mathbb{E}\big[(1-\kappa_g(s'))\, V^{\pi}_{EOA}(s', g) \,\big|\, s, a\big]\right\}
+\end{equation}
+\begin{equation}
+V^{*}_{EOA}(s, g) = \sup_{a \in \mathcal{A}_{EOA}} \left\{r_{EOA}(s, a, g) + \gamma\, \mathbb{E}\big[(1-\kappa_g(s'))\, V^{*}_{EOA}(s', g) \,\big|\, s, a\big]\right\}
+\end{equation}
+The supremum is written because $\mathcal{A}_{EOA} = \mathbb{R}^n \times \mathcal{T}$ is not compact; it is attained only under further conditions. Optimizing each level for its own reward, given the policy of the other level, yields at most a recursively optimal policy in the sense of Dietterich (2000, Definition 8). This is not, in general, the best policy consistent with the hierarchy (hierarchically optimal), nor a globally optimal one.
 
 \textbf{Reward Structure:}
 
@@ -1227,37 +1251,35 @@ with $L_{P,t}=-R_{P,t}$, $\beta=0.95$ and $\lambda_{\text{risk}}\ge0$ (Section~\
 r_{EOA,t} = -\text{Slippage}_t - \text{Market Impact}_t - \text{Timing Cost}_t + \beta \cdot \mathbb{1}[\text{goal achieved}]
 \end{equation}
 
-\textbf{Policy Gradient Convergence:}
+\textbf{Policy Gradient Methods (v2: restated with assumptions; no global convergence):}
 
-\textbf{REINFORCE Algorithm Convergence:}
-Under assumptions:
-\begin{enumerate}
-\item Bounded rewards: $|r(s,a)| \leq R_{\max}$ for all $(s,a)$
-\item Policy gradient estimator: $\hat{g}_t = \nabla\_{\theta} \log \pi\_{\theta}(a\_t|s\_t) \cdot R\_t$
-\item Learning rate schedule: $\sum_{t} \alpha\_t = \infty, \sum_{t} \alpha\_t^2 < \infty$
+\textbf{REINFORCE.} v1 stated $\lim_{T \to \infty} \|\nabla J(\theta_T)\| = 0$ almost surely under three assumptions: bounded rewards, the estimator $\hat{g}_t = \nabla_{\theta} \log \pi_{\theta}(a_t|s_t) R_t$, and step sizes with $\sum_t \alpha_t = \infty$, $\sum_t \alpha_t^2 < \infty$. These assumptions do not suffice, and Williams (1992), who introduced REINFORCE, proves no convergence theorem (Section 8.1 there). The following statements are verified.
+\begin{itemize}
+\item \emph{Unbiasedness.} Williams (1992, Theorems 1--2) shows that, with the parameters held fixed during an episode and a common learning rate, the expected (episodic) REINFORCE update is $\alpha \nabla J$. A baseline that does not depend on the action keeps it unbiased and may reduce its variance. For the discounted objective $J(\theta) = \mathbb{E}[\sum_t \gamma^t r_t]$, the unbiased estimator from one episode is $\hat{g} = \sum_t \gamma^t \nabla_\theta \log \pi_\theta(a_t|h_t)\, G_t$, where $G_t = \sum_{k \geq t} \gamma^{k-t} r_k$ and $h_t$ is the observation history. The derivation only uses the fact that $\theta$ enters the trajectory probability through the factors $\pi_\theta(a_t|h_t)$, so it also holds under partial observability. The common estimator without the factor $\gamma^t$ is, in general, not the gradient of any function (Nota and Thomas, 2020, Theorem 4.4).
+\item \emph{Convergence to stationary points.} Apply Bertsekas and Tsitsiklis (2000, Proposition 3) to $-J$. Assume that $\nabla J$ is globally Lipschitz; that $\theta_{t+1} = \theta_t + \alpha_t \hat{g}_t$ with $\hat{g}_t$ computed from an episode drawn with policy $\pi_{\theta_t}$, so that $\mathbb{E}[\hat{g}_t|\mathcal{F}_t] = \nabla J(\theta_t)$; that $\mathbb{E}[\|\hat{g}_t - \nabla J(\theta_t)\|^2|\mathcal{F}_t] \leq A(1 + \|\nabla J(\theta_t)\|^2)$; and that the deterministic steps satisfy $\sum_t \alpha_t = \infty$ and $\sum_t \alpha_t^2 < \infty$. Then, with probability one, either $J(\theta_t) \to +\infty$, or $J(\theta_t)$ converges and $\nabla J(\theta_t) \to 0$. With $|r| \leq R_{\max}$ and $\gamma < 1$, $J \leq R_{\max}/(1-\gamma)$, which excludes the first case.
+\item \emph{When the variance condition holds.} It holds, for example, for episodes of at most $H$ steps with $\|\nabla_\theta \log \pi_\theta\| \leq B$, since then $\|\hat{g}\| \leq H^2 B R_{\max}$. This bound grows with the horizon, and in practice variance reduction is needed.
+\end{itemize}
+\textbf{What this gives.} The conclusion is convergence of $\nabla J$ to zero, i.e. every limit point is stationary. It says nothing about a local or global optimum, or about a rate. Discounting enters only through the boundedness of $J$: it does not by itself make the iterates converge (\texttt{checks/m6\_theory.out}, part B). None of the assumptions above has been verified for the SPA or the EOA. Those agents were not trained in this paper (the HRL prototype was not fully operational, Sections 9.5--9.6). The algorithms proposed for them (PPO/A2C with options, Section 5.3) are not covered by these results.
 
-\end{enumerate}
-\textbf{Convergence Guarantee:}
+\textbf{Actor-Critic.} v1 stated that two-timescale actor-critic with step sizes $\alpha_t^{(w)} = o(\alpha_t^{(\theta)})$ (critic $w$, actor $\theta$) converges almost surely to a ``locally optimal policy-value pair'' $(\theta^*, w^*)$. The timescale order is reversed: the critic must be the faster iterate,
 \begin{equation}
-\lim_{T \to \infty} \|\nabla J(\theta_T)\| = 0 \quad \text{almost surely}
+\alpha_t^{(\theta)} = o(\alpha_t^{(w)}), \quad \sum_t \alpha_t^{(\theta)} = \sum_t \alpha_t^{(w)} = \infty, \quad \sum_t \big[(\alpha_t^{(\theta)})^2 + (\alpha_t^{(w)})^2\big] < \infty
 \end{equation}
-\end{equation}
+This order is required by Konda and Tsitsiklis (2003, Assumption 3.3, which requires $\sum_k (\beta_k/\gamma_k)^d < \infty$ with actor step $\beta_k$ and critic step $\gamma_k$) and stated in the text after eq. (20) of Bhatnagar et al.\ (2009). The conclusion is also stronger than any result we found. Two verified results:
+\begin{itemize}
+\item \emph{Konda and Tsitsiklis (2003), Theorem 3.4.} Assumptions:
+\begin{itemize}
+\item finite state and action spaces, average-cost (equivalently, average-reward) criterion;
+\item every action has positive probability, and the policy is twice differentiable with bounded $\nabla \ln \pi_\theta$;
+\item the Markov chain is irreducible and aperiodic under every $\theta$;
+\item the critic is linear, with features whose span contains the compatible features $\nabla_\theta \ln \pi_\theta$;
+\item the step-size conditions above.
+\end{itemize}
+Conclusion: $\liminf_k \|\nabla \bar{\alpha}(\theta_k)\| = 0$ with probability one for a TD(1) critic. For TD($\lambda$), $\liminf_k \|\nabla \bar{\alpha}(\theta_k)\| < \epsilon$ when $\lambda$ is close enough to 1.
+\item \emph{Bhatnagar, Sutton, Ghavamzadeh and Lee (2009), Theorem 1.} Under similar ergodicity and linear-critic assumptions, with the actor projected onto a compact set, $\theta_t$ converges with probability one to an $\epsilon$-neighbourhood of the asymptotically stable equilibria of the projected ODE (local optima), provided the critic's approximation error is small enough.
+\end{itemize}
+Neither result gives convergence of $(\theta_t, w_t)$ to a point, to a locally optimal pair, or to a global optimum. Our setting meets none of their key assumptions: market states are continuous, regimes are latent and the process may be non-stationary, observability is partial, actor and critic are nonlinear (recurrent), and the criterion is discounted. Mixing of the market and portfolio process under the agents' policies is not established. v2 therefore makes no convergence claim for actor-critic training of the SPA or the EOA.
 
-where $J(\theta) = \mathbb{E}_{\tau \sim \pi\_{\theta}}[R(\tau)]$ is the expected return.
-
-\textbf{Actor-Critic Convergence:}
-For two-timescale stochastic approximation with step sizes $\alpha_t^{(\theta)}, \alpha\_t^{(w)}$:
-\begin{equation}
-\alpha_t^{(w)} = o(\alpha_t^{(\theta)}), \quad \sum_t \alpha_t^{(\theta)} = \infty, \quad \sum_t (\alpha_t^{(\theta)})^2 < \infty
-\end{equation}
-
-\textbf{Convergence Result:}
-\begin{equation}
-\lim_{t \to \infty} (\theta_t, w_t) = (\theta^\textit{, w^}) \quad \text{almost surely}
-\end{equation}
-\end{equation}
-
-where $(\theta^\textit{, w^})$ is a locally optimal policy-value pair.
 
 \textbf{Risk Management Framework:}
 
@@ -1564,7 +1586,7 @@ The extensive validation framework encompassing 12 scenarios across 4 market con
 \textbf{Future Research Directions:}
 While this work provides a solid foundation, several extensions warrant investigation: full HRL system validation with trained agents, real market data validation across multiple asset nsaction cost sensitivity analysis, and comparative benchmarking against state-of-the-art reinforcement learning trading systems. The empirical framework established here provides the methodological foundation for these future investigations.
 
-The results demonstrate that thoughtful architectural simplification, combined with comprehensive empirical validation, can produce trading systems that are both theoretically sound and practically implementable. This work represents a significant step toward developing next-generation intelligent trading systems capable of systematic alpha generation while maintaining robust risk management across diverse market conditions.
+The results demonstrate that thoughtful architectural simplification, combined with comprehensive empirical validation, can produce trading systems that are practically implementable. This work represents a significant step toward developing next-generation intelligent trading systems capable of systematic alpha generation while maintaining robust risk management across diverse market conditions.
 
 \section{References}
 
@@ -1628,6 +1650,40 @@ The results demonstrate that thoughtful architectural simplification, combined w
 \item Singh, R., Patel, N., \& Brown, K. (2024). Risk-Sensitive Deep Reinforcement Learning for Portfolio Optimization. Journal of Financial Technology, 18(7), 347-365.
 
 \item Liu, X., Anderson, J., \& Davis, M. (2022). The Evolution of Reinforcement Learning in Quantitative Finance: A Survey. ACM Computing Surveys, 55(8), 1-42.
+
+\item Barron, A. R. (1993). Universal approximation bounds for superpositions of a sigmoidal function. IEEE Transactions on Information Theory, 39(3), 930-945.
+
+\item Li, Z., Han, J., E, W., \& Li, Q. (2022). Approximation and optimization theory for linear continuous-time recurrent neural networks. Journal of Machine Learning Research, 23(42), 1-85.
+
+\item Mohri, M., Rostamizadeh, A., \& Talwalkar, A. (2018). Foundations of Machine Learning (2nd ed.). MIT Press.
+
+\item Mohri, M., \& Rostamizadeh, A. (2009). Rademacher complexity bounds for non-i.i.d. processes. Advances in Neural Information Processing Systems 21.
+
+\item Kuznetsov, V., \& Mohri, M. (2014). Generalization bounds for time series prediction with non-stationary processes. Algorithmic Learning Theory (ALT 2014).
+
+\item Kingma, D. P., \& Ba, J. (2015). Adam: A method for stochastic optimization. ICLR. arXiv:1412.6980.
+
+\item Reddi, S. J., Kale, S., \& Kumar, S. (2018). On the convergence of Adam and beyond. ICLR. arXiv:1904.09237.
+
+\item Chen, X., Liu, S., Sun, R., \& Hong, M. (2019). On the convergence of a class of Adam-type algorithms for non-convex optimization. ICLR. arXiv:1808.02941.
+
+\item D\'efossez, A., Bottou, L., Bach, F., \& Usunier, N. (2022). A simple convergence proof of Adam and Adagrad. Transactions on Machine Learning Research. arXiv:2003.02395.
+
+\item Zhang, Y., Chen, C., Shi, N., Sun, R., \& Luo, Z.-Q. (2022). Adam can converge without any modification on update rules. NeurIPS. arXiv:2208.09632.
+
+\item Gal, Y., \& Ghahramani, Z. (2016a). Dropout as a Bayesian approximation: Representing model uncertainty in deep learning. ICML, PMLR 48, 1050-1059.
+
+\item Gal, Y., \& Ghahramani, Z. (2016b). A theoretically grounded application of dropout in recurrent neural networks. NeurIPS (Advances in Neural Information Processing Systems 29). arXiv:1512.05287.
+
+\item Williams, R. J. (1992). Simple statistical gradient-following algorithms for connectionist reinforcement learning. Machine Learning, 8, 229-256.
+
+\item Nota, C., \& Thomas, P. S. (2020). Is the policy gradient a gradient? AAMAS. arXiv:1906.07073.
+
+\item Bertsekas, D. P., \& Tsitsiklis, J. N. (2000). Gradient convergence in gradient methods with errors. SIAM Journal on Optimization, 10(3), 627-642.
+
+\item Konda, V. R., \& Tsitsiklis, J. N. (2003). On actor-critic algorithms. SIAM Journal on Control and Optimization, 42(4), 1143-1166.
+
+\item Bhatnagar, S., Sutton, R. S., Ghavamzadeh, M., \& Lee, M. (2009). Natural actor-critic algorithms. Automatica, 45(11), 2471-2482.
 
 \end{enumerate}
 ---

@@ -1,0 +1,24 @@
+A. Parameter count of the ELTRA encoder as specified in v1 section 9.3
+   d = 50, h = 64, layers = 2; output heads not specified in v1, not counted
+   one bias vector per gate (Keras): layer 1 = 29440, layer 2 = 33024, encoder total = 62464
+   two bias vectors per gate (PyTorch): layer 1 = 29696, layer 2 = 33280, encoder total = 62976
+   v1 text after eq. (46): P approx 35,000 (less than the encoder alone under either convention)
+
+B. Discounting bounds the objective, not the optimizer
+   gamma = 0.99, |r_t| <= M = 1.0: |sum_t gamma^t r_t| <= M/(1-gamma) = 100
+   gradient ascent on J(theta) = -theta^2/(1-gamma), step alpha = 0.005: contraction factor +0.000, |theta_50| = 0.000e+00 (theta_0 = 0.5)
+   gradient ascent on J(theta) = -theta^2/(1-gamma), step alpha = 0.015: contraction factor -2.000, |theta_50| = 5.629e+14 (theta_0 = 0.5)
+   Same discounted, bounded objective; with the larger step the iterates diverge.
+
+C. Bellman equations on a random finite MDP (|S| = 5, |A| = 3, gamma = 0.9, seed 20261217)
+   C1 tau = 3: max |RHS - V^pi| with sum t=0..tau-1: 4.44e-16; with sum t=0..tau (v1 eq. 51): 0.0680
+   C2 V^pi with expectation over pi: residual 2.22e-16; V^pi with max over a (v1 eq. 54-55): residual 1.4099; V* with max: residual 0.00e+00
+      V^pi = [-1.0157 -0.3105 -1.7293 -1.0245 -0.5143]
+      V*   = [7.2154 8.9174 7.0069 7.7591 7.8329]
+   C3 max |R_parent + C - V^pi| = 4.44e-16; max |V_child + C - V^pi| with r_child != r_parent = 1.4940
+
+D. Reddi, Kale, Kumar (2018), Theorem 1 sequence: f_t(x) = C x (t mod 3 = 1), -x otherwise, on [-1, 1]
+   C = 3.0, beta1 = 0.0, beta2 = 1/(1+C^2) = 0.1000, alpha_t = 0.1/sqrt(t), T = 300000, x_1 = 1; optimum x* = -1
+   Adam   : x_T = +1.0000, average regret R_T/T = 0.6668
+   AMSGrad: x_T = -0.9999, average regret R_T/T = 0.0054
+   Adam stays at the worst point x = +1 (average regret does not vanish); AMSGrad moves towards x* = -1.
