@@ -30,6 +30,7 @@ class ReplayData(NamedTuple):
     feat: object        # [T, N, F] float32, NaN where not available
     present_h: object   # [T, N] bool, hourly bar observed
     eligible: object    # [T, N] bool, may hold a position decided at the end of hour h
+    known: object       # [T, N] bool, asset known at h (ever eligible / listed up to h)
     adv: object         # [T, N] float32, as-of adv_30d (USDT/day), 0 if unknown
     sigma: object       # [T, N] float32, as-of sigma_1d_30d (daily), NaN if unknown
     vwap5: object       # [T5, N] float32, quote_volume / volume, NaN if no trade
@@ -86,13 +87,15 @@ def select_columns(meta: dict, assets: str | Sequence[str], n_assets: int | None
 
 def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "pit20_union",
               n_assets: int | None = None, eligibility: str = "pit20",
-              pit_k: int = 20, allow_partial: bool = False) -> tuple[dict, dict]:
+              pit_k: int = 20, allow_partial: bool = False,
+              with_5m: bool = True) -> tuple[dict, dict]:
     """Numpy arrays for the chosen columns, and meta (symbols, feature names, ...).
 
     Research default: every pair that is ever in a monthly point-in-time top 20, each tradable
     only in the months it is a member (item B). `assets="top60"` is chosen with hindsight over the
     whole period (test folds included): use it for diagnostics and throughput only.
     With eligibility "pit20", columns that omit monthly members raise unless allow_partial.
+    with_5m=False skips the 5-minute arrays (hourly consumers such as m1_episodes).
     """
     dense = (ddir or data_dir()) / "panel" / "dense"
     meta = json.loads((dense / "meta.json").read_text())
@@ -117,6 +120,22 @@ def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "pit20_uni
         eligible &= (rank >= 1) & (rank <= pit_k)
     elif eligibility != "listed":
         raise ValueError(eligibility)
+    # Known at h: ever a monthly member (pit20) or ever listed (listed) up to h. Observations hide
+    # other columns, whose presence in the column set is hindsight.
+    seen = (feat[:, :, names.index("pit_rank")] >= 1) if eligibility == "pit20" else (ep >= 0)
+    host = {
+        "feat": feat.astype(np.float32),
+        "present_h": np.isfinite(close_h),
+        "eligible": eligible,
+        "known": np.maximum.accumulate(seen, axis=0),
+        "adv": np.nan_to_num(adv, nan=0.0).astype(np.float32),
+        "sigma": sigma.astype(np.float32),
+        "half_spread": np.array([(HALF_SPREAD_BPS_MAJOR if s in MAJORS else HALF_SPREAD_BPS_OTHER)
+                                 * 1e-4 for s in syms], dtype=np.float32),
+    }
+    meta = dict(meta, columns=syms, eligibility=eligibility, pit_k=pit_k)
+    if not with_5m:
+        return host, meta
     close5 = np.asarray(ld("m5_close"))
     vol5 = np.asarray(ld("m5_volume"))
     qv5 = np.asarray(ld("m5_quote_volume"))
@@ -124,20 +143,12 @@ def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "pit20_uni
     with np.errstate(invalid="ignore", divide="ignore"):
         vwap5 = np.where(vol5 > 0, qv5 / vol5, np.nan).astype(np.float32)
     mark5 = ffill_within(close5, ep5)
-    host = {
-        "feat": feat.astype(np.float32),
-        "present_h": np.isfinite(close_h),
-        "eligible": eligible,
-        "adv": np.nan_to_num(adv, nan=0.0).astype(np.float32),
-        "sigma": sigma.astype(np.float32),
+    host.update({
         "vwap5": vwap5,
         "qv5": np.nan_to_num(qv5, nan=0.0).astype(np.float32),
         "mark5": np.nan_to_num(mark5, nan=0.0).astype(np.float32),
         "exit5": exit_flags(ep5),
-        "half_spread": np.array([(HALF_SPREAD_BPS_MAJOR if s in MAJORS else HALF_SPREAD_BPS_OTHER)
-                                 * 1e-4 for s in syms], dtype=np.float32),
-    }
-    meta = dict(meta, columns=syms, eligibility=eligibility, pit_k=pit_k)
+    })
     return host, meta
 
 

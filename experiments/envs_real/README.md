@@ -4,8 +4,13 @@ Replays the panel built by `experiments/data/` (hourly features, 5-minute bars) 
 experiments (issues #1, #8). Pure JAX: every function maps `(cfg, data, state, action)` to new
 values, so it can be `jit`-compiled, `vmap`-ped over environments and `scan`-ned over time.
 
-When this was written, `experiments/m1/README.md` did not exist on `v2`, so the interface below
-is defined here. If M1 fixes a different one, an adapter belongs in `experiments/m1/`.
+Two interfaces:
+
+- **M1's** (`experiments/m1/README.md`): single-asset hourly `Episodes` for `m1.market.make_episodes`,
+  provided by `m1_episodes.py` from the real panel (section "M1 interface" below). This is the one
+  the M1 code consumes.
+- **Native**: N assets, hourly strategic decisions and 5-minute execution (`env.py`), for the
+  multi-asset portfolio and execution levels that M1's single-asset episodes do not cover.
 
 ## Quick start
 
@@ -47,6 +52,7 @@ leave out a monthly member raise unless `allow_partial=True`. Duplicate symbols 
 | `feat` | [T, N, F] | causal features (`experiments/data/FEATURES.md`), NaN if unavailable |
 | `present_h` | [T, N] | hourly bar observed |
 | `eligible` | [T, N] | may be held after the decision at the close of hour h |
+| `known` | [T, N] | asset known at h (ever a monthly member, or ever listed with `"listed"`); observations hide the others |
 | `adv`, `sigma` | [T, N] | as-of 30-day daily quote volume and daily volatility (impact model) |
 | `vwap5`, `qv5`, `mark5` | [12T, N] | 5-minute VWAP (NaN if no trade), quote volume, last close in the episode |
 | `exit5` | [12T, N] | first bar after a listing episode ended (7 days without bars): holdings are written off |
@@ -54,8 +60,11 @@ leave out a monthly member raise unless `allow_partial=True`. Duplicate symbols 
 
 `eligible`: inside a listing episode, with known `adv`, `sigma` and price; with `"pit20"` also
 in the point-in-time top `pit_k` of the month (`pit_rank`). A held asset that becomes ineligible
-must be sold: from the next decision its execution fraction is at least the TWAP pace.
-Listing episodes are causal (7 days without bars end one; `experiments/data/FEATURES.md`).
+must be sold: its target is 0 and its execution fraction at least the TWAP pace until the
+holding is gone, even if it becomes eligible again meanwhile. Listing episodes are causal (more
+than 168 missing hours end one; `experiments/data/FEATURES.md`). The column set (every pair
+that is ever a monthly member) is chosen with hindsight, so observations zero the features, and
+clear `present`, of columns not yet `known` at the decision.
 
 Episodes are sampled only inside a split segment: `episode_starts(n_hours, episode_hours,
 lookback, segment, fold)` returns the decision hours whose whole episode (decisions, fills,
@@ -72,14 +81,20 @@ final valuation) lies in `fold`'s `train`, `validation` or `test` block, or in `
   to units `q* = w V / P` at the decision mark, parent order `q* - q`.
 - **Execution action** (`execute`, once per 5-minute bar): fraction in [0, 1] of each remaining
   parent to send in this bar (`ExecObs` before each bar). `twap_fracs` gives equal slices.
-  Buys are scaled down so that holdings after the bar, at the previous bar's marks and with
-  costs, stay within `max_gross` x value (the cap holds on fills, not only on targets).
+  Within a bar, sales execute first (proceeds at the bar's VWAP, costs paid); buys are then
+  scaled so that gross exposure after the bar is at most `max_gross` x value after the bar, at
+  the bar's prices, with the marginal cost bounded by fee + half spread + (1 + gamma) x
+  `impact_cap` (a proven bound of the impact function). The cap holds on fills, not only on
+  targets. `execute` is a no-op after the 12th bar; `finish_hour` first executes any bar not
+  yet executed with zero actions, so no compulsory exit or write-off can be skipped.
 - `step_hour(cfg, data, state, w, fracs=None)` = `decide` + 12 × `execute` (scan) +
   `finish_hour`; `fracs` must be [12, N], TWAP when `None`. Returns
   `(state, StrategicObs, reward, done, info)`; reward = log(V_{h+1} / V_h), net of all costs.
   `done` at the episode end or when V <= `min_value_frac` x initial value (reward stays finite).
-- `reset(cfg, data, key, starts)` draws from `episode_starts`; `reset_at(cfg, data, h0)` with a
-  Python int checks history and length (`check_start`) but not the split segment.
+- `reset(cfg, data, key, starts)` draws from `episode_starts` (jit/vmap-able).
+  `reset_at(cfg, data, h0)` is host-side only (a traced `h0` raises): it checks history, length
+  and that the episode touches no forbidden segment (`check_segments=False` for synthetic
+  tests).
 - `step_hour_autoreset` resets finished environments to a new random start.
 - For a learned execution agent, call `decide`, then `exec_obs` / `execute` per bar, then
   `finish_hour` and `strategic_obs`.
@@ -114,7 +129,8 @@ delisting are indistinguishable until then (no future information).
 `info` per hour (USDT unless stated): `value`, `drawdown`, `turnover` (fraction of value),
 `fee`, `spread`, `impact`, `traded_notional`, `writeoffs` (count), `writeoff_loss`,
 `shortfall_exec` (fills against the decision price, costs included), `shortfall_opportunity`
-(unfilled parent x (end-of-hour mark - decision price)), `shortfall_total`,
+(unfilled parent x (end-of-hour mark - decision price), plus `shortfall_cancelled`: parents
+cancelled at a write-off x (recovery price - decision price)), `shortfall_total`,
 `unfilled_notional`, `bankrupt`. Positive shortfall is a cost, for buys and sells.
 
 ## Tests and throughput
@@ -128,6 +144,52 @@ participation cap, no fill without trades and with latency, impact independent o
 (cap inactive and binding), write-off when an episode ends, no stranded units after a last-bar
 buy and a relisted ticker, gross cap on actual fills, compulsory exit, opportunity shortfall,
 bankruptcy, invalid starts/shapes/duplicates, projection, vmap = loop, auto-reset, episodes
-inside segments. `tests/test_real_panel.py` runs on the real panel when it is present (Terra
-collapse and write-off, the last-bar exploit on LUNA, participation on real bars, segment
-sampling). CPU throughput: `docs/envs-real-sizing.md`.
+inside segments; and the second review's triggers: rotation with sale costs and a falling VWAP,
+impact above the cap within the buy budget, episode transition with a parent but no holdings,
+compulsory exit across re-eligibility, small positive equity, skipped bars before
+`finish_hour`, hidden unknown assets, x64 mode. `tests/test_real_panel.py` runs on the real
+panel when it is present (Terra collapse and write-off, the last-bar exploit on LUNA,
+participation on real bars, segment sampling). `tests/test_m1_episodes.py` covers the M1
+adapter. CPU throughput: `docs/envs-real-sizing.md`.
+
+## M1 interface (`m1_episodes.py`)
+
+```python
+import dataclasses, functools, jax, jax.numpy as jnp
+from envs_real import m1_episodes as R          # puts experiments/m1 on sys.path
+from m1.config import EnvConfig, EltraConfig
+
+env = EnvConfig()                               # horizon 720, warm-up 96
+src, summary = R.make_source(env, "train", fold=3)   # once per split block, device arrays
+ep = R.make_episodes(key, n_envs, scenario_ids, None, None, env, EltraConfig(), norm, eltra,
+                     need_feats=True, source=src)    # -> m1.market.Episodes
+real = functools.partial(R.make_episodes, source=src)   # drop-in for m1.market.make_episodes
+bank_src, _ = R.make_source(dataclasses.replace(env, horizon=env.horizon + 24), "train", fold=3)
+bank = R.make_eltra_bank(key, 256, bank_src, env, EltraConfig(n_regimes=6))
+```
+
+Same arguments and the same `Episodes` as `m1.market.make_episodes` (`sim` and `scen` are
+ignored): one asset per environment, hourly, step *k* = bar warm-up + *k*, observables from bars
+<= *t*, `close_next` / `volume_next` for M1's `execution.hour_step` (fill at `close_t`, mark at
+`close_{t+1}`). Volume is the hourly quote volume (M1 reads volume as notional).
+
+- A window (asset, first bar) is admissible if the asset is eligible (monthly point-in-time top
+  20 by default) at the first decision bar, the warm-up lies in the same listing episode, and the
+  whole window lies in the split block. Nothing after the first decision admits or rejects a
+  window, so windows running into a delisting are kept.
+- In a gap (outage, or after a pair stops trading) the path holds the last close with high =
+  low = close and observable volume 0; trades then use the last positive volume in the impact
+  model (optimistic: the exchange allows none). When the listing episode ends (more than 168
+  missing hours) the held price drops by `delist_haircut` (default 0) to the end of the window,
+  even if the ticker is relisted.
+- `scenario_ids[i]` selects a stratum: `"regime"` (default) = the causal trend x volatility class
+  0..5 of the asset at the first decision (item B), 6 if undefined; `"none"` = one stratum. An
+  empty stratum falls back to all windows (`Episodes.scenario` = -1). `Episodes.regime` holds the
+  causal class per bar (-1 undefined): diagnostics only; real data have no latent regime, and
+  ELTRA's regime head needs `n_regimes = 6` on these labels.
+- To run M1's arms on real data, M1's setup must draw `scenario_ids` in `0..6` and route
+  `m1.arms.make_episodes` / `m1.market.make_episodes` to `real`; that wiring, the real-data
+  normalizer and the protocol belong to `experiments/m1` and are not done here.
+
+Window counts for M1's default `EnvConfig` (720 hours) are in `make_source`'s summary; e.g. the
+fold-0 test block with a 168-hour horizon has 83,254 admissible windows over 31 assets.

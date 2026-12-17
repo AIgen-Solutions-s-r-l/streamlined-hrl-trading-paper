@@ -21,6 +21,7 @@ def synth(T=200, N=3, F=4, seed=0, qv=1e9, price=100.0):
         "feat": rng.normal(size=(T, N, F)).astype(np.float32),
         "present_h": np.ones((T, N), bool),
         "eligible": np.ones((T, N), bool),
+        "known": np.ones((T, N), bool),
         "adv": np.full((T, N), qv * 288, np.float32),
         "sigma": np.full((T, N), 0.03, np.float32),
         "vwap5": close5.astype(np.float32),
@@ -46,7 +47,7 @@ def run_hour(cfg, data, s, w, fracs=None):
 def test_window_is_gathered_by_index():
     host = synth()
     cfg = E.Config(lookback=8, episode_hours=10)
-    s, obs = E.reset_at(cfg, dev(host), 50)
+    s, obs = E.reset_at(cfg, dev(host), 50, check_segments=False)
     np.testing.assert_array_equal(np.asarray(obs.features), host["feat"][43:51])
     np.testing.assert_array_equal(np.asarray(obs.present), host["present_h"][43:51])
 
@@ -54,13 +55,13 @@ def test_window_is_gathered_by_index():
 def test_observation_does_not_read_the_future():
     host = synth()
     cfg = E.Config(lookback=8, episode_hours=10)
-    _, a = E.reset_at(cfg, dev(host), 50)
+    _, a = E.reset_at(cfg, dev(host), 50, check_segments=False)
     fut = {k: v.copy() for k, v in host.items()}
     fut["feat"][51:] = 1e6
     fut["present_h"][51:] = False
     fut["mark5"][12 * 51:] *= 3.0  # bars of hour 51 onward: after the decision at close of 50
     fut["vwap5"][12 * 51:] *= 3.0
-    _, b = E.reset_at(cfg, dev(fut), 50)
+    _, b = E.reset_at(cfg, dev(fut), 50, check_segments=False)
     for x, y in zip(a, b):
         np.testing.assert_array_equal(np.asarray(x), np.asarray(y))
 
@@ -69,7 +70,7 @@ def test_zero_cost_accounting_is_mark_to_market():
     host = synth(N=2)
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=5, **ZERO_COST, cost_scale=0.0)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     s, _, r, _, info = run_hour(cfg, data, s, [0.5, 0.3])
     # Recompute in numpy: TWAP fills at VWAP of each bar of hour 21, value at its last mark.
     v0 = cfg.initial_value
@@ -92,7 +93,7 @@ def test_cash_identity_with_costs():
     host = synth(N=3, seed=1)
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=5)
-    s, _ = E.reset_at(cfg, data, 30)
+    s, _ = E.reset_at(cfg, data, 30, check_segments=False)
     s1 = E.decide(cfg, data, s, jnp.array([0.4, 0.4, 0.2]))
     s2 = s1
     for k in range(12):
@@ -113,7 +114,7 @@ def test_participation_cap_and_partial_fills():
     host = synth(N=1, qv=1e4)  # 1% of 1e4 USDT = 100 USDT per bar
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=5)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     s = E.decide(cfg, data, s, jnp.array([1.0]))
     for k in range(12):
         j = 12 * 21 + k
@@ -130,7 +131,7 @@ def test_no_fill_without_trades_and_exec_delay():
     host["vwap5"][12 * 21:12 * 21 + 6, 0] = np.nan  # no trades in the first 6 bars of hour 21
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=5, exec_delay_5m=2)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     s = E.decide(cfg, data, s, jnp.array([0.5, 0.5]))
     for k in range(12):
         q0 = np.asarray(s.q)
@@ -147,7 +148,7 @@ def test_impact_depends_on_parent_size_not_on_split():
     host = synth(N=1, qv=1e12)
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=5, fee_bps=0.0)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     s = E.decide(cfg, data, s, jnp.array([1.0]))
     one = s
     one, _ = E.execute(cfg, data, one, jnp.ones(1))  # whole parent in one bar
@@ -184,7 +185,7 @@ def test_writeoff_when_listing_episode_ends():
     delist(host, 0, last_bar=12 * 22 + 3, exit_bar=12 * 24)
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=10, delist_haircut=0.5)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     s, *_ = run_hour(cfg, data, s, [0.5, 0.5])
     q0 = float(s.q[0])
     assert q0 > 0
@@ -208,7 +209,7 @@ def test_buy_on_last_bar_cannot_strand_units_across_a_relisting():
     delist(host, 0, last_bar=last, exit_bar=12 * 23, relist_bar=12 * 24, relist_price=1e5)
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=10)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     fr = np.zeros((12, 2), np.float32)
     fr[7, 0] = 1.0                                   # buy only in the last bar
     s, *_ = run_hour(cfg, data, s, [0.5, 0.0], jnp.asarray(fr))
@@ -226,7 +227,7 @@ def test_gross_cap_holds_on_actual_fills():
     host["mark5"][:] = 100.0
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=10, **ZERO_COST, cost_scale=0.0)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     s, *_ = run_hour(cfg, data, s, [1.0, 0.0])
     fr = np.zeros((12, 2), np.float32)
     fr[:, 1] = 1.0                                   # buy B, never sell A
@@ -241,7 +242,7 @@ def test_compulsory_exit_when_ineligible():
     host["eligible"][21:, 0] = False
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=10)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     s, *_ = run_hour(cfg, data, s, [0.5, 0.5])
     assert float(s.q[0]) > 0
     zero = jnp.zeros((12, 2), jnp.float32)          # the execution agent refuses to trade
@@ -259,7 +260,7 @@ def test_impact_cap_does_not_reward_splitting():
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=5, fee_bps=0.0, max_gross=10.0,
                    initial_value=1e6)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     s = E.decide(cfg, data, s, jnp.array([1.0]))
     one, _ = E.execute(cfg, data, s, jnp.ones(1))
     two, _ = E.execute(cfg, data, s, jnp.array([0.5]))
@@ -275,7 +276,7 @@ def test_opportunity_shortfall_of_unfilled_parent():
     host["qv5"][12 * 21:12 * 22] = 0.0               # no volume: nothing fills
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=5)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     s, _, _, _, info = run_hour(cfg, data, s, [1.0])
     arrival = host["mark5"][12 * 21 - 1, 0]
     end = host["mark5"][12 * 22 - 1, 0]
@@ -291,7 +292,7 @@ def test_bankruptcy_ends_the_episode_with_finite_reward():
     host["vwap5"][12 * 22:, 0] *= 1e-4
     data = dev(host)
     cfg = E.Config(lookback=4, episode_hours=10, **ZERO_COST, cost_scale=0.0)
-    s, _ = E.reset_at(cfg, data, 20)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
     s, _, r, d, info = run_hour(cfg, data, s, [1.0])
     assert not bool(d)
     s, _, r, d, info = run_hour(cfg, data, s, [1.0])
@@ -303,10 +304,14 @@ def test_invalid_inputs_are_rejected():
     data = dev(host)
     cfg = E.Config(lookback=24, episode_hours=10)
     with pytest.raises(ValueError):
-        E.reset_at(cfg, data, 0)                     # not enough history
+        E.reset_at(cfg, data, 0, check_segments=False)                     # not enough history
     with pytest.raises(ValueError):
-        E.reset_at(cfg, data, 195)                   # not enough future
-    s, _ = E.reset_at(cfg, data, 50)
+        E.reset_at(cfg, data, 195, check_segments=False)                   # not enough future
+    with pytest.raises(PermissionError):
+        E.reset_at(cfg, data, 50)                    # 2018 is the warm-up segment
+    with pytest.raises(TypeError):
+        jax.jit(lambda h: E.reset_at(cfg, data, h)[0].h)(jnp.int32(0))
+    s, _ = E.reset_at(cfg, data, 50, check_segments=False)
     with pytest.raises(ValueError):
         E.step_hour(cfg, data, s, jnp.ones(2), jnp.ones((13, 2)))
     meta = {"symbols": ["AUSDT", "BUSDT"], "top60": ["AUSDT"], "pit_top20_union": ["AUSDT"]}
@@ -377,3 +382,148 @@ def test_ffill_within_does_not_cross_episodes():
     out = D.ffill_within(x, ep)
     np.testing.assert_array_equal(np.isnan(out[:, 0]), [False, False, True, False, False, True])
     assert out[1, 0] == 1.0 and out[4, 0] == 4.0
+
+
+def _hold(cfg, data, h, w):
+    s, _ = E.reset_at(cfg, data, h, check_segments=False)
+    s, *_ = run_hour(cfg, data, s, w)
+    return s
+
+
+def _gross_ok(s, data, j, cfg, tol=1e-5):
+    mark = np.asarray(data.mark5[j], np.float64)
+    q = np.asarray(s.q, np.float64)
+    g = float(np.sum(q * mark))
+    v = float(s.cash) + g
+    return g <= cfg.max_gross * v * (1 + tol) + 1e-6 and float(s.cash) >= -tol * cfg.initial_value
+
+
+def test_rotation_with_sale_costs_respects_the_gross_cap():
+    """Cycle-2 finding: proceeds valued at stale marks and sale costs ignored."""
+    host = synth(N=2)
+    host["vwap5"][:] = 100.0
+    host["mark5"][:] = 100.0
+    host["vwap5"][12 * 22:12 * 23, 0] = 50.0  # A sells at half the previous mark
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=10)
+    s = _hold(cfg, data, 20, [1.0, 0.0])
+    s, _, _, _, info = run_hour(cfg, data, s, [0.0, 1.0], jnp.ones((12, 2)))
+    assert float(s.q[0]) == pytest.approx(0.0, abs=1e-3) and float(s.q[1]) * 100 > 4e5
+    assert float(s.cash) >= -1e-6 * cfg.initial_value
+    assert _gross_ok(s, data, 12 * 23 - 1, cfg)
+
+
+def test_impact_cannot_exceed_the_buy_budget():
+    """Cycle-2 finding: incremental impact above impact_cap broke the budget."""
+    host = synth(N=1, qv=1e12)
+    host["adv"][:] = 1e6
+    host["sigma"][:] = 0.12
+    host["vwap5"][:] = 100.0
+    host["mark5"][:] = 100.0
+    host["half_spread"][:] = 0.0
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=5, fee_bps=0.0, initial_value=750_000.0)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
+    s = E.decide(cfg, data, s, jnp.array([1.0]))
+    s, _ = E.execute(cfg, data, s, jnp.array([0.8]))
+    s, _ = E.execute(cfg, data, s, jnp.array([1.0]))
+    assert float(s.q[0]) * 100 > 5e5                 # most of the order filled
+    assert float(s.cash) >= -1e-3
+    assert _gross_ok(s, data, 12 * 21 + 1, cfg)
+
+
+def test_episode_transition_cancels_parents_without_holdings():
+    """Cycle-2 finding: a flat account kept its buy parent across a direct episode change."""
+    host = synth(N=2)
+    j = 12 * 21 + 5
+    host["exit5"][j, 0] = True                     # old token ends, a new one trades from j
+    host["vwap5"][j:, 0] = 1.0
+    host["mark5"][j:, 0] = 1.0
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=10)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
+    fr = np.zeros((12, 2), np.float32)
+    fr[5:, 0] = 1.0                                # try to buy only from the transition on
+    s, _, _, _, info = run_hour(cfg, data, s, [0.5, 0.0], jnp.asarray(fr))
+    assert float(s.q[0]) == 0.0 and float(s.parent[0]) == 0.0
+
+
+def test_compulsory_exit_persists_when_eligibility_returns():
+    host = synth(N=2)
+    host["eligible"][21, 0] = False                # ineligible at one decision only
+    host["qv5"][12 * 22 + 1:12 * 23, 0] = 0.0      # liquidity only in the first bar
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=10, initial_value=1e4)
+    s = _hold(cfg, data, 20, [0.5, 0.5])
+    zero = jnp.zeros((12, 2), jnp.float32)
+    s, *_ = run_hour(cfg, data, s, [0.5, 0.5], zero)
+    assert float(s.q[0]) > 0 and bool(s.must_exit[0])
+    q_before = float(s.q[0])
+    s, *_ = run_hour(cfg, data, s, [0.5, 0.5], zero)  # eligible again, agent wants to keep it
+    assert float(s.q[0]) < q_before or float(s.q[0]) == 0.0
+    assert bool(s.must_exit[0]) or float(s.q[0]) == 0.0
+
+
+def test_weights_with_small_positive_equity():
+    host = synth(N=1)
+    host["vwap5"][:] = 100.0
+    host["mark5"][:] = 100.0
+    host["mark5"][12 * 22 - 1:, 0] = 50.0
+    host["vwap5"][12 * 22 - 1:, 0] = 50.0
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=5, initial_value=1.0, min_value_frac=0.01,
+                   **ZERO_COST, cost_scale=0.0)
+    s, _ = E.reset_at(cfg, data, 20, check_segments=False)
+    s, obs, _, d, info = run_hour(cfg, data, s, [1.0])
+    v = float(info["value"])
+    assert v < 1.0 and not bool(d)
+    np.testing.assert_allclose(float(obs.weights[0]) + float(obs.cash), 1.0, atol=1e-5)
+
+
+def test_finish_hour_executes_skipped_bars():
+    """Cycle-2 finding: finish_hour right after decide skipped a write-off."""
+    host = synth(N=1)
+    host["exit5"][12 * 22 + 3, 0] = True
+    host["vwap5"][12 * 22:, 0] = np.nan
+    host["qv5"][12 * 22:, 0] = 0.0
+    host["mark5"][12 * 22 + 3:, 0] = 0.0
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=10, delist_haircut=1.0)
+    s = _hold(cfg, data, 20, [1.0])
+    assert float(s.q[0]) > 0
+    s1 = E.decide(cfg, data, s, jnp.array([0.0]))
+    s2, _, _, info = E.finish_hour(cfg, data, s1)
+    assert float(s2.q[0]) == 0.0 and float(info["writeoffs"]) == 1
+    assert float(info["shortfall_cancelled"]) > 0           # the missed sale is recorded
+    s3, _ = E.execute(cfg, data, s2._replace(sub=jnp.int32(12)), jnp.ones(1))
+    assert int(s3.sub) == 12                                 # no-op after the 12th bar
+
+
+def test_unknown_assets_are_hidden_from_observations():
+    host = synth(N=2)
+    host["known"][:40, 1] = False
+    data = dev(host)
+    cfg = E.Config(lookback=8, episode_hours=5)
+    _, obs = E.reset_at(cfg, data, 30, check_segments=False)
+    assert float(jnp.abs(obs.features[:, 1]).sum()) == 0.0 and not bool(obs.present[:, 1].any())
+    _, obs = E.reset_at(cfg, data, 45, check_segments=False)
+    assert float(jnp.abs(obs.features[:, 1]).sum()) > 0.0
+
+
+def test_runs_with_x64_enabled():
+    import subprocess
+    import sys
+    from pathlib import Path
+    code = (
+        "import jax; jax.config.update('jax_enable_x64', True)\n"
+        "import jax.numpy as jnp, numpy as np, sys\n"
+        f"sys.path[:0] = [{str(Path(__file__).resolve().parents[2])!r}, "
+        f"{str(Path(__file__).resolve().parent)!r}]\n"
+        "from test_env import synth, dev\n"
+        "from envs_real import env as E\n"
+        "data = dev(synth(N=2)); cfg = E.Config(lookback=4, episode_hours=5)\n"
+        "s, _ = E.reset_at(cfg, data, 20, check_segments=False)\n"
+        "s, o, r, d, i = E.step_hour(cfg, data, s, jnp.array([0.5, 0.5], jnp.float64))\n"
+        "assert np.isfinite(float(r)); print('ok')\n")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert out.returncode == 0 and "ok" in out.stdout, out.stderr[-2000:]
