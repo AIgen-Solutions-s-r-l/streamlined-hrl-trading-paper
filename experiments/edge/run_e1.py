@@ -174,7 +174,8 @@ def run(cells: list[str] | None, folds: list[int]) -> None:
     raw = text.encode()
     path = OUT / "ledger.jsonl"
     if len(raw) > 5_000_000:
-        with gzip.open(OUT / "ledger.jsonl.gz", "wb", compresslevel=9, mtime=0) as fh:
+        with open(OUT / "ledger.jsonl.gz", "wb") as f, gzip.GzipFile(
+                filename="ledger.jsonl", mode="wb", compresslevel=9, fileobj=f, mtime=0) as fh:
             fh.write(raw)
         if path.exists():
             path.unlink()
