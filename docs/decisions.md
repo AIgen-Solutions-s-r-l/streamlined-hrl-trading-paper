@@ -52,3 +52,16 @@ feasible set is long-only with signed cash, $w=\ell s$, $c=1-\ell$. The v1 EOA c
 space. A.3/A.5 are kept as a long-short formulation and labelled as not reachable by the action space as
 specified; changing the action space to signed weights would be a design change, not a correction. No
 reported result depends on this: the experiments are single-asset baselines (Sec. 9, limitations 2 and 4).
+
+## 2026-12-17: E, result file copied into `checks/data/`
+
+The experiment figures of item E can only be traced to
+`comprehensive_validation_results_20250906_133138.json` in AlphaPulse (commit `7e29554d`; the file was
+later deleted from `main`). A verbatim copy is kept in `checks/data/`, so that the check runs without
+access to that repository's history. No experiment was rerun.
+
+## 2026-12-17: E, report 11,904 observations and keep unmatched Sharpe values
+
+11,904 replaces 17,424 because it is the count the result file supports. Sharpe values that differ
+from the file are daggered, not replaced: they sit in table rows whose other columns are item M5's
+to rebuild, and replacing one column would give rows that mix two sources.
