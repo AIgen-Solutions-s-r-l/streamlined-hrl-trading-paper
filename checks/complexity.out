@@ -12,20 +12,21 @@
 
 3. Attention and linear heads (assumed layout)
    attention parameters: formula 16,640  torch 16,640
-   head parameters (9 outputs): 585
-   encoder + attention + heads: 80,201
+   head parameters (8 outputs): 520
+   encoder + attention + heads: 80,136
+   (v1's six regime classes: head 9 outputs, 585 parameters; total 80,201; withdrawn)
    attention MACs per example (T=24, h=64): 466,944
-   head MACs per example: 576
-   forward MACs per example, total: 1,954,368  (FLOPs about 3,908,736)
-   backward (BPTT) estimate, about 2 x forward MACs: 3,908,736
+   head MACs per example: 512
+   forward MACs per example, total: 1,954,304  (FLOPs about 3,908,608)
+   backward (BPTT) estimate, about 2 x forward MACs: 3,908,608
 
 4. v1 practical example T=1000, d=50, h=200 (single layer)
    forward MACs 200,000,000  FLOPs about 400,000,000
    v1 formula T d^2 h + h^3 = 508,000,000  (v1 text: about 1 billion)
 
 5. Memory, bytes (lower bounds; framework overhead and solver workspace excluded)
-   inference, B=1: 335,076
-   training with Adam, B=32: 4,656,272
+   inference, B=1: 334,816
+   training with Adam, B=32: 4,655,232
    portfolio data, float64, 8(n^2 + N_s n), n=100, N_s=10,000: 8,080,000
 
 6. Portfolio example n=100, N_s=10,000

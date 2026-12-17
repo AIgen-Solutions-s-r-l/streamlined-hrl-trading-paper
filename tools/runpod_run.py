@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Run a command of the paper repo on N RunPod GPU pods, fetch results, always terminate the pods.
+
+usage: tools/runpod_run.py --gpus N --ref <git ref> --cmd '<shell command run in the repo>' --fetch <remote dir> --out <local dir>
+       [--gpu-type "NVIDIA GeForce RTX 4090"] [--cloud SECURE] [--max-minutes 60] [--upload <local dir>]
+Each pod gets env SHARD=i NSHARDS=N SOURCE_COMMIT=<sha of --ref>. The key is read from ~/.config/runpod/env.
+--upload copies a local directory to <repo>/<fetch> on every pod before the command (e.g. the
+merged phase-A outputs and selection.json for phase B of the M1 campaign; docs/m1-sizing.md).
+"""
+import argparse, json, os, signal, subprocess, sys, time, urllib.request, concurrent.futures as cf
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # run the finally block (terminate pods) on SIGTERM too
+
+KEY = dict(l.strip().split("=", 1) for l in open(os.path.expanduser("~/.config/runpod/env")) if "=" in l)["RUNPOD_API_KEY"]
+REPO = "https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper.git"
+SSH = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR", "-o", "ServerAliveInterval=30"]
+
+
+def gql(query, variables=None):
+    req = urllib.request.Request("https://api.runpod.io/graphql", json.dumps({"query": query, "variables": variables or {}}).encode(),
+                                 {"Authorization": f"Bearer {KEY}", "content-type": "application/json"})
+    d = json.load(urllib.request.urlopen(req, timeout=60))
+    if d.get("errors"):
+        raise RuntimeError(d["errors"])
+    return d["data"]
+
+
+def deploy(name, gpu_type, cloud, pub):
+    """Try the requested cloud, then the other one, for up to 10 minutes: capacity comes and goes."""
+    clouds = [cloud] + [c for c in ("SECURE", "COMMUNITY") if c != cloud]
+    t0 = time.time()
+    while True:
+        for c in clouds:
+            try:
+                return _deploy(name, gpu_type, c, pub) | {"cloud": c}
+            except RuntimeError as e:
+                if "resources" not in str(e) and "available" not in str(e):
+                    raise
+                print(f"{name}: no {gpu_type} on {c}, retrying", flush=True)
+        if time.time() - t0 > 600:
+            raise RuntimeError(f"{name}: no capacity for {gpu_type} after 10 minutes")
+        time.sleep(20)
+
+
+def _deploy(name, gpu_type, cloud, pub):
+    q = "mutation($i: PodFindAndDeployOnDemandInput){ podFindAndDeployOnDemand(input:$i){ id costPerHr } }"
+    i = {"name": name, "cloudType": cloud, "gpuCount": 1, "gpuTypeId": gpu_type,
+         "imageName": "runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04", "containerDiskInGb": 40, "volumeInGb": 0,
+         "ports": "22/tcp", "supportPublicIp": True, "startSsh": True, "env": [{"key": "PUBLIC_KEY", "value": pub}]}
+    return gql(q, {"i": i})["podFindAndDeployOnDemand"]
+
+
+def endpoint(pid, timeout=600):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        p = gql('query($id:String!){ pod(input:{podId:$id}){ runtime{ ports{ ip isIpPublic privatePort publicPort } } } }', {"id": pid})["pod"]
+        for x in ((p or {}).get("runtime") or {}).get("ports") or []:
+            if x["privatePort"] == 22 and x["isIpPublic"]:
+                return x["ip"], x["publicPort"]
+        time.sleep(10)
+    raise TimeoutError(f"pod {pid} has no ssh after {timeout}s")
+
+
+def terminate(pid):
+    for _ in range(3):
+        try:
+            gql('mutation($id:String!){ podTerminate(input:{podId:$id}) }', {"id": pid}); return
+        except Exception as e:
+            print("terminate retry", pid, e, flush=True); time.sleep(5)
+
+
+def run_shard(i, n, pod, a, token):
+    ip, port = endpoint(pod["id"])
+    ssh = ["ssh", *SSH, "-o", "ConnectTimeout=10", "-p", str(port), f"root@{ip}"]
+    for _ in range(36):  # the port is exposed before sshd accepts connections: wait up to 6 minutes
+        if subprocess.run(ssh + ["true"], capture_output=True).returncode == 0:
+            break
+        time.sleep(10)
+    else:
+        raise TimeoutError(f"pod {pod['id']}: ssh never answered")
+    subprocess.run(["scp", *SSH, "-P", str(port), a.tarball, f"root@{ip}:/root/repo.tar"], check=True, capture_output=True)
+    unpack = ""
+    if a.upload_tar:
+        subprocess.run(["scp", *SSH, "-P", str(port), a.upload_tar, f"root@{ip}:/root/upload.tar"], check=True, capture_output=True)
+        unpack = f"mkdir -p /root/repo/{a.fetch} && tar -xf /root/upload.tar -C /root/repo/{a.fetch}"
+    script = f"""set -e
+mkdir -p /root/repo && tar -xf /root/repo.tar -C /root/repo && cd /root/repo
+{unpack}
+pip install -q uv >/dev/null 2>&1
+export SHARD={i} NSHARDS={n} SOURCE_COMMIT={a.sha}
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+cat > /root/cmd.sh <<'CMD_EOF'
+{a.cmd}
+CMD_EOF
+timeout {a.max_minutes * 60} bash /root/cmd.sh || echo "command exit $?"
+pkill -f "nvidia-smi" || true; jobs -p | xargs -r kill || true
+"""
+    t0 = time.time()
+    r = subprocess.run(ssh + ["bash -s"], input=script, text=True, capture_output=True, timeout=a.max_minutes * 60 + 600)
+    dest = os.path.join(a.out, f"shard{i}")
+    os.makedirs(dest, exist_ok=True)
+    open(os.path.join(dest, "stdout.log"), "w").write(r.stdout + "\n--- stderr ---\n" + r.stderr)
+    subprocess.run(["scp", *SSH, "-r", "-P", str(port), f"root@{ip}:/root/repo/{a.fetch}", dest], capture_output=True)
+    return i, r.returncode, time.time() - t0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--gpus", type=int, default=1); ap.add_argument("--ref", required=True); ap.add_argument("--cmd", required=True)
+    ap.add_argument("--fetch", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--gpu-type", default="NVIDIA GeForce RTX 4090"); ap.add_argument("--cloud", default="SECURE")
+    ap.add_argument("--max-minutes", type=int, default=60)
+    ap.add_argument("--upload", default=None, help="local directory copied to <repo>/<fetch> on every pod")
+    a = ap.parse_args(); a.out = os.path.abspath(a.out)
+    # The pod never gets a GitHub credential: it receives a tarball of the commit.
+    clone = os.environ.get("PAPER_REPO", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    subprocess.run(["git", "-C", clone, "fetch", "-q", "origin"], check=True)
+    sha = subprocess.run(["git", "-C", clone, "rev-parse", a.ref], capture_output=True, text=True, check=True).stdout.strip()
+    a.tarball = os.path.join(a.out, f"repo-{sha[:8]}.tar"); os.makedirs(a.out, exist_ok=True)
+    subprocess.run(["git", "-C", clone, "archive", "-o", a.tarball, sha], check=True)
+    open(os.path.join(a.out, "COMMIT"), "w").write(sha + "\n"); token = None
+    a.sha, a.upload_tar = sha, None
+    if a.upload:
+        a.upload_tar = os.path.join(a.out, "upload.tar")
+        subprocess.run(["tar", "-cf", a.upload_tar, "-C", os.path.abspath(a.upload), "."], check=True)
+    pub = open(os.path.expanduser("~/.ssh/id_ed25519.pub")).read().strip()
+    bal0 = gql("{ myself { clientBalance } }")["myself"]["clientBalance"]
+    pods = []
+    try:
+        for i in range(a.gpus):
+            pods.append(deploy(f"m1-{i}", a.gpu_type, a.cloud, pub)); print("deployed", pods[-1], flush=True)
+        with cf.ThreadPoolExecutor(a.gpus) as ex:
+            futs = {ex.submit(run_shard, i, a.gpus, pods[i], a, token): i for i in range(a.gpus)}
+            for f in cf.as_completed(futs):
+                try:
+                    i, rc, dt = f.result(); print(f"shard {i}: exit {rc} in {dt/60:.1f} min", flush=True)
+                except Exception as e:  # one shard failing must not stop the others
+                    print(f"shard {futs[f]}: FAILED {type(e).__name__}: {e}", flush=True)
+    finally:
+        for p in pods:
+            terminate(p["id"])
+        time.sleep(5)
+        left = gql("{ myself { clientBalance pods { id } } }")["myself"]
+        print(f"terminated {len(pods)} pods; pods left: {len(left['pods'])}; spent ${bal0 - left['clientBalance']:.2f}; balance ${left['clientBalance']:.2f}", flush=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

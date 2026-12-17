@@ -21,8 +21,12 @@ HERE = Path(__file__).resolve().parent
 
 # Configuration stated in the paper (Implementation Details).
 T, D, H, L = 24, 50, 64, 2
-# Head outputs: price, volatility, 6 regime classes, confidence. Linear heads are an ASSUMPTION.
-HEAD_OUTPUTS = 2 + 6 + 1
+# Head outputs: price, volatility, 5 regime classes (the simulator's five states, item M2; author's
+# decision of 2026-12-17, docs/protocol-m1.md Sec. 13), confidence. Linear heads are an
+# ASSUMPTION. v1 assumed 6 regime classes (9 outputs, 80,201 parameters); printed for the record.
+N_REGIMES = 5
+N_REGIMES_V1 = 6
+HEAD_OUTPUTS = 2 + N_REGIMES + 1
 BATCH_TRAIN = 32  # batch size quoted by v1 for its training memory figure
 
 lines: list[str] = []
@@ -113,6 +117,9 @@ total_p = encoder_p + numel(attention) + numel(heads)
 say(f"   attention parameters: formula {attention_params(H):,}  torch {numel(attention):,}")
 say(f"   head parameters ({HEAD_OUTPUTS} outputs): {numel(heads):,}")
 say(f"   encoder + attention + heads: {total_p:,}")
+v1_head = (2 + N_REGIMES_V1 + 1) * (H + 1)
+say(f"   (v1's six regime classes: head {2 + N_REGIMES_V1 + 1} outputs, {v1_head:,} parameters; "
+    f"total {encoder_p + numel(attention) + v1_head:,}; withdrawn)")
 say(f"   attention MACs per example (T={T}, h={H}): {attention_macs(T, H):,}")
 say(f"   head MACs per example: {HEAD_OUTPUTS * H:,}")
 forward = lstm_macs(T, D, H, L) + attention_macs(T, H) + HEAD_OUTPUTS * H

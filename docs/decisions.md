@@ -97,3 +97,16 @@ strategy return. The individual decisions (sources, contract matching, zero-trad
 contracts, publication lags, fees, margin and funding conventions) and their reasons are in
 `docs/decisions/DATA.md`, section "Perpetual futures and the carry environment". Nothing in the
 paper changes, so there is no erratum.
+
+## 2026-12-17: M1, the author's decisions; protocol ready to freeze
+
+The author decided the eight open questions of the M1 protocol (Sec. 13): five-class ELTRA head
+(80,136 parameters), v1's simulator dynamics, SKB ablation on the EOA only, capital 1,000,000 with
+volume as notional, intervals 24/4/1 h, implemented choices accepted with a recurrent EOA, seeds
+from the repeated pilot (10), and cost sensitivity at 0.5x and 2x outside the Holm family. Mean
+exposure and turnover are reported next to every hypothesis. Reason: the protocol cannot be frozen
+with open questions, and each answer keeps the comparison in v1's own setting. The protocol is
+READY TO FREEZE, waiting for the author's sign-off in its Freeze record (amendments A3, A4). The
+paper changes only where decision 1 contradicts it: Sec. 6.2.1 gave six regime classes and
+80,201 parameters (`docs/errata.md`). Details: `docs/decisions/M1.md`, "Author's decisions and
+freeze preparation".

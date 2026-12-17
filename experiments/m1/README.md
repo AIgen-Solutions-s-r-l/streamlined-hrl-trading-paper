@@ -21,6 +21,8 @@ uv sync --extra cuda                     # CUDA 12 GPUs
 uv run pytest tests                      # all tests, CPU, a few minutes
 uv run python run_campaign.py --scale smoke --out ../../results/m1/<run-id>/
 uv run python run_campaign.py --scale full  --out ../../results/m1/<run-id>/   # after the freeze
+uv run python run_campaign.py --scale full  --cost-scale 0.5 --out ../../results/m1/<run-id>-cost0.5/  # sensitivity
+uv run python run_campaign.py --scale full  --cost-scale 2.0 --out ../../results/m1/<run-id>-cost2/    # sensitivity
 uv run python bench.py --out ../../results/m1/bench-<device>.json            # throughput only
 ```
 
@@ -44,7 +46,7 @@ uv run python bench.py --out ../../results/m1/bench-<device>.json            # t
 | `m1/metrics.py` | `episode_metrics(HourInfo, v0) -> {metric: [N]}`; `run_summary`; `cvar_ru` (numpy) | definitions in the module docstring |
 | `m1/analysis.py` | `paired_t`, `noninferiority`, `crossed_bootstrap`, `holm` | seed is the unit |
 | `m1/profiling.py` | `latency(fn, args, reps)`; analytic `policy_forward_flops`, `eltra_forward_flops`; `device_info()` | |
-| `run_campaign.py` | the campaign (phases A/B/C, see its docstring) | |
+| `run_campaign.py` | the campaign (phases A/B/C, see its docstring); `--cost-scale` (default 1.0) multiplies every cost component; `--phase a/b/select/merge` run the phases separately, one machine per seed (`docs/m1-sizing.md`, Sec. 4c) | |
 | `bench.py` | throughput benchmark for the sizing | |
 | `reference/` | read-only copy of the v1 baselines (provenance in `reference/README.md`) | tests only |
 

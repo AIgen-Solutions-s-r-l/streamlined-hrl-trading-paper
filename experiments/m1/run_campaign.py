@@ -4,6 +4,11 @@ the JAX port of the v1 simulator, with paired seeds and a frozen test split.
 
     uv run python run_campaign.py --scale smoke --out ../../results/m1/<run-id>/
     uv run python run_campaign.py --scale full  --out ../../results/m1/<run-id>/
+    uv run python run_campaign.py --scale full  --cost-scale 2.0 --out ../../results/m1/<run-id>/
+
+--cost-scale multiplies every cost component (half spread, impact, fee) for the whole campaign:
+training, validation, selection and test. The protocol's cost-sensitivity analyses (0.5x, 2x)
+are separate campaigns with the same seeds and splits (docs/protocol-m1.md Sec. 8).
 
 Phases
   A  (sharded by seed)  ELTRA per seed; every learned arm x tuning config x seed trained in one
@@ -15,6 +20,9 @@ Phases
 
 With more than one visible GPU, phases A and B run one worker process per GPU
 (CUDA_VISIBLE_DEVICES=i), each with a disjoint subset of seeds. On CPU everything runs in-process.
+On machines that each hold one GPU (tools/runpod_run.py), the phases can be run separately:
+--phase a / b with --shard-seeds and --shard-tag on each machine, --phase select and --phase merge
+once, on the union of the shards' outputs (docs/m1-sizing.md, "Running the campaign").
 
 The smoke scale only checks that the pipeline runs end to end: its output is not a result.
 The full scale is a proposal; the campaign may run only after docs/protocol-m1.md is frozen.
@@ -49,7 +57,7 @@ from m1.profiling import (device_info, eltra_forward_flops, latency,  # noqa: E4
                           policy_forward_flops)
 
 CAMPAIGN_SEED = 20261217
-# Protocol constants (docs/protocol-m1.md, DRAFT): stated before any outcome is seen.
+# Protocol constants (docs/protocol-m1.md): stated before any outcome is seen.
 PRIMARY = "net_return"
 MIN_RELEVANT_EFFECT = 0.005  # 0.5 percentage points of 30-day net return
 NI_MARGIN = 0.0025  # 0.25 percentage points: hrl2 non-inferior to hrl3
@@ -86,10 +94,16 @@ def load(path: Path):
 def git_info() -> dict:
     def run(*a):
         try:
-            return subprocess.check_output(["git", *a], cwd=HERE, text=True).strip()
+            return subprocess.check_output(["git", *a], cwd=HERE, text=True,
+                                           stderr=subprocess.DEVNULL).strip()
         except Exception:  # noqa: BLE001
             return None
-    return dict(commit=run("rev-parse", "HEAD"), dirty=bool(run("status", "--porcelain", ".")),
+    commit = run("rev-parse", "HEAD")
+    if commit is None and os.environ.get("SOURCE_COMMIT"):
+        # a `git archive` of the commit (tools/runpod_run.py): no .git, clean by construction
+        return dict(commit=os.environ["SOURCE_COMMIT"], dirty=False, branch=None,
+                    source="git archive")
+    return dict(commit=commit, dirty=bool(run("status", "--porcelain", ".")),
                 branch=run("rev-parse", "--abbrev-ref", "HEAD"))
 
 
@@ -99,7 +113,12 @@ def build(scale_name: str, overrides: dict):
         sc = replace(sc, seeds=overrides["seeds"])
     sim = v1_sim_params()
     scen = {k: jnp.asarray(v) for k, v in scenario_arrays(sim).items()}
-    setup = A.Setup(sim, scen, sc.env, CostConfig(), sc.ppo, sc.eltra)
+    cost_scale = float(overrides.get("cost_scale") or 1.0)
+    if not (np.isfinite(cost_scale) and cost_scale >= 0.0):
+        raise ValueError(f"cost scale must be finite and >= 0, got {cost_scale}")
+    # every cost component (half spread, impact, fee) is multiplied by cost_multiplier
+    # (m1/execution.py, hour_step); the default 1.0 is the primary analysis
+    setup = A.Setup(sim, scen, sc.env, CostConfig(cost_multiplier=cost_scale), sc.ppo, sc.eltra)
     return sc, setup
 
 
@@ -397,6 +416,13 @@ def merge_and_summarize(sc, setup, out: Path, arms: list[str], tags: list[str], 
     def endpoint(m):
         return episodes(m).mean(1)
 
+    def exposure(m):
+        out = {}
+        for k in ("mean_weight", "turnover"):
+            v = np.array([np.mean(per[m][s][k]) for s in seeds])
+            out[k] = dict(mean=float(v.mean()), min=float(v.min()), max=float(v.max()))
+        return out
+
     comps, raw_p = [], {}
     for a, b, kind in FAMILY:
         if a not in per or b not in per:
@@ -404,7 +430,10 @@ def merge_and_summarize(sc, setup, out: Path, arms: list[str], tags: list[str], 
         d = endpoint(a) - endpoint(b)
         key = f"{a} vs {b}"
         c = dict(comparison=key, kind=kind, **analysis.paired_t(d),
-                 bootstrap=analysis.crossed_bootstrap(episodes(a), episodes(b), scen_ids))
+                 bootstrap=analysis.crossed_bootstrap(episodes(a), episodes(b), scen_ids),
+                 # reporting only (protocol Sec. 7, amendment A4): near-cash policies can be
+                 # non-inferior without meaning much, so exposure and turnover sit next to each test
+                 exposure={m: exposure(m) for m in (a, b)})
         if kind == "noninferiority":
             c["noninferiority"] = analysis.noninferiority(d, NI_MARGIN)
             raw_p[key] = c["noninferiority"]["p"]
@@ -417,6 +446,7 @@ def merge_and_summarize(sc, setup, out: Path, arms: list[str], tags: list[str], 
     with open(out / "analysis.json", "w") as f:
         json.dump(dict(primary=PRIMARY, min_relevant_effect=MIN_RELEVANT_EFFECT,
                        ni_margin=NI_MARGIN, family=FAMILY, imputed_episodes=n_imputed,
+                       cost_multiplier=setup.cost.cost_multiplier,
                        comparisons=comps), f, indent=2)
 
     # compute and parameter accounting per method
@@ -456,15 +486,20 @@ def write_summary(sc, out, methods, seeds, per, acct, comps, meta):
               "Its numbers are not evidence about any method and must not be cited.", ""]
     else:
         L += [f"# M1 campaign summary ({sc.name})", ""]
+    cm = meta["cost"]["cost_multiplier"]
+    if cm != 1.0:
+        L += [f"**Cost sensitivity: every cost component x {cm:g}. Secondary analysis, outside the "
+              "Holm family of the primary campaign (docs/protocol-m1.md Sec. 8); its p-values are "
+              "descriptive.**", ""]
     L += [f"- run: `{out.name}`, commit `{meta['git']['commit']}` (dirty: {meta['git']['dirty']})",
           f"- devices: {meta['devices']['device_kinds']} x {meta['devices']['n_devices']}",
           f"- seeds: {seeds}; test episodes per seed: {len(next(iter(per[methods[0]].values()))[PRIMARY])}",
           f"- horizon {sc.env.horizon} h; env-steps per run {sc.env_steps:,}; tuning configs per "
           f"learned arm: {len(sc.lrs)}", "",
           "Mean over seeds (sd over seeds) of the per-seed mean over test episodes.", "",
-          "| method | net return % | max DD % | episode CVaR95 % | hourly CVaR95 % | turnover x | "
-          "IS bps | orders/day | decisions/day | tracking gap | params | train s/run |",
-          "|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| method | net return % | max DD % | episode CVaR95 % | hourly CVaR95 % | mean weight | "
+          "turnover x | IS bps | orders/day | decisions/day | tracking gap | params | train s/run |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for m in methods:
         def ms(k, scale=1.0):
             v = np.array([np.mean(per[m][s][k]) for s in seeds]) * scale
@@ -474,7 +509,8 @@ def write_summary(sc, out, methods, seeds, per, acct, comps, meta):
         params = f"{a['policy_params'] + a['eltra_params']:,}" if a else "0"
         tw = _fmt(a["train_wall_s_per_run"], 1) if a else "0"
         L.append(f"| {m} | {ms('net_return', 100)} | {ms('max_drawdown', 100)} | "
-                 f"{ec.mean():.2f} | {ms('hourly_cvar95', 100)} | {ms('turnover')} | "
+                 f"{ec.mean():.2f} | {ms('hourly_cvar95', 100)} | {ms('mean_weight')} | "
+                 f"{ms('turnover')} | "
                  f"{ms('is_bps')} | {ms('orders_per_day')} | {ms('decisions_per_day')} | "
                  f"{ms('tracking_gap')} | {params} | {tw} |")
     L += ["", "## Declared comparisons (primary endpoint, paired by seed)", ""]
@@ -483,7 +519,8 @@ def write_summary(sc, out, methods, seeds, per, acct, comps, meta):
               "seeds, a few PPO iterations); they are not tests of the hypotheses.", ""]
     L += [
           "| comparison | kind | mean diff (pp) | 95% CI (t, seeds) | 95% CI (bootstrap, seeds x "
-          "episodes) | p | p (Holm) |", "|---|---|---|---|---|---|---|"]
+          "episodes) | p | p (Holm) | mean weight A / B | turnover A / B |",
+          "|---|---|---|---|---|---|---|---|---|"]
     for c in comps:
         p = c["noninferiority"]["p"] if c["kind"] == "noninferiority" else c["p"]
         p = float("nan") if p is None else p
@@ -491,7 +528,13 @@ def write_summary(sc, out, methods, seeds, per, acct, comps, meta):
         L.append(f"| {c['comparison']} | {c['kind']} | {100 * c['mean']:.3f} | "
                  f"[{_fmt(100 * c['ci_low'], 3)}, {_fmt(100 * c['ci_high'], 3)}] | "
                  f"[{100 * b['ci_low']:.3f}, {100 * b['ci_high']:.3f}] | {_fmt(p, 3)} | "
-                 f"{_fmt(c['p_holm'], 3)} |")
+                 f"{_fmt(c['p_holm'], 3)} | "
+                 + " / ".join(f"{e['mean_weight']['mean']:.3f}" for e in c["exposure"].values())
+                 + " | "
+                 + " / ".join(f"{e['turnover']['mean']:.2f}" for e in c["exposure"].values())
+                 + " |")
+    L += ["", "Mean weight and turnover (mean over seeds) are reported next to every comparison: a "
+          "near-cash policy can be non-inferior or indistinguishable without meaning much.", ""]
     L += ["", "## Compute", "", "| method | env-steps/s (training, excl. compile) | train FLOPs/run "
           "(analytic) | latency p50 per level (us, batch 1) |", "|---|---|---|---|"]
     for m, a in acct.items():
@@ -524,6 +567,7 @@ def spawn(phase: str, args, shards: list[list[int]]) -> None:
                "--shard-tag", f"_shard{i}", "--arms", ",".join(args.arms)]
         if args.seeds:
             cmd += ["--seeds", str(args.seeds)]
+        cmd += ["--cost-scale", repr(args.cost_scale)]
         procs.append(subprocess.Popen(cmd, env=envv))
     codes = [p.wait() for p in procs]
     if any(codes):
@@ -536,20 +580,35 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--seeds", type=int, default=None, help="override the number of seeds")
     ap.add_argument("--arms", type=lambda s: s.split(","), default=list(A.ARMS))
-    ap.add_argument("--phase", choices=["all", "a", "b"], default="all", help=argparse.SUPPRESS)
-    ap.add_argument("--shard-seeds", default=None, help=argparse.SUPPRESS)
-    ap.add_argument("--shard-tag", default="", help=argparse.SUPPRESS)
+    ap.add_argument("--cost-scale", type=float, default=1.0,
+                    help="multiply every cost component (half spread, impact, fee); default 1.0 "
+                         "(primary). 0.5 and 2.0 are the protocol's cost-sensitivity campaigns")
+    ap.add_argument("--phase", choices=["all", "a", "b", "select", "merge"], default="all",
+                    help="all (default): the whole campaign. a/b: one worker's phase A/B for "
+                         "--shard-seeds, outputs tagged --shard-tag. select: configuration "
+                         "selection from every train_<arm>*.pkl in --out (validation only). "
+                         "merge: phase C on every test_shard*.pkl in --out")
+    ap.add_argument("--shard-seeds", default=None, help="comma-separated seeds (phases a, b)")
+    ap.add_argument("--shard-tag", default="", help="suffix of the outputs, e.g. _shard3")
     args = ap.parse_args()
     args.out = args.out.resolve()
-    sc, setup = build(args.scale, dict(seeds=args.seeds))
+    sc, setup = build(args.scale, dict(seeds=args.seeds, cost_scale=args.cost_scale))
 
     if args.phase in ("a", "b"):  # worker
         seeds = [int(x) for x in args.shard_seeds.split(",")]
+        # log to logs/campaign<tag>.log also when started directly (one machine per shard)
+        os.environ.setdefault("M1_SHARD_TAG", args.shard_tag)
+        (args.out / "logs").mkdir(parents=True, exist_ok=True)
+        (args.out / "raw").mkdir(parents=True, exist_ok=True)
         if args.phase == "a":
             phase_a(sc, setup, seeds, args.arms, args.out, args.shard_tag)
         else:
             sel = json.loads((args.out / "selection.json").read_text())
             phase_b(sc, setup, seeds, args.arms, args.out, args.shard_tag, sel)
+        return
+    if args.phase == "select":  # validation only: reads train_<arm>*.pkl, never the test split
+        sel = select_configs(args.out, args.arms)
+        log(f"selection: {json.dumps({a: v['lr'] for a, v in sel.items()})}", args.out)
         return
 
     (args.out / "logs").mkdir(parents=True, exist_ok=True)
@@ -560,10 +619,21 @@ def main():
                 started=dt.datetime.now().isoformat(timespec="seconds"),
                 campaign_seed=CAMPAIGN_SEED, arms=args.arms, baselines=list(BL.BASELINES),
                 scenarios=[to_dict(s) for s in SCENARIOS], cost=to_dict(setup.cost),
-                n_updates=n_updates(sc), n_regimes=N_REGIMES,
+                n_updates=n_updates(sc), n_regimes=N_REGIMES, phase=args.phase,
                 protocol=dict(primary=PRIMARY, min_relevant_effect=MIN_RELEVANT_EFFECT,
                               ni_margin=NI_MARGIN, family=FAMILY,
-                              status="DRAFT (docs/protocol-m1.md)"))
+                              confirmatory=setup.cost.cost_multiplier == 1.0,
+                              status="see docs/protocol-m1.md (status and Freeze record)"))
+    if args.phase == "merge":  # phase C over shards run on separate machines
+        tags = sorted((p.name[len("test"):-len(".pkl")] for p in (args.out / "raw").glob("test_shard*.pkl")),
+                      key=lambda t: int(t[len("_shard"):]))
+        if not tags:
+            raise SystemExit(f"no raw/test_shard*.pkl in {args.out}")
+        merge_and_summarize(sc, setup, args.out, args.arms, tags, meta)
+        meta["finished"] = dt.datetime.now().isoformat(timespec="seconds")
+        (args.out / "config.json").write_text(json.dumps(meta, indent=2, default=str))
+        log(f"merged {len(tags)} shards -> {args.out / 'summary.md'}", args.out)
+        return
     (args.out / "config.json").write_text(json.dumps(meta, indent=2, default=str))
     log(f"scale={sc.name} devices={meta['devices']['devices']} seeds={sc.seeds}", args.out)
 
