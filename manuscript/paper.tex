@@ -1754,15 +1754,15 @@ If the market VWAP over the window is $\mathrm{VWAP}_{mkt}=100.09$, the slippage
 | Turnover |  |w| | Portfolio-level cost proxy |
 | Cost per Share | Total cost / shares | Includes fees and taxes |
  
-\#\# Appendix C: AlmgrenChriss Execution Model (L3)
+\#\# Appendix C: Almgren--Chriss Execution Model (L3)
 
-Consider a discrete horizon $t=0,\ldots,T$ and a buy order of size $X_0>0$ to execute. The unaffected price dynamics are
+Consider a discrete horizon $t=0,\ldots,T$ and a parent order of size $X_0>0$ to execute (the model below is symmetric in buys and sells). The unaffected price dynamics are
 
 \begin{equation}
 P_{t+1} = P_t + \sigma\,\epsilon_{t+1},\quad \epsilon_{t+1}\sim\mathcal{N}(0,1),
 \end{equation}
 
-while the temporary (pershare) impact of a trade with rate $v_t$ is $g(v_t)=\eta\,v\_t$ and the cumulative permanent impact is $h(\sum_{s\le t} v\_s)=\kappa\_p\,\sum_{s\le t} v\_s$. Let $x_t$ be the residual quantity (with $x_0=X\_0$, $x_T=0$) and $v_t=-(x\_{t+1}-x\_t)$ the execution rate.
+while the temporary (per-share) impact of a trade with rate $v_t$ is $g(v_t)=\eta\,v_t$ and the cumulative permanent impact is $h(\sum_{s\le t} v_s)=\kappa_p\,\sum_{s\le t} v_s$. Let $x_t$ be the residual quantity (with $x_0=X_0$, $x_T=0$) and $v_t=x_t-x_{t+1}$ the child order executed in period $t$.
 
 The total stochastic cost (relative to the initial price) is approximately
 
@@ -1770,112 +1770,122 @@ The total stochastic cost (relative to the initial price) is approximately
 C = \sum_{t=0}^{T-1} \big( \underbrace{\eta\,v_t^2}_{\text{temporary impact}} + \underbrace{\kappa_p\,x_t\,v_t}_{\text{permanent impact}} \big) + \sum_{t=0}^{T-1} x_t\,\sigma\,\epsilon_{t+1},
 \end{equation}
 
-with $\mathbb{E}[C] = \sum_t (\eta v\_t^2 + \kappa\_p x\_t v\_t)$ and $\mathrm{Var}(C)=\sigma^2\sum_t x\_t^2$. The AlmgrenChriss meanvariance objective minimizes
+with $\mathbb{E}[C] = \sum_{t=0}^{T-1} (\eta v_t^2 + \kappa_p x_t v_t)$ and $\mathrm{Var}(C)=\sigma^2\sum_{t=0}^{T-1} x_t^2$. The Almgren--Chriss mean--variance objective minimizes
 
 \begin{equation}
 J = \mathbb{E}[C] + \phi\,\mathrm{Var}(C) = \sum_{t=0}^{T-1} (\eta v_t^2 + \kappa_p x_t v_t) + \phi\,\sigma^2\sum_{t=0}^{T-1} x_t^2,
+\label{eq:ac-objective}
 \end{equation}
 
-with risk aversion $\phi\ge 0$. The optimal trajectory is deterministic and satisfies the linear difference equation
+with risk aversion $\phi\ge 0$, over $x_1,\ldots,x_{T-1}$ with $x_0=X_0$ and $x_T=0$.
+
+\textbf{Reduction of the permanent-impact term.} Since $v_t=x_t-x_{t+1}$, we have $x_t^2-x_{t+1}^2=(x_t-x_{t+1})(x_t+x_{t+1})=v_t(2x_t-v_t)$, i.e.\ $2x_tv_t = x_t^2-x_{t+1}^2+v_t^2$. Summing over $t=0,\ldots,T-1$, the first two terms telescope to $x_0^2-x_T^2=X_0^2$, so
 
 \begin{equation}
-x_{t+1} - 2\,\theta\,x_t + x_{t-1} = 0,\quad \theta = 1 + \frac{\kappa_p}{2\eta} + \frac{\phi\,\sigma^2}{\eta},
+\sum_{t=0}^{T-1} x_t v_t = \frac{1}{2}\Big(X_0^2+\sum_{t=0}^{T-1} v_t^2\Big),
 \end{equation}
 
-with boundary conditions $x_0=X\_0$, $x_T=0$. The resulting liquidation is spread over time (more frontloaded for smaller $\eta$ or larger $\phi$). In continuous time, the profile becomes exponential. This provides an L3 benchmark: the reward can penalize deviations from the predicted optimal cost and from Implementation Shortfall [14, 15].
+and the objective (\ref{eq:ac-objective}) is, for every admissible schedule,
 
-Practical extensions: nonlinear impact $g(v)=k\,|v|^\alpha\,\mathrm{sgn}(v)$ with $\alpha\in(0,1]$ (cf. nodynamicarbitrage and empirical impact curves) [19]; spread and queue position as additive costs; TIF constraints and ADV limits. The EMA can approximate the optimal policy with RL by choosing $v_t$ given book state and operational limits.
+\begin{equation}
+J = \frac{\kappa_p X_0^2}{2} + a\sum_{t=0}^{T-1} v_t^2 + \phi\,\sigma^2\sum_{t=0}^{T-1} x_t^2,\qquad a = \eta + \frac{\kappa_p}{2}.
+\label{eq:ac-reduced}
+\end{equation}
+
+The permanent impact therefore contributes a schedule-independent cost $\kappa_p X_0^2/2$ and adds $\kappa_p/2$ to the temporary-impact coefficient; it does not by itself make the optimal schedule front-loaded. (In this convention each child order pays the permanent impact of all orders up to and including itself. Almgren and Chriss (2001) [14] charge it on post-trade holdings, $\kappa_p\sum_t x_{t+1}v_t = \kappa_p X_0^2/2 - (\kappa_p/2)\sum_t v_t^2$, which gives $a=\eta-\kappa_p/2$ instead; the results below hold for either convention whenever $a>0$.) We assume $a>0$, so $J$ is strictly convex in $(x_1,\ldots,x_{T-1})$ and the minimizer is unique.
+
+\textbf{Optimal trajectory.} Setting $\partial J/\partial x_t = 0$ for $t=1,\ldots,T-1$ in (\ref{eq:ac-reduced}) gives $2a(x_t-x_{t+1}) - 2a(x_{t-1}-x_t) + 2\phi\sigma^2 x_t = 0$, i.e.\ the linear difference equation
+
+\begin{equation}
+x_{t+1} - 2\,\theta\,x_t + x_{t-1} = 0,\quad \theta = 1 + \frac{\phi\,\sigma^2}{2a} = 1 + \frac{\phi\,\sigma^2}{2\eta+\kappa_p},\qquad t=1,\ldots,T-1,
+\label{eq:ac-recurrence}
+\end{equation}
+
+with boundary conditions $x_0=X_0$, $x_T=0$. Its solution is
+
+\begin{equation}
+x_t = \begin{cases} X_0\,\dfrac{T-t}{T}, & \phi = 0,\\[2ex] X_0\,\dfrac{\sinh\big(k\,(T-t)\big)}{\sinh(k\,T)},\quad \cosh k = \theta, & \phi > 0, \end{cases}
+\qquad v_t = x_t - x_{t+1}.
+\label{eq:ac-solution}
+\end{equation}
+
+For $\phi=0$ the optimum is the uniform schedule $v_t=X_0/T$ for any $\eta$ and $\kappa_p$ with $a>0$: positive permanent impact alone does not justify front-loading. For $\phi>0$ the schedule is front-loaded (orders strictly decreasing in $t$), more so for larger $\phi\sigma^2$ and for smaller $a=\eta+\kappa_p/2$; as $\phi\to 0$ it converges to the uniform schedule. In continuous time the profile has the same hyperbolic-sine form [14]. This provides an L3 benchmark: the reward can penalize deviations from the predicted optimal cost and from Implementation Shortfall [14, 15].
+
+Practical extensions: nonlinear impact $g(v)=k\,|v|^\alpha\,\mathrm{sgn}(v)$ with $\alpha\in(0,1]$ (cf. no-dynamic-arbitrage and empirical impact curves) [19]; spread and queue position as additive costs; TIF constraints and ADV limits. The EMA can approximate the optimal policy with RL by choosing $v_t$ given book state and operational limits.
 
 \subsection{C.1 Numerical Example: Optimal Schedule and Cost/Risk}
 
-Parameters: $X_0=100,000$, $T=5$, $\sigma=0.5$, $\eta=10^{-6}$.
+All numbers in this subsection are produced by \texttt{checks/}\allowbreak\texttt{almgren\_chriss.py} and recorded in \texttt{checks/}\allowbreak\texttt{almgren\_chriss.out}; that script evaluates (\ref{eq:ac-objective}) by direct summation and checks the closed form (\ref{eq:ac-solution}) against the recurrence (\ref{eq:ac-recurrence}) solved as a tridiagonal system and against a numerical equality-constrained QP solved with SciPy, with agreement within $10^{-8}$ relative (max-norm over the schedule). Values are rounded to the precision shown.
 
-Case A (temporary impact only, $\kappa_p=0$, $\phi=0$): minimizing $\sum_t \eta v\_t^2$ with $\sum_t v\_t=X\_0$ yields $v_t=X\_0/T=20,000$ (uniform). Expected cost:
+Parameters (as in v1): $X_0=100{,}000$, $T=5$, $\sigma=0.5$, $\eta=10^{-6}$.
 
-\begin{equation}
-\mathbb{E}[C_A] = \eta\,\sum_{t=0}^{4} v_t^2 = 10^{-6}\cdot 5 \cdot (20,000)^2 = 2000.
-\end{equation}
-
-Cost variance (price risk) with $x=(100,000,\ 80,000,\ 60,000,\ 40,000,\ 20,000)$:
+Case A (temporary impact only, $\kappa_p=0$, $\phi=0$): by (\ref{eq:ac-solution}), $v_t=X_0/T=20{,}000$ (uniform), $x=(100{,}000,\ 80{,}000,\ 60{,}000,\ 40{,}000,\ 20{,}000,\ 0)$. Expected cost and cost variance (price risk):
 
 \begin{equation}
-\mathrm{Var}(C_A) = \sigma^2\sum_t x_t^2 = 0.25\cdot(1.0+0.64+0.36+0.16+0.04)\cdot 10^{10} \approx 5.5\times 10^9.
+\mathbb{E}[C_A] = \eta\,\sum_{t=0}^{4} v_t^2 = 10^{-6}\cdot 5 \cdot (20{,}000)^2 = 2000,\qquad
+\mathrm{Var}(C_A) = \sigma^2\sum_{t=0}^{4} x_t^2 = 0.25\cdot 2.2\times 10^{10} = 5.5\times 10^9.
 \end{equation}
 
-Case B (positive permanent impact, $\kappa_p=0.5\cdot 10^{-6}$, $\phi=0$): $\theta = 1 + \tfrac{\kappa_p}{2\eta} = 1.25$. The optimal trajectory solves $x_{t+1}-2\theta x\_t + x\_{t-1}=0$ with $x_0=100,000$, $x_5=0$ and has the form $x_t = A\,r\_1^t + B\,r\_2^t$, $r_{1,2}=\theta\pm\sqrt{\theta^2-1}=(2.0,\ 0.5)$. 
-
-\textbf{Corrected Boundary Conditions:}
-From $x_0 = X\_0 = A + B = 100,000$ and $x_5 = A \cdot 2^5 + B \cdot 0.5^5 = 32A + 0.03125B = 0$:
-\begin{itemize}
-\item $B = -1024A$ 
-\item $A + (-1024A) = 100,000 \Rightarrow A = -97.66$, $B = 100,097.66$
-
-\end{itemize}
-\textbf{Corrected Trajectory:}
-text
-x = (100,000, 49,853.2, 24,632.0, 11,744.8, 4,690.6, 0)
-v = x_t - x_{t+1} = (50,146.8, 25,221.2, 12,887.2, 7,054.2, 4,690.6)
-
-Expected cost:
+Case B (positive permanent impact, $\kappa_p=0.5\cdot 10^{-6}$, $\phi=0$): $a=\eta+\kappa_p/2=1.25\cdot10^{-6}$ and $\theta=1$, so by (\ref{eq:ac-solution}) the optimal schedule is again uniform: five orders of $20{,}000$, with the same holdings as case A. Expected cost and variance:
 
 \begin{equation}
-\mathbb{E}[C_B] = \sum_t (\eta v_t^2 + \kappa_p x_t v_t) \approx 3395 + 3348 \approx 6743.
+\mathbb{E}[C_B] = \underbrace{\eta\sum_t v_t^2}_{2000} + \underbrace{\kappa_p\sum_t x_t v_t}_{3000} = 5000,\qquad \mathrm{Var}(C_B) = 5.5\times 10^9.
 \end{equation}
 
-Cost variance:
+The permanent part equals $\kappa_p(X_0^2+\sum_t v_t^2)/2 = 0.5\cdot10^{-6}\cdot(10^{10}+2\cdot10^{9})/2 = 3000$, as (\ref{eq:ac-reduced}) predicts.
 
-\begin{equation}
-\mathrm{Var}(C_B) = \sigma^2\sum_t x_t^2 \approx 0.25\cdot 1.324\times 10^{10} \approx 3.31\times 10^9.
-\end{equation}
+Case C (risk-averse, $\kappa_p=0.5\cdot 10^{-6}$, $\phi=10^{-6}$; $\phi$ is an illustrative value chosen for v2, not a v1 parameter): $\theta = 1 + \phi\sigma^2/(2a) = 1.1$, $k=\operatorname{arccosh}(1.1)\approx 0.443568$. The optimal schedule (\ref{eq:ac-solution}) is
 
-Observations: the frontloaded profile reduces cost variance relative to uniform, at the expense of higher expected cost given $\kappa_p>0$. With $\phi>0$ a similar effect occurs (more aggressive at the start); smaller parameters produce nearuniform profiles [14, 15, 19].
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\hline
+$t$ & 0 & 1 & 2 & 3 & 4 & 5\\
+\hline
+$x_t$ & 100{,}000.00 & 63{,}075.43 & 38{,}765.95 & 22{,}209.66 & 10{,}095.30 & 0\\
+$v_t$ & 36{,}924.57 & 24{,}309.48 & 16{,}556.29 & 12{,}114.36 & 10{,}095.30 & --\\
+\hline
+\end{tabular}
+\end{center}
 
-\subsection{C.2 ASCII Visualization: Uniform vs AlmgrenChriss}
+with temporary cost $2{,}477.16$, permanent cost $3{,}119.29$, expected cost $\mathbb{E}[C_C]=5{,}596.45$, variance $\mathrm{Var}(C_C)=4.0191\times10^{9}$ and objective $J=9{,}615.57$. At the same $\phi$, the uniform schedule has $J=5000+10^{-6}\cdot 5.5\times10^9=10{,}500.00$.
 
-Timeline ($T=5$). Bars proportional to $v_t$. U = uniform; AC = optimal ($\kappa_p=0.5\cdot 10^{-6}$, $\phi=0$).
+Observations: with $\phi=0$ front-loading only raises the expected cost. With $\phi>0$ the optimal schedule trades expected cost for lower variance (here $+596.45$ in $\mathbb{E}[C]$ for $-1.4809\times10^{9}$ in $\mathrm{Var}(C)$ relative to uniform); smaller $\phi\sigma^2/(2a)$ produces near-uniform profiles [14, 15, 19].
 
-text
-t:      0        1        2        3        4
-U v_t:        (~20k)
-AC v\_t:               (~50k,25k,12.9k,7.0k,4.7k)
+\textbf{Correction to v1.} The v1 version of this appendix used $\theta = 1+\kappa_p/(2\eta)+\phi\sigma^2/\eta$ and presented the front-loaded trajectory $x=(100{,}000,\ 49{,}853.2,\ 24{,}632.0,\ 11{,}744.8,\ 4{,}690.6,\ 0)$ as optimal for case B. It is not optimal for (\ref{eq:ac-objective}): evaluated on that objective it has expected cost $6{,}735.82$ (v1 reported $\approx 6743$) and variance $3.3130\times10^{9}$, i.e.\ $1{,}735.82$ more expected cost than the uniform optimum of case B. It is not presented here as a benchmark.
 
-x\_t (residuo)
-U:      100k -> 80k -> 60k -> 40k -> 20k -> 0
-AC:     100k -> 49.8k -> 24.6k -> 11.7k -> 4.7k -> 0
+\subsection{C.2 ASCII Visualization: Uniform vs Risk-Averse Almgren--Chriss}
+
+Timeline ($T=5$), $\kappa_p=0.5\cdot 10^{-6}$. B = optimal for $\phi=0$ (uniform); C = optimal for $\phi=10^{-6}$. Values rounded to 0.1k from \texttt{checks/}\allowbreak\texttt{almgren\_chriss.out}.
+
+\begin{verbatim}
+t:          0        1        2        3        4
+B v_t:    20.0k    20.0k    20.0k    20.0k    20.0k
+C v_t:    36.9k    24.3k    16.6k    12.1k    10.1k
+
+x_t (residual)
+B:  100k -> 80.0k -> 60.0k -> 40.0k -> 20.0k -> 0
+C:  100k -> 63.1k -> 38.8k -> 22.2k -> 10.1k -> 0
+\end{verbatim}
 
 \subsection{C.3 Pseudocode: Discrete AC Schedule}
 
-python
-def almgren\_chriss\_schedule(X0, T, sigma, eta, kappa\_p=0.0, phi=0.0):
-    \# Returns x\_t, v\_t for t=0..T-1
-    \# Correct characteristic equation from Euler-Lagrange conditions
-    if phi > 0:
-        \# Risk-averse case with variance penalty
-        gamma = sqrt(kappa\_p / eta)  
-        theta = cosh(gamma) + (phi \textit{ sigma}\textit{2) / (eta } sinh(gamma)) * gamma
+The function below is the one tested in \texttt{checks/}\allowbreak\texttt{almgren\_chriss.py} (docstring shortened).
+
+\begin{verbatim}
+def almgren_chriss_schedule(X0, T, sigma, eta, kappa_p=0.0, phi=0.0):
+    # Returns holdings x_0..x_T and orders v_0..v_{T-1} minimizing
+    # J = kappa_p X0^2/2 + a sum v_t^2 + phi sigma^2 sum x_t^2,
+    # a = eta + kappa_p/2; boundary conditions x_0 = X0, x_T = 0.
+    a = eta + kappa_p / 2.0
+    if a <= 0:
+        raise ValueError("need eta + kappa_p/2 > 0 (strictly convex objective)")
+    if phi == 0.0:
+        x = [X0 * (T - t) / T for t in range(T + 1)]
     else:
-        \# Risk-neutral case (phi = 0)
-        theta = 1.0 + kappa\_p / (2.0 * eta)
-    
-    \# Characteristic roots for difference equation x\_{t+1} - 2\textit{theta}x\_t + x\_{t-1} = 0
-    discriminant = theta**2 - 1.0
-    if discriminant >= 0:
-        r1 = theta + sqrt(discriminant) 
-        r2 = theta - sqrt(discriminant)
-    else:
-        \# Complex roots case (rare in practice)
-        r1 = theta + 1j*sqrt(-discriminant)
-        r2 = theta - 1j*sqrt(-discriminant)
-    
-    \# Boundary conditions: x\_0 = X0, x\_T = 0
-    \# x\_t = A\textit{r1^t + B}r2^t
-    \# From x\_0 = X0: A + B = X0
-    \# From x\_T = 0:  A\textit{r1^T + B}r2^T = 0
-    denom = r1\textbf{T - r2}T
-    A = -X0 \textit{ r2}*T / denom
-    B = X0 \textit{ r1}*T / denom
-    x = [A \textit{ (r1 }\textit{ t) + B } (r2 ** t) for t in range(T+1)]
-    v = [x[t] - x[t+1] for t in range(T)]
+        k = math.acosh(1.0 + phi * sigma**2 / (2.0 * a))
+        x = [X0 * math.sinh(k * (T - t)) / math.sinh(k * T) for t in range(T + 1)]
+    v = [x[t] - x[t + 1] for t in range(T)]
     return x, v
+\end{verbatim}
 
 \end{document}
