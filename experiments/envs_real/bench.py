@@ -45,7 +45,8 @@ def cpu_name() -> str:
 
 def run(n_assets: int, batches=BATCHES, steps=STEPS) -> list[dict]:
     t = time.time()
-    host, meta = D.load_host(assets="top60", n_assets=n_assets)
+    # Throughput only: hindsight-selected columns are fine here, not for research runs.
+    host, meta = D.load_host(assets="top60", n_assets=n_assets, eligibility="listed")
     load_s = time.time() - t
     t = time.time()
     data = D.to_device(host)
@@ -104,8 +105,10 @@ def run(n_assets: int, batches=BATCHES, steps=STEPS) -> list[dict]:
 
 def main() -> None:
     rows = []
+    load_before = os.getloadavg()
     for n in ASSETS:
         rows += run(n)
+    load_after = os.getloadavg()
     out = {
         "what": "env only: random long-only weights, TWAP execution, autoreset, feature window "
                 "gather; no policy network, no learning",
@@ -114,7 +117,10 @@ def main() -> None:
                     "platform": platform.platform(), "python": platform.python_version(),
                     "jax": jax.__version__, "backend": jax.default_backend(),
                     "devices": [str(d) for d in jax.devices()],
-                    "xla_flags": os.environ.get("XLA_FLAGS", "")},
+                    "xla_flags": os.environ.get("XLA_FLAGS", ""),
+                    "load_avg_1_5_15_before": [round(x, 1) for x in load_before],
+                    "load_avg_1_5_15_after": [round(x, 1) for x in load_after],
+                    "note": "shared host; other jobs may have run during the measurement"},
         "date_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "results": rows,
     }

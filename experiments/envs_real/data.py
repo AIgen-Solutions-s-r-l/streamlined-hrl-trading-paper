@@ -1,9 +1,8 @@
 """Load the dense panel built by experiments/data/build.py and put it on the device once.
 
 Host-side preparation (numpy) is done here, once; the environment (env.py) only gathers rows
-by index from the resulting device arrays. Nothing in here looks forward in time except the
-`last5` flag (last bar of a listing episode that ends before the panel does), which the
-environment uses to force-close positions and never shows to the agent.
+by index from the resulting device arrays. Every array is causal: listing episodes come from the
+panel's causal episode ids (features.episodes_from_presence), as-of values never cross them.
 """
 from __future__ import annotations
 
@@ -36,7 +35,8 @@ class ReplayData(NamedTuple):
     vwap5: object       # [T5, N] float32, quote_volume / volume, NaN if no trade
     qv5: object         # [T5, N] float32, quote volume (USDT), 0 if missing
     mark5: object       # [T5, N] float32, last close in the episode up to the bar, 0 outside
-    last5: object       # [T5, N] bool, last bar of an episode that ends before the panel
+    exit5: object       # [T5, N] bool, first bar after a listing episode ended (7 days without
+    #                     bars, or a new episode): holdings are written off at the last mark
     half_spread: object  # [N] float32, fraction of notional
 
 
@@ -56,21 +56,11 @@ def ffill_within(x: np.ndarray, ep: np.ndarray) -> np.ndarray:
     return np.where(same, out, np.nan)
 
 
-def last_bar_flags(close5: np.ndarray, ep5: np.ndarray, n_hours: int,
-                   tail_hours: int = 24) -> np.ndarray:
-    """True at the last observed 5-minute bar of each episode that ends before the panel end."""
-    T5, N = close5.shape
-    out = np.zeros((T5, N), dtype=bool)
-    for i in range(N):
-        e = ep5[:, i]
-        obs = np.nonzero(np.isfinite(close5[:, i]) & (e >= 0))[0]
-        if obs.size == 0:
-            continue
-        ends = np.nonzero(np.diff(e[obs]) != 0)[0]
-        lasts = np.r_[obs[ends], obs[-1]]
-        for j in lasts:
-            if j // 12 < n_hours - tail_hours:
-                out[j, i] = True
+def exit_flags(ep5: np.ndarray) -> np.ndarray:
+    """True at the first bar whose causal episode id differs from the previous bar's, when the
+    previous bar was inside an episode: the episode has ended (known at that bar, not before)."""
+    out = np.zeros(ep5.shape, dtype=bool)
+    out[1:] = (ep5[:-1] >= 0) & (ep5[1:] != ep5[:-1])
     return out
 
 
@@ -86,19 +76,32 @@ def select_columns(meta: dict, assets: str | Sequence[str], n_assets: int | None
             raise ValueError(assets)
     else:
         pool = list(assets)
+    if len(set(pool)) != len(pool):
+        raise ValueError("duplicate symbols: each pair's liquidity can be used once")
     unknown = set(pool) - set(meta["symbols"])
     if unknown:
         raise ValueError(f"not in panel: {sorted(unknown)}")
     return pool[:n_assets] if n_assets else pool
 
 
-def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "top60",
-              n_assets: int | None = None, eligibility: str = "listed",
-              pit_k: int = 20) -> tuple[dict, dict]:
-    """Numpy arrays for the chosen columns, and meta (symbols, feature names, ...)."""
+def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "pit20_union",
+              n_assets: int | None = None, eligibility: str = "pit20",
+              pit_k: int = 20, allow_partial: bool = False) -> tuple[dict, dict]:
+    """Numpy arrays for the chosen columns, and meta (symbols, feature names, ...).
+
+    Research default: every pair that is ever in a monthly point-in-time top 20, each tradable
+    only in the months it is a member (item B). `assets="top60"` is chosen with hindsight over the
+    whole period (test folds included): use it for diagnostics and throughput only.
+    With eligibility "pit20", columns that omit monthly members raise unless allow_partial.
+    """
     dense = (ddir or data_dir()) / "panel" / "dense"
     meta = json.loads((dense / "meta.json").read_text())
     syms = select_columns(meta, assets, n_assets)
+    if eligibility == "pit20" and not allow_partial:
+        missing = sorted(set(meta["pit_top20_union"]) - set(syms))
+        if missing:
+            raise ValueError(f"{len(missing)} monthly top-20 members are not columns "
+                             f"(e.g. {missing[:3]}); pass allow_partial=True to accept")
     cols = np.array([meta["symbols"].index(s) for s in syms])
     ld = lambda name: np.load(dense / f"{name}.npy", mmap_mode="r")[:, cols]
     feat = np.ascontiguousarray(ld("h_features"))
@@ -130,7 +133,7 @@ def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "top60",
         "vwap5": vwap5,
         "qv5": np.nan_to_num(qv5, nan=0.0).astype(np.float32),
         "mark5": np.nan_to_num(mark5, nan=0.0).astype(np.float32),
-        "last5": last_bar_flags(close5, ep5, meta["n_hours"]),
+        "exit5": exit_flags(ep5),
         "half_spread": np.array([(HALF_SPREAD_BPS_MAJOR if s in MAJORS else HALF_SPREAD_BPS_OTHER)
                                  * 1e-4 for s in syms], dtype=np.float32),
     }
