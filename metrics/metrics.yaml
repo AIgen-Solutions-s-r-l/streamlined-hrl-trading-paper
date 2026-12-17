@@ -1,0 +1,179 @@
+# Machine-readable register of the headline numbers of the v2 manuscript (review item M5).
+#
+# One entry per number kept in the paper. Fields:
+#   id           stable key
+#   value        the number as printed in the paper (the printed precision is the precision audited)
+#   unit         percent, ratio, count, multiple of ...
+#   horizon      the time window the number refers to
+#   source       artifact path (a check output or a data file) the number is read from
+#   status       measured      read from a stored artifact (here: one synthetic run per scenario, seed 42)
+#                illustrative  arithmetic on stated assumptions; not a measurement or a forecast
+#                unverified    no artifact; to be regenerated
+#   description  what the number is
+#
+# checks/economics.py checks every entry whose source is checks/economics.out against its own output.
+# The LaTeX is not generated from this file yet.
+
+metrics:
+  # --- Mean Reversion (z>2.0) total return, simulated baselines -----------------------------------
+  - id: mr_mean_total_return_12_runs
+    value: 2.03
+    unit: percent
+    horizon: "mixed: unweighted mean over 12 runs, 4 per 7-, 30- and 90-day scenario (return windows 123, 675, 2115 h)"
+    source: checks/economics.out
+    status: measured
+    description: Mean Reversion (z>2.0), gross total return (no transaction costs, no benchmark subtracted), one synthetic run per scenario. Not a 30-day return; not annualizable.
+  - id: mr_mean_total_return_7d
+    value: 0.05
+    unit: percent
+    horizon: "7-day scenario, 123 h return window; mean over 4 market conditions"
+    source: checks/economics.out
+    status: measured
+    description: Mean Reversion (z>2.0), gross total return.
+  - id: mr_mean_total_return_30d
+    value: 1.19
+    unit: percent
+    horizon: "30-day scenario, 675 h return window; mean over 4 market conditions"
+    source: checks/economics.out
+    status: measured
+    description: Mean Reversion (z>2.0), gross total return.
+  - id: mr_mean_total_return_90d
+    value: 4.84
+    unit: percent
+    horizon: "90-day scenario, 2115 h return window; mean over 4 market conditions"
+    source: checks/economics.out
+    status: measured
+    description: Mean Reversion (z>2.0), gross total return.
+  - id: bh_mean_total_return_7d
+    value: 0.12
+    unit: percent
+    horizon: "7-day scenario, 123 h return window; mean over 4 market conditions"
+    source: checks/economics.out
+    status: measured
+    description: Buy and Hold (the simulated asset over the same window), total return.
+  - id: bh_mean_total_return_30d
+    value: 0.28
+    unit: percent
+    horizon: "30-day scenario, 675 h return window; mean over 4 market conditions"
+    source: checks/economics.out
+    status: measured
+    description: Buy and Hold (the simulated asset over the same window), total return.
+  - id: bh_mean_total_return_90d
+    value: -11.04
+    unit: percent
+    horizon: "90-day scenario, 2115 h return window; mean over 4 market conditions"
+    source: checks/economics.out
+    status: measured
+    description: Buy and Hold (the simulated asset over the same window), total return.
+  - id: mr_minus_bh_7d
+    value: -0.07
+    unit: percentage points
+    horizon: "7-day scenario, 123 h return window"
+    source: checks/economics.out
+    status: measured
+    description: Mean Reversion minus Buy and Hold. Excess return over the simulated asset, not a beta-adjusted alpha.
+  - id: mr_minus_bh_30d
+    value: 0.91
+    unit: percentage points
+    horizon: "30-day scenario, 675 h return window"
+    source: checks/economics.out
+    status: measured
+    description: Mean Reversion minus Buy and Hold. Excess return over the simulated asset, not a beta-adjusted alpha.
+  - id: mr_minus_bh_90d
+    value: 15.88
+    unit: percentage points
+    horizon: "90-day scenario, 2115 h return window"
+    source: checks/economics.out
+    status: measured
+    description: Mean Reversion minus Buy and Hold. Excess return over the simulated asset, not a beta-adjusted alpha.
+
+  - id: mr_90d_share_of_mean
+    value: 79.6
+    unit: percent of the 12-run mean
+    horizon: "90-day scenarios within the 7/30/90-day mean"
+    source: checks/economics.out
+    status: measured
+    description: Share of mr_mean_total_return_12_runs contributed by the four 90-day runs.
+  - id: mr_first_among_baselines_scenarios
+    value: 8
+    unit: count of scenarios (of 12)
+    horizon: "per scenario: all 30- and 90-day ones; 4th-5th in the 7-day ones"
+    source: checks/economics.out
+    status: measured
+    description: Scenarios in which Mean Reversion (z>2.0) has the highest total return among the six baselines.
+
+  # --- Annualizations: extrapolations of single-run synthetic means, not forecasts -------------------
+  - id: mr_7d_annualized_simple
+    value: 3.6
+    unit: percent per year
+    horizon: "7-day mean x 8760/123"
+    source: checks/economics.out
+    status: illustrative
+    description: Simple annualization of mr_mean_total_return_7d.
+  - id: mr_7d_annualized_compounded
+    value: 3.7
+    unit: percent per year
+    horizon: "(1 + 7-day mean)^(8760/123) - 1"
+    source: checks/economics.out
+    status: illustrative
+    description: Compounded annualization of mr_mean_total_return_7d.
+  - id: mr_30d_annualized_simple
+    value: 15.4
+    unit: percent per year
+    horizon: "30-day mean x 8760/675"
+    source: checks/economics.out
+    status: illustrative
+    description: Simple annualization of mr_mean_total_return_30d.
+  - id: mr_30d_annualized_compounded
+    value: 16.5
+    unit: percent per year
+    horizon: "(1 + 30-day mean)^(8760/675) - 1"
+    source: checks/economics.out
+    status: illustrative
+    description: Compounded annualization of mr_mean_total_return_30d.
+  - id: mr_90d_annualized_simple
+    value: 20.0
+    unit: percent per year
+    horizon: "90-day mean x 8760/2115"
+    source: checks/economics.out
+    status: illustrative
+    description: Simple annualization of mr_mean_total_return_90d.
+  - id: mr_90d_annualized_compounded
+    value: 21.6
+    unit: percent per year
+    horizon: "(1 + 90-day mean)^(8760/2115) - 1"
+    source: checks/economics.out
+    status: illustrative
+    description: Compounded annualization of mr_mean_total_return_90d.
+
+  # --- Economics -------------------------------------------------------------------------------------
+  - id: breakeven_multiple_at_zero_alpha
+    value: 50
+    unit: multiple of annual operating expenses
+    horizon: one year
+    source: checks/economics.out
+    status: illustrative
+    description: AUM_min / OpEx_annual = 1/f_m for assumed f_m = 2%, when no performance fee is earned (alpha at or below the hurdle, or NAV below the high-water mark). Upper bound over alpha >= 0.
+
+  # --- Headline numbers of item E, registered here so that the abstract is covered -------------------
+  - id: observations_total
+    value: 11904
+    unit: count of simulated hourly rows
+    horizon: "12 runs, 7/30/90-day scenarios"
+    source: checks/execution_units.out
+    status: measured
+    description: Rows in the result file over the 12 runs (one run per scenario).
+  - id: mr_mean_std_ratio
+    value: 0.82
+    unit: ratio
+    horizon: "mixed: 12 runs, 7/30/90-day scenarios"
+    source: checks/execution_units.out
+    status: measured
+    description: Mean of the 12 Mean Reversion total returns over their population standard deviation. Not a Sharpe ratio.
+  - id: mr_mean_per_run_sharpe
+    value: 1.67
+    unit: ratio (annualized with sqrt(8760), risk-free rate 0)
+    horizon: "mean of 12 per-run values, hourly returns"
+    source: checks/execution_units.out
+    status: measured
+    description: Arithmetic mean of the 12 per-run Sharpe ratios of Mean Reversion (z>2.0).
