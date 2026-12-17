@@ -13,7 +13,7 @@ uv sync                                  # Python 3.12, uv.lock
 uv run python fetch.py all               # ~15 min, ~3.8 GB; resumable, every zip SHA-256 checked
 uv run python splits.py                  # splits.json (deterministic, no data needed)
 uv run python build.py                   # ~1 min on 48 workers; panel + dense arrays + report
-uv run pytest tests ../envs_real/tests   # 68 tests; data-dependent ones skip without the data
+uv run pytest tests ../envs_real/tests   # 85 tests; data-dependent ones skip without the data
 uv run python ../envs_real/bench.py      # CPU throughput -> envs_real/bench_cpu.json
 ```
 
@@ -47,8 +47,8 @@ candidates), `select` (`universe.json`), `bars` (1h and 5m klines of the univers
   with hindsight; the environment uses it only for diagnostics and throughput.
 - Listing and delisting dates are the first and last bar; a gap over 7 days starts a new
   listing episode (LUNA: Terra until 2022-05-13, new token from 2022-05-31; FTT relisted 2023-09).
-  In the panel, episode membership is causal: an hour belongs to the episode while the last bar
-  is at most 7 days old.
+  In the panel, episode membership is causal: an hour belongs to the episode while at most 168
+  hourly bars are missing; a monthly rank holds only in the episode that earned it.
 
 ## Data volume
 
@@ -85,9 +85,9 @@ archives are kept as published: decisions read hourly features, fills read 5-min
 
 | Test | What it checks |
 |---|---|
-| `test_features.py` | shuffling all rows after *t* leaves features at <= *t* unchanged, including inside outages and delisting gaps (synthetic and real BTC, LUNA); truncation; episode membership is causal; no window crosses a listing episode; missing bars stay missing; stored panel features equal a recomputation |
+| `test_features.py` | shuffling all rows after *t* leaves features at <= *t* unchanged, including inside outages and delisting gaps (synthetic and real BTC, LUNA); truncation; episode membership is causal; hourly and daily gap rules agree; no window crosses a listing episode; missing bars stay missing; stored panel features equal a recomputation |
 | `test_checksums.py` | checksum parsing; download verifies, resumes and replaces a corrupted file; a bad body is rejected; microsecond timestamps; every file in `manifest.json` matches its SHA-256 and published checksum on disk |
-| `test_asof.py` | as-of index at boundaries and against brute force; monthly rank switches exactly at the month start |
+| `test_asof.py` | as-of index at boundaries and against brute force; monthly rank switches exactly at the month start and is not inherited by a relisted ticker |
 | `test_splits.py` | `splits.json` equals `splits.py`; segments contiguous; train < validation < test, 30-day embargoes, test blocks tile 2022-01..2026-06; the final test is refused; the panel ends before it |
 | `test_survivorship.py` | point-in-time ranking on synthetic listings/delistings; a reused ticker starts afresh; ranking ignores the future; members traded the day before the rebalance (BCHABC not in December 2019); delisted pairs in the universe and in monthly top 20s; membership only within a listing episode 30+ days old; delisted pairs have bars in their period and none after |
 | `test_build.py` | kline columns land in the right fields; grid placement, duplicates, off-grid rows; final-test bars refused; 5m/1h agreement above 99.5% |

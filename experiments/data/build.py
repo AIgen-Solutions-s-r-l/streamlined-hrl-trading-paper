@@ -91,8 +91,12 @@ def hours_total(last: str) -> int:
     return (C.month_start_ms(C.next_month(last)) - C.T0_MS) // C.INTERVAL_MS["1h"]
 
 
-def pit_rank_matrix(uni: dict, symbols: list[str], n_hours: int) -> np.ndarray:
-    """[T, A] point-in-time top-20 rank (0 = not a member), as-of on the month start."""
+def pit_rank_matrix(uni: dict, symbols: list[str], n_hours: int,
+                    episode: np.ndarray | None = None) -> np.ndarray:
+    """[T, A] point-in-time top-20 rank (0 = not a member), as-of on the month start.
+
+    With `episode` ([T, A] causal listing episodes), a rank is valid only in the episode that
+    held it at the month start (the bar before it), so a relisted ticker does not inherit it."""
     months = sorted(uni["pit_top20_by_month"])
     starts = np.array([C.month_start_ms(m) for m in months], dtype=np.int64)
     t_avail = C.T0_MS + (np.arange(n_hours, dtype=np.int64) + 1) * C.INTERVAL_MS["1h"] \
@@ -107,6 +111,13 @@ def pit_rank_matrix(uni: dict, symbols: list[str], n_hours: int) -> np.ndarray:
     out = np.zeros((n_hours, len(symbols)), dtype=np.float32)
     has = which >= 0
     out[has] = table[which[has]]
+    if episode is not None:
+        # Hour whose close is the month start: the last bar before the rebalance.
+        h_reb = (starts - C.T0_MS) // C.INTERVAL_MS["1h"] - 1
+        ref = np.full((n_hours, len(symbols)), -2, dtype=np.int64)
+        ok = has & (h_reb[np.maximum(which, 0)] >= 0)
+        ref[ok] = episode[h_reb[which[ok]]]
+        out = np.where((episode >= 0) & (episode == ref), out, 0.0).astype(np.float32)
     return out
 
 
@@ -239,7 +250,7 @@ def main(argv=None) -> None:
           f"{report['check_5m_aggregates_vs_1h']}")
 
     # Features
-    pit = pit_rank_matrix(uni, symbols, n_h)
+    pit = pit_rank_matrix(uni, symbols, n_h, ep1)
     feats = np.full((n_h, len(symbols), len(F.NAMES)), np.nan, dtype=np.float32)
     fjobs = [(j, {k: cols["1h"][k][s] for k in ("close", "high", "low", "quote_volume",
                                                   "taker_buy_quote")}, pit[:, j])

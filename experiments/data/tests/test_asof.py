@@ -41,3 +41,14 @@ def test_pit_rank_switches_exactly_at_the_month_start():
     assert r[h_feb - 1].tolist() == [1, 2]
     assert r[h_mar - 2].tolist() == [1, 2]
     assert r[h_mar - 1].tolist() == [0, 1]
+
+
+def test_pit_rank_is_not_inherited_by_a_relisted_ticker():
+    uni = {"pit_top20_by_month": {"2018-02": ["AUSDT"]}}
+    n = (C.month_start_ms("2018-03") - C.T0_MS) // 3_600_000
+    h_feb = (C.month_start_ms("2018-02") - C.T0_MS) // 3_600_000
+    ep = np.zeros((n, 1), np.int64)
+    ep[h_feb + 100:, 0] = -1      # old token gone ...
+    ep[h_feb + 300:, 0] = 1       # ... ticker reused within the month
+    r = build.pit_rank_matrix(uni, ["AUSDT"], n, ep)
+    assert r[h_feb + 50, 0] == 1 and r[h_feb + 150, 0] == 0 and r[h_feb + 400, 0] == 0

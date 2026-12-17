@@ -113,3 +113,17 @@ def test_real_panel_no_lookahead(symbol):
         y[:, t + 1:] = x[:, perm]
         p2[t + 1:] = pit[perm]
         same(feats(y, p2)[: t + 1], base[: t + 1])
+
+
+def test_hourly_and_daily_gap_rules_agree():
+    """An episode ends after more than 7 days without a bar, hourly and daily alike."""
+    import universe as U
+    for missing_days, same in ((7, True), (8, False)):
+        h = np.ones(24 * 40, bool)
+        h[24 * 10:24 * (10 + missing_days)] = False
+        ep = F.episodes_from_presence(h)
+        assert (ep[-1] == ep[0]) == same
+        d = np.ones((40, 1), bool)
+        d[10:10 + missing_days] = False
+        st = U.episode_start_asof(d)
+        assert (st[-1, 0] == 0) == same

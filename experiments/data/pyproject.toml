@@ -8,6 +8,7 @@ dependencies = [
     "pandas>=2.2",
     "pyarrow>=17",
     "jax>=0.4.35",
+    "optax>=0.2.3",  # imported by experiments/m1 (m1_episodes adapter)
 ]
 
 [dependency-groups]

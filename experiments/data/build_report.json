@@ -55,7 +55,7 @@
  "panel_files_sha256": {
   "bars_1h.parquet": "abbe6099a976c56d1e098cd729957196c7b7efb4af26660b981fb1a19075f0fa",
   "bars_5m.parquet": "bdd2eb53c615bc5900394a6f3826fcdffaa226402e90a0ecd73ba712d6711a4a",
-  "features_1h.parquet": "ecd40e6e7dc349a839661952ddfc99cd7eaec4aa53ba8cc5ba89b9d70fad46d5"
+  "features_1h.parquet": "26b6b7b1c5e1f1000ad7936eb56439068b8b592ba25be59a0a5d1b17ce9305a9"
  },
- "build_seconds": 61
+ "build_seconds": 63
 }

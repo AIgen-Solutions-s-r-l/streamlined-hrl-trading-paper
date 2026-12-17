@@ -31,8 +31,11 @@ are inputs, not results, and must be calibrated or justified before the protocol
 | 2026-12-17 | When a pair stops trading, positions cannot be sold and are marked at the last price; when the listing episode ends (7 days without bars) they are written off at the last price x (1 - `delist_haircut`), no trading costs. Default haircut 0, sensitivity 0.5 and 1 (*assumed*, unverified). | Causal: the simulator does not know at the last bar that it is the last. Delisting announcements, which would allow an earlier sale, are not in the source. A first version sold at the last bar, which used future absence and let a buy in that bar escape the sale (review). |
 | 2026-12-17 | The interface of `envs_real` is defined in its README. | `experiments/m1/README.md` did not exist on `v2` when this was built. |
 | 2026-12-17 | uv project in `experiments/data/` (Python 3.12, lockfile) covers both directories. | JAX wheels; one environment for pipeline, environment and tests. |
-| 2026-12-17 | The gross cap `max_gross` is enforced on every 5-minute bar's fills: buys are scaled so that holdings after the bar, at the previous bar's marks and with an upper bound on costs, stay within `max_gross` x value. The episode ends if value falls below 1% of the initial value. | Item C's constraint must hold on positions, not only on targets: delaying sales while buying produced gross 2 at `max_gross` = 1 (review). |
-| 2026-12-17 | A held asset that becomes ineligible must be sold: its execution fraction is at least the TWAP pace. | Otherwise an execution policy could keep positions that the monthly universe excludes (review). |
+| 2026-12-17 | The gross cap `max_gross` is enforced on every 5-minute bar's fills: sales execute first at the bar's VWAP with their costs; buys are then scaled so that gross exposure after the bar is at most `max_gross` x value after the bar, at the bar's prices, with the marginal cost bounded by fee + half spread + (1 + gamma) x `impact_cap` (the impact function's Lipschitz constant). The episode ends if value falls below 1% of the initial value. | Item C's constraint must hold on positions, not only on targets. Budgeting at the previous bar's marks, without sale costs, or with `impact_cap` as the marginal bound still allowed gross 1.6 on a LUNA rotation and a negative cash balance (second review). |
+| 2026-12-17 | A held asset that becomes ineligible must be sold: target 0 and execution fraction at least the TWAP pace until the holding is gone, even if it becomes eligible again. | Otherwise an execution policy could keep positions that the monthly universe excludes (both reviews). |
+| 2026-12-17 | At a listing-episode transition every parent order in the asset is cancelled, with or without holdings; its opportunity cost against the recovery price is reported. | A flat account kept its buy order across a direct transition and bought the replacement token (second review). |
+| 2026-12-17 | The research column set (every pair that is ever a monthly member) is chosen with hindsight; observations zero the features of columns not yet known at the decision (never a member so far). | 31 never-yet-member columns were visible in June 2021 (second review). The width of the action space still reflects the full period; only zeros enter for future members. |
+| 2026-12-17 | A monthly rank is valid only in the listing episode that held it at the month start; episode gaps mean "more than 7 days without a bar" in both the daily and the hourly rule. | The relisted LUNA inherited rank 4 for 17 hours; the rules differed at exactly 7 missing days (second review). |
 | 2026-12-17 | Impact cap applied to the parent order's cumulative impact, not to each child. | A per-child cap made two fills cheaper than one (review). |
 | 2026-12-17 | Implementation shortfall is reported as execution (fills and costs against the decision price) plus opportunity (unfilled parent x price move over the hour). | Execution-only shortfall hides the cost of not filling (review). |
 | 2026-12-17 | Off-grid kline rows are dropped and become flagged missing bars: 258 hourly and 1,446 five-minute rows, all 2018-02-09 to 2018-02-11 in the six pairs then listed (exchange restart). 5-minute and hourly archives disagree for 0.01% of closes, 0.16% of highs and 0.10% of quote volumes of complete hours; both are kept as published. | No realignment or reconciliation is justified by the source; the warm-up year is not sampled. |
@@ -49,3 +52,26 @@ the monthly top 20 and a reused ticker inherited its predecessor's age; per-chil
 optional exits; missing opportunity shortfall; unchecked start hours, schedule lengths and
 duplicate columns; no insolvency stop. Each has a regression test (`experiments/envs_real/tests`,
 `experiments/data/tests`).
+
+Second cycle (Codex, high reasoning, verdict FIX): the gross cap could still be breached through
+sale proceeds valued at stale marks, ignored sale costs and incremental impact above
+`impact_cap`; a direct episode transition left a buy parent; future-selected columns were
+visible in observations; a relisted ticker inherited a monthly rank; compulsory exits lapsed on
+re-eligibility; `reset_at` accepted traced or forbidden starts; `finish_hour` could skip bars;
+write-offs dropped the opportunity cost; weights were wrong below 1 USDT of equity; x64 mode
+failed. All fixed, each with a regression test. By the review protocol this was the last
+cycle; no third external review was run.
+
+## M1 interface
+
+`experiments/m1/README.md` appeared on `v2` (PR #24) while this work was in progress. Its
+environment interface is single-asset hourly `Episodes` from `m1.market.make_episodes`; a
+drop-in real-data version is `experiments/envs_real/m1_episodes.py` (decisions below). The
+native multi-asset, 5-minute environment is kept for the portfolio and execution levels.
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-17 | Real windows are admitted by information at the first decision only (eligible, warm-up in the same listing episode, inside the split block); windows that run into a delisting are kept, with the price held in gaps and a write-off when the episode ends. | No survivorship filter on future outcomes. |
+| 2026-12-17 | In gaps the adapter lets M1's `hour_step` trade at the held price with the last positive volume in the impact model. | M1's execution has no "no trade" state; a zero volume makes its impact term unbounded. Optimistic; affects outages (under 0.1% of hourly bars) and delisting tails. |
+| 2026-12-17 | `scenario_ids` select strata of the causal trend x volatility class at the first decision (6 classes + undefined); `Episodes.regime` holds the causal class per bar. | Real data have no latent regime or synthetic market condition; item B's real-regime labels are the closest analogue. |
+| 2026-12-17 | `optax` added to the uv project of `experiments/data`. | Imported by `m1.eltra`, which the adapter uses; `experiments/m1` is not modified. |

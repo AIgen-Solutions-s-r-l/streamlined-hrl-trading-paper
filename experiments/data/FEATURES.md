@@ -7,10 +7,10 @@ exchange at the bar close, T0 + h + 1h. With publication lag L (seconds), the fe
 *available* at  t_avail(h) = T0 + (h + 1) * 1h + L, and it reads only bars h' <= h. A decision taken
 at t_avail(h) is executed from the first 5-minute bar that opens at or after t_avail(h).
 
-Episodes. A pair's bars are split into listing episodes at gaps longer than 7 days (delisting
-and relisting, e.g. a ticker reused for a different token). Episode membership is causal: a bar
-belongs to the current episode while the last observed bar is at most 7 days old, so an outage
-and the first week after a delisting look alike. No window crosses an episode start, so no value
+Episodes. A pair's bars are split into listing episodes at gaps of more than 7 days (168 missing
+hourly bars; delisting and relisting, e.g. a ticker reused for a different token). Episode
+membership is causal: a bar belongs to the current episode while at most 168 bars are missing,
+so an outage and the first week after a delisting look alike. No window crosses an episode start, so no value
 is carried across a delisting. Missing bars inside an episode stay NaN and are counted by
 `missing_24h`; they are never filled.
 
@@ -35,6 +35,6 @@ Source of every input: `bars_1h.parquet` (Binance spot klines, `manifest.json`),
 | `regime_trend` | ret_90d | 2161 bars | as ret_90d | +1 if exp(ret_90d)-1 > 0.10, -1 if < -0.10, else 0; NaN if ret_90d is NaN | class | 0 bars |
 | `regime_vol` | sigma_1d_30d | episode to date | 1 | 1 if sigma_1d_30d > median of sigma_1d_30d over the episode up to h, else 0 | class | 0 bars |
 | `regime` | regime_trend, regime_vol | - | - | 2 x (regime_trend + 1) + regime_vol, in 0..5 (ELTRA's six trend x volatility classes; mapping to the simulator states is item M2) | class | 0 bars |
-| `pit_rank` | daily quote volume of all candidates (universe.json) | 30 days before the month start | see universe.py | rank 1..20 in the point-in-time top 20 of the last month start <= t_avail(h); 0 if not a member (as-of join on the month start) | rank | 0 bars (+ month-start as-of) |
+| `pit_rank` | daily quote volume of all candidates (universe.json) | 30 days before the month start | see universe.py | rank 1..20 in the point-in-time top 20 of the last month start <= t_avail(h), valid only in the listing episode that held it at the month start; 0 otherwise (as-of join on the month start) | rank | 0 bars (+ month-start as-of) |
 
 Raw bar columns in the panel (`bars_1h.parquet`, `bars_5m.parquet`): open, high, low, close, volume (base units), quote_volume (USDT), trades, taker_buy_base, taker_buy_quote, with `ts` (bar open, UTC), `ts_avail` (bar close + L), `episode` and `missing`. Derived in the environment only: 5-minute VWAP = quote_volume / volume (undefined, and not tradable, when volume is 0).
