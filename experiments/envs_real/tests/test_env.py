@@ -1,0 +1,243 @@
+"""Unit tests of the replay environment on small hand-built panels (no market data needed)."""
+from __future__ import annotations
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+import pytest
+
+from envs_real import data as D
+from envs_real import env as E
+
+jax.config.update("jax_platforms", "cpu")
+
+
+def synth(T=200, N=3, F=4, seed=0, qv=1e9, price=100.0):
+    """Host arrays shaped like data.load_host output, deterministic, liquid by default."""
+    rng = np.random.default_rng(seed)
+    T5 = 12 * T
+    close5 = price * np.exp(np.cumsum(rng.normal(0, 1e-3, (T5, N)), 0))
+    host = {
+        "feat": rng.normal(size=(T, N, F)).astype(np.float32),
+        "present_h": np.ones((T, N), bool),
+        "eligible": np.ones((T, N), bool),
+        "adv": np.full((T, N), qv * 288, np.float32),
+        "sigma": np.full((T, N), 0.03, np.float32),
+        "vwap5": close5.astype(np.float32),
+        "qv5": np.full((T5, N), qv, np.float32),
+        "mark5": close5.astype(np.float32),
+        "last5": np.zeros((T5, N), bool),
+        "half_spread": np.full(N, 5e-4, np.float32),
+    }
+    return host
+
+
+def dev(host):
+    return D.to_device(host)
+
+
+ZERO_COST = dict(fee_bps=0.0, impact_coef=0.0, impact_cap=0.0)
+
+
+def run_hour(cfg, data, s, w, fracs=None):
+    return E.step_hour(cfg, data, s, jnp.asarray(w, jnp.float32), fracs)
+
+
+def test_window_is_gathered_by_index():
+    host = synth()
+    cfg = E.Config(lookback=8, episode_hours=10)
+    s, obs = E.reset_at(cfg, dev(host), 50)
+    np.testing.assert_array_equal(np.asarray(obs.features), host["feat"][43:51])
+    np.testing.assert_array_equal(np.asarray(obs.present), host["present_h"][43:51])
+
+
+def test_observation_does_not_read_the_future():
+    host = synth()
+    cfg = E.Config(lookback=8, episode_hours=10)
+    _, a = E.reset_at(cfg, dev(host), 50)
+    fut = {k: v.copy() for k, v in host.items()}
+    fut["feat"][51:] = 1e6
+    fut["present_h"][51:] = False
+    fut["mark5"][12 * 51:] *= 3.0  # bars of hour 51 onward: after the decision at close of 50
+    fut["vwap5"][12 * 51:] *= 3.0
+    _, b = E.reset_at(cfg, dev(fut), 50)
+    for x, y in zip(a, b):
+        np.testing.assert_array_equal(np.asarray(x), np.asarray(y))
+
+
+def test_zero_cost_accounting_is_mark_to_market():
+    host = synth(N=2)
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=5, **ZERO_COST, cost_scale=0.0)
+    s, _ = E.reset_at(cfg, data, 20)
+    s, _, r, _, info = run_hour(cfg, data, s, [0.5, 0.3])
+    # Recompute in numpy: TWAP fills at VWAP of each bar of hour 21, value at its last mark.
+    v0 = cfg.initial_value
+    mark0 = host["mark5"][12 * 21 - 1].astype(np.float64)
+    q_target = np.array([0.5, 0.3]) * v0 / mark0
+    q = np.zeros(2)
+    cash = v0
+    for k in range(12):
+        j = 12 * 21 + k
+        fill = (q_target - q) / (12 - k)
+        cash -= np.sum(fill * host["vwap5"][j])
+        q += fill
+    v1 = cash + np.sum(q * host["mark5"][12 * 22 - 1])
+    np.testing.assert_allclose(float(info["value"]), v1, rtol=2e-6)
+    np.testing.assert_allclose(float(r), np.log(v1 / v0), atol=2e-6)
+    np.testing.assert_allclose(np.asarray(s.q), q, rtol=1e-5)
+
+
+def test_cash_identity_with_costs():
+    host = synth(N=3, seed=1)
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=5)
+    s, _ = E.reset_at(cfg, data, 30)
+    s1 = E.decide(cfg, data, s, jnp.array([0.4, 0.4, 0.2]))
+    s2 = s1
+    for k in range(12):
+        s2, _ = E.execute(cfg, data, s2, E.twap_fracs(cfg, 3)[k])
+    acc = dict(zip(E.ACC_NAMES, np.asarray(s2.acc, np.float64)))
+    traded = np.asarray(s2.q - s1.q, np.float64)
+    vw = host["vwap5"][12 * 31:12 * 32].astype(np.float64)
+    # Each bar's fill is 1/(12-k) of the remaining parent, so all bars equal here (liquid).
+    fills = traded / 12
+    spend = np.sum(fills[None, :] * vw)
+    costs = acc["fee"] + acc["spread"] + acc["impact"] + acc["haircut"]
+    np.testing.assert_allclose(cfg.initial_value - float(s2.cash), spend + costs, rtol=1e-5)
+    assert acc["fee"] > 0 and acc["spread"] > 0 and acc["impact"] > 0
+    np.testing.assert_allclose(acc["fee"], 1e-3 * acc["traded_notional"], rtol=1e-5)
+
+
+def test_participation_cap_and_partial_fills():
+    host = synth(N=1, qv=1e4)  # 1% of 1e4 USDT = 100 USDT per bar
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=5)
+    s, _ = E.reset_at(cfg, data, 20)
+    s = E.decide(cfg, data, s, jnp.array([1.0]))
+    for k in range(12):
+        j = 12 * 21 + k
+        q0 = float(s.q[0])
+        s, _ = E.execute(cfg, data, s, jnp.ones(1))
+        filled_notional = (float(s.q[0]) - q0) * host["vwap5"][j, 0]
+        assert filled_notional <= 0.01 * 1e4 * (1 + 1e-5)
+        np.testing.assert_allclose(filled_notional, 100.0, rtol=1e-4)
+    assert float(s.parent[0]) > 0  # unfilled remainder stays in the parent order
+
+
+def test_no_fill_without_trades_and_exec_delay():
+    host = synth(N=2)
+    host["vwap5"][12 * 21:12 * 21 + 6, 0] = np.nan  # no trades in the first 6 bars of hour 21
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=5, exec_delay_5m=2)
+    s, _ = E.reset_at(cfg, data, 20)
+    s = E.decide(cfg, data, s, jnp.array([0.5, 0.5]))
+    for k in range(12):
+        q0 = np.asarray(s.q)
+        s, ex = E.execute(cfg, data, s, jnp.ones(2))
+        f = np.asarray(ex["fill"])
+        if k < 2:
+            assert np.all(f == 0)
+        if k < 6:
+            assert f[0] == 0
+    assert float(s.q[0]) > 0 and float(s.q[1]) > 0
+
+
+def test_impact_depends_on_parent_size_not_on_split():
+    host = synth(N=1, qv=1e12)
+    data = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=5, fee_bps=0.0)
+    s, _ = E.reset_at(cfg, data, 20)
+    s = E.decide(cfg, data, s, jnp.array([1.0]))
+    one = s
+    one, _ = E.execute(cfg, data, one, jnp.ones(1))  # whole parent in one bar
+    split = s
+    for k in range(12):
+        split, _ = E.execute(cfg, data, split, E.twap_fracs(cfg, 1)[k])
+    n1 = float(one.acc[4])
+    imp_one = float(one.acc[2])
+    expected = cfg.impact_coef * 0.03 * n1 * (n1 / float(data.adv[20, 0])) ** 0.5
+    np.testing.assert_allclose(imp_one, expected, rtol=1e-4)
+    # Same notional (up to the VWAP path) split over 12 bars: same metaorder impact law.
+    n12 = float(split.acc[4])
+    exp12 = cfg.impact_coef * 0.03 * n12 * (n12 / float(data.adv[20, 0])) ** 0.5
+    np.testing.assert_allclose(float(split.acc[2]), exp12, rtol=1e-3)
+
+
+def test_forced_sale_at_delisting():
+    host = synth(N=2)
+    data0 = dev(host)
+    cfg = E.Config(lookback=4, episode_hours=10, delist_haircut=0.5)
+    s, _ = E.reset_at(cfg, data0, 20)
+    s, *_ = run_hour(cfg, data0, s, [0.5, 0.5])
+    assert float(s.q[0]) > 0
+    host["last5"][12 * 22 + 3, 0] = True  # asset 0 stops trading in bar 3 of hour 22
+    host["vwap5"][12 * 22 + 4:, 0] = np.nan
+    host["qv5"][12 * 22 + 4:, 0] = 0
+    host["mark5"][12 * 22 + 4:, 0] = 0
+    host["eligible"][22:, 0] = False
+    data = dev(host)
+    s2, _, _, _, info = run_hour(cfg, data, s, [0.5, 0.5])
+    assert float(s2.q[0]) == 0.0
+    assert int(info["forced_sales"]) == 1
+    assert float(info["haircut"]) > 0
+    assert np.isfinite(float(info["value"]))
+
+
+def test_long_only_and_gross_cap():
+    cfg = E.Config(max_gross=1.0)
+    w = E.project_weights(cfg, jnp.array([0.8, -0.3, 0.7, 0.5]),
+                          jnp.array([True, True, True, False]))
+    np.testing.assert_allclose(np.asarray(w), [0.8 / 1.5, 0.0, 0.7 / 1.5, 0.0], rtol=1e-6)
+    s = E.project_weights(cfg, jnp.array([0.2, 0.1, 0.0, 0.0]), jnp.ones(4, bool))
+    np.testing.assert_allclose(np.asarray(s), [0.2, 0.1, 0, 0])
+
+
+def test_vmap_equals_loop_and_autoreset():
+    host = synth(N=3, T=300)
+    data = dev(host)
+    cfg = E.Config(lookback=6, episode_hours=3)
+    starts = jnp.arange(10, 200, dtype=jnp.int32)
+    keys = jax.random.split(jax.random.PRNGKey(0), 8)
+    s, _ = jax.vmap(lambda k: E.reset(cfg, data, k, starts))(keys)
+    w = jax.random.uniform(jax.random.PRNGKey(1), (8, 3)) / 3
+    step = jax.jit(jax.vmap(lambda st, a: E.step_hour(cfg, data, st, a)))
+    sb, ob, rb, db, ib = step(s, w)
+    for i in range(8):
+        si = jax.tree_util.tree_map(lambda x: x[i], s)
+        s1, o1, r1, d1, _ = E.step_hour(cfg, data, si, w[i])
+        np.testing.assert_allclose(float(rb[i]), float(r1), rtol=1e-6, atol=1e-7)
+        np.testing.assert_allclose(np.asarray(sb.q[i]), np.asarray(s1.q), rtol=1e-6)
+    # Auto-reset: after episode_hours steps every environment has restarted.
+    ar = jax.jit(jax.vmap(lambda k, st, a: E.step_hour_autoreset(cfg, data, k, starts, st, a)))
+    st = s
+    for t in range(3):
+        st, _, _, d, _ = ar(jax.random.split(jax.random.PRNGKey(10 + t), 8), st, w)
+    assert bool(jnp.all(d))
+    assert bool(jnp.all(st.cash == cfg.initial_value)) and bool(jnp.all(st.q == 0))
+
+
+def test_episode_starts_stay_inside_segment(tmp_path):
+    import json
+    splits = json.loads(D.SPLITS.read_text())
+    n_hours = 9 * 365 * 24
+    H, L = 720, 24
+    for k in (0, 8):
+        for seg in ("train", "validation", "test"):
+            h0 = D.episode_starts(n_hours, H, L, seg, k, splits)
+            a, b = D.segment_bounds(seg, k, splits)
+            assert h0.size > 0
+            first = D.T0_MS + (h0.astype(np.int64) + 1) * D.HOUR_MS
+            last = D.T0_MS + (h0.astype(np.int64) + H + 1) * D.HOUR_MS
+            assert first.min() >= a and last.max() <= b
+    for seg in ("unused", "final_test", "warmup"):
+        with pytest.raises(PermissionError):
+            D.episode_starts(n_hours, H, L, seg, None, splits)
+
+
+def test_ffill_within_does_not_cross_episodes():
+    x = np.array([[1.0], [np.nan], [np.nan], [4.0], [np.nan], [np.nan]])
+    ep = np.array([[0], [0], [-1], [1], [1], [-1]])
+    out = D.ffill_within(x, ep)
+    np.testing.assert_array_equal(np.isnan(out[:, 0]), [False, False, True, False, False, True])
+    assert out[1, 0] == 1.0 and out[4, 0] == 4.0
