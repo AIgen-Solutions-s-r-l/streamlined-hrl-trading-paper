@@ -1,0 +1,132 @@
+{
+  "git": {
+    "commit": "",
+    "dirty": false
+  },
+  "device": {
+    "backend": "gpu",
+    "n_devices": 1,
+    "devices": [
+      "cuda:0"
+    ],
+    "device_kinds": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "jax_version": "0.10.2"
+  },
+  "host": "x86_64",
+  "cpu_count": 80,
+  "xla_flags": "",
+  "affinity": 80,
+  "horizon": 720,
+  "rl": {
+    "hrl2/1152": {
+      "arm": "hrl2",
+      "n_envs": 1152,
+      "env_steps": 1658880,
+      "wall_s": 0.7559621029067785,
+      "compile_s": 36.294092710944824,
+      "env_steps_per_s": 2194395.7158981618
+    },
+    "hrl2/3840": {
+      "arm": "hrl2",
+      "n_envs": 3840,
+      "env_steps": 5529600,
+      "wall_s": 1.9306511679897085,
+      "compile_s": 31.321942669921555,
+      "env_steps_per_s": 2864111.38981554
+    },
+    "hrl3/1152": {
+      "arm": "hrl3",
+      "n_envs": 1152,
+      "env_steps": 1658880,
+      "wall_s": 1.2063785439822823,
+      "compile_s": 27.320967006962746,
+      "env_steps_per_s": 1375090.7692074832
+    },
+    "hrl3/3840": {
+      "arm": "hrl3",
+      "n_envs": 3840,
+      "env_steps": 5529600,
+      "wall_s": 2.508216822054237,
+      "compile_s": 27.604965499951504,
+      "env_steps_per_s": 2204594.0970411166
+    },
+    "flat/1152": {
+      "arm": "flat",
+      "n_envs": 1152,
+      "env_steps": 1658880,
+      "wall_s": 2.1775242229923606,
+      "compile_s": 17.89253389101941,
+      "env_steps_per_s": 761819.3095093849
+    },
+    "flat/3840": {
+      "arm": "flat",
+      "n_envs": 3840,
+      "env_steps": 5529600,
+      "wall_s": 2.6201803360600024,
+      "compile_s": 18.167917430982925,
+      "env_steps_per_s": 2110389.0918878233
+    },
+    "hrl2_no_eltra/1152": {
+      "arm": "hrl2_no_eltra",
+      "n_envs": 1152,
+      "env_steps": 1658880,
+      "wall_s": 0.3209356350125745,
+      "compile_s": 24.05999634298496,
+      "env_steps_per_s": 5168886.901371996
+    },
+    "hrl2_no_eltra/3840": {
+      "arm": "hrl2_no_eltra",
+      "n_envs": 3840,
+      "env_steps": 5529600,
+      "wall_s": 0.5517962370067835,
+      "compile_s": 24.014814884052612,
+      "env_steps_per_s": 10021090.448161252
+    },
+    "hrl2_no_skb/1152": {
+      "arm": "hrl2_no_skb",
+      "n_envs": 1152,
+      "env_steps": 1658880,
+      "wall_s": 0.7287062380928546,
+      "compile_s": 21.18156825506594,
+      "env_steps_per_s": 2276472.895774249
+    },
+    "hrl2_no_skb/3840": {
+      "arm": "hrl2_no_skb",
+      "n_envs": 3840,
+      "env_steps": 5529600,
+      "wall_s": 1.8466202529380098,
+      "compile_s": 21.65386778896209,
+      "env_steps_per_s": 2994443.4927550997
+    }
+  },
+  "eltra_train": {
+    "256": {
+      "batch": 256,
+      "samples": 12800,
+      "wall_s": 0.12930129002779722,
+      "compile_s": 23.475840420927852,
+      "samples_per_s": 98993.59857313297
+    },
+    "512": {
+      "batch": 512,
+      "samples": 25600,
+      "wall_s": 0.15836868400219828,
+      "compile_s": 21.885328728007153,
+      "samples_per_s": 161648.1197737594
+    }
+  },
+  "eltra_inference": {
+    "1024": {
+      "windows": 11520,
+      "wall_s": 0.007902938057668507,
+      "windows_per_s": 1457685.7259841138
+    },
+    "4096": {
+      "windows": 11520,
+      "wall_s": 0.003672816092148423,
+      "windows_per_s": 3136557.810402466
+    }
+  }
+}

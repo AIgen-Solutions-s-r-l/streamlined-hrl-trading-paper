@@ -1,11 +1,12 @@
-# M1 campaign sizing (CPU measured, GPU to be measured)
+# M1 campaign sizing (CPU and RTX 4090 measured)
 
 Status: sizing of `run_campaign.py --scale full` as defined on 2026-12-17 (commit `69b1a97`).
 All numbers below come from `experiments/m1/tools/sizing.py`, whose output is
 `experiments/m1/tools/sizing_cpu.txt`, and from the benchmark files
 `results/m1/bench-cpu-1thread.json` and `results/m1/bench-cpu-multithread.json` (`bench.py`).
 No GPU throughput is assumed anywhere: Section 4 gives the formula and the rates a GPU must reach;
-they have to be measured. Both benchmark files record commit `69b1a97`; the single-threaded one is
+Section 4a gives the rates measured on an RTX 4090 on 2026-12-17
+(`results/m1/pilot-val-2026-12-17/`). Both benchmark files record commit `69b1a97`; the single-threaded one is
 flagged dirty because, while it ran, the working tree held an uncommitted change to the summary
 text of `run_campaign.py` and the then-untracked `tools/sizing.py`, neither of which the benchmark
 executes.
@@ -122,6 +123,60 @@ exactly what has to be measured: such models use a small fraction of a GPU's pea
 2. `uv run python tools/sizing.py ../../results/m1/bench-<gpu>.json`: time at those rates.
 3. A timed partial run, e.g. `run_campaign.py --scale full --seeds 1 --arms hrl2,flat`, for the
    per-worker overhead (compilation, evaluation, I/O) and peak memory.
+
+## 4a. Measured on RTX 4090 (2026-12-17)
+
+Sources, all in `results/m1/pilot-val-2026-12-17/`: `bench-4090.json` (`bench.py --envs
+1152,3840`, one RTX 4090 24 GB, JAX 0.10.2; the file has no commit hash because the benchmark
+ran outside a git checkout) with `sizing-4090.txt` (`tools/sizing.py` on it); the validation
+pilot (phase A of `--scale full`, seeds 0-4, one RTX 4090 per seed, code `8468893`):
+`raw/throughput_a_shard*.json`, `logs/`; and `mem-4090.log` (GPU memory used, sampled every 5 s).
+The test outputs of the timing run in `partial-timing-only/` were deleted unread
+(`docs/protocol-m1.md`, amendment A1); its training throughput (hrl2 1,627,996, flat 403,746 env-steps/s) is within 2% of the
+pilot's.
+
+| Rate (excluding compilation) | bench, 1,152 envs | bench, 3,840 envs | pilot, 384 envs (1 seed x 3 configs x 128) |
+|---|---|---|---|
+| hrl2 (env-steps/s) | 2,194,396 | 2,864,111 | 1.65-1.80 M |
+| hrl3 | 1,375,091 | 2,204,594 | 0.80-0.84 M |
+| flat | 761,819 | 2,110,389 | 0.40-0.41 M |
+| hrl2_no_eltra | 5,168,887 | 10,021,090 | 2.99-3.52 M |
+| hrl2_no_skb | 2,276,473 | 2,994,443 | 1.66-1.81 M |
+| ELTRA training (samples/s) | 98,994 (batch 256) | 161,648 (batch 512) | 219,656-226,265 (batch 512, 1 seed) |
+| ELTRA inference (windows/s) | 1,457,686 (1,024) | 3,136,558 (4,096) | - |
+
+Compilation: 17-36 s per program in the bench, 5-29 s per arm in the pilot. Rates grow with the
+batch: at the pilot's 384 environments per program the GPU is far from saturated, and `flat` (a
+GRU run hourly over 720 sequential steps) is the slowest arm there (about 150 s of the 5 minutes
+of RL training per seed), while it is close to the ELTRA arms at 3,840.
+
+**Wall-clock per seed.** Phase A (ELTRA, the five arms x three learning rates, validation of all
+15 runs, compilation, process start) took 9.6, 7.3, 7.6, 8.4 and 7.2 minutes on the five GPUs
+(mean 8.0; `time` in `logs/stdout_shard*.log`): RL training 5.0-5.3 min, ELTRA training about
+1 min, the rest compilation, bank generation and validation. Phase B (test evaluation of five
+arms and the rules) was estimated at about 1 minute per seed by the person who ran the pilot and
+is taken as 1-2 minutes below; it has not been timed on its own in a run whose outputs are kept.
+
+**Memory.** Peak GPU memory in `mem-4090.log` is 7,652 MiB of 24,564 (31%), sampled during the
+bench/sizing session described in the run's README. Two seeds per GPU (768 environments per
+program) were not run; the bench's 3,840-environment programs completed on the same card,
+which suggests they fit, but their memory was not measured separately.
+
+**Campaign cost** (`checks/m1_power.py`, Section 5; $0.89 per RTX 4090 GPU-hour; setup, data
+transfer and idle time not included):
+
+| Seeds | GPU-hours | Cost | Wall-clock, one GPU per seed | Wall-clock, two seeds per GPU |
+|---|---|---|---|---|
+| 10 | 1.50-1.93 | $1.34-$1.72 | about 12 min (10 GPUs) | at most about 23 min (5 GPUs), not measured |
+| 20 | 3.00-3.85 | $2.67-$3.43 | about 12 min (20 GPUs) | at most about 23 min (10 GPUs), not measured |
+| 30 | 4.51-5.78 | $4.01-$5.15 | about 12 min (30 GPUs) | at most about 23 min (15 GPUs), not measured |
+
+GPU-hours = seeds x (8.0-9.6 min phase A + 1-2 min phase B). Two seeds per GPU should not cost
+more GPU-hours than one, since throughput rises with the batch (table above); the upper bound
+assumes it doubles the time. `run_campaign.py` starts one worker per visible GPU on one machine
+and runs phase B only after all phase-A workers finish (selection needs every seed), so the
+wall-clock is set by the slowest worker. The 30-minute target of Section 4 is met with one GPU
+per one or two seeds. The levers of Section 5 are not needed.
 
 ## 5. Levers if the measured rates are too low
 

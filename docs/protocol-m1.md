@@ -183,12 +183,38 @@ The smoke run is not a pilot.
 5. Decision intervals (24/4/1 h) and the tactical level's role (band within SPA's directive).
 6. Reward weights ($\lambda_{risk}=0.1$, $\lambda_{dd}=0.01$, $\lambda_{speed}=10^{-4}$) and the
    EOA's feed-forward policy (the paper wants recurrent policies).
-7. Number of seeds after the pilot (Section 10).
+7. Number of seeds after the pilot (Section 10). Pilot done: 10 derived (amendment A2); 20 is
+   an option for margin at negligible cost.
 8. Cost sensitivity (0.5x/2x) as exploratory runs: yes/no.
 
 ## 14. Amendments
 
-None (draft).
+The protocol is still a draft; these entries are dated so that what was seen before the freeze is
+on record.
+
+**A1, 2026-12-17: test split evaluated by a timing run; outputs deleted unread.** A timing run of
+`run_campaign.py --scale full --seeds 1 --arms hrl2,flat` on one RTX 4090 (code `8468893`,
+`results/m1/pilot-val-2026-12-17/partial-timing-only/`) ran all phases and so evaluated seed 0's
+selected `hrl2` and `flat` and the rule baselines on the frozen test split, by mistake. Its test
+outputs (summary, per-seed, analysis, raw test file, selection, accounting) were deleted unread;
+only its configuration, log (no outcomes) and throughput are kept. Nothing from it informs any
+decision; its timings (which contain no outcome) are used only for compute sizing. Outcomes seen:
+none. The test split is otherwise untouched and stays frozen as defined in Section 3.
+
+**A2, 2026-12-17: validation pilot (Section 10) and seed count.** Phase A of `--scale full`
+(training and validation only, no test evaluation) for seeds 0-4, all five learned arms, on RTX
+4090 GPUs (code `8468893`; outputs `results/m1/pilot-val-2026-12-17/`; analysis
+`checks/m1_power.py`, output `checks/m1_power.out`; details `docs/decisions/M1.md`). Outcomes
+seen (validation only): no run failed; the learned arms converged to near-cash policies (selected
+configurations: hrl2 +0.004, hrl3 +0.008, hrl2_no_skb +0.007, flat -0.023, hrl2_no_eltra -0.025 pp
+of 30-day net return; `cash` 0; buy-and-hold -0.105); between-seed SDs of the paired differences
+H1-H5 of 0.010-0.052 pp (upper 80% bounds 0.019-0.101). Simulated power of the Section 8 analysis
+at the minimum relevant effect (and at $\delta$ for H2) exceeds 0.99 from 5 seeds on, so the
+minimum of Section 6 binds: **10 seeds** (0-9). With 10 seeds, 80% power holds for between-seed
+SDs up to 0.375 pp (superiority) and 0.211 pp (H2) at Bonferroni $\alpha/5$. Endpoints, margins,
+hypotheses and the selection rule are unchanged. If the reward, scenarios or training budget
+change before the freeze, the pilot is repeated, because its SDs describe these near-cash
+policies.
 
 ## 15. Reproduction
 
