@@ -1,15 +1,17 @@
 # M1 campaign sizing (CPU and RTX 4090 measured)
 
-Status: sizing of `run_campaign.py --scale full` as defined on 2026-12-17 (commit `69b1a97`).
-All numbers below come from `experiments/m1/tools/sizing.py`, whose output is
+Status: sizing of `run_campaign.py --scale full` with the recurrent EOA (2026-12-17, commit
+`8eb92c8`). All numbers below come from `experiments/m1/tools/sizing.py`, whose output is
 `experiments/m1/tools/sizing_cpu.txt`, and from the benchmark files
-`results/m1/bench-cpu-1thread.json` and `results/m1/bench-cpu-multithread.json` (`bench.py`).
-No GPU throughput is assumed anywhere: Section 4 gives the formula and the rates a GPU must reach;
-Section 4a gives the rates measured on an RTX 4090 on 2026-12-17
-(`results/m1/pilot-val-2026-12-17/`). Both benchmark files record commit `69b1a97`; the single-threaded one is
-flagged dirty because, while it ran, the working tree held an uncommitted change to the summary
-text of `run_campaign.py` and the then-untracked `tools/sizing.py`, neither of which the benchmark
-executes.
+`results/m1/bench-cpu-recurrent-eoa-{1thread,multithread}.json` (`bench.py`). The same benchmark of
+the previous code (feed-forward EOA, commit `8468893`) on the same host, alternated run by run with
+the new one, is in `results/m1/bench-cpu-ff-eoa-paired-{1thread,multithread}.json`. Each RL rate is
+the median of 3 runs; the ELTRA rates come from one run (ELTRA code unchanged). The earlier files
+`bench-cpu-{1thread,multithread}.json` (commit `69b1a97`) were measured on another host (AMD EPYC
+7502P) and are kept as a record; do not compare their rates with these. No GPU throughput is assumed
+anywhere: Section 4 gives the formula and the rates a GPU must reach. Section 4a gives the rates
+measured on an RTX 4090 on 2026-12-17 (`results/m1/pilot-val-2026-12-17/`) **with the previous,
+feed-forward EOA**.
 
 ## 1. Total work of `--scale full`
 
@@ -19,69 +21,71 @@ iterations = 19,998,720 hourly env-steps.
 
 | Item | Work | Analytic FLOPs |
 |---|---|---|
-| RL training, per arm | 599,961,600 env-steps | hrl2 2.2e15, hrl3 2.3e15, flat 5.1e14, hrl2_no_eltra 2.7e14, hrl2_no_skb 2.2e15 |
-| RL training, total | 2,999,808,000 env-steps | 7.5e15 |
+| RL training, per arm | 599,961,600 env-steps | hrl2 2.5e15, hrl3 2.6e15, flat 5.1e14, hrl2_no_eltra 5.3e14, hrl2_no_skb 2.5e15 |
+| RL training, total | 2,999,808,000 env-steps | 8.7e15 |
 | ELTRA training (10 seeds x 25,000 steps x 512) | 128,000,000 samples | 1.3e15 |
 | Evaluation, learned arms (validation of every config + test of the selected one) | 64,512,000 env-steps per arm; 193,536,000 ELTRA windows | |
 | Evaluation, rule baselines (test only) | 258,048,000 env-steps | |
 
 FLOPs per env-step (analytic: dense layers and ELTRA, 1 rollout + 4 PPO epochs x 3; simulator and
-element-wise work excluded): hrl2 3.69e6, hrl3 3.89e6, flat 8.4e5, hrl2_no_eltra 4.4e5,
-hrl2_no_skb 3.67e6. ELTRA inference is 3.39e6 of them: every env-step of an ELTRA arm evaluates
-one 24-step window (3,390,464 FLOPs with the five-regime head), 87-92% of the FLOPs of the three
+element-wise work excluded): hrl2 4.20e6, hrl3 4.39e6, flat 8.4e5, hrl2_no_eltra 8.8e5,
+hrl2_no_skb 4.18e6. ELTRA inference is 3.39e6 of them: every env-step of an ELTRA arm evaluates
+one 24-step window (3,390,464 FLOPs with the five-regime head), 77-81% of the FLOPs of the three
 ELTRA arms.
+
+Policy parameters (actor and critic of every level; ELTRA's 80,136 not included), with the
+feed-forward EOA and with the recurrent one:
+
+| Arm | EOA before | EOA after | all policies before | all policies after |
+|---|---|---|---|---|
+| hrl2 | 10,627 | 30,339 | 41,032 | 60,744 |
+| hrl3 | 10,627 | 30,339 | 71,629 | 91,341 |
+| flat | - | - | 32,899 | 32,899 |
+| hrl2_no_eltra | 16,003 | 33,027 | 49,096 | 66,120 |
+| hrl2_no_skb | 9,603 | 29,827 | 40,008 | 60,232 |
 
 ## 2. Measured CPU rates
 
-Host: AMD EPYC 7502P (32 cores, 64 threads), JAX 0.12.1 CPU backend, float32, 720-hour episodes,
-untrained parameters (throughput does not depend on their values). Rates exclude compilation
-(5-25 s per program). A training env-step includes episode generation (simulator, features, ELTRA
-inference), the rollout of every level and the PPO update.
+Host: AMD EPYC 9455 (48 cores, 96 threads), JAX 0.12.1 CPU backend, float32, 720-hour episodes,
+untrained parameters. The host was shared and loaded by other jobs (1-minute load average between
+1.5 and 100 during the runs), hence the alternation and the medians. Rates exclude compilation. A
+training env-step includes episode generation, the rollout of every level and the PPO update.
 
-| Arm (256 envs) | 1 thread (`taskset -c 0`, XLA single-threaded) | all threads |
-|---|---|---|
-| hrl2 | 12,129 env-steps/s | 21,332 |
-| hrl3 | 11,051 | 18,072 |
-| flat | 23,129 | 23,476 |
-| hrl2_no_eltra | 42,217 | 48,056 |
-| hrl2_no_skb | 11,909 | 21,792 |
-| ELTRA training (best batch) | 4,761 samples/s (batch 256) | 4,429 (batch 512) |
-| ELTRA inference | 16,561 windows/s | 31,893 |
+| Arm (256 envs, env-steps/s) | 1 thread, MLP EOA | 1 thread, GRU EOA | all threads, MLP EOA | all threads, GRU EOA |
+|---|---|---|---|---|
+| hrl2 | 30,609 | 27,298 | 61,742 | 45,591 |
+| hrl3 | 27,991 | 25,023 | 51,462 | 40,457 |
+| flat (unchanged, control) | 48,534 | 48,178 | 57,580 | 57,469 |
+| hrl2_no_eltra | 96,302 | 68,485 | 135,305 | 76,851 |
+| hrl2_no_skb | 30,834 | 27,422 | 62,111 | 46,226 |
+| ELTRA training (best batch) | | 10,996 samples/s (batch 256) | | 15,234 (batch 512) |
+| ELTRA inference | | 47,880 windows/s | | 101,587 |
 
-Rates at 64 environments are up to about 30% lower than at 256 (both files). The XLA CPU backend gains
-little from 64 threads on these small matrices; the single-threaded rates are the relevant ones
-for packing one process per core.
-
-For orientation only: the task brief reports 2,300 ELTRA samples/s and 530 RecurrentPPO env-steps/s
-for the PyTorch/stable-baselines3 stack on one thread of the same CPU model. Those numbers were not
-re-measured here and are not the same workload (different environment and policies; here an
-env-step of an ELTRA arm includes ELTRA inference), so the ratios (about 2x for ELTRA training,
-20-80x for RL env-steps) are indicative, not a benchmark.
+The recurrent EOA costs 11% of the single-threaded throughput of `hrl2`, `hrl3` and
+`hrl2_no_skb` and 29% of `hrl2_no_eltra` (no ELTRA inference to dilute the policy work); with all
+threads, 21-26% and 43%. At 64 environments the loss is 15-17% and 41% single-threaded, 24-28% and
+45% with all threads. The control `flat` is within 1% at 256 environments.
 
 ### Smoke run
 
-`run_campaign.py --scale smoke` (2 seeds, 1 configuration, 16 environments, 168-hour episodes, 3
-PPO iterations per run, evaluation on 40 test episodes per seed) ran end to end in 105 s on this
-CPU with all threads (`results/m1/smoke-2026-12-17/`, commit `5f558b9`, clean tree). Its training
-rates are lower than the benchmark's because the batch is tiny: ELTRA 3,156 samples/s (batch 64);
-RL 16,109 (hrl2), 13,158 (hrl3), 11,888 (flat), 30,078 (hrl2_no_eltra), 17,418 (hrl2_no_skb)
-env-steps/s for 2 vmapped runs of 16 environments. Single-decision latency on CPU at batch 1 is
-44-63 microseconds per level, dominated by dispatch overhead. These are throughput figures of a
-pipeline test, not results.
+`run_campaign.py --scale smoke` ran end to end in 70 s on this CPU with all threads
+(`results/m1/smoke-2026-12-17-recurrent-eoa/`, commit `e4f3069`, clean tree). It is a pipeline
+test, not a result; its rates (tiny batch) are not used here. The smoke run of the previous code
+(`results/m1/smoke-2026-12-17/`) was on another host.
 
 ## 3. Campaign time at CPU rates
 
-| | 1 thread | all threads, one process |
+| GRU EOA (before: MLP EOA, same host) | 1 thread | all threads, one process |
 |---|---|---|
-| RL training (5 arms) | 53.9 h | 35.2 h |
-| ELTRA training | 7.5 h | 8.0 h |
-| ELTRA inference in evaluation | 3.2 h | 1.7 h |
-| **Total** (policy forward passes of the evaluation and compilation excluded) | **64.7 h** | **45.0 h** |
+| RL training (5 arms) | 24.8 h (21.9) | 16.5 h (12.7) |
+| ELTRA training | 3.2 h | 2.3 h |
+| ELTRA inference in evaluation | 1.1 h | 0.5 h |
+| **Total** (policy forward passes of the evaluation and compilation excluded) | **29.1 h** (26.3) | **19.3 h** (15.6) |
 
-So the full campaign is about 65 core-hours of the single-threaded program. Spread over 32
-single-threaded processes (one per core, seeds and arms split), that is about 2-3 hours of wall
-clock on this machine, if memory bandwidth does not limit it (not measured). The 30-minute target
-needs accelerators or more machines.
+So on this host the full campaign is about 29 core-hours of the single-threaded program (one core,
+measured while other jobs ran). Running many single-threaded processes in parallel would divide the
+wall clock, if memory bandwidth and the other jobs do not limit it (not measured). The 30-minute
+target needs accelerators or more machines.
 
 ## 4. GPU: formula and what must be measured
 
@@ -110,8 +114,8 @@ rate is the effective rate $\sum_a W_a / \sum_a (W_a/R_a)$:
 | 4 | 520,800 | 177,778 | 268,800 |
 | 8 | 260,400 | 88,889 | 134,400 |
 
-For scale (not a claim about any GPU): at $G=4$ these rates mean about 1.3 TFLOP/s sustained per
-device for RL (2.5e6 FLOPs per env-step on average over the arms) and 1.8 TFLOP/s for ELTRA
+For scale (not a claim about any GPU): at $G=4$ these rates mean about 1.5 TFLOP/s sustained per
+device for RL (2.9e6 FLOPs per env-step on average over the arms) and 1.8 TFLOP/s for ELTRA
 training. Whether a given GPU sustains this on an LSTM with $h=64$ and 24 sequential steps is
 exactly what has to be measured: such models use a small fraction of a GPU's peak.
 
@@ -125,6 +129,11 @@ exactly what has to be measured: such models use a small fraction of a GPU's pea
    per-worker overhead (compilation, evaluation, I/O) and peak memory.
 
 ## 4a. Measured on RTX 4090 (2026-12-17)
+
+**These measurements predate the recurrent EOA** (code `8468893`, feed-forward EOA). `flat` and
+ELTRA are unchanged. For `hrl2`, `hrl3`, `hrl2_no_eltra` and `hrl2_no_skb` the rates, wall-clock,
+memory and cost below no longer describe the code, and they have not been re-measured on a GPU;
+the statement that the 30-minute target is met is unverified for the current code.
 
 Sources, all in `results/m1/pilot-val-2026-12-17/`: `bench-4090.json` (`bench.py --envs
 1152,3840`, one RTX 4090 24 GB, JAX 0.10.2; the file has no commit hash because the benchmark

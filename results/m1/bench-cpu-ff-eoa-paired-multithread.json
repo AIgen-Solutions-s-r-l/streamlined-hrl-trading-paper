@@ -1,0 +1,184 @@
+{
+  "git": {
+    "commit": "846889346f914c16d1a0dbf30b5bd7a86a505c7e",
+    "dirty": false,
+    "note": "git archive of 8468893, run outside the repository"
+  },
+  "device": {
+    "backend": "cpu",
+    "n_devices": 1,
+    "devices": [
+      "cpu:0"
+    ],
+    "device_kinds": [
+      "cpu"
+    ],
+    "jax_version": "0.12.1"
+  },
+  "host": "x86_64",
+  "cpu_count": 96,
+  "xla_flags": "",
+  "affinity": 96,
+  "horizon": 720,
+  "rl": {
+    "flat/64": {
+      "arm": "flat",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 2.066804103087634,
+      "compile_s": 1.7770861969329417,
+      "env_steps_per_s": 44590.583046705106,
+      "env_steps_per_s_reps": [
+        44948.49547721568,
+        44590.583046705106,
+        35571.19953087621
+      ]
+    },
+    "flat/256": {
+      "arm": "flat",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 6.402252140454948,
+      "compile_s": 1.6264373902231455,
+      "env_steps_per_s": 57579.737866088515,
+      "env_steps_per_s_reps": [
+        57579.737866088515,
+        58207.06117078715,
+        44982.46541445434
+      ]
+    },
+    "hrl2/64": {
+      "arm": "hrl2",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 1.6531024416908622,
+      "compile_s": 2.39033495914191,
+      "env_steps_per_s": 55749.721055238966,
+      "env_steps_per_s_reps": [
+        55893.20156675219,
+        55749.721055238966,
+        47821.24987892346
+      ]
+    },
+    "hrl2/256": {
+      "arm": "hrl2",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 5.970665335189551,
+      "compile_s": 2.427614637184888,
+      "env_steps_per_s": 61741.86280837607,
+      "env_steps_per_s_reps": [
+        61741.86280837607,
+        62162.9509758259,
+        56491.095955633326
+      ]
+    },
+    "hrl3/64": {
+      "arm": "hrl3",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 1.9838579487986863,
+      "compile_s": 3.193134451750666,
+      "env_steps_per_s": 46454.939001961786,
+      "env_steps_per_s_reps": [
+        46454.939001961786,
+        46523.84786414397,
+        44251.874355156244
+      ]
+    },
+    "hrl3/256": {
+      "arm": "hrl3",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 7.163286241702735,
+      "compile_s": 3.0473268372006714,
+      "env_steps_per_s": 51462.41369692538,
+      "env_steps_per_s_reps": [
+        52597.63974370382,
+        51462.41369692538,
+        48752.462133108376
+      ]
+    },
+    "hrl2_no_eltra/64": {
+      "arm": "hrl2_no_eltra",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 0.829548372887075,
+      "compile_s": 2.4477252839133143,
+      "env_steps_per_s": 111096.59546345175,
+      "env_steps_per_s_reps": [
+        111096.59546345175,
+        109826.80710421376,
+        112152.17627819542
+      ]
+    },
+    "hrl2_no_eltra/256": {
+      "arm": "hrl2_no_eltra",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 2.7245101388543844,
+      "compile_s": 2.3243716061115265,
+      "env_steps_per_s": 135305.05713405332,
+      "env_steps_per_s_reps": [
+        135305.05713405332,
+        133251.51981198552,
+        138227.8357612789
+      ]
+    },
+    "hrl2_no_skb/64": {
+      "arm": "hrl2_no_skb",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 1.646898701786995,
+      "compile_s": 2.517542671877891,
+      "env_steps_per_s": 55959.725938213596,
+      "env_steps_per_s_reps": [
+        56178.03036986437,
+        51110.477672512,
+        55959.725938213596
+      ]
+    },
+    "hrl2_no_skb/256": {
+      "arm": "hrl2_no_skb",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 5.935198499355465,
+      "compile_s": 2.466202581766993,
+      "env_steps_per_s": 62110.81230729395,
+      "env_steps_per_s_reps": [
+        63077.93193856654,
+        56933.814694659915,
+        62110.81230729395
+      ]
+    }
+  },
+  "eltra_train": {
+    "256": {
+      "batch": 256,
+      "samples": 12800,
+      "wall_s": 1.119058778975159,
+      "compile_s": 1.294757236726582,
+      "samples_per_s": 11438.183802751024
+    },
+    "512": {
+      "batch": 512,
+      "samples": 25600,
+      "wall_s": 1.680409237742424,
+      "compile_s": 1.4949140707030892,
+      "samples_per_s": 15234.384235112144
+    }
+  },
+  "eltra_inference": {
+    "1024": {
+      "windows": 11520,
+      "wall_s": 0.17167934915050864,
+      "windows_per_s": 67101.83873018177
+    },
+    "4096": {
+      "windows": 11520,
+      "wall_s": 0.11340084532275796,
+      "windows_per_s": 101586.54432612151
+    }
+  },
+  "aggregation": "rl: median of 3 runs of bench.py per arm (before/after runs alternated); eltra_*: one run with default settings, code unchanged"
+}

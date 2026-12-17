@@ -1,35 +1,41 @@
 Full scale: 10 seeds x 3 configs x 5 learned arms; 128 envs x 720 h per PPO iteration; 217 iterations; 19,998,720 env-steps per run
 
 1. Work
-   hrl2           training env-steps    599,961,600  analytic FLOPs/env-step    3,692,411  total 2.215e+15  eval env-steps 64,512,000
-   hrl3           training env-steps    599,961,600  analytic FLOPs/env-step    3,887,931  total 2.333e+15  eval env-steps 64,512,000
+   hrl2           training env-steps    599,961,600  analytic FLOPs/env-step    4,198,267  total 2.519e+15  eval env-steps 64,512,000
+   hrl3           training env-steps    599,961,600  analytic FLOPs/env-step    4,393,787  total 2.636e+15  eval env-steps 64,512,000
    flat           training env-steps    599,961,600  analytic FLOPs/env-step      841,984  total 5.052e+14  eval env-steps 64,512,000
-   hrl2_no_eltra  training env-steps    599,961,600  analytic FLOPs/env-step      444,635  total 2.668e+14  eval env-steps 64,512,000
-   hrl2_no_skb    training env-steps    599,961,600  analytic FLOPs/env-step    3,665,787  total 2.199e+15  eval env-steps 64,512,000
-   RL training total: 2,999,808,000 env-steps, 7.519e+15 FLOPs (analytic; simulator and element-wise work not counted)
+   hrl2_no_eltra  training env-steps    599,961,600  analytic FLOPs/env-step      880,603  total 5.283e+14  eval env-steps 64,512,000
+   hrl2_no_skb    training env-steps    599,961,600  analytic FLOPs/env-step    4,184,955  total 2.511e+15  eval env-steps 64,512,000
+   policy parameters per level (GRU 64, actor and critic; ELTRA 80,136 not included)
+   hrl2              60,744  (spa 30,405, eoa 30,339)
+   hrl3              91,341  (spa 30,405, taa 30,597, eoa 30,339)
+   flat              32,899  (flat 32,899)
+   hrl2_no_eltra     66,120  (spa 33,093, eoa 33,027)
+   hrl2_no_skb       60,232  (spa 30,405, eoa 29,827)
+   RL training total: 2,999,808,000 env-steps, 8.699e+15 FLOPs (analytic; simulator and element-wise work not counted)
    ELTRA training: 128,000,000 samples, 1.302e+15 FLOPs
    ELTRA inference during evaluation: 193,536,000 windows
    rule baselines (test only): 258,048,000 env-steps
 
-2. Time at the rates of bench-cpu-1thread.json (commit 69b1a978, cpu affinity 1, XLA_FLAGS '--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1')
-   hrl2               12,129 env-steps/s (n_envs 256) ->     13.7 h
-   hrl3               11,051 env-steps/s (n_envs 256) ->     15.1 h
-   flat               23,129 env-steps/s (n_envs 256) ->      7.2 h
-   hrl2_no_eltra      42,217 env-steps/s (n_envs 256) ->      3.9 h
-   hrl2_no_skb        11,909 env-steps/s (n_envs 256) ->     14.0 h
-   ELTRA training 4,761 samples/s -> 7.5 h
-   ELTRA inference in evaluation 16,561 windows/s -> 3.2 h (policy forward passes of the evaluation not included)
-   total (RL training + ELTRA training + ELTRA in evaluation): 64.7 h on this process
+2. Time at the rates of bench-cpu-recurrent-eoa-1thread.json (commit 8eb92c8b, cpu affinity 1, XLA_FLAGS '--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1')
+   hrl2               27,298 env-steps/s (n_envs 256) ->      6.1 h
+   hrl3               25,023 env-steps/s (n_envs 256) ->      6.7 h
+   flat               48,178 env-steps/s (n_envs 256) ->      3.5 h
+   hrl2_no_eltra      68,485 env-steps/s (n_envs 256) ->      2.4 h
+   hrl2_no_skb        27,422 env-steps/s (n_envs 256) ->      6.1 h
+   ELTRA training 10,996 samples/s -> 3.2 h
+   ELTRA inference in evaluation 47,880 windows/s -> 1.1 h (policy forward passes of the evaluation not included)
+   total (RL training + ELTRA training + ELTRA in evaluation): 29.1 h on this process
 
-2. Time at the rates of bench-cpu-multithread.json (commit 69b1a978, cpu affinity 64, XLA_FLAGS '')
-   hrl2               21,332 env-steps/s (n_envs 256) ->      7.8 h
-   hrl3               18,072 env-steps/s (n_envs 256) ->      9.2 h
-   flat               23,476 env-steps/s (n_envs 256) ->      7.1 h
-   hrl2_no_eltra      48,056 env-steps/s (n_envs 256) ->      3.5 h
-   hrl2_no_skb        21,792 env-steps/s (n_envs 256) ->      7.6 h
-   ELTRA training 4,429 samples/s -> 8.0 h
-   ELTRA inference in evaluation 31,893 windows/s -> 1.7 h (policy forward passes of the evaluation not included)
-   total (RL training + ELTRA training + ELTRA in evaluation): 45.0 h on this process
+2. Time at the rates of bench-cpu-recurrent-eoa-multithread.json (commit 8eb92c8b, cpu affinity 96, XLA_FLAGS '')
+   hrl2               45,591 env-steps/s (n_envs 256) ->      3.7 h
+   hrl3               40,457 env-steps/s (n_envs 256) ->      4.1 h
+   flat               57,469 env-steps/s (n_envs 256) ->      2.9 h
+   hrl2_no_eltra      76,851 env-steps/s (n_envs 256) ->      2.2 h
+   hrl2_no_skb        46,226 env-steps/s (n_envs 256) ->      3.6 h
+   ELTRA training 15,234 samples/s -> 2.3 h
+   ELTRA inference in evaluation 101,587 windows/s -> 0.5 h (policy forward passes of the evaluation not included)
+   total (RL training + ELTRA training + ELTRA in evaluation): 19.3 h on this process
 
 3. Per-device rates needed to finish within T_target on G devices (work split evenly; compile and evaluation policy passes excluded)
    T_rl_budget = 0.8 * T_target for RL, 0.1 for ELTRA training, 0.1 for ELTRA in evaluation; rates are per device
