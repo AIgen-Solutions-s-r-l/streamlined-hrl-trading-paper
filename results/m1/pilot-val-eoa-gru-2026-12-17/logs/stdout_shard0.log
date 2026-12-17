@@ -1,0 +1,14 @@
+NVIDIA GeForce RTX 4090, 24564 MiB
+[2026-12-17T22:38:16] ELTRA: 12800000 samples in 59.5s (215,048/s), compile 15.3s, banks 5.9s
+E1217 22:38:48.450389     647 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[2026-12-17T22:41:54] hrl2: 59,996,160 env-steps in 178.7s (335,707/s), compile 20.4s
+[2026-12-17T22:45:56] hrl3: 59,996,160 env-steps in 218.9s (274,115/s), compile 16.0s
+[2026-12-17T22:48:46] flat: 59,996,160 env-steps in 156.7s (382,984/s), compile 8.3s
+[2026-12-17T22:51:45] hrl2_no_eltra: 59,996,160 env-steps in 162.6s (368,900/s), compile 12.2s
+[2026-12-17T22:54:59] hrl2_no_skb: 59,996,160 env-steps in 177.3s (338,311/s), compile 11.8s
+
+real	18m14.951s
+user	14m58.474s
+sys	10m8.535s
+
+--- stderr ---
