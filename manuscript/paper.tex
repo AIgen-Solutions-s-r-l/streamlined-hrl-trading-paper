@@ -21,7 +21,7 @@ AlphaPulse Research\\
 \maketitle
 
 \begin{abstract}
-This paper presents a streamlined hierarchical reinforcement learning framework for algorithmic trading that addresses the complexity of multi-scale financial decision making through systematic architectural design and comprehensive empirical validation. The system integrates an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA) with a two-level hierarchical RL framework, representing a significant advancement in the application of parsimony principles to trading system design. ELTRA employs a multi-task architecture combining price forecasting, volatility prediction, and market regime n through a shared encoder with specialized heads. The hierarchical framework consists of a Strategic Portfolio Agent (SPA) for portfolio-wide allocation decisions and risk management, coordinated with an Execution Optimization Agent (EOA) for optimal trade execution and market impact minimization. Through comprehensive empirical validation across 12 scenarios encompassing multiple market conditions and time horizons (11,904 simulated hourly observations), we provide evidence supporting the effectiveness of simplified architectural approaches. Our baseline analysis reveals mean reversion strategies achieving superior performance (2.03% average return, 1.67 mean annualized per-run Sharpe ratio) across all market regimes, providing crucial insights for HRL system design. The results validate that thoughtful architectural simplification, combined with rigorous empirical methodology, produces trading systems that are practically implementable, establishing a framework for systematic alpha generation with robust risk management across diverse market conditions.
+This paper presents a streamlined hierarchical reinforcement learning framework for algorithmic trading that addresses the complexity of multi-scale financial decision making through systematic architectural design and comprehensive empirical validation. The system integrates an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA) with a two-level hierarchical RL framework, representing a significant advancement in the application of parsimony principles to trading system design. ELTRA employs a multi-task architecture combining price forecasting, volatility prediction, and market regime n through a shared encoder with specialized heads. The hierarchical framework consists of a Strategic Portfolio Agent (SPA) for portfolio-wide allocation decisions and risk management, coordinated with an Execution Optimization Agent (EOA) for optimal trade execution and market impact minimization. Through comprehensive empirical validation across 12 scenarios encompassing multiple market conditions and time horizons (11,904 simulated hourly observations), we provide evidence supporting the effectiveness of simplified architectural approaches. Our baseline analysis finds that a mean reversion strategy has the highest return in each simulated market condition when returns are averaged over the three horizons, though not in the 7-day scenarios (2.03\% unweighted mean of 12 single-run gross total returns over 7-, 30- and 90-day scenarios, not annualized and with no benchmark subtracted; 1.67 mean annualized per-run Sharpe ratio), providing insights for HRL system design. The HRL configurations return 0 in every run of these experiments, so the results characterize the baselines and do not validate the hierarchical architecture.
 \end{abstract}
 
 \textbf{Keywords:} Hierarchical Reinforcement Learning, Algorithmic Trading, Market Regime Detection, LSTM, Architecture Simplification, Empirical Validation, Mean Reversion, Financial Machine Learning
@@ -644,6 +644,7 @@ Given multiple strategy comparisons (6 baselines $\times$ 4 portfolio methods $\
 \end{equation}
 
 \subsection{Transaction Cost and Market Impact Modeling}
+\label{sec:m5-returns}
 
 \textbf{Execution Cost Model:}
 \begin{equation}
@@ -675,24 +676,27 @@ For a \$10M portfolio with an annual turnover of 2 (illustrative assumed cost ra
 \item Total transaction costs: $\approx 0.15\%$ annually
 
 \end{itemize}
-\textbf{Performance Adjustment Clarification:}
+\textbf{What the 2.03\% Return Is:}
+The 2.03\% reported for Mean Reversion (z>2.0) in Section~\ref{sec:m5-results} is the unweighted mean of 12 total returns: one simulated run (seed 42) for each of 4 market conditions $\times$ 3 horizons of nominally 7, 30 and 90 days. Each total return is $V_{\text{last}}/V_{\text{first}}-1$ of the portfolio value over the run after the 20-bar warm-up, i.e.\ over 123, 675 and 2{,}115 hourly steps (5.1, 28.1 and 88.1 days). It is gross: the backtest charges no spread, fee or impact. It is not relative to any benchmark, so it is a return, not an alpha. Because it averages three horizons it is not a 30-day return and cannot be annualized; v1 did both (2.03\% ``over 30 days'', annualized by $\times 365/30$). Per horizon (\texttt{checks/economics.out}):
 
-\textbf{Corrected Return Calculations:}
-\begin{itemize}
-\item \textbf{Test Period:} 30 days per scenario (not annualized)
-\item \textbf{Best Strategy Performance:} Mean Reversion with 2.03\% over 30 days
-\item \textbf{Transaction Costs:} 0.025\% per round-trip, approximately 2 round-trips = 0.05\% total
-\item \textbf{Net Return:} 2.03\% - 0.05\% = 1.98\% over 30 days
+\begin{center}
+\begin{tabular}{lrrrrr}
+\hline
+Scenario & Mean Rev. & Buy \& Hold & Difference & \multicolumn{2}{c}{Mean Rev.\ annualized$^{*}$} \\
+(return window) & & & (pp) & simple & compounded \\
+\hline
+7 days (123 h) & 0.05\% & 0.12\% & $-0.07$ & 3.6\% & 3.7\% \\
+30 days (675 h) & 1.19\% & 0.28\% & 0.91 & 15.4\% & 16.5\% \\
+90 days (2{,}115 h) & 4.84\% & $-11.04\%$ & 15.88 & 20.0\% & 21.6\% \\
+\hline
+\end{tabular}
+\end{center}
 
-\end{itemize}
-\textbf{Annualized Equivalent (For Reference Only):}
-\begin{itemize}
-\item Gross annualized: 2.03\%  (365/30) = 24.7\%
-\item Net annualized: 1.98\%  (365/30) = 24.1\%
-\item Transaction cost drag: ~0.6\% annually
+Each entry is the mean over the 4 market conditions of one run each; the mean of the three Mean Reversion entries is the 2.03\%, of which the 90-day runs contribute 79.6\%. Buy \& Hold is fully invested from the first post-warm-up bar, so it is the return of the simulated asset over the same window. Mean Reversion is long-only with a time-varying exposure, so the difference is an excess return over the simulated asset, not a beta-adjusted alpha; no alpha is estimated in this paper. $^{*}$Simple: $r\cdot 8760/H$; compounded: $(1+r)^{8760/H}-1$, with $H$ the window in hours. Both extrapolate one synthetic run per scenario to a year; they are illustrations of the arithmetic, not forecasts or measured annual returns.
 
-\end{itemize}
-\textbf{Previous Error Correction:} The previously mentioned 28.47\% figure was a calculation error and has been corrected to reflect actual simulation results of 2.03\% over 30-day test periods.
+\textbf{Net Return:} Unverified (to be regenerated, see M5). v1 subtracted 0.05\% for ``approximately 2 round-trips'' at 0.025\%; the result file does not record trade counts, so the number of round trips, and hence the net return, cannot be computed without rerunning the backtests with costs.
+
+\textbf{Withdrawn Figure:} v1 called a 28.47\% annual figure a calculation error but kept using it for capacity, alpha decay and break-even (Sections~\ref{sec:m5-capacity} and~\ref{sec:m5-breakeven}). No code, log or result file computes 28.47\%, and none of the annualizations of the stored returns tried in \texttt{checks/economics.py} reproduces it. It is withdrawn, together with every number derived from it.
 
 \subsection{Regime Detection Validation}
 
@@ -714,34 +718,28 @@ is a candidate regime detector. Its hidden state $H_t$ is not the simulator regi
 Planned requirement: regime estimates for decisions at time $t$ use data up to $t-1$ only. The reported experiments contain no regime detector, and v1 stated this as implemented.
 
 \subsection{Scalability Analysis and Capacity Constraints}
+\label{sec:m5-capacity}
 
 \textbf{Strategy Capacity Analysis:}
-Algorithmic trading strategies face fundamental capacity constraints due to market impact and liquidity limitations. We analyze the theoretical and practical limits of our HRL system.
+Algorithmic trading strategies face capacity constraints due to market impact and liquidity limitations. This subsection states the constraints; it does not estimate the capacity of the system, for which no justified inputs are available.
 
-\textbf{Theoretical Capacity Model:}
+\textbf{Capacity Heuristic (not evaluated):}
 \begin{equation}
 C_{\text{max}} = \frac{\alpha \times \sigma \times V_{\text{daily}}}{\lambda \times \text{IR}^2}
 \end{equation}
 where:
 \begin{itemize}
-\item $\alpha$: gross alpha (28.47\% annually)
-\item $\sigma$: portfolio volatility (15.2\%)
+\item $\alpha$: annual alpha of the strategy against a stated benchmark
+\item $\sigma$: annual portfolio volatility
 \item $V_{\text{daily}}$: average daily volume across assets
-\item $\lambda$: market impact coefficient (0.1)
-\item $\text{IR}$: information ratio (1.87)
+\item $\lambda$: market impact coefficient
+\item $\text{IR}$: information ratio
 
 \end{itemize}
-\textbf{Empirical Capacity Estimates:}
+v1 gives no derivation or source for this form. It stated the inputs as $\alpha = 28.47\%$ (withdrawn, see below), $\sigma = 15.2\%$ and $\text{IR} = 1.87$, for which no artifact exists. No capacity is computed from it in v2.
 
-| Portfolio Size | Expected Alpha | Market Impact | Net Alpha |
-|----------------|----------------|---------------|------------|
-| $10M | 28.47\% | 0.15\% | 28.32\% |
-| $50M | 24.20\% | 0.75\% | 23.45\% |
-| $100M | 19.93\% | 1.50\% | 18.43\% |
-| $500M | 11.38\% | 7.50\% | 3.88\% |
-| $1B+ | <5\% | >15\% | Negative |
-
-\textbf{Critical Capacity Threshold:} Approximately $50M AUM where alpha decay becomes significant.
+\textbf{Capacity Table of v1 (withdrawn):}
+v1 printed ``empirical capacity estimates'' of net alpha for \$10M to \$1B of AUM and a ``critical capacity threshold'' near \$50M where alpha decay becomes significant. None of it was measured. The expected-alpha column was the withdrawn 28.47\% scaled by unexplained factors (0.85, 0.70, 0.40); the market-impact column grew linearly with AUM (0.015\% per \$1M), whereas the impact model of Section~\ref{sec:m5-returns}, with $\gamma \approx 0.6$, makes the cost as a fraction of AUM grow as $\text{AUM}^{0.6}$ for fixed turnover, order sizes proportional to AUM and fixed ADV; its first entry, 0.15\%, is the total transaction cost of the illustrative estimate in Section~\ref{sec:m5-returns}, not impact alone (\texttt{checks/economics.out}). The table and the threshold are removed. Capacity remains unverified (to be estimated, if at all, from a calibrated impact model and an alpha measured against a benchmark; see M5).
 
 \textbf{Liquidity Constraints:}
 For cryptocurrency markets, daily volume limitations impose hard constraints:
@@ -753,14 +751,12 @@ with the position, ADV and AUM all in currency (ADV here is average daily traded
 
 \textbf{Asset-Specific Capacity (Daily Volume):}
 \begin{itemize}
-\item BTC: $2B+  supports $200M+ strategy
-\item ETH: $1B+  supports $100M+ strategy  
-\item Top 10 alts: $100M+  supports $10M+ strategy
-\item Long-tail alts: $10M+  supports $1M+ strategy
+\item By the Max Position rule above, a position in one asset is capped at $0.1\times\text{ADV}$ of that asset; this bounds a single position per asset, not the capacity of the strategy.
+\item v1 listed ADV figures per asset class (BTC, ETH, top-10 and long-tail altcoins) with no source or date and read the cap as supported strategy size. Both sets of numbers are removed.
 
 \end{itemize}
 \textbf{Diversification Impact:}
-With 50-asset portfolio, effective capacity  $50M due to long-tail liquidity constraints.
+With many assets, the least liquid holdings bind first under the Max Position rule. v1's ``effective capacity $\approx$ \$50M'' for a 50-asset portfolio is not derived from any stated input and is removed.
 
 \subsection{Market Microstructure and Execution Quality}
 
@@ -803,6 +799,7 @@ Tail event analysis using historical crypto crashes (\textbf{unverified:} no dat
 
 \end{itemize}
 \subsection{Infrastructure and Operational Requirements}
+\label{sec:m5-breakeven}
 
 \textbf{Hardware Requirements (unverified v1 assumptions):} the hardware, bandwidth and co-location figures below are not derived from the complexity analysis or from any measurement. The decision frequencies of this architecture (Section 6.2.3) do not by themselves require co-location or a GPU cluster.
 
@@ -835,17 +832,18 @@ Tail event analysis using historical crypto crashes (\textbf{unverified:} no dat
 \item \textbf{Total infrastructure: $27,000-45,000/month}
 
 \end{itemize}
-\textbf{Break-Even Analysis:}
+\textbf{Break-Even Analysis (illustrative, not a measurement):}
+Let $f_m$ be the annual management fee on AUM, $f_p$ the performance fee, $a$ the annual alpha against the fund's benchmark, net of transaction costs and before fees, and $h \ge 0$ a hard hurdle on $a$. Fee revenue per unit of AUM is $f_m + f_p\max(a-h,0)$, so the AUM at which fees cover operating expenses is
 \begin{equation}
-\text{Min AUM} = \frac{\text{Monthly OpEx} \times 12}{\text{Management Fee} \times \text{Net Alpha}}
+\text{AUM}_{\min} = \frac{\text{OpEx}_{\text{annual}}}{f_m + f_p \max(a-h,\,0)},
 \end{equation}
+which for $h=0$ and $a\ge 0$ is $\text{OpEx}_{\text{annual}}/(f_m + f_p\,a)$. Assumptions: AUM is constant over the year and fees accrue on it once a year; the performance fee is charged on alpha over the benchmark, not on total return, and on alpha before the management fee; with a soft hurdle the fee is $f_p\,a$ once $a>h$, which lowers $\text{AUM}_{\min}$; the high-water mark is taken on cumulative alpha, so the performance fee is charged only on the part of $a$ that lifts cumulative alpha above its previous maximum: in a year that starts below the mark the revenue is less than $f_p\max(a-h,0)$ and $\text{AUM}_{\min}$ is larger, up to $\text{OpEx}_{\text{annual}}/f_m$ when the mark is not reached; $\text{OpEx}_{\text{annual}}$ is all operating expenses (infrastructure, data, staff, compliance), while trading costs are already deducted from $a$; fee rebates, taxes and crystallization timing are ignored.
 
-For 2\% management fee + 20\% performance fee:
-\begin{equation}
-\text{Min AUM} = \frac{\$45,000 \times 12}{0.02 + 0.20 \times 0.28} = \frac{\$540,000}{0.076}  \$7.1M
-\end{equation}
+With the conventional fees $f_m = 2\%$ and $f_p = 20\%$ (an assumption, not a calibrated fee schedule), $\text{AUM}_{\min}/\text{OpEx}_{\text{annual}} = 1/(0.02 + 0.2\max(a-h,0))$. When no performance fee is earned it equals 50, which is also its maximum over $a \ge 0$: in such a year fees cover operating expenses only if AUM is at least 50 times the annual operating expenses (\texttt{checks/economics.out}).
 
-\textbf{Economic Viability:} Minimum $7-10M AUM required for profitable operations.
+v1 wrote the denominator as management fee $\times$ net alpha, which is not the fee revenue (its numerical example did use the sum $f_m + f_p a$). That example used $a = 0.28$, taken from the withdrawn 28.47\%, and $\text{OpEx}_{\text{annual}} = 12 \times \$45{,}000$, the upper end of the co-location costs above only. Both inputs are unjustified, so the v1 minimum AUM is withdrawn and no dollar break-even is given: $a$ has not been estimated (the 2.03\% of Section~\ref{sec:m5-results} is neither annual nor an alpha) and the operating expenses have no sourced total.
+
+\textbf{Economic Viability:} Not established. A minimum AUM requires an estimated alpha and a sourced operating budget; both are unverified (see M5).
 
 \section{Implementation Challenges and Practical Considerations}
 
@@ -899,14 +897,7 @@ where $P_t$ and $P_{t-\tau}$ are distributions at current and historical periods
 \subsection{Competitive Landscape and Alpha Decay}
 
 \textbf{Strategy Commoditization Timeline:}
-Successful algorithmic strategies face inevitable alpha decay due to competition:
-
-| Time Horizon | Competition Level | Expected Alpha Decay |
-|--------------|-------------------|---------------------|
-| 0-6 months | Low | 0-10\% |
-| 6-18 months | Medium | 10-30\% |
-| 18-36 months | High | 30-60\% |
-| 36+ months | Saturated | 60-90\% |
+Successful algorithmic strategies are expected to lose part of their excess return as competitors adopt similar signals. v1 tabulated an ``expected alpha decay'' from 0--10\% in the first 6 months to 60--90\% after 36 months. The figures had no source, model or data and are removed; the rate of decay is unverified and is not estimated in this paper.
 
 \textbf{Defensive Strategies:}
 \begin{itemize}
@@ -1310,19 +1301,22 @@ where $g_k(w)$ represent constraint violations.
 \end{equation}
 
 \subsection{Comprehensive Experimental Results}
+\label{sec:m5-results}
 
 The empirical validation across 12 scenarios demonstrates clear performance differentiation among trading strategies:
 
 \textbf{Overall Performance Ranking (Mean Returns Across All Scenarios):}
 
-| Rank | Strategy | Mean Return | Std Deviation | Mean/Std Ratio | Win Rate |
+| Rank | Strategy | Mean Return | Std Deviation | Mean/Std Ratio | Positive Runs |
 |------|----------|-------------|---------------|--------------|----------|
-| 1 | \textbf{Mean Reversion (z>2.0)} | \textbf{2.03\%} | \textbf{2.46\%} | \textbf{0.82} | \textbf{75.0\%} |
-| 2 | Random | 0.31\% | 2.18\% | 0.14$^{\dagger}$ | 58.3\% |
-| 3 | Momentum (12h, 2.0\%) | -0.11\% | 2.19\% | -0.05 | 41.7\% |
-| 4 | Buy and Hold | -0.34\% | 1.87\% | -0.18$^{\dagger}$ | 41.7\% |
-| 5 | MA Crossover (10,50) | -1.20\% | 1.82\% | -0.66$^{\dagger}$ | 25.0\% |
-| 6 | MA Crossover (5,20) | -1.97\% | 1.41\% | -1.40$^{\dagger}$ | 16.7\% |
+| 1 | \textbf{Mean Reversion (z>2.0)} | \textbf{2.03\%} | \textbf{2.46\%} | \textbf{0.82} | \textbf{100.0\%} |
+| 2 | Momentum (12h, 2.0\%) | -0.11\% | 2.19\% | -0.05 | 41.7\% |
+| 3 | Random | -0.92\% | 1.81\% | -0.51 | 66.7\% |
+| 4 | MA Crossover (10,50) | -2.23\% | 2.45\% | -0.91 | 33.3\% |
+| 5 | Buy and Hold | -3.55\% | 5.98\% | -0.59 | 66.7\% |
+| 6 | MA Crossover (5,20) | -3.71\% | 3.59\% | -1.03 | 8.3\% |
+
+All entries of this table are read from the result file (\texttt{checks/economics.out}); the HRL configurations, which return 0 in every run, are omitted. ``Positive Runs'' (``Win Rate'' in v1) is the share of the 12 runs with a positive total return. v1 printed different values for Random, Buy and Hold and both MA strategies (e.g.\ Random 0.31\%, ranked 2nd) and a 75.0\% win rate for Mean Reversion; none of these is in the result file.
 
 \textbf{Risk-Adjusted Performance Analysis:}
 
@@ -1337,26 +1331,29 @@ The empirical validation across 12 scenarios demonstrates clear performance diff
 
 \textbf{Definition of the two Sharpe figures.} The two tables report different quantities.
 \begin{itemize}
+\item \textbf{Mean Return} (first table; 2.03\% for Mean Reversion): the unweighted mean of the 12 single-run gross total returns over the 7-, 30- and 90-day scenarios; Std Deviation is their population standard deviation. It is not a 30-day return, is not annualized and subtracts no benchmark; per-horizon values are in Section~\ref{sec:m5-returns}.
 \item \textbf{Mean/Std Ratio} (first table; labelled ``Sharpe Ratio'' in v1; 0.82 for Mean Reversion): the mean of the 12 per-run total returns divided by their population standard deviation (2.03\% / 2.46\%). It is a dispersion ratio across scenarios, not a Sharpe ratio of a return series: it has no return frequency, is not annualized, subtracts no risk-free rate and mixes 7-, 30- and 90-day returns.
 \item \textbf{Mean Sharpe} (second table; 1.67 for Mean Reversion): the arithmetic mean of 12 per-run Sharpe ratios. Each is computed from the hourly portfolio returns $r$ of one run after warm-up as $\sqrt{8760}\,\bar r/\mathrm{std}(r)$ (sample standard deviation, zero risk-free rate, $8760=365\cdot 24$). ``Sharpe Consistency'' (0.77) is the population standard deviation of those 12 values. Annualizing runs as short as 6 days makes the individual values very noisy.
 \end{itemize}
-$^{\dagger}$ \textbf{Unverified:} the value does not match the committed result file. The daggered values in the second table repeat those of the first table's ratio.
+$^{\dagger}$ \textbf{Unverified:} the value does not match the committed result file. The daggered values in the second table repeat v1's values of the ratio in the first table, which have been replaced by the values in the result file.
 
 \textbf{Performance by Market Condition:}
 
-| Market Condition | Best Performer | Best Return | Worst Performer | Worst Return |
-|------------------|----------------|-------------|-----------------|--------------|
-| Bull Market | Mean Reversion | +0.87\% | MA Crossover (5,20) | -2.15\% |
-| Bear Market | Mean Reversion | +1.32\% | MA Crossover (5,20) | -3.54\% |
-| Sideways Market | Mean Reversion | +0.66\% | MA Crossover (5,20) | -1.77\% |
-| High Volatility | Mean Reversion | +8.56\% | Buy and Hold | -17.82\% |
+| Market Condition | Run | Best Performer | Best Return | Worst Performer | Worst Return |
+|------------------|-----|----------------|-------------|-----------------|--------------|
+| Bull Market | 30 days | Mean Reversion | +0.87\% | MA Crossover (5,20) | -2.15\% |
+| Bear Market | 30 days | Mean Reversion | +1.32\% | MA Crossover (5,20) | -3.54\% |
+| Sideways Market | 30 days | Mean Reversion | +0.66\% | MA Crossover (5,20) | -1.77\% |
+| High Volatility | 90 days | Mean Reversion | +8.56\% | Buy and Hold | -17.82\% |
+
+Each row is a single run; v1 did not say so, and mixed 30-day rows with a 90-day row. Averaged over the three horizons, the best and worst baselines are: Bull, Mean Reversion +1.44\% and MA Crossover (5,20) $-2.41\%$; Bear, Mean Reversion +2.11\% and Buy and Hold $-4.35\%$; Sideways, Mean Reversion +1.05\% and MA Crossover (5,20) $-2.13\%$; High Volatility, Mean Reversion +3.51\% and MA Crossover (5,20) $-5.98\%$ (\texttt{checks/economics.out}).
 
 \textbf{Performance Consistency Analysis:}
 Results come from a single run (seed 42) per scenario; the statement in v1 that they are means across 10 Monte Carlo runs is \textbf{unverified}.
 \begin{itemize}
-\item Mean Reversion had the highest return among the six rules in 8 of the 12 runs (v1: ``11 out of 12, which the result file contradicts)
-\item Moving Average strategies showed consistent underperformance across all market regimes (16.7\%-25.0\% win rates)
-\item Random strategy demonstrated stable performance, ranking 2nd overall (58.3\% win rate)
+\item Mean Reversion had the highest total return among the six baselines in 8 of 12 scenarios (all 30- and 90-day ones) and ranked 4th--5th in the 7-day ones; v1's claim of 11 of 12 is not supported by the result file
+\item Moving Average strategies had a positive total return in 8.3\% (5,20) and 33.3\% (10,50) of runs
+\item Random ranked 3rd by mean return ($-0.92\%$), with a positive total return in 66.7\% of runs
 
 \end{itemize}
 \textbf{Statistical Testing Note:} With 6 strategies tested across 12 scenarios (72 pairwise comparisons), formal statistical testing requires multiple comparison correction (e.g., Bonferroni adjustment: \alpha = 0.05/72  0.0007). With one run per scenario there is no run-to-run consistency to report, and definitive statistical significance claims await formal hypothesis testing implementation.
@@ -1366,30 +1363,31 @@ Results come from a single run (seed 42) per scenario; the statement in v1 that 
 \textbf{Key Findings:}
 
 \begin{enumerate}
-\item \textbf{Mean Reversion Dominance:} Mean reversion had the highest mean return (2.03\%) and mean annualized per-run Sharpe ratio (1.67) of the six rules in this simulator. It had the highest return in 8 of the 12 runs; all four 7-day runs were led by Random or Momentum. The simulator itself contains a mean-reverting drift term, so this does not show that the rule works elsewhere.
+\item \textbf{Mean Reversion Dominance:} Averaged over the three horizons, the mean reversion strategy had the highest return in each market condition (2.03\% unweighted mean of 12 single-run gross total returns, 1.67 mean annualized per-run Sharpe ratio). By scenario it ranked first among the six baselines in all 30- and 90-day runs and 4th--5th in the 7-day runs, which Random or Momentum led (\texttt{checks/economics.out}). These are gross returns, not alpha against a benchmark, and the simulator itself contains a mean-reverting drift term, so this does not show that the rule works elsewhere.
 
-\item \textbf{Market Regime Sensitivity:} Performance rankings showed significant variation across market conditions, with high-volatility environments providing the greatest differentiation between strategies (8.56\% vs -17.82\% spread).
+\item \textbf{Market Regime Sensitivity:} Performance rankings showed significant variation across market conditions, with high-volatility environments providing the greatest differentiation between strategies (8.56\% vs -17.82\% in the 90-day high-volatility run).
 
 \item \textbf{Moving Average Inefficiency:} Technical analysis strategies (MA crossovers) consistently underperformed, suggesting that simple trend-following approaches are suboptimal in regime-switching environments with frequent reversals.
 
-\item \textbf{Random Walk Benchmark:} The surprisingly strong performance of random trading (2nd place, 0.31\% return) indicates that market conditions were close to efficient, providing a valuable baseline for strategy evaluation.
+\item \textbf{Random Walk Benchmark:} Random trading ranked 3rd of six by mean return ($-0.92\%$), ahead of both moving-average strategies and Buy and Hold, which provides a baseline for strategy evaluation.
 
 \item \textbf{Risk-Return Trade-offs:} Mean reversion achieved the best risk-adjusted returns while maintaining moderate drawdowns (4.2\% mean, 8.9\% worst-case), demonstrating effective risk management.
 
 \end{enumerate}
 \textbf{Market Condition Analysis:}
 \begin{itemize}
-\item \textbf{Bear Markets:} Mean reversion's counter-trend nature provided natural hedging, achieving +1.32\% returns when Buy-and-Hold suffered losses
-\item \textbf{Bull Markets:} Even in trending environments, mean reversion captured +0.87\% returns through volatility trading
-\item \textbf{Sideways Markets:} Ideal conditions for mean reversion (+0.66\% returns) while momentum strategies struggled
-\item \textbf{High Volatility:} Extreme performance differentiation, with mean reversion capitalizing on price overshoots (+8.56\%) while passive strategies suffered (-17.82\%)
+\item \textbf{Bear Markets:} Mean reversion returned +1.32\% in the 30-day bear run, in which Buy-and-Hold gained 0.12\%; Buy-and-Hold lost only in the 90-day runs
+\item \textbf{Bull Markets:} Mean reversion returned +0.87\% in the 30-day bull run
+\item \textbf{Sideways Markets:} Mean reversion returned +0.66\% in the 30-day sideways run
+\item \textbf{High Volatility:} Extreme performance differentiation, with mean reversion returning +8.56\% in the 90-day run in which Buy-and-Hold lost 17.82\%
 
 \end{itemize}
 \textbf{Statistical Robustness:}
 \begin{itemize}
-\item Mean reversion had a positive return in 75\% of the 12 runs, which share three price paths
+\item Mean reversion had a positive total return in all 12 runs (v1: 75\%), which share three price paths; this is a count, not an inferential result
 \item The per-run annualized Sharpe ratios have a standard deviation of 0.77 across the 12 scenarios
 \item Robustness is not established: the runs are not independent and there is no out-of-sample test
+\item Mean reversion had the highest total return among the six baselines in 8 of 12 scenarios (all 30- and 90-day ones)
 
 \end{itemize}
 \textbf{Statistical Testing Note:} While formal significance tests (t-tests, ANOVA) were not implemented in this baseline validation, the 12 runs rest on three price paths and do not establish that the differences between strategies are more than chance. Future work should implement formal hypothesis testing frameworks for definitive statistical validation.
@@ -1567,7 +1565,7 @@ This work proposes a streamlined architectural approach motivated by complexity 
 The extensive validation framework encompassing 12 scenarios across 4 market conditions and 3 time horizons provides unprecedented insight into systematic trading strategy performance. Key empirical findings include:
 
 \begin{itemize}
-\item \textbf{Mean reversion dominance} across all market regimes (2.03\% average return, 1.67 mean annualized per-run Sharpe ratio)
+\item \textbf{Mean reversion dominance} in each market condition when averaged over horizons, not in the 7-day scenarios (2.03\% unweighted mean of 12 single-run gross total returns over 7-, 30- and 90-day scenarios, 1.67 mean annualized per-run Sharpe ratio)
 \item \textbf{Technical analysis limitations} in regime-switching environments (negative Sharpe ratios for moving average strategies)
 \item \textbf{Market efficiency benchmarking} through randomized trading baseline analysis
 \item \textbf{Regime-dependent performance attribution} revealing critical importance of market state n
@@ -1586,7 +1584,7 @@ The extensive validation framework encompassing 12 scenarios across 4 market con
 \textbf{Future Research Directions:}
 While this work provides a solid foundation, several extensions warrant investigation: full HRL system validation with trained agents, real market data validation across multiple asset nsaction cost sensitivity analysis, and comparative benchmarking against state-of-the-art reinforcement learning trading systems. The empirical framework established here provides the methodological foundation for these future investigations.
 
-The results demonstrate that thoughtful architectural simplification, combined with comprehensive empirical validation, can produce trading systems that are practically implementable. This work represents a significant step toward developing next-generation intelligent trading systems capable of systematic alpha generation while maintaining robust risk management across diverse market conditions.
+The results demonstrate that thoughtful architectural simplification, combined with comprehensive empirical validation, can produce trading systems that are practically implementable. This work represents a significant step toward developing next-generation intelligent trading systems capable of systematic trading while maintaining robust risk management across diverse market conditions.
 
 \section{References}
 
