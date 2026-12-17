@@ -1,0 +1,14 @@
+# Campaign outputs are large and are not committed (CLAUDE.md, M1 task).
+# Exceptions: small summaries of smoke runs and CPU benchmark files used by docs/m1-sizing.md.
+*
+!.gitignore
+!m1/
+m1/*
+!m1/bench-cpu-*.json
+!m1/smoke-*/
+m1/smoke-*/*
+!m1/smoke-*/summary.md
+!m1/smoke-*/config.json
+!m1/smoke-*/throughput.json
+!m1/smoke-*/accounting.json
+!m1/smoke-*/selection.json

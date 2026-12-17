@@ -1,0 +1,11 @@
+V0 = 1,000,000; half spread 5 bps, fee 10 bps, impact 1.0 * sigma * participation^0.5; 512 paths x hours 96..814 per scenario
+
+scenario   impact one-shot  round trip one-shot  impact split/24  round trip split/24
+           (bps per leg)    (bps of V0)          (bps per leg)    (bps of V0)
+base                  44.4                118.9              9.1                 48.1
+bull                  14.9                 59.7              3.0                 36.1
+bear                  24.0                 78.0              4.9                 39.8
+sideways              12.0                 54.0              2.5                 34.9
+high_vol              32.7                 95.5              6.7                 43.4
+
+mean over scenarios: round trip one-shot 81.2 bps, split over 24 h 40.5 bps
