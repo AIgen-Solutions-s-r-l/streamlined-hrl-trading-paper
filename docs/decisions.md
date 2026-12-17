@@ -87,3 +87,13 @@ development test blocks, 2022-01 to 2026-06) found no promising strategy under i
 The best net Sharpe was 0.56 against a required 2.716 at K = 10. Results are in
 `docs/e1-results.md` and the decisions in `docs/decisions/EDGE.md`. These are development data
 only, so no paper text changes and no erratum applies.
+
+## 2026-12-17: E4 preparation, perpetual futures data and carry environment
+
+Binance USDⓈ-M perpetual data (funding, basis, mark and premium index, open interest) are added to
+the real-data pipeline, joined point-in-time to the spot panel, with a pure-JAX spot-long /
+perp-short environment in `experiments/envs_carry/`. Data and environment only: no strategy and no
+strategy return. The individual decisions (sources, contract matching, zero-trade bars of dead
+contracts, publication lags, fees, margin and funding conventions) and their reasons are in
+`docs/decisions/DATA.md`, section "Perpetual futures and the carry environment". Nothing in the
+paper changes, so there is no erratum.
