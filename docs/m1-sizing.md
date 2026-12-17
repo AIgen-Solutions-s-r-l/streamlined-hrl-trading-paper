@@ -13,6 +13,9 @@ anywhere: Section 4 gives the formula and the rates a GPU must reach. Section 4a
 measured on an RTX 4090 on 2026-12-17 (`results/m1/pilot-val-2026-12-17/`) **with the previous,
 feed-forward EOA**.
 
+The benchmark and smoke files record commits from before the branch was rebased: `8eb92c8` has the
+same experiment code as `688fd60`, and `e4f3069` the same as `e521fb9`.
+
 ## 1. Total work of `--scale full`
 
 Scale (DRAFT protocol, `docs/protocol-m1.md`): 5 learned arms x 10 seeds x 3 tuning configurations

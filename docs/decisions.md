@@ -73,3 +73,9 @@ pilot (5 seeds, RTX 4090). Decisions and reasons are in `docs/decisions/M1.md` (
 pilot"): a timing run's accidental test outputs were deleted unread and inform nothing
 (protocol amendment A1); the derived seed count is 10, the protocol's minimum (amendment A2). No
 paper text changes.
+
+## 2026-12-17: M1, recurrent execution agent
+
+Author's decision (protocol Sec. 13, point 6): the EOA policy is recurrent like every other agent.
+Details and consequences for the validation pilot are in `docs/decisions/M1.md` ("Recurrent
+execution agent"). No paper text changes.
