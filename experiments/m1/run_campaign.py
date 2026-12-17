@@ -481,7 +481,11 @@ def write_summary(sc, out, methods, seeds, per, acct, comps, meta):
                  f"{ec.mean():.2f} | {ms('hourly_cvar95', 100)} | {ms('turnover')} | "
                  f"{ms('is_bps')} | {ms('orders_per_day')} | {ms('decisions_per_day')} | "
                  f"{ms('tracking_gap')} | {params} | {tw} |")
-    L += ["", "## Declared comparisons (primary endpoint, paired by seed)", "",
+    L += ["", "## Declared comparisons (primary endpoint, paired by seed)", ""]
+    if smoke:
+        L += ["Smoke run: the p-values and intervals below only exercise the analysis code (2 "
+              "seeds, a few PPO iterations); they are not tests of the hypotheses.", ""]
+    L += [
           "| comparison | kind | mean diff (pp) | 95% CI (t, seeds) | 95% CI (bootstrap, seeds x "
           "episodes) | p | p (Holm) |", "|---|---|---|---|---|---|---|"]
     for c in comps:
