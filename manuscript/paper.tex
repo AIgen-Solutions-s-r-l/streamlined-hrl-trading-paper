@@ -297,7 +297,7 @@ The simplified system operates with a two-level HRL architecture where both agen
 \begin{equation}
     R_{SPA} = r_P - \lambda_{risk}\,\text{CVaR}_{\beta}[L_P] - \lambda_{drawdown}\,\text{DD}_t - \sum_j \mu_j\,\mathbb{1}[\text{constraint}_j\ \text{violated}]
     
-    where $r_P$ is portfolio return (unitless), $\text{CVaR}_{\beta}[L_P]$ is the Conditional Value at Risk of portfolio losses $L_P = -r_P$ at confidence level $\beta$ (unitless, as it represents expected tail loss as fraction of portfolio value), $\text{DD}_t$ is current drawdown (unitless), and $\mu_j$ are penalty coefficients (unitless).
+    where $r_P$ is portfolio return (unitless), $\text{CVaR}_{\beta}[L_P]$ is the Conditional Value at Risk of portfolio losses $L_P = -r_P$ at confidence level $\beta$, e.g.\ $\beta=0.95$ (unitless, as it represents expected tail loss as fraction of portfolio value; the loss/level convention is stated once in Section~\ref{sec:risk-portfolio-conventions}), $\text{DD}_t$ is current drawdown (unitless), and $\mu_j$ are penalty coefficients (unitless).
 
 \textbf{Execution Optimization Agent (EOA) - HRL Level 2:}
 
@@ -322,15 +322,15 @@ The SPA generates strategic directives $\mathbf{d}_t = [\mathbf{w}^{target}, \rh
 \pi_{EOA}(a\_{EOA}|\mathbf{s}_{EOA}, \mathbf{d}\_t) \quad \text{subject to} \quad 
 \begin{cases}
 \|\mathbf{w}_{executed} - \mathbf{w}^{target}\|\_2 \leq \epsilon \& \text{(tracking constraint)} \\
-\mathbf{w}_{executed} \in \Delta^n \& \text{(portfolio simplex)} \\
+\mathbf{w}_{executed} \in \mathcal{W}_{LO} \& \text{(long-only feasible set)} \\
 w\_i \geq w\_i^{min} \quad \forall i \& \text{(minimum weights)} \\
-\sum_{i=1}^n w\_i = 1 \& \text{(budget constraint)}
+\sum_{i=1}^n w\_i + c = 1 \& \text{(budget constraint, signed cash } c\text{)}
 \end{cases}
 \end{equation}
 
 \end{equation}
 
-where $\Delta^n = \{\mathbf{w} \in \mathbb{R}^n : w_i \geq 0, \sum_{i=1}^n w_i = 1\}$ is the probability simplex and $w_i^{min} \geq 0$ are minimum position constraints.
+where $\mathcal{W}_{LO}$ is the long-only feasible set defined in Section~\ref{sec:risk-portfolio-conventions} (net weights $w_i\ge0$, signed cash $c$, budget $\sum_i w_i + c = 1$, gross exposure $\sum_i w_i \le L_{\max}$), and $w_i^{min} \geq 0$ are minimum position constraints. The probability simplex $\{\mathbf{w}\in\mathbb{R}^n: w_i\ge0,\ \sum_i w_i=1\}$ is the special case $c=0$ (fully invested, unlevered); v1 required it here, which contradicted the leverage component of the SPA action space (Section~\ref{sec:empirical-validation}, Formal MDP Specification).
 
 \begin{equation}
 \pi_{SPA}(\mathbf{d}_t|\mathbf{s}_{SPA}) \quad \text{where} \quad \mathbf{d}_t \in \mathcal{D}_{feasible}
@@ -396,7 +396,15 @@ subject to budget, leverage, and exposure limits in $\mathcal{W}$.
 
 \end{equation}
 
-where $L_P: \Omega \times \mathcal{W} \to \mathbb{R}_+$ is the portfolio loss function, $\beta\in(0,1)$ the confidence level.
+where $L_P: \Omega \times \mathcal{W} \to \mathbb{R}$ is the portfolio loss function (signed: a negative loss is a gain), $\beta\in(0,1)$ the confidence level.
+
+\textbf{Risk and portfolio conventions (used throughout).}\label{sec:risk-portfolio-conventions}
+\emph{Risk measures.} VaR and CVaR are always taken on the loss $L_P=-R_P$ (fraction of portfolio value, positive values are losses), never on the return. The level $\beta$ is the confidence level and is written as $0.95$ (or $0.99$); the tail probability is $1-\beta=0.05$. $\mathrm{VaR}_\beta[L_P]$ is the lower $\beta$-quantile of $L_P$, and $\mathrm{CVaR}_\beta[L_P]$ is defined by the Rockafellar--Uryasev formula below, which is correct also when the loss distribution has atoms (in particular for empirical distributions with ties); the empirical versions are in Appendix A.1. Limits are one-sided: $\mathrm{VaR}_\beta[L_P]\le\mathrm{VaR}_{\max}$, $\mathrm{CVaR}_\beta[L_P]\le\mathrm{CVaR}_{\max}$, and risk enters rewards as $-\lambda\,\mathrm{CVaR}_\beta[L_P]$ with $\lambda\ge0$.
+\emph{Portfolio.} $w\in\mathbb{R}^n$ are net weights (fractions of portfolio value $V_t$, negative for shorts) and $c$ is signed cash ($c<0$ is borrowing). The budget is $\mathbf{1}^\top w + c = 1$. Gross exposure $\|w\|_1=\sum_i|w_i|$ is a separate constraint, $\|w\|_1\le L_{\max}$, where $L_{\max}\ge1$ is the maximum gross exposure as a multiple of $V_t$; it is not part of the budget. Two feasible sets are used:
+(i) the long-only set $\mathcal{W}_{LO}=\{w: w\ge0,\ \mathbf{1}^\top w + c = 1,\ \mathbf{1}^\top w\le L_{\max}\}$, which is the one the two agents use: the SPA action $(s,\ell)\in\Delta^{n-1}\times[0,L_{\max}]$ (Section~\ref{sec:empirical-validation}, Formal MDP Specification) maps to $w=\ell s$, $c=1-\ell$, so $\ell<1$ holds cash, $\ell>1$ borrows, and $\ell=1$ is the fully invested simplex;
+(ii) the long-short set $\mathcal{W}_{LS}$ of Appendix A.3 (budget, gross exposure, position, sector, liquidity and CVaR limits), with the example of Appendix A.5. It is a general formulation for the SPA optimisation and is not reachable by the action space as specified; using it requires signed target weights.
+\emph{Liquidity.} Weight changes are converted into traded units before they are compared with average daily volume: $q_{j}=(w_{j}-w_{j}^{\text{prev}})\,V_t/P_{j,t}$ units of asset $j$ at price $P_{j,t}$, with $\mathrm{ADV}_j$ in units per day, and the limit is $|q_j|\le\theta_j\,\mathrm{ADV}_j$ (equivalently, in currency, $|w_j-w_j^{\text{prev}}|\,V_t\le\theta_j\,P_{j,t}\,\mathrm{ADV}_j$).
+The experiments of this paper are single-asset baseline comparisons in which the HRL agents were not operational (limitations 2 and 4 in Section~\ref{sec:empirical-validation}); no reported number depends on these constraints.
 
 \textbf{Formal CVaR Definition:}
 For portfolio weights $w \in \mathcal{W}$ and loss $L_P(w) = -R_P(w)$:
@@ -433,7 +441,7 @@ The simplified architecture integrates risk management directly into the two-age
     *   Constraints can be formally added to the RL optimization problem, for example, ensuring that the portfolio's VaR remains below a predefined maximum:
     
 \begin{equation}
-|\text{VaR}_\beta(\text{Portfolio})| \leq \text{VaR}_{max}
+\text{VaR}_\beta[L_P] \leq \text{VaR}_{max}\quad\text{(losses, }\beta=0.95\text{; Section~\ref{sec:risk-portfolio-conventions})}
 \end{equation}
 
 \begin{itemize}
@@ -487,7 +495,7 @@ This comprehensive approach aims to create a system that not only seeks profit b
 
 \begin{itemize}
 \item   \textbf{Order book effects:} Include spread, queue position, partial fills, and cancel/replace behavior; model order types (limit/market/iceberg) and TIF constraints.
-\item   \textbf{Impact model:} A simple parametric cost for a trade of size $|q|$ versus average daily volume (ADV):
+\item   \textbf{Impact model:} A simple parametric cost for a trade of size $|q|$ versus average daily volume (ADV), with $q$ and ADV in the same units (traded units of the asset; a weight change $\Delta w$ is first converted to $q=\Delta w\,V_t/P_t$, Section~\ref{sec:risk-portfolio-conventions}):
 
 \end{itemize}
 \begin{equation}
@@ -725,6 +733,7 @@ For cryptocurrency markets, daily volume limitations impose hard constraints:
 \begin{equation}
 \text{Max Position} = \min\left(0.1 \times \text{ADV}, \frac{0.05 \times \text{AUM}}{n_{\text{assets}}}\right)
 \end{equation}
+with the position, ADV and AUM all in currency (ADV here is average daily traded value, i.e.\ units times price).
 
 \textbf{Asset-Specific Capacity (Daily Volume):}
 \begin{itemize}
@@ -772,9 +781,9 @@ Tail event analysis using historical crypto crashes:
 
 \textbf{VaR Model Validation:}
 \begin{itemize}
-\item Model VaR: 15.2\%
-\item Empirical 99th percentile: 28.7\%
-\item \textbf{Model underestimates tail risk by 89\%}
+\item Model VaR: 15.2\% (unverified: v1 states neither the confidence level, nor the horizon, nor the model, and gives no artifact)
+\item Empirical 99th percentile of losses: 28.7\% (unverified: no artifact)
+\item The empirical 99th percentile exceeds the model VaR by 89\% ($28.7/15.2-1=0.888$, \texttt{checks/var\_cvar\_example.out}); this reads as a 99\% backtest only if the model VaR is $\mathrm{VaR}_{0.99}[L_P]$ over the same horizon, which v1 does not state
 
 \end{itemize}
 \subsection{Infrastructure and Operational Requirements}
@@ -1012,7 +1021,7 @@ where $P$ is total parameters and $B$ is batch size.
     *   Rigorous methods for ensuring the scalability, stability, and robustness of such complex systems in live, dynamic market environments.
     *   Integrating quantum computing concepts for specific optimization tasks (long-term).
 
-\section{Empirical Validation}
+\section{Empirical Validation}\label{sec:empirical-validation}
 
 \subsection{Experimental Setup}
 
@@ -1142,7 +1151,7 @@ Define the hierarchical MDP as $(\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal
 \end{itemize}
 \textbf{Hierarchical Action Space:}
 \begin{itemize}
-\item \textbf{Strategic Agent:} $\mathcal{A}_{\text{SPA}} = \Delta^{n-1} \times [0, L\_{\max}]$ (target weights + leverage)
+\item \textbf{Strategic Agent:} $\mathcal{A}_{\text{SPA}} = \Delta^{n-1} \times [0, L\_{\max}]$ (target weights + leverage): the action $(s,\ell)$ gives net weights $w=\ell s\in\mathcal{W}_{LO}$ and signed cash $c=1-\ell$, so that $\mathbf{1}^\top w + c = 1$ and the gross exposure is $\|w\|_1=\ell\le L_{\max}$ (long-only; Section~\ref{sec:risk-portfolio-conventions})
 \item \textbf{Execution Agent:} $\mathcal{A}_{\text{EOA}} = \mathbb{R}^n \times \mathcal{T}$ (order quantities + timing)
 
 \end{itemize}
@@ -1189,8 +1198,9 @@ V^{\pi}_{EOA}(s, g) = \max_{a \in \mathcal{A}_{EOA}} \left\{r(s, a) + \gamma \ma
 
 \textbf{Strategic Reward (Portfolio Performance):}
 \begin{equation}
-r_{SPA,t} = R_{P,t} - \lambda_{\text{risk}} \cdot \text{CVaR}_{0.05}[R_{P,t}] - \lambda_{\text{turnover}} \cdot \|w_t - w_{t-1}\|_1
+r_{SPA,t} = R_{P,t} - \lambda_{\text{risk}} \cdot \text{CVaR}_{\beta}[L_{P,t}] - \lambda_{\text{turnover}} \cdot \|w_t - w_{t-1}\|_1
 \end{equation}
+with $L_{P,t}=-R_{P,t}$, $\beta=0.95$ and $\lambda_{\text{risk}}\ge0$ (Section~\ref{sec:risk-portfolio-conventions}). v1 wrote $\mathrm{CVaR}_{0.05}[R_{P,t}]$, a lower-tail measure of returns; under that reading the tail mean is negative in bad states and $-\lambda_{\text{risk}}\,\mathrm{CVaR}$ would reward tail losses.
 
 \textbf{Execution Reward (Implementation Quality):}
 \begin{equation}
@@ -1237,11 +1247,11 @@ where $(\theta^\textit{, w^})$ is a locally optimal policy-value pair.
 \end{equation}
 \end{equation}
 
-where $\mathcal{W}$ includes:
+where $\mathcal{W}$ is the long-only set $\mathcal{W}_{LO}$ of the action space (budget $\mathbf{1}^\top w + c = 1$, $w\ge0$, gross exposure $\mathbf{1}^\top w\le L_{\max}$) intersected with:
 \begin{itemize}
 \item Position limits: $|w_j| \leq 0.8$ for all $j$
 \item Sector concentration: $\sum_{j \in \text{sector}} |w\_j| \leq 0.3$
-\item Liquidity constraints: $|\Delta w_j| \leq 0.1 \times \text{ADV}\_j$
+\item Liquidity constraints: $|q_j| \leq 0.1 \times \text{ADV}\_j$, where $q_j=\Delta w_j\,V_t/P_{j,t}$ is the traded quantity in units of asset $j$ (portfolio value $V_t$, price $P_{j,t}$, $\mathrm{ADV}_j$ in units per day); a weight change is a fraction of $V_t$ and cannot be compared with ADV directly
 
 \end{itemize}
 \textbf{Soft Constraints (Penalty Methods):}
@@ -1598,26 +1608,20 @@ The results demonstrate that thoughtful architectural simplification, combined w
 
 \subsection{A.1 Empirical VaR/CVaR Estimation}
 
-Given a sample of portfolio losses $\{L_i\}_{i=1}^N$ where $L_i = -r_{P,i}$ (negative returns), the empirical $\beta$-VaR and CVaR are:
+Given a sample of portfolio losses $\{L_i\}_{i=1}^N$ where $L_i = -r_{P,i}$ (negative returns), the empirical $\beta$-VaR and CVaR are as follows. The convention is that of Section~\ref{sec:risk-portfolio-conventions}: losses, confidence level $\beta$ written as $0.95$.
 
 \textbf{Value at Risk (VaR):}
-\end{equation}
-
-\1ath
+\begin{equation}
 \mathrm{VaR}_\beta = \inf\{\ell\in\mathbb{R}: \tfrac{1}{N}\sum_{i=1}^N \mathbb{1}[L_i\le \ell] \ge \beta\},\quad \beta\in(0.9, 0.99).
 \end{equation}
+With the order statistics $L_{(1)}\le\cdots\le L_{(N)}$ this is $\mathrm{VaR}_\beta=L_{(k)}$, $k=\lceil\beta N\rceil$ (no interpolation).
 
-\textbf{Conditional Value at Risk (CVaR) - Tail Expectation:}
-Let $\mathcal{I}_\beta=\{i: L\_i > \mathrm{VaR}\_\beta\}$ be the tail set. Then the empirical CVaR is:
-
-\begin{equation}
-\mathrm{CVaR}_\beta = \mathbb{E}[L | L > \mathrm{VaR}_\beta] = \frac{1}{|\mathcal{I}_\beta|}\sum_{i\in\mathcal{I}_\beta} L_i.
-\end{equation}
-
-\textbf{Alternative Rockafellar-Uryasev Formulation:}
+\textbf{Conditional Value at Risk (CVaR), Rockafellar--Uryasev:}
 \begin{equation}
 \mathrm{CVaR}_\beta = \min_{\alpha \in \mathbb{R}} \left\{ \alpha + \frac{1}{(1-\beta)N}\sum_{i=1}^N (L_i-\alpha)_+ \right\}
+= \frac{(k-\beta N)\,L_{(k)} + \sum_{j=k+1}^{N} L_{(j)}}{(1-\beta)N}.
 \end{equation}
+The minimum is attained at $\alpha=\mathrm{VaR}_\beta$, which gives the closed form on the right: the observations above the VaR get weight $1/((1-\beta)N)$ each and the VaR atom gets the remaining weight $(k-\beta N)/((1-\beta)N)$, so the weights sum to one. This is correct with atoms and ties. The strict tail mean $\mathbb{E}[L\mid L>\mathrm{VaR}_\beta]$ used in v1 is not: it ignores the probability mass at the VaR, it is undefined when no observation exceeds the VaR (as in A.4), and it agrees with CVaR only when $\beta N$ is an integer and $L_{(k)}<L_{(k+1)}$. The equality of the minimum and the closed form, including samples with ties, is checked in \texttt{checks/var\_cvar\_example.py}.
 
 The RockafellarUryasev objective admits the sample approximation
 
@@ -1647,8 +1651,8 @@ Define the economically consistent feasible set $\mathcal{W}$ as:
 \textbf{Budget and Leverage Constraints:}
 \begin{equation}
 \begin{aligned}
-\&\mathbf{1}^\top w^+ - \mathbf{1}^\top w^- = 1 + c, \quad \text{(cash balance)}\\
-\&\mathbf{1}^\top w^+ + \mathbf{1}^\top w^- \leq 1 + L_{\max}, \quad \text{(gross leverage)}\\
+\&\mathbf{1}^\top w + c = \mathbf{1}^\top w^+ - \mathbf{1}^\top w^- + c = 1, \quad \text{(budget, signed cash)}\\
+\&\|w\|_1 \le \mathbf{1}^\top w^+ + \mathbf{1}^\top w^- \leq L_{\max}, \quad \text{(gross exposure)}\\
 \&w^+, w^- \geq 0, \quad w = w^+ - w^-, \quad \text{(long-short decomposition)}
 \end{aligned}
 \end{equation}
@@ -1657,12 +1661,13 @@ where:
 \item $w^+ \geq 0$: long positions
 \item $w^- \geq 0$: short positions  
 \item $c$: cash position (can be negative if borrowing)
-\item $L_{\max}$: maximum leverage ratio
+\item $L_{\max}\ge1$: maximum gross exposure $\|w\|_1$ as a multiple of portfolio value (v1 wrote $1+L_{\max}$ with $L_{\max}$ a ``leverage ratio''; v2 uses the gross cap directly, as in A.5 where $L_{\max}=1.5$)
 
 \end{itemize}
 \textbf{Economic Consistency:}
 \begin{itemize}
-\item Total capital: $\mathbf{1}^\top w^+ + \mathbf{1}^\top w^- + c = 1$ (normalized)
+\item Total capital: net long minus short plus cash, $\mathbf{1}^\top w^+ - \mathbf{1}^\top w^- + c = 1$ (normalized; short-sale proceeds are in $c$). Gross exposure $\mathbf{1}^\top w^+ + \mathbf{1}^\top w^-$ is not a budget: it is bounded by $L_{\max}$. Because the gross constraint is an upper bound, any split $w=w^+-w^-$ satisfying it implies $\|w\|_1\le L_{\max}$, and the split with $w^+_jw^-_j=0$ attains $\|w\|_1$, so the decomposition does not change the feasible $w$
+\item Long-only special case: $w^-=0$ gives $\mathcal{W}_{LO}$ of Section~\ref{sec:risk-portfolio-conventions}, the set used by the SPA action space
 \item Borrowing cost: $r_{\text{borrow}} \times \max(0, -c)$ per period
 \item Short rebate: $r_{\text{short}} \times \mathbf{1}^\top w^-$ per period
 
@@ -1672,7 +1677,7 @@ where:
 \begin{aligned}
 \&w_{j,\min} \leq w_j \leq w_{j,\max}, \quad j = 1,\ldots,n\quad \text{(position limits)}\\
 \&A_{\text{sector}} w \leq b_{\text{sector}}, \quad \text{(sector concentration)}\\
-\&|\Delta w_j| \leq \theta_j \times \text{ADV}_j, \quad \text{(liquidity constraints)}\\
+\&|q_j| = \frac{|w_j - w_j^{\text{prev}}|\,V_t}{P_{j,t}} \leq \theta_j \times \text{ADV}_j, \quad \text{(liquidity, traded units)}\\
 \&\text{CVaR}_{\beta}[L_P(w)] \leq \text{CVaR}_{\max}, \quad \text{(tail risk limit)}
 \end{aligned}
 \end{equation}
@@ -1681,16 +1686,21 @@ Turnover constraints can be imposed as $\|w-w^{\text{prev}}\|_1 \le \tau\_{\max}
 
 \subsection{A.4 Numerical Example: Empirical VaR and CVaR}
 
-Let daily losses be $L=\{0.1\\%,\ 0.3\\%,\ 0.2\\%,\ 1.5\\%,\ 0.4\\%,\ 3.0\\%,\ 0.6\\%,\ 0.9\\%,\ 0.7\\%,\ 2.5\\%\}$ (positive values = losses). For $\beta=0.95$, VaR$_{0.95}$ lies between the 9th and 10th order statistic; sorting $L$ yields:
+Let daily losses be $L=\{0.1\%,\ 0.3\%,\ 0.2\%,\ 1.5\%,\ 0.4\%,\ 3.0\%,\ 0.6\%,\ 0.9\%,\ 0.7\%,\ 2.5\%\}$ (positive values = losses) and $\beta=0.95$. Sorting $L$ yields
 
-text
+\begin{center}
 Order: 0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.9, 1.5, 2.5, 3.0 (\%).
+\end{center}
 
-With $N=10$, VaR$_{0.95}\approx 2.5\\%$. The tail is $\{3.0\\%\}$ (values strictly greater than VaR) and thus
-
+With $N=10$, $\beta N=9.5$ and $k=\lceil\beta N\rceil=10$. The empirical CDF is $0.9$ at $2.5\%$ and $1.0$ at $3.0\%$, so by the definition in A.1
 \begin{equation}
-\mathrm{CVaR}_{0.95} = 3.0\\%.
+\mathrm{VaR}_{0.95} = L_{(10)} = 3.0\%,
 \end{equation}
+not $2.5\%$ as v1 stated ($2.5\%$ is the 90\% quantile). No observation is strictly greater than $3.0\%$, so the strict tail set of v1 is empty and $\mathbb{E}[L\mid L>\mathrm{VaR}_{0.95}]$ is undefined. The Rockafellar--Uryasev formula has its minimum at $\alpha=3.0\%$, where the VaR atom carries all the tail weight ($(k-\beta N)/((1-\beta)N)=0.5/0.5=1$):
+\begin{equation}
+\mathrm{CVaR}_{0.95} = 3.0\% + \frac{1}{0.05\cdot10}\sum_{i=1}^{10}(L_i-3.0\%)_+ = 3.0\%.
+\end{equation}
+(At $\alpha=2.5\%$ the objective is $3.5\%$.) The value $3.0\%$ coincides with v1's, but for a different reason: with $(1-\beta)N=0.5$ observations in the tail, the 95\% CVaR of ten observations is the largest loss. Values from \texttt{checks/var\_cvar\_example.out}.
 
 This illustrates the empirical estimate; in production, consider longer windows, exponential weights, or parametric/semiparametric models under heavy tails [16, 21].
 
@@ -1698,12 +1708,13 @@ This illustrates the empirical estimate; in production, consider longer windows,
 
 Assume 5 assets in 3 sectors: $S_1=\{1,2\}$, $S_2=\{3\}$, $S_3=\{4,5\}$. Constraints:
 
-text
-Budget:        \mathbf{1}^T w = 1
-Leverage:      ||w||_1 <= 1.5
-Per-asset:     -0.1 <= w_i <= 0.3
-Sector caps:   w_{S_1} <= 0.40, w_{S_2} <= 0.30, w_{S_3} <= 0.50
-Liquidity:     |q_i| <= 0.05 * ADV_i
+\begin{itemize}
+\item Budget: $\mathbf{1}^\top w + c = 1$, here with $c=0$ (fully invested)
+\item Leverage: $\|w\|_1 \le L_{\max} = 1.5$ (gross exposure, separate from the budget)
+\item Per-asset: $-0.1 \le w_i \le 0.3$
+\item Sector caps: $w_{S_1} \le 0.40$, $w_{S_2} \le 0.30$, $w_{S_3} \le 0.50$
+\item Liquidity: $|q_i| \le 0.05\,\mathrm{ADV}_i$, $q_i = (w_i - w_i^{\text{prev}})\,V/P_i$ (traded units)
+\end{itemize}
 
 The group matrix and limit vector are
 
@@ -1715,7 +1726,7 @@ A_{group} = \begin{bmatrix}
 \end{bmatrix},\quad b_{group} = \begin{bmatrix}0.40\\0.30\\0.50\end{bmatrix}.
 \end{equation}
 
-These constraints define $\mathcal{W}$ (Sec. 5.3) and are enforced in L1 optimization and propagated as directives/penalties to L2/L3.
+This is an instance of the long-short set $\mathcal{W}_{LS}$ (A.3; it allows $w_i\ge-0.1$), not of the long-only set used by the SPA action space (Section~\ref{sec:risk-portfolio-conventions}). In the liquidity row $q_i$ is in units of asset $i$, $V$ is portfolio value and $P_i$ the price, so the weight change is converted before the comparison with ADV. These constraints define $\mathcal{W}$ (Sec. 5.3) and are enforced in L1 optimization and propagated as directives/penalties to L2/L3.
 
 \#\# Appendix B: Execution Benchmarks and Metrics
 

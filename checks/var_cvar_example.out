@@ -1,0 +1,35 @@
+== App. A.4 example: N = 10 daily losses (percent), beta = 0.95 ==
+sorted losses (%): 0.1, 0.2, 0.3, 0.4, 0.6, 0.7, 0.9, 1.5, 2.5, 3.0
+beta * N = 9.5; k = ceil(beta N) = 10
+empirical CDF at the sample points, F_N(l) = #{L_i <= l}/N:
+  F_N(0.1) = 0.1
+  F_N(0.2) = 0.2
+  F_N(0.3) = 0.3
+  F_N(0.4) = 0.4
+  F_N(0.6) = 0.5
+  F_N(0.7) = 0.6
+  F_N(0.9) = 0.7
+  F_N(1.5) = 0.8
+  F_N(2.5) = 0.9
+  F_N(3.0) = 1.0
+VaR_0.95 (App. A.1 definition)        = 3.0000 %
+  F_N(2.5) = 0.9 < 0.95, so 2.5 % is not the A.1 VaR (v1 printed VaR ~ 2.5 %)
+VaR_0.90 (App. A.1 definition)        = 2.5000 (= 5/2) %  (where 2.5 % belongs)
+v1 strict tail set {i : L_i > VaR}     = [] (size 0)
+  -> E[L | L > VaR] is 0/0, undefined: the v1 tail-mean formula fails on this example
+CVaR_0.95 RU, min over kinks          = 3.0000 %  (minimisers among sample points: [3.0])
+CVaR_0.95 closed form at alpha = VaR  = 3.0000 %
+CVaR_0.95 RU linear programme (HiGHS) = 3.0000000000 %
+RU objective at alpha = 2.5 (v1 VaR)  = 3.5000 (= 7/2) %
+weight of the VaR atom: (k - beta N)/((1-beta) N) = 1.0
+tail probability mass (1-beta) N = 0.5 observations
+asserts passed: VaR = 3.0 %, CVaR = 3.0 %, v1 strict tail set empty
+
+== RU vs closed form vs LP on random samples with ties ==
+cases: 400; exact RU minimum == closed form at alpha = VaR in all cases
+max |LP - exact| = 1.776e-15
+asserts passed
+
+== v1 p. 18 VaR model validation: arithmetic only ==
+empirical q99 / model VaR - 1     = 0.8882
+(empirical q99 - model VaR) / q99 = 0.4704
