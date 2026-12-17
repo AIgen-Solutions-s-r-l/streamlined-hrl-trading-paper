@@ -1,0 +1,132 @@
+Almgren-Chriss check for review item M3 (Appendix C)
+v1 parameters: X0 = 100,000, T = 5, sigma = 0.5, eta = 1e-06, kappa_p = 5e-07
+declared tolerance: 1e-08 (relative, max-norm over the schedule)
+
+1. Identity sum x_t v_t = (X0^2 + sum v_t^2)/2 on random schedules
+  worst relative error over 1000 schedules: 4.43e-16
+  [PASS] identity holds
+  eq. (80) vs simplified form, worst relative error: 4.31e-16
+  [PASS] eq. (80) equals kappa_p X0^2/2 + (eta + kappa_p/2) sum v^2 + phi sigma^2 sum x^2
+
+2. Case A (v1): kappa_p = 0, phi = 0
+  closed form vs recurrence (tridiagonal) : max|dx|/X0 = 1.46e-16
+  closed form vs scipy trust-constr QP    : max|dx|/X0 = 7.28e-17  (status 1)
+  closed form vs scipy KKT solve          : max|dx|/X0 = 7.28e-17
+  J(closed form) = 2000.0000000000, J(QP) = 2000.0000000000, rel diff = 0.00e+00
+  [PASS] recurrence agrees with closed form within 1e-08
+  [PASS] trust-constr QP agrees with closed form within 1e-08
+  [PASS] KKT solve agrees with closed form within 1e-08
+  [PASS] objective values agree within 1e-08
+  max interior |dJ/dx_t| * X0 / J = 0.00e+00
+  [PASS] interior gradient of J is zero at the closed form
+  [PASS] boundary conditions x_0 = X0, x_T = 0
+  [PASS] quantity conservation sum v_t = X0
+  [PASS] holdings monotonically decreasing, all orders positive (no buy-backs)
+  optimal schedule (case A)
+  x (holdings, t=0..T) = 100,000.000000, 80,000.000000, 60,000.000000, 40,000.000000, 20,000.000000, 0.000000
+  v (orders,  t=0..T-1) = 20,000.000000, 20,000.000000, 20,000.000000, 20,000.000000, 20,000.000000
+  temporary cost  eta*sum v^2        = 2,000.000000
+  permanent cost  kappa_p*sum x v    = 0.000000
+  expected cost   E[C]               = 2,000.000000
+  variance        sigma^2*sum x^2    = 5.500000e+09
+  objective J = E[C] + phi*Var[C]    = 2,000.000000   (phi = 0)
+
+3. Case B corrected: kappa_p = 0.5e-6, phi = 0
+  a = eta + kappa_p/2 = 1.25e-06; theta = 1 + 0/(2a) = 1
+  closed form vs recurrence (tridiagonal) : max|dx|/X0 = 1.46e-16
+  closed form vs scipy trust-constr QP    : max|dx|/X0 = 0.00e+00  (status 1)
+  closed form vs scipy KKT solve          : max|dx|/X0 = 1.46e-16
+  J(closed form) = 5000.0000000000, J(QP) = 5000.0000000000, rel diff = 0.00e+00
+  [PASS] recurrence agrees with closed form within 1e-08
+  [PASS] trust-constr QP agrees with closed form within 1e-08
+  [PASS] KKT solve agrees with closed form within 1e-08
+  [PASS] objective values agree within 1e-08
+  max interior |dJ/dx_t| * X0 / J = 0.00e+00
+  [PASS] interior gradient of J is zero at the closed form
+  [PASS] boundary conditions x_0 = X0, x_T = 0
+  [PASS] quantity conservation sum v_t = X0
+  [PASS] holdings monotonically decreasing, all orders positive (no buy-backs)
+  [PASS] optimal case B orders are uniform, v_t = X0/T
+  optimal schedule (case B, corrected)
+  x (holdings, t=0..T) = 100,000.000000, 80,000.000000, 60,000.000000, 40,000.000000, 20,000.000000, 0.000000
+  v (orders,  t=0..T-1) = 20,000.000000, 20,000.000000, 20,000.000000, 20,000.000000, 20,000.000000
+  temporary cost  eta*sum v^2        = 2,000.000000
+  permanent cost  kappa_p*sum x v    = 3,000.000000
+  expected cost   E[C]               = 5,000.000000
+  variance        sigma^2*sum x^2    = 5.500000e+09
+  objective J = E[C] + phi*Var[C]    = 5,000.000000   (phi = 0)
+  review value order     = 20,000.0; computed = 20,000.000000; rel diff = 0.0e+00
+  [PASS] review's case B order confirmed
+  review value temporary = 2,000.0; computed = 2,000.000000; rel diff = 0.0e+00
+  [PASS] review's case B temporary confirmed
+  review value permanent = 3,000.0; computed = 3,000.000000; rel diff = 0.0e+00
+  [PASS] review's case B permanent confirmed
+  review value total     = 5,000.0; computed = 5,000.000000; rel diff = 0.0e+00
+  [PASS] review's case B total confirmed
+  review value variance  = 5,500,000,000.0; computed = 5,500,000,000.000000; rel diff = 0.0e+00
+  [PASS] review's case B variance confirmed
+
+4. v1 case B (front-loaded trajectory printed in v1, p. 41) under the same objective
+  v1 case B schedule (NOT optimal)
+  x (holdings, t=0..T) = 100,000.000000, 49,853.200000, 24,632.000000, 11,744.800000, 4,690.600000, 0.000000
+  v (orders,  t=0..T-1) = 50,146.800000, 25,221.200000, 12,887.200000, 7,054.200000, 4,690.600000
+  temporary cost  eta*sum v^2        = 3,388.653870
+  permanent cost  kappa_p*sum x v    = 3,347.163467
+  expected cost   E[C]               = 6,735.817337
+  variance        sigma^2*sum x^2    = 3.313005e+09
+  objective J = E[C] + phi*Var[C]    = 6,735.817337   (phi = 0)
+  [PASS] v1 case B has strictly higher expected cost than the corrected optimum (phi = 0)
+  excess expected cost of v1 case B over the optimum: 1,735.817337 (34.7163%)
+  v1 recurrence (theta = 1.25) solved exactly with x_0 = X0, x_5 = 0 gives x = 100,000.000000, 49,853.372434, 24,633.431085, 11,730.205279, 4,692.082111, 0.000000
+  v1 coefficients as printed: A = -97.66, B = 100,097.66; exact: A = -97.751711, B = 100097.751711
+  max |printed v1 x - exact solution of v1 recurrence| = 14.594721
+  that trajectory: E[C] = 6,735.967183, Var = 3.312945e+09
+  [PASS] exact solution of the v1 recurrence also costs more than the optimum
+
+5. Risk-averse example: kappa_p = 0.5e-6, phi = 1e-06
+  a = eta + kappa_p/2 = 1.25e-06; theta = 1 + phi sigma^2/(2a) = 1.1000000000; k = arccosh(theta) = 0.4435682544
+  closed form vs recurrence (tridiagonal) : max|dx|/X0 = 3.64e-16
+  closed form vs scipy trust-constr QP    : max|dx|/X0 = 1.32e-09  (status 2)
+  closed form vs scipy KKT solve          : max|dx|/X0 = 4.37e-16
+  J(closed form) = 9615.5709901470, J(QP) = 9615.5709901470, rel diff = 0.00e+00
+  [PASS] recurrence agrees with closed form within 1e-08
+  [PASS] trust-constr QP agrees with closed form within 1e-08
+  [PASS] KKT solve agrees with closed form within 1e-08
+  [PASS] objective values agree within 1e-08
+  max interior |dJ/dx_t| * X0 / J = 9.46e-14
+  [PASS] interior gradient of J is zero at the closed form
+  [PASS] boundary conditions x_0 = X0, x_T = 0
+  [PASS] quantity conservation sum v_t = X0
+  [PASS] holdings monotonically decreasing, all orders positive (no buy-backs)
+  [PASS] phi > 0: orders strictly decreasing (front-loaded)
+  optimal schedule (phi > 0)
+  x (holdings, t=0..T) = 100,000.000000, 63,075.432079, 38,765.950573, 22,209.659183, 10,095.299628, 0.000000
+  v (orders,  t=0..T-1) = 36,924.567921, 24,309.481505, 16,556.291391, 12,114.359554, 10,095.299628
+  temporary cost  eta*sum v^2        = 2,477.158174
+  permanent cost  kappa_p*sum x v    = 3,119.289543
+  expected cost   E[C]               = 5,596.447717
+  variance        sigma^2*sum x^2    = 4.019123e+09
+  objective J = E[C] + phi*Var[C]    = 9,615.570990   (phi = 1e-06)
+  same phi, uniform schedule: J = 10,500.000000; optimum: J = 9,615.570990
+  optimum minus uniform: dE[C] = +596.447717, dVar = -1.480877e+09
+  [PASS] phi > 0 optimum beats the uniform schedule on J
+  same phi, v1 case B schedule: J = 10,048.822094
+  [PASS] phi > 0 optimum beats the v1 case B schedule on J
+
+6. Risk-neutral limit phi -> 0 recovers the uniform schedule
+  phi = 1e-06: max|x - uniform|/X0 = 2.123e-01
+  phi = 1e-08: max|x - uniform|/X0 = 3.184e-03
+  [PASS] distance to uniform decreases as phi decreases
+  phi = 1e-10: max|x - uniform|/X0 = 3.200e-05
+  [PASS] distance to uniform decreases as phi decreases
+  phi = 1e-12: max|x - uniform|/X0 = 3.200e-07
+  [PASS] distance to uniform decreases as phi decreases
+  phi = 1e-14: max|x - uniform|/X0 = 3.200e-09
+  [PASS] distance to uniform decreases as phi decreases
+  [PASS] phi = 1e-14 schedule within 1e-7 of uniform
+
+7. Convention remark: Almgren-Chriss (2001) charge permanent impact on post-trade holdings
+  kappa_p sum x_(t+1) v_t = kappa_p X0^2/2 - (kappa_p/2) sum v^2, worst rel. error 2.93e-15
+  [PASS] post-trade convention gives a = eta - kappa_p/2 instead of eta + kappa_p/2
+
+All checks passed.
