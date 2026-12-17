@@ -1,0 +1,215 @@
+{
+  "methods": {
+    "hrl2": {
+      "policy_params": 60744,
+      "eltra_params": 80136,
+      "env_steps_per_run": 8064,
+      "train_wall_s_per_run": 0.34145204606465995,
+      "train_device_s_total": 0.6829040921293199,
+      "train_flops_per_run": 30848305152,
+      "train_flops_per_run_detail": {
+        "policy": 3507603456,
+        "eltra_inference": 27340701696,
+        "total": 30848305152
+      },
+      "env_steps_per_s": 23616.78628943679,
+      "latency": {
+        "spa": {
+          "p50_us": 13.780547305941582,
+          "p95_us": 103.90533134341283,
+          "p99_us": 556.1715923249714,
+          "reps": 20,
+          "batch": 1,
+          "flops": 59776,
+          "params": 30405,
+          "interval_hours": 24
+        },
+        "eoa": {
+          "p50_us": 19.213883206248283,
+          "p95_us": 99.59503076970593,
+          "p99_us": 261.19898073375197,
+          "reps": 20,
+          "batch": 1,
+          "flops": 59648,
+          "params": 30339,
+          "interval_hours": 1
+        }
+      },
+      "tuning_configs": 1
+    },
+    "hrl3": {
+      "policy_params": 91341,
+      "eltra_params": 80136,
+      "env_steps_per_run": 8064,
+      "train_wall_s_per_run": 0.35248502157628536,
+      "train_device_s_total": 0.7049700431525707,
+      "train_flops_per_run": 31697283072,
+      "train_flops_per_run_detail": {
+        "policy": 4356581376,
+        "eltra_inference": 27340701696,
+        "total": 31697283072
+      },
+      "env_steps_per_s": 22877.567857886344,
+      "latency": {
+        "spa": {
+          "p50_us": 43.414998799562454,
+          "p95_us": 147.61493075639012,
+          "p99_us": 167.48054418712852,
+          "reps": 20,
+          "batch": 1,
+          "flops": 59776,
+          "params": 30405,
+          "interval_hours": 24
+        },
+        "taa": {
+          "p50_us": 36.348821595311165,
+          "p95_us": 75.6713328883052,
+          "p99_us": 87.37807627767323,
+          "reps": 20,
+          "batch": 1,
+          "flops": 60160,
+          "params": 30597,
+          "interval_hours": 4
+        },
+        "eoa": {
+          "p50_us": 13.870885595679283,
+          "p95_us": 30.01252189278603,
+          "p99_us": 34.701023250818245,
+          "reps": 20,
+          "batch": 1,
+          "flops": 59648,
+          "params": 30339,
+          "interval_hours": 1
+        }
+      },
+      "tuning_configs": 1
+    },
+    "flat": {
+      "policy_params": 32899,
+      "eltra_params": 0,
+      "env_steps_per_run": 8064,
+      "train_wall_s_per_run": 0.23986053536646068,
+      "train_device_s_total": 0.47972107073292136,
+      "train_flops_per_run": 3656024064,
+      "train_flops_per_run_detail": {
+        "policy": 3656024064,
+        "eltra_inference": 0,
+        "total": 3656024064
+      },
+      "env_steps_per_s": 33619.5364013499,
+      "latency": {
+        "flat": {
+          "p50_us": 13.384968042373657,
+          "p95_us": 47.43086174130441,
+          "p99_us": 62.18859925866124,
+          "reps": 20,
+          "batch": 1,
+          "flops": 64768,
+          "params": 32899,
+          "interval_hours": 1
+        }
+      },
+      "tuning_configs": 1
+    },
+    "hrl2_no_eltra": {
+      "policy_params": 66120,
+      "eltra_params": 0,
+      "env_steps_per_run": 8064,
+      "train_wall_s_per_run": 0.18752374150790274,
+      "train_device_s_total": 0.3750474830158055,
+      "train_flops_per_run": 3823712256,
+      "train_flops_per_run_detail": {
+        "policy": 3823712256,
+        "eltra_inference": 0,
+        "total": 3823712256
+      },
+      "env_steps_per_s": 43002.554957342094,
+      "latency": {
+        "spa": {
+          "p50_us": 16.775215044617653,
+          "p95_us": 25.782338343560724,
+          "p99_us": 57.818661443889084,
+          "reps": 20,
+          "batch": 1,
+          "flops": 65152,
+          "params": 33093,
+          "interval_hours": 24
+        },
+        "eoa": {
+          "p50_us": 12.533972039818764,
+          "p95_us": 19.45956610143186,
+          "p99_us": 35.44251434504983,
+          "reps": 20,
+          "batch": 1,
+          "flops": 65024,
+          "params": 33027,
+          "interval_hours": 1
+        }
+      },
+      "tuning_configs": 1
+    },
+    "hrl2_no_skb": {
+      "policy_params": 60232,
+      "eltra_params": 80136,
+      "env_steps_per_run": 8064,
+      "train_wall_s_per_run": 0.26363856345415115,
+      "train_device_s_total": 0.5272771269083023,
+      "train_flops_per_run": 30790502400,
+      "train_flops_per_run_detail": {
+        "policy": 3449800704,
+        "eltra_inference": 27340701696,
+        "total": 30790502400
+      },
+      "env_steps_per_s": 30587.330982033644,
+      "latency": {
+        "spa": {
+          "p50_us": 13.09392973780632,
+          "p95_us": 26.873149909079096,
+          "p99_us": 49.76816941052672,
+          "reps": 20,
+          "batch": 1,
+          "flops": 59776,
+          "params": 30405,
+          "interval_hours": 24
+        },
+        "eoa": {
+          "p50_us": 16.20408147573471,
+          "p95_us": 31.42894711345436,
+          "p99_us": 50.94419699162241,
+          "reps": 20,
+          "batch": 1,
+          "flops": 58624,
+          "params": 29827,
+          "interval_hours": 1
+        }
+      },
+      "tuning_configs": 1
+    }
+  },
+  "eltra": {
+    "latency": {
+      "p50_us": 76.60407572984695,
+      "p95_us": 179.3937524780631,
+      "p99_us": 182.53746908158064,
+      "reps": 20,
+      "batch": 1,
+      "flops": 3390464,
+      "params": 80136
+    },
+    "training": [
+      {
+        "seeds": 2,
+        "steps": 60,
+        "conf_steps": 20,
+        "batch": 64,
+        "samples": 10240,
+        "wall_s": 1.1278631640598178,
+        "compile_s": 3.587279655970633,
+        "bank_generation_s": 2.5141633432358503,
+        "samples_per_s": 9079.11555790194,
+        "flops_forward_per_window": 3390464,
+        "flops_total_analytic": 104155054080
+      }
+    ]
+  }
+}
