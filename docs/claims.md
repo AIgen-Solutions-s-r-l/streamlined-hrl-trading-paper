@@ -39,7 +39,7 @@ Verdicts: **keep**, **restate with assumptions**, **downgrade to conjecture/hypo
 
 | Claim | Where (v1) | Why not assessed here |
 |---|---|---|
-| "the SDE admits a unique strong solution by the regime-switching extension of the Yamada–Watanabe theorem" | p. 13, §6.1 | Outside the passages M6 cites (pp. 8–10, 25–27); the simulator equations are item M2. The claim has no source and should be checked there. Note that jumps with $z\le-1$ in $S_{t-}\int z\,\tilde N$ can make $S$ non-positive. |
+| "the SDE admits a unique strong solution by the regime-switching extension of the Yamada–Watanabe theorem" | p. 13, §6.1 | Outside the passages M6 cites (pp. 8–10, 25–27). The simulator equations belong to item M2, which has already rewritten this passage on `v2` (the sentence is no longer in `manuscript/paper.tex`). |
 | Eq. (56): $\mathrm{CVaR}_{0.05}[R_{P,t}]$ convention | p. 27 | Item C (CVaR convention). |
 | $\mathcal S_{\text{regime}}=\{1,\dots,5\}$ | p. 26 | Item M2 (number of regimes). |
 
