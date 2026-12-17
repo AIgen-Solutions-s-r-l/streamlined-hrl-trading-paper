@@ -269,9 +269,10 @@ where normalized losses prevent scale domination:
 
 \begin{equation}
     \tilde{L}_{regime} = -\frac{1}{T} \sum_{t=1}^{T} \sum_{r \in R} \mathbb{1}[r_t = r] \log(\hat{P}_t(r))
+\label{eq:eltra-regime-loss}
 \end{equation}
 
-    where $R = \{\text{bull-low-vol}, \text{bull-high-vol}, \text{bear-low-vol}, \text{bear-high-vol}, \text{sideways-low-vol}, \text{sideways-high-vol}\}$ represents six mutually exclusive regime states combining trend direction with volatility level.
+    where $R = \{\text{bull}, \text{bear}, \text{sideways}, \text{high-vol}, \text{low-vol}\}$ is the set of five mutually exclusive regime labels of the simulator (Section~\ref{sec:regime-process}), the same labels as ELTRA's output signals above and as $\mathcal{S}_{\text{regime}}$. The label $r_t$ is the simulator regime $R_t$, so the head is trained on the latent simulator state, the only regime label the synthetic data provides. (v1 defined $R$ here as six trend$\times$volatility classes; the simulator states are not a product of trend and volatility, so no one-to-one mapping between the two sets exists, and v2 uses one set throughout.) ELTRA, including this head, is not implemented in the code used for the v1 experiments: this is a design, not a trained model.
 
 \begin{itemize}
 \item   \textbf{Confidence Estimation Head:} Normalized uncertainty prediction:
@@ -565,41 +566,44 @@ P_{exec} = P_{mid} + \tfrac{1}{2}\,\text{spread}\,\operatorname{sgn}(q) + \opera
 
 The empirical validation employs a comprehensive backtesting framework with synthetic market data generated using regime-switching jump diffusion processes. The experimental design follows rigorous statistical principles to ensure robust and meaningful results.
 
-\textbf{Data Generation:} We utilize the MarketDataSimulator with the following rigorously specified stochastic differential equation:
+\textbf{Data Generation:} We utilize the MarketDataSimulator (AlphaPulse, \texttt{src/alpha\_pulse/research/empirical\_validation/simulation/market\_simulator.py}, commit \texttt{7e29554d}, the version that produced the v1 results). This subsection states the model that the code implements; v1 described a different model (a continuous-time chain with a $6\times6$ generator and compensated small jumps), which the code does not implement (see the errata, item M2).
 
-\textbf{Complete SDE Specification:}
-Let $(\Omega, \mathcal{F}, \{\mathcal{F}_t\}, P)$ be a filtered probability space satisfying usual conditions. Define:
+\label{sec:regime-process}
+\textbf{Model Specification:}
+Let $(\Omega, \mathcal{F}, \{\mathcal{F}_t\}, \mathbb{P})$ be a filtered probability space satisfying the usual conditions, time $t$ in years, and $X_t=\ln S_t$. Define:
 
 \begin{enumerate}
-\item \textbf{Brownian Motion:} $\{W_t\}_{t \geq 0}$ is a standard $\{\mathcal{F}_t\}$-Brownian motion
-\item \textbf{Jump Process:} $\tilde{N}(dt, dz) = N(dt, dz) - \nu(dz)dt$ is a compensated Poisson random measure on $\mathbb{R}_0 = \mathbb{R} \setminus \{0\}$
-\item \textbf{Lvy Measure:} $\nu(dz)$ satisfies $\int_{|z|<1} z^2 \nu(dz) + \int_{|z| \geq 1} |z| \nu(dz) < \infty$
-\item \textbf{Regime Process:} $\{R_t\}_{t \geq 0}$ is a continuous-time Markov chain with state space $\mathcal{R} = \{1,2,3,4,5\}$ and generator matrix $Q$
-
+\item \textbf{Regime Process:} $\{R_t\}_{t \geq 0}$ takes values in $\mathcal{R} = \{1,2,3,4,5\} = \{\text{bull}, \text{bear}, \text{sideways}, \text{high-vol}, \text{low-vol}\}$ (in this order). It is constant on each step of the simulation grid $t_k = k\,\Delta t$, $\Delta t = 1/8760$ year (one hour), and is a \emph{discrete-time} Markov chain on that grid with one-step transition matrix $P=(p_{ij})$ of eq.~(\ref{eq:regime-P}):
+\begin{equation}
+\mathbb{P}(R_{t_{k+1}} = j \mid R_{t_k} = i) = p_{ij}, \qquad i,j \in \mathcal{R}.
+\label{eq:regime-chain}
+\end{equation}
+These five states are the only regime process in this paper: the simulator's latent state, the label set of ELTRA's regime head (eq.~(\ref{eq:eltra-regime-loss})) and $\mathcal{S}_{\text{regime}}$ of the hierarchical MDP (Section~\ref{sec:hrl-mdp}) all refer to it.
+\item \textbf{Brownian Motion:} $\{W_t\}_{t \geq 0}$ is a standard $\{\mathcal{F}_t\}$-Brownian motion, independent of $R$.
+\item \textbf{Jump Process:} $J_t=\sum_{n=1}^{N_t} Y_n$, where $N_t$ is a counting process with intensity $\lambda(R_{t})$ and, given the regime $i$ at the jump time, $Y_n \sim \mathcal{N}(\mu_J(i), \sigma_J(i)^2)$, independent of $W$ and of the other jumps. The jump sizes $Y_n$ are log-price jumps with support $\mathbb{R}$, so the relative price jump $e^{Y_n}-1$ has support $(-1,\infty)$; activity is finite ($\lambda(i)\le 25$ per year).
 \end{enumerate}
-\textbf{Regime-Switching Jump Diffusion:}
+\textbf{Regime-Switching Jump Diffusion (log-price):}
 \begin{equation}
-dS_t = \mu(R_t) S_t dt + \sigma(R_t) S_t dW_t + S_{t-} \int_{|z| \leq 1} z \tilde{N}(dt, dz)
+dX_t = \bigl[\mu(R_t) - \kappa(R_t)\,(X_{t} - X_0)\bigr]\,dt + \sigma(R_t)\,dW_t + dJ_t .
+\label{eq:rs-jump-sde}
 \end{equation}
-
-\textbf{Existence and Uniqueness:} Under conditions:
-\begin{itemize}
-\item $\mu, \sigma: \mathcal{R} \to \mathbb{R}$ are bounded
-\item $\sigma(i) > 0$ for all $i \in \mathcal{R}$
-\item Generator $Q$ has finite off-diagonal entries
-\item $\int_{|z| \leq 1} z^2 \nu(dz) < \infty$
-
-\end{itemize}
-the SDE admits a unique strong solution by the regime-switching extension of the Yamada-Watanabe theorem.
-
-\textbf{Regime Transition Matrix:}
-The infinitesimal generator $Q = (q_{ij})$ satisfies $q_{ii} = -\sum_{j \neq i} q_{ij}$ with transition probabilities:
+The jumps are \emph{not} compensated: $J$ adds $\lambda(i)\mu_J(i)$ per year to the expected log-price drift in regime $i$. In price form, with $N(dt,dy)$ the jump measure of $J$ and $\tilde N(dt,dy)=N(dt,dy)-\lambda(R_t)\,\phi_{R_t}(y)\,dy\,dt$ its compensated version ($\phi_i$ the $\mathcal{N}(\mu_J(i),\sigma_J(i)^2)$ density), eq.~(\ref{eq:rs-jump-sde}) is equivalent to
 \begin{equation}
-P(R_{t+dt} = j | R_t = i) = \begin{cases}
-1 + q_{ii}dt + o(dt) \& \text{if } j = i \\
-q_{ij}dt + o(dt) \& \text{if } j \neq i
-\end{cases}
+\frac{dS_t}{S_{t-}} = \Bigl[\mu(R_t) - \kappa(R_t)(X_t-X_0) + \tfrac12\sigma(R_t)^2 + \lambda(R_t)\bigl(e^{\mu_J(R_t)+\sigma_J(R_t)^2/2}-1\bigr)\Bigr]dt + \sigma(R_t)\,dW_t + \int_{\mathbb{R}} (e^{y}-1)\,\tilde N(dt,dy).
+\label{eq:rs-jump-sde-price}
 \end{equation}
+Here $\mu(i)$ is the drift of the log-price (the code adds it to $\ln S$ without an It\^o correction), and the mean-reversion term $\kappa(i)(X_t-X_0)$, present in the code, pulls the log-price toward its initial value; v1 omitted it. Parameter values by regime are in the appendix (Table~\ref{tab:regime-params}).
+
+\textbf{Discretization used by the code:} for $k\ge1$, with regime $i=R_{t_k}$ and $\varepsilon_k\sim\mathcal{N}(0,1)$,
+\[
+X_{t_k} = X_{t_{k-1}} + \xi_k + \bigl[\mu(i)-\kappa(i)\,(X_{t_{k-1}}+\xi_k-X_0)\bigr]\Delta t + \sigma(i)\sqrt{\Delta t}\,\varepsilon_k,
+\]
+where $\xi_k = Y_k\,\mathbb{1}[M_k>0]$, $M_k\sim\mathrm{Poisson}(\lambda(i)\Delta t)$, $Y_k\sim\mathcal{N}(\mu_J(i),\sigma_J(i)^2)$: at most one jump per step. The probability of two or more jumps in a step, which this drops, is at most $4.07\times10^{-6}$ (high-vol regime; \texttt{checks/regime\_generator.out}).
+
+\textbf{Existence and Uniqueness:} On a bounded interval the regime path has finitely many switches and, since $\lambda$ is bounded, $J$ has finitely many jumps almost surely. Between these times eq.~(\ref{eq:rs-jump-sde}) is a linear SDE with constant coefficients ($\sigma(i)>0$), which has a unique strong solution; piecing the solutions together at the switch and jump times gives a unique strong solution of eq.~(\ref{eq:rs-jump-sde}).
+
+\textbf{Regime Transition Matrix and Time Unit:}
+$P$ is a stochastic matrix (non-negative entries, rows summing to one) for one step of one hour; it is not a matrix of rates. Its stationary distribution is $(30.12, 32.59, 19.66, 10.70, 6.93)\%$ for (bull, bear, sideways, high-vol, low-vol), and the mean holding times $1/(1-p_{ii})$ are $6.67, 6.67, 3.33, 3.33, 2.50$ hours: in stationarity the regime changes on $21.3\%$ of hourly steps. If a continuous-time description is wanted, $P=\exp(G\,\Delta t)$ with the valid generator $G=\log(P)/\Delta t$ (principal logarithm: real, zero row sums, smallest off-diagonal entry of $\log P$ equal to $0.023184>0$), whose exit rates are $1489$--$4605$ per year; the first-order form $P\approx I+G\,\Delta t$ does not hold at this step size, since $p_{ii}$ is far from $1$. All numbers in this paragraph are from \texttt{checks/regime\_generator.out}. A finite simulated path started in the sideways state (the code's default) need not have these proportions; the regime counts of the v1 runs were not saved (Section~9.2).
 
 \subsection{Statistical Power Analysis and Sample Size Justification}
 
@@ -682,16 +686,17 @@ For a \$10M portfolio with an annual turnover of 2 (illustrative assumed cost ra
 \subsection{Regime Detection Validation}
 
 \textbf{Hidden Markov Model Calibration:}
-The regime detection employs a 5-state HMM with emission probabilities:
+A 5-state Gaussian HMM with emission probabilities
 \begin{equation}
-P(r_t | R_t = k) = \mathcal{N}(r_t; \mu_k, \sigma_k^2)
+P(r_t | H_t = k) = \mathcal{N}(r_t; \mu_k, \sigma_k^2)
 \end{equation}
+is a candidate regime detector. Its hidden state $H_t$ is not the simulator regime $R_t$ of Section~\ref{sec:regime-process}: HMM states are unlabelled and are estimated from returns, so comparing them with $R_t$ requires an explicit one-to-one assignment of the five HMM states to the five simulator states (for example, the assignment maximizing agreement on a training period), fixed before out-of-sample evaluation. No HMM was fitted or evaluated in the v1 experiments. The AlphaPulse code base contains a 5-state Gaussian HMM detector (\texttt{src/alpha\_pulse/ml/regime/hmm\_regime\_detector.py}, commit \texttt{7e29554d}), whose states are labelled bull, bear, sideways, crisis and recovery: a label set different from the simulator's, and not used on the synthetic data.
 
 \textbf{Regime Classification Accuracy:}
 \begin{itemize}
-\item In-sample accuracy: 78.4\%
-\item Out-of-sample accuracy: 71.2\%  
-\item Regime persistence: Bull (85\%), Bear (85\%), Sideways (70\%)
+\item In-sample accuracy: 78.4\% (\textbf{unverified}: no code, log or result file produces it; to be regenerated, see M2)
+\item Out-of-sample accuracy: 71.2\% (\textbf{unverified}: as above)
+\item The figures ``Bull (85\%), Bear (85\%), Sideways (70\%)'' given in v1 as regime persistence are not HMM estimates: they are the one-hour self-transition probabilities $p_{11}, p_{22}, p_{33}$ of the simulator matrix $P$ (eq.~(\ref{eq:regime-P})), set in the code.
 
 \end{itemize}
 \textbf{Look-Ahead Bias Prevention:}
@@ -1065,7 +1070,7 @@ To validate the proposed hierarchical reinforcement learning trading system, we 
 
 We utilized a sophisticated synthetic market data generator implementing:
 \begin{itemize}
-\item \textbf{Regime Switching:} Five distinct market regimes (bull, bear, sideways, high-volatility, low-volatility) with Markov chain transitions
+\item \textbf{Regime Switching:} Five distinct market regimes (bull, bear, sideways, high-volatility, low-volatility) following the discrete-time Markov chain of eq.~(\ref{eq:regime-chain}), one transition per hourly step with matrix $P$ (eq.~(\ref{eq:regime-P})); mean regime durations are 2.5--6.7 hours (Section~\ref{sec:regime-process})
 \item \textbf{Jump Diffusion Process:} Sudden price movements with configurable intensity and magnitude
 \item \textbf{Microstructure Simulation:} Realistic bid-ask spreads, volume patterns, and liquidity dynamics
 \item \textbf{Hourly Resolution:} High-frequency data generation with 24 observations per day
@@ -1074,7 +1079,7 @@ We utilized a sophisticated synthetic market data generator implementing:
 \textbf{Dataset Statistics Across All Scenarios:}
 \begin{itemize}
 \item \textbf{Total Data Points:} 11,904 hourly observations across 12 scenarios, one run (seed 42) per scenario. A run of $d$ days generates $24d$ hourly bars and drops the first 24 (rolling 24-hour volatility), leaving 144, 696 and 2,136 rows for $d=7,30,90$; the nominal count is $4\cdot(7+30+90)\cdot 24=12{,}192$. The baseline strategies skip a further 20 bars, so each run has 124, 676 or 2,116 portfolio values. The figure of 17,424 given in v1 is \textbf{unverified}: it matches neither the code nor the result file, and no warm-up, number of runs or aggregation that produces it has been found
-\item \textbf{Market Regime Distribution:} Bear (34.2\%), Bull (31.8\%), Sideways (19.4\%), High-vol (8.9\%), Low-vol (5.7\%) (unverified: the result file has no regime counts)
+\item \textbf{Market Regime Distribution:} Bear (34.2\%), Bull (31.8\%), Sideways (19.4\%), High-vol (8.9\%), Low-vol (5.7\%) (unverified: the result file has no regime counts; to be regenerated, see M2). For comparison, the stationary distribution of $P$ is Bear 32.59\%, Bull 30.12\%, Sideways 19.66\%, High-vol 10.70\%, Low-vol 6.93\% (\texttt{checks/regime\_generator.out}); this is a property of the model, not a count from the v1 runs
 \item \textbf{Price Dynamics:} Realistic volatility clustering with annualized volatilities ranging from 12\% to 35\%
 \item \textbf{Market Conditions Applied:} Trend adjustments (-1.5\% to +2.0\% annually), volatility scaling (15\% to 35\%)
 
@@ -1150,13 +1155,14 @@ Predictive uncertainty via Monte Carlo dropout:
 \textbf{Hierarchical Reinforcement Learning Framework:}
 
 \textbf{Formal MDP Specification:}
+\label{sec:hrl-mdp}
 Define the hierarchical MDP as $(\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma)$ where:
 
 \textbf{State Space:} $\mathcal{S} = \mathcal{S}_{\text{market}} \times \mathcal{S}\_{\text{portfolio}} \times \mathcal{S}\_{\text{regime}}$
 \begin{itemize}
 \item $\mathcal{S}_{\text{market}} \subset \mathbb{R}^{T \times d}$: Market observations (prices, volumes, indicators)
 \item $\mathcal{S}_{\text{portfolio}} \subset \mathbb{R}^n$: Current portfolio weights
-\item $\mathcal{S}_{\text{regime}} = \{1,2,3,4,5\}$: Market regime states
+\item $\mathcal{S}_{\text{regime}} = \{1,2,3,4,5\}$: Market regime states, the five simulator regimes (bull, bear, sideways, high-vol, low-vol) of Section~\ref{sec:regime-process}. In deployment the agent would observe ELTRA's predicted probabilities over these states, not $R_t$ itself; ELTRA is not implemented (see the note after eq.~(\ref{eq:eltra-regime-loss}))
 
 \end{itemize}
 \textbf{Hierarchical Action Space:}
@@ -1461,36 +1467,42 @@ To facilitate replication and extension of this research, we provide comprehensi
 \item Initial price: $50,000
 \item Time step: 1/365/24 (hourly)
 \item Monte Carlo runs: one per scenario (seed 42). The 10 independent seeds per scenario listed in v1 (420-429, 520-529, ..., 1520-1529) are \textbf{unverified}
-\item \textbf{Regime-Switching Jump Diffusion Model:}
+\item \textbf{Regime-Switching Jump Diffusion Model:} eq.~(\ref{eq:rs-jump-sde}) of Section~\ref{sec:regime-process} (log-price; equivalently eq.~(\ref{eq:rs-jump-sde-price})), with $R_t$ the five-state regime chain of eq.~(\ref{eq:regime-chain}), $W_t$ a Brownian motion and $J_t$ an uncompensated compound Poisson process with Gaussian log-jumps of support $\mathbb{R}$. v1 stated here (v1 eq.~(63)) a different jump term ($\int_{\mathbb{R}} z\,\tilde N(dt,dz)$, compensated, all jump sizes) from the one in v1 eq.~(19) ($\int_{|z|\le1}$, compensated, small jumps only); neither matched the code, and v2 uses eq.~(\ref{eq:rs-jump-sde}) in both places.
+\item \textbf{Regime Transition Matrix} (one-step transition probabilities, one step $=\Delta t=1/8760$ year $=$ one hour; rows: from, columns: to; order bull, bear, sideways, high-vol, low-vol):
 \end{itemize}
- \1
 
 \begin{equation}
-  dS_t = \mu(R_t) S_t dt + \sigma(R_t) S_t dW_t + S_{t-} \int_{\mathbb{R}} z \tilde{N}(dt, dz)
-\end{equation}
-
-  where $R_t$ is the regime process, $W_t$ is Brownian motion, and $\tilde{N}(dt,dz)$ is compensated Poisson random measure.
-
-\begin{itemize}
-\item \textbf{Regime Transition Matrix} (continuous-time rates, per year):
-\end{itemize}
- \1
-
-\begin{equation}
-  Q = \begin{pmatrix}
-  -1.2 \& 0.6 \& 0.3 \& 0.2 \& 0.1 \& 0.0 \\
-  0.4 \& -1.1 \& 0.2 \& 0.3 \& 0.1 \& 0.1 \\
-  0.3 \& 0.2 \& -0.9 \& 0.1 \& 0.2 \& 0.1 \\
-  0.2 \& 0.3 \& 0.1 \& -1.0 \& 0.3 \& 0.1 \\
-  0.1 \& 0.1 \& 0.2 \& 0.4 \& -1.1 \& 0.3 \\
-  0.0 \& 0.1 \& 0.1 \& 0.2 \& 0.4 \& -0.8
+  P = \begin{pmatrix}
+  0.85 & 0.05 & 0.05 & 0.03 & 0.02 \\
+  0.03 & 0.85 & 0.07 & 0.03 & 0.02 \\
+  0.10 & 0.10 & 0.70 & 0.05 & 0.05 \\
+  0.05 & 0.10 & 0.10 & 0.70 & 0.05 \\
+  0.15 & 0.05 & 0.15 & 0.05 & 0.60
   \end{pmatrix}
+\label{eq:regime-P}
 \end{equation}
 
-  where rows sum to zero and diagonal elements are exit rates.
+  Rows sum to one; $P$ is transcribed from \texttt{MarketDataSimulator.transition\_matrix} (commit \texttt{7e29554d}) and checked in \texttt{checks/regime\_generator.py}. v1 printed here (v1 eq.~(64)) a $6\times6$ matrix of rates per year. It is a valid generator (non-positive diagonal, non-negative off-diagonal, zero row sums), but it has six states for a five-state process, appears in no code, and its mean holding times, 0.83--1.25 years (7300--10950 hours), are three orders of magnitude longer than the simulated ones, 2.5--6.7 hours (\texttt{checks/regime\_generator.out}). It is withdrawn.
+
+\begin{table}[h]
+\centering
+\caption{Regime parameters of the simulator (AlphaPulse commit \texttt{7e29554d}, \texttt{market\_simulator.py}). Rates and $\mu,\sigma,\kappa$ are per year; $\mu_J,\sigma_J$ are in log-price units.}
+\label{tab:regime-params}
+\begin{tabular}{lrrrrrr}
+\hline
+Regime & $\mu$ & $\sigma$ & $\kappa$ & $\lambda$ & $\mu_J$ & $\sigma_J$ \\
+\hline
+bull & 0.15 & 0.40 & 0.10 & 10 & 0.020 & 0.010 \\
+bear & $-0.20$ & 0.60 & 0.15 & 15 & $-0.030$ & 0.015 \\
+sideways & 0.00 & 0.30 & 0.30 & 5 & 0.000 & 0.008 \\
+high-vol & 0.05 & 0.80 & 0.05 & 25 & 0.000 & 0.025 \\
+low-vol & 0.08 & 0.20 & 0.20 & 2 & 0.010 & 0.005 \\
+\hline
+\end{tabular}
+\end{table}
 
 \begin{itemize}
-\item \textbf{Jump Parameters by Regime:} $\lambda(R_t) \in [2, 25]$ jumps/year, $\mu_J(R_t) \in [-0.03, 0.02]$, $\sigma_J(R_t) \in [0.005, 0.025]$
+\item \textbf{Jump Parameters by Regime:} $\lambda(R_t) \in [2, 25]$ jumps/year, $\mu_J(R_t) \in [-0.03, 0.02]$, $\sigma_J(R_t) \in [0.005, 0.025]$ (Table~\ref{tab:regime-params})
 
 \end{itemize}
 \textbf{Baseline Strategy Parameters:}
