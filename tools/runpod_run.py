@@ -2,8 +2,10 @@
 """Run a command of the paper repo on N RunPod GPU pods, fetch results, always terminate the pods.
 
 usage: tools/runpod_run.py --gpus N --ref <git ref> --cmd '<shell command run in the repo>' --fetch <remote dir> --out <local dir>
-       [--gpu-type "NVIDIA GeForce RTX 4090"] [--cloud SECURE] [--max-minutes 60]
-Each pod gets env SHARD=i NSHARDS=N. The key is read from ~/.config/runpod/env.
+       [--gpu-type "NVIDIA GeForce RTX 4090"] [--cloud SECURE] [--max-minutes 60] [--upload <local dir>]
+Each pod gets env SHARD=i NSHARDS=N SOURCE_COMMIT=<sha of --ref>. The key is read from ~/.config/runpod/env.
+--upload copies a local directory to <repo>/<fetch> on every pod before the command (e.g. the
+merged phase-A outputs and selection.json for phase B of the M1 campaign; docs/m1-sizing.md).
 """
 import argparse, json, os, signal, subprocess, sys, time, urllib.request, concurrent.futures as cf
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # run the finally block (terminate pods) on SIGTERM too
@@ -76,10 +78,15 @@ def run_shard(i, n, pod, a, token):
     else:
         raise TimeoutError(f"pod {pod['id']}: ssh never answered")
     subprocess.run(["scp", *SSH, "-P", str(port), a.tarball, f"root@{ip}:/root/repo.tar"], check=True, capture_output=True)
+    unpack = ""
+    if a.upload_tar:
+        subprocess.run(["scp", *SSH, "-P", str(port), a.upload_tar, f"root@{ip}:/root/upload.tar"], check=True, capture_output=True)
+        unpack = f"mkdir -p /root/repo/{a.fetch} && tar -xf /root/upload.tar -C /root/repo/{a.fetch}"
     script = f"""set -e
 mkdir -p /root/repo && tar -xf /root/repo.tar -C /root/repo && cd /root/repo
+{unpack}
 pip install -q uv >/dev/null 2>&1
-export SHARD={i} NSHARDS={n}
+export SHARD={i} NSHARDS={n} SOURCE_COMMIT={a.sha}
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 cat > /root/cmd.sh <<'CMD_EOF'
 {a.cmd}
@@ -102,6 +109,7 @@ def main():
     ap.add_argument("--fetch", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--gpu-type", default="NVIDIA GeForce RTX 4090"); ap.add_argument("--cloud", default="SECURE")
     ap.add_argument("--max-minutes", type=int, default=60)
+    ap.add_argument("--upload", default=None, help="local directory copied to <repo>/<fetch> on every pod")
     a = ap.parse_args(); a.out = os.path.abspath(a.out)
     # The pod never gets a GitHub credential: it receives a tarball of the commit.
     clone = os.environ.get("PAPER_REPO", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -110,6 +118,10 @@ def main():
     a.tarball = os.path.join(a.out, f"repo-{sha[:8]}.tar"); os.makedirs(a.out, exist_ok=True)
     subprocess.run(["git", "-C", clone, "archive", "-o", a.tarball, sha], check=True)
     open(os.path.join(a.out, "COMMIT"), "w").write(sha + "\n"); token = None
+    a.sha, a.upload_tar = sha, None
+    if a.upload:
+        a.upload_tar = os.path.join(a.out, "upload.tar")
+        subprocess.run(["tar", "-cf", a.upload_tar, "-C", os.path.abspath(a.upload), "."], check=True)
     pub = open(os.path.expanduser("~/.ssh/id_ed25519.pub")).read().strip()
     bal0 = gql("{ myself { clientBalance } }")["myself"]["clientBalance"]
     pods = []
