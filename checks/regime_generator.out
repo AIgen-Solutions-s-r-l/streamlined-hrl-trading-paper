@@ -1,0 +1,52 @@
+[Q_paper: v1 eq. (64), 6x6, rates per year]
+Q_paper: shape 6x6, square True
+Q_paper: diagonal [-1.20, -1.10, -0.90, -1.00, -1.10, -0.80], all <= 0: True
+Q_paper: min off-diagonal 0.00, all >= 0: True
+Q_paper: row sums max |.| = 5.55e-17, all zero: True
+Q_paper: dimension 6 vs regime state space of eq. (19)/§9.2/S_regime: 5 -> consistent: False
+Q_paper, dt = 1 hour: expm(Q dt) stochastic True (min entry 9.121e-10, row err 1.1e-16); I + Q dt stochastic True (min entry 0.000e+00); max |expm - (I+Q dt)| = 1.186e-08
+Q_paper, dt = 1 day: expm(Q dt) stochastic True (min entry 5.243e-07, row err 1.1e-16); I + Q dt stochastic True (min entry 0.000e+00); max |expm - (I+Q dt)| = 6.821e-06
+Q_paper, dt = 1 year: expm(Q dt) stochastic True (min entry 3.466e-02, row err 4.4e-16); I + Q dt stochastic False (min entry -2.000e-01); max |expm - (I+Q dt)| = 5.754e-01
+Q_paper: stationary distribution [0.152099, 0.193207, 0.165981, 0.196003, 0.162408, 0.130302] (pi Q max |.| = 2.5e-16)
+Q_paper: mean holding times 1/|q_ii| (years) [0.8333, 0.9091, 1.1111, 1.0000, 0.9091, 1.2500]
+Q_paper: mean holding times (hours) [7300.0, 7963.6, 9733.3, 8760.0, 7963.6, 10950.0]
+Q_paper: expected regime changes per year, stationary: 1.0233
+
+[P_code: MarketDataSimulator.transition_matrix, AlphaPulse 7e29554d, 5x5, one step = 1 hour]
+P_code states: ['bull', 'bear', 'sideways', 'high-vol', 'low-vol']
+P_code: shape (5, 5), stochastic True (min entry 0.02, max row err 0.0e+00)
+P_code: stationary distribution [0.301205, 0.325898, 0.196570, 0.107023, 0.069304]
+P_code: stationary distribution (%): bull 30.12, bear 32.59, sideways 19.66, high-vol 10.70, low-vol 6.93
+P_code: mean holding times 1/(1-p_ii) (steps = hours) [6.6667, 6.6667, 3.3333, 3.3333, 2.5000]
+P_code: expected regime changes per hour, stationary: 0.212865; per year: 1864.7
+P_code: first-order rates (P - I)/dt, per year, diagonal [-1314.0, -1314.0, -2628.0, -2628.0, -3504.0]
+(P_code - I)/dt: shape 5x5, square True
+(P_code - I)/dt: diagonal [-1314.00, -1314.00, -2628.00, -2628.00, -3504.00], all <= 0: True
+(P_code - I)/dt: min off-diagonal 175.20, all >= 0: True
+(P_code - I)/dt: row sums max |.| = 4.55e-13, all zero: True
+logm(P_code): real True, row sums max |.| 1.3e-15, min off-diagonal 0.023184, valid generator True
+logm(P_code)/dt diagonal, per year [-1488.9, -1498.7, -3318.2, -3214.4, -4605.4]
+P_code is embeddable: expm(logm(P_code)) = P_code with a valid generator.
+
+[comparison]
+Q_paper after 1 hour: diagonal of expm(Q dt) [0.999863, 0.999874, 0.999897, 0.999886, 0.999874, 0.999909]
+P_code one step (1 hour): diagonal [0.85, 0.85, 0.70, 0.70, 0.60]
+ratio of mean holding times, Q_paper / P_code, first five states (labels do not match): [1095.0, 1194.5, 2920.0, 2628.0, 3185.5]
+v1 p. 16 'regime persistence Bull 85%, Bear 85%, Sideways 70%' equals diag(P_code)[:3] = [0.85, 0.85, 0.70]: True
+v1 p. 24 distribution (%) in code order: bull 31.8, bear 34.2, sideways 19.4, high-vol 8.9, low-vol 5.7
+v1 p. 24 distribution minus stationary P_code (percentage points): [1.68, 1.61, -0.26, -1.80, -1.23]
+(The v1 distribution could also come from finite paths started in SIDEWAYS; it is not recomputed here: no path is simulated.)
+
+[regime parameters, code (mu, sigma, kappa, lambda, mu_J, sigma_J)]
+bull: (0.15, 0.4, 0.1, 10, 0.02, 0.01)
+bear: (-0.2, 0.6, 0.15, 15, -0.03, 0.015)
+sideways: (0.0, 0.3, 0.3, 5, 0.0, 0.008)
+high-vol: (0.05, 0.8, 0.05, 25, 0.0, 0.025)
+low-vol: (0.08, 0.2, 0.2, 2, 0.01, 0.005)
+ranges: lambda [2, 25], mu_J [-0.03, 0.02], sigma_J [0.005, 0.025]
+uncompensated jump contribution to log-drift lambda*mu_J (per year): [0.200, -0.450, 0.000, 0.000, 0.020]
+
+[jumps per hourly step, code]
+lambda (per year) [10, 15, 5, 25, 2]
+P(at least one jump in a step) = 1 - exp(-lambda dt) [0.001141, 0.001711, 0.000571, 0.002850, 0.000228]
+P(two or more jumps in a step), dropped by the code (one jump drawn) [0.000000651, 0.000001464, 0.000000163, 0.000004065, 0.000000026]
