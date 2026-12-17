@@ -57,7 +57,7 @@ from m1.profiling import (device_info, eltra_forward_flops, latency,  # noqa: E4
                           policy_forward_flops)
 
 CAMPAIGN_SEED = 20261217
-# Protocol constants (docs/protocol-m1.md, DRAFT): stated before any outcome is seen.
+# Protocol constants (docs/protocol-m1.md): stated before any outcome is seen.
 PRIMARY = "net_return"
 MIN_RELEVANT_EFFECT = 0.005  # 0.5 percentage points of 30-day net return
 NI_MARGIN = 0.0025  # 0.25 percentage points: hrl2 non-inferior to hrl3
