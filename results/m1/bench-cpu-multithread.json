@@ -1,0 +1,132 @@
+{
+  "git": {
+    "commit": "69b1a9786a0b0b1d72a9fc5e6c3a086885dbd886",
+    "dirty": false
+  },
+  "device": {
+    "backend": "cpu",
+    "n_devices": 1,
+    "devices": [
+      "cpu:0"
+    ],
+    "device_kinds": [
+      "cpu"
+    ],
+    "jax_version": "0.12.1"
+  },
+  "host": "x86_64",
+  "cpu_count": 64,
+  "xla_flags": "",
+  "affinity": 64,
+  "horizon": 720,
+  "rl": {
+    "hrl2/64": {
+      "arm": "hrl2",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 4.708636350929737,
+      "compile_s": 5.03985938988626,
+      "env_steps_per_s": 19572.54566532892
+    },
+    "hrl2/256": {
+      "arm": "hrl2",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 17.280760935973376,
+      "compile_s": 5.008242842275649,
+      "env_steps_per_s": 21332.393947572167
+    },
+    "hrl3/64": {
+      "arm": "hrl3",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 5.735856714192778,
+      "compile_s": 6.189955318812281,
+      "env_steps_per_s": 16067.346970498707
+    },
+    "hrl3/256": {
+      "arm": "hrl3",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 20.398276964202523,
+      "compile_s": 6.241647833026946,
+      "env_steps_per_s": 18072.114651984386
+    },
+    "flat/64": {
+      "arm": "flat",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 5.690442038234323,
+      "compile_s": 3.36249994719401,
+      "env_steps_per_s": 16195.57837172807
+    },
+    "flat/256": {
+      "arm": "flat",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 15.703031605109572,
+      "compile_s": 3.407252318225801,
+      "env_steps_per_s": 23475.72171223607
+    },
+    "hrl2_no_eltra/64": {
+      "arm": "hrl2_no_eltra",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 2.373635738156736,
+      "compile_s": 4.66285611782223,
+      "env_steps_per_s": 38826.513486676566
+    },
+    "hrl2_no_eltra/256": {
+      "arm": "hrl2_no_eltra",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 7.67109804507345,
+      "compile_s": 4.809812452178448,
+      "env_steps_per_s": 48055.70178271269
+    },
+    "hrl2_no_skb/64": {
+      "arm": "hrl2_no_skb",
+      "n_envs": 64,
+      "env_steps": 92160,
+      "wall_s": 5.02268939325586,
+      "compile_s": 4.789388781879097,
+      "env_steps_per_s": 18348.73566415364
+    },
+    "hrl2_no_skb/256": {
+      "arm": "hrl2_no_skb",
+      "n_envs": 256,
+      "env_steps": 368640,
+      "wall_s": 16.916027890052646,
+      "compile_s": 4.9266527951695025,
+      "env_steps_per_s": 21792.349976957426
+    }
+  },
+  "eltra_train": {
+    "256": {
+      "batch": 256,
+      "samples": 12800,
+      "wall_s": 4.630308632273227,
+      "compile_s": 2.9719719788990915,
+      "samples_per_s": 2764.3945612575512
+    },
+    "512": {
+      "batch": 512,
+      "samples": 25600,
+      "wall_s": 5.779635164421052,
+      "compile_s": 2.855036847759038,
+      "samples_per_s": 4429.345325738111
+    }
+  },
+  "eltra_inference": {
+    "1024": {
+      "windows": 11520,
+      "wall_s": 0.844836849719286,
+      "windows_per_s": 13635.768851498075
+    },
+    "4096": {
+      "windows": 11520,
+      "wall_s": 0.36120899487286806,
+      "windows_per_s": 31892.893486926052
+    }
+  }
+}
