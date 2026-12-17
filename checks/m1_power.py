@@ -2,12 +2,15 @@
 
 Review item M1, protocol docs/protocol-m1.md Sec. 10 (power before the freeze), issue #1.
 
-Run (from the repository root; the experiment's environment has numpy and scipy):
-    cd experiments/m1 && uv run python ../../checks/m1_power.py
-Writes its printed results to checks/m1_power.out (next to this file).
+Run (the experiment's environment has numpy and scipy):
+    cd experiments/m1 && uv run python ../../checks/m1_power.py [RUN_DIR [OUT_FILE]]
+Defaults: RUN_DIR = results/m1/pilot-val-2026-12-17 (first pilot, feed-forward EOA, code 8468893),
+OUT_FILE = checks/m1_power.out. The pilot with the recurrent (GRU) EOA (code c7a3a2b) is
+    cd experiments/m1 && uv run python ../../checks/m1_power.py \
+        ../../results/m1/pilot-val-eoa-gru-2026-12-17 ../../checks/m1_power_eoa_gru.out
 
-Inputs (all in results/m1/pilot-val-2026-12-17/, VALIDATION split only; nothing here reads or
-computes anything on the test split):
+Inputs (all in RUN_DIR, VALIDATION split only; nothing here reads or computes anything on the
+test split):
   raw/train_<arm>_shard<i>.pkl  phase A of `run_campaign.py --scale full`, seed i, the five learned
                                 arms, three learning rates each: validation summaries (mean over
                                 the 1,280 validation episodes, 256 per scenario) and training logs.
@@ -22,6 +25,9 @@ Sections
   2. Per-hypothesis (H1-H5) per-seed paired differences of the primary endpoint for the selected
      configurations: values, mean, between-seed SD, and the upper end of the two-sided 80%
      chi-square confidence interval for the SD (the SD used for power).
+  2b. Reporting only (protocol Sec. 7, amendment A4): mean exposure (portfolio weight) and turnover
+     of both arms next to every hypothesis, and each learned arm's validation endpoint against
+     `cash` (95% t-interval over seeds; descriptive, no test).
   3. Learning sanity: training curves (mean training-episode net return per PPO update; the
      validation endpoint is not logged per update), finiteness of parameters and logs, validation
      endpoint against `cash` and against buy-and-hold.
@@ -33,7 +39,8 @@ Sections
      other four true nulls at their boundary (closest to Bonferroni alpha/5, the least favourable
      for Holm); (b) all five alternatives true, independent. The exact noncentral-t power at
      alpha/5 checks the simulation. A stress section asks which SD each n tolerates.
-  5. Cost of the recommended n at $0.89 per RTX 4090 GPU-hour.
+  5. Cost of the recommended n at $0.89 per RTX 4090 GPU-hour, for the primary campaign and with
+     the two cost-sensitivity campaigns (0.5x and 2x costs, protocol Sec. 8) added.
 """
 from __future__ import annotations
 
@@ -51,8 +58,8 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "experiments" / "m1"))
 from m1 import analysis  # noqa: E402  (numpy/scipy only)
 
-RUN = ROOT / "results" / "m1" / "pilot-val-2026-12-17"
-OUT = HERE / "m1_power.out"
+RUN = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "results" / "m1" / "pilot-val-2026-12-17"
+OUT = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else HERE / "m1_power.out"
 
 ARMS = ["hrl2", "hrl3", "flat", "hrl2_no_eltra", "hrl2_no_skb"]
 PRIMARY = "net_return"
@@ -67,6 +74,7 @@ N_SIM = 20000
 SIM_SEED = 20261217
 GPU_PRICE = 0.89  # USD per RTX 4090 GPU-hour (task brief)
 PHASE_B_MIN = (1.0, 2.0)  # GPU-minutes per seed for phase B: brief's ~1 min; upper allowance
+N_CAMPAIGNS = 3  # primary (1x costs) + cost sensitivity at 0.5x and 2x (protocol Sec. 8, A4)
 
 lines: list[str] = []
 
@@ -188,7 +196,7 @@ def main():
     seeds = sorted({r["seed"] for r in val["hrl2"]})
     lrs = sorted({r["lr"] for r in val["hrl2"]})
     n0 = len(seeds)
-    p("M1 validation pilot (results/m1/pilot-val-2026-12-17): phase A, --scale full, seeds",
+    p(f"M1 validation pilot ({RUN.relative_to(ROOT)}): phase A, --scale full, seeds",
       seeds, "; validation split only (1,280 episodes, 256 per scenario); test not evaluated.")
     p("Primary endpoint: mean 30-day net return after costs over validation episodes, per seed.")
     p("All values in percentage points (pp) of 30-day net return.")
@@ -241,6 +249,30 @@ def main():
       f"{sd_ci80(1.0, n0)[1]:.3f} x the sample SD at n = {n0}).")
     p("  Caveat: these are validation means of the configuration chosen on the same validation")
     p("  data (selection optimism), over 1,280 episodes instead of the 5,120 of test.")
+    p()
+
+    # ---- 2b. exposure and turnover (reporting only) -------------------------------------------
+    p("2b. Exposure and turnover next to every hypothesis (reporting only; selected configurations)")
+    p("   mean weight = mean portfolio weight over hours and episodes; turnover = traded notional /")
+    p("   mean value per 30-day episode. Mean over seeds (min-max over seeds).")
+    vrow = {arm: {r["seed"]: r for r in val[arm] if r["config"] == sel[arm]} for arm in ARMS}
+    for rule in ("buy_and_hold", "cash"):
+        vrow[rule] = {s: base[rule][str(s)] for s in seeds}
+
+    def expo(m, k):
+        v = np.array([vrow[m][s][k] for s in seeds])
+        return f"{v.mean():.3f} ({v.min():.3f}-{v.max():.3f})"
+    p(f"  {'':4s} {'comparison':26s} {'weight A':>21s} {'weight B':>21s} {'turnover A':>21s}"
+      f" {'turnover B':>21s}")
+    for h, a, b, _k in FAMILY:
+        p(f"  {h:4s} {a + ' - ' + b:26s} {expo(a, 'mean_weight'):>21s} {expo(b, 'mean_weight'):>21s}"
+          f" {expo(a, 'turnover'):>21s} {expo(b, 'turnover'):>21s}")
+    p("  Learned arms against `cash` (validation endpoint; cash = 0 on every episode):")
+    for arm in ARMS:
+        t = analysis.paired_t(ep[arm])
+        p(f"    {arm:14s} mean {pp(t['mean'])}, 95% t-CI [{pp(t['ci_low'])}, {pp(t['ci_high'])}],"
+          f" seeds > cash {(ep[arm] > 0).sum()}/{n0}, mean weight {expo(arm, 'mean_weight')},"
+          f" turnover {expo(arm, 'turnover')}")
     p()
 
     # ---- 3. learning sanity --------------------------------------------------------------------
@@ -360,6 +392,12 @@ def main():
           f" + setup; 2 seeds per GPU ({(n + 1) // 2} GPUs) at most about"
           f" {2 * wall.max() + 2 * PHASE_B_MIN[1]:.0f} min (not measured; vmapping two seeds is"
           f" expected to be faster than 2x, bench-4090.json)")
+    p(f"   with the cost-sensitivity campaigns (0.5x and 2x costs; {N_CAMPAIGNS} campaigns of the same"
+      f" size):")
+    for n in sorted({need, 20}):
+        lo = N_CAMPAIGNS * n * (wall.mean() + PHASE_B_MIN[0]) / 60
+        hi = N_CAMPAIGNS * n * (wall.max() + PHASE_B_MIN[1]) / 60
+        p(f"   n = {n:2d}: {lo:.2f}-{hi:.2f} GPU-h, ${GPU_PRICE * lo:.2f}-${GPU_PRICE * hi:.2f}")
     OUT.write_text("\n".join(lines) + "\n")
 
 
