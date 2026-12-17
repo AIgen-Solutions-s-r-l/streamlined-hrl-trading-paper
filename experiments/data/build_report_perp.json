@@ -1,0 +1,81 @@
+{
+ "last_month": "2026-11",
+ "spot_columns": 165,
+ "contracts": 159,
+ "load": {
+  "klines_1h_rows": 6144829,
+  "klines_1h_duplicates": 0,
+  "klines_1h_misaligned": 0,
+  "mark_1h_rows": 6189900,
+  "premium_1h_rows": 5957784,
+  "funding_events": 901088,
+  "funding_duplicates": 0,
+  "funding_max_offset_ms": 47,
+  "funding_interval_inferred": 0,
+  "oi_snapshots": 60236389
+ },
+ "zero_trade_bars_1h": 269731,
+ "universe": {
+  "spot_pairs_with_candidate": 159,
+  "spot_pairs_matched": 158,
+  "spot_pairs_without_perpetual": [
+   "BCCUSDT",
+   "BCHABCUSDT",
+   "BCHSVUSDT",
+   "ERDUSDT",
+   "TFUELUSDT",
+   "WINUSDT",
+   "WRXUSDT"
+  ],
+  "joined_segments": 162,
+  "delisted_perp_segments": 30,
+  "rejected_candidate_episodes": 0,
+  "joined_hours": 5808486
+ },
+ "joined_coverage": {
+  "perp_bar_missing_in_segment": 8670,
+  "spot_bar_missing_in_segment": 3396,
+  "mark_missing_in_segment": 19690,
+  "premium_missing_in_segment": 22228,
+  "funding_events_in_segments": 868451
+ },
+ "feature_coverage_non_nan": {
+  "basis_1h": 0.998116893111217,
+  "basis_mark_1h": 0.9960254703204932,
+  "basis_mean_24h": 0.9976560156984109,
+  "basis_mean_168h": 0.9931767073209783,
+  "premium_1h": 0.9961731852327784,
+  "premium_mean_24h": 0.9945954935589068,
+  "funding_last": 0.9968062245480147,
+  "funding_interval_h": 0.9968062245480147,
+  "funding_ann_last": 0.9968062245480147,
+  "funding_sum_24h": 0.9993585247515445,
+  "funding_sum_7d": 0.9953423318916496,
+  "funding_sum_30d": 0.9799469259287188,
+  "perp_dvol_24h": 0.9978447051434746,
+  "perp_adv_30d": 0.9830541039437816,
+  "oi_value_log": 0.8509003895335204,
+  "oi_chg_24h": 0.849833674386062
+ },
+ "funding_in_segments": {
+  "events": 868451,
+  "interval_hours_counts": {
+   "1": 7197,
+   "2": 263,
+   "4": 276913,
+   "8": 584078
+  },
+  "share_positive": 0.7765711594551679,
+  "share_zero": 0.005069946375788617,
+  "share_negative": 0.2183588941690435
+ },
+ "missing_5m_in_segments": 108724,
+ "panel_files_sha256": {
+  "bars_perp_1h.parquet": "916c5bfc18d61410f6bb0529404c07f675c8c0ed6254632c34656574208733cd",
+  "bars_perp_5m.parquet": "6d6e1708c3c43666ad584a2a2b8f15bdf82d4b4cb544cdeb3642be216b890d92",
+  "features_perp_1h.parquet": "5f7390827dc06102274a8decabf2e05c4bb6f2a2b5e521ea5b65fc31299758ae",
+  "funding.parquet": "804a3364e4724890cf8d4031f5633914da8fdafa72f8e29f7334df2d1f31fb88",
+  "oi_5m.parquet": "e2b4d335ccbdf003a9957865b0bc753c1215162b7b19700841f7aecc02f1b563"
+ },
+ "build_seconds": 219
+}

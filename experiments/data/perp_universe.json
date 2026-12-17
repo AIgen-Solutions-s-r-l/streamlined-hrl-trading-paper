@@ -1,0 +1,9209 @@
+{
+ "rule": "a spot pair of the panel (universe.json) is joined to a USDT perpetual of the same token on the hours where the spot pair's causal listing episode and the perpetual's causal listing episode overlap, if the median |log(perp close / (multiplier x spot close))| over their common hours is <= 0.02 with >= 24 common hours (perp.py, build_perp.py)",
+ "candidate_names": "same base; 1000/10000/1000000/1M multiples; aliases {\"LUNAUSDT\": [\"LUNA2USDT\"], \"BCHABCUSDT\": [\"BCHUSDT\"]}",
+ "listing": "first and last hourly trade bar of the contract on the source; a gap of more than 168 hours starts a new episode (the spot rule, features.py)",
+ "last_month": "2026-11",
+ "segments": [
+  {
+   "segment": 0,
+   "spot": "1000SATSUSDT",
+   "spot_episode": 0,
+   "perp": "1000SATSUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-12-12T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 26026,
+   "median_abs_log_ratio": 0.000935,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 1,
+   "spot": "AAVEUSDT",
+   "spot_episode": 0,
+   "perp": "AAVEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-10-16T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 53681,
+   "median_abs_log_ratio": 0.000639,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 2,
+   "spot": "ADAUSDT",
+   "spot_episode": 0,
+   "perp": "ADAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-31T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59896,
+   "median_abs_log_ratio": 0.000611,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 3,
+   "spot": "AGIXUSDT",
+   "spot_episode": 0,
+   "perp": "AGIXUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-02-17T08:00",
+   "last_hour": "2024-07-02T09:00",
+   "hours": 12026,
+   "median_abs_log_ratio": 0.000631,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 4,
+   "spot": "AIUSDT",
+   "spot_episode": 0,
+   "perp": "AIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-01-08T12:00",
+   "last_hour": "2026-05-05T10:00",
+   "hours": 20351,
+   "median_abs_log_ratio": 0.000817,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 5,
+   "spot": "ALGOUSDT",
+   "spot_episode": 0,
+   "perp": "ALGOUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-06-16T09:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 56607,
+   "median_abs_log_ratio": 0.000807,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 6,
+   "spot": "ALICEUSDT",
+   "spot_episode": 0,
+   "perp": "ALICEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-03-16T03:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 50061,
+   "median_abs_log_ratio": 0.000983,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 7,
+   "spot": "ALTUSDT",
+   "spot_episode": 0,
+   "perp": "ALTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-01-25T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 24970,
+   "median_abs_log_ratio": 0.000785,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 8,
+   "spot": "APEUSDT",
+   "spot_episode": 0,
+   "perp": "APEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-03-17T15:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 41265,
+   "median_abs_log_ratio": 0.000754,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 9,
+   "spot": "APTUSDT",
+   "spot_episode": 0,
+   "perp": "APTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-10-19T02:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 36094,
+   "median_abs_log_ratio": 0.000647,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 10,
+   "spot": "ARBUSDT",
+   "spot_episode": 0,
+   "perp": "ARBUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-03-23T15:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 32361,
+   "median_abs_log_ratio": 0.000562,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 11,
+   "spot": "ARKUSDT",
+   "spot_episode": 0,
+   "perp": "ARKUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-09-22T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 27976,
+   "median_abs_log_ratio": 0.000984,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 12,
+   "spot": "ASTERUSDT",
+   "spot_episode": 0,
+   "perp": "ASTERUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-10-06T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 10092,
+   "median_abs_log_ratio": 0.000641,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 13,
+   "spot": "ATOMUSDT",
+   "spot_episode": 0,
+   "perp": "ATOMUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-07T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59724,
+   "median_abs_log_ratio": 0.000742,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 14,
+   "spot": "ATUSDT",
+   "spot_episode": 0,
+   "perp": "ATUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-11-27T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 8842,
+   "median_abs_log_ratio": 0.000727,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 15,
+   "spot": "AUCTIONUSDT",
+   "spot_episode": 0,
+   "perp": "AUCTIONUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-12-15T13:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 25955,
+   "median_abs_log_ratio": 0.000895,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 16,
+   "spot": "AVAXUSDT",
+   "spot_episode": 0,
+   "perp": "AVAXUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-23T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 54233,
+   "median_abs_log_ratio": 0.000619,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 17,
+   "spot": "AXSUSDT",
+   "spot_episode": 0,
+   "perp": "AXSUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-11-20T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 52841,
+   "median_abs_log_ratio": 0.001064,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 18,
+   "spot": "BANDUSDT",
+   "spot_episode": 0,
+   "perp": "BANDUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-07-29T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 55577,
+   "median_abs_log_ratio": 0.000922,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 19,
+   "spot": "BANKUSDT",
+   "spot_episode": 0,
+   "perp": "BANKUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-11-13T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 9178,
+   "median_abs_log_ratio": 0.001441,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 20,
+   "spot": "BATUSDT",
+   "spot_episode": 0,
+   "perp": "BATUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-13T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59584,
+   "median_abs_log_ratio": 0.001013,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 21,
+   "spot": "BCHUSDT",
+   "spot_episode": 0,
+   "perp": "BCHUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-01T00:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 60624,
+   "median_abs_log_ratio": 0.000677,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 22,
+   "spot": "BLZUSDT",
+   "spot_episode": 0,
+   "perp": "BLZUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-17T07:00",
+   "last_hour": "2024-12-30T08:00",
+   "hours": 37562,
+   "median_abs_log_ratio": 0.000924,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 23,
+   "spot": "BNBUSDT",
+   "spot_episode": 0,
+   "perp": "BNBUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-10T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59656,
+   "median_abs_log_ratio": 0.000552,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 24,
+   "spot": "BOMEUSDT",
+   "spot_episode": 0,
+   "perp": "BOMEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-03-16T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 23748,
+   "median_abs_log_ratio": 0.000664,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 25,
+   "spot": "BONKUSDT",
+   "spot_episode": 0,
+   "perp": "1000BONKUSDT",
+   "perp_episode": 0,
+   "mult": 1000.0,
+   "first_hour": "2023-12-15T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 25960,
+   "median_abs_log_ratio": 0.00065,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 26,
+   "spot": "BTCUSDT",
+   "spot_episode": 0,
+   "perp": "BTCUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-01T00:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 60624,
+   "median_abs_log_ratio": 0.000457,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 27,
+   "spot": "BTTUSDT",
+   "spot_episode": 0,
+   "perp": "BTTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-04-06T07:00",
+   "last_hour": "2022-01-21T02:00",
+   "hours": 6956,
+   "median_abs_log_ratio": 0.000941,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 28,
+   "spot": "CAKEUSDT",
+   "spot_episode": 0,
+   "perp": "CAKEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-11-02T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 26988,
+   "median_abs_log_ratio": 0.000744,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 29,
+   "spot": "CELRUSDT",
+   "spot_episode": 0,
+   "perp": "CELRUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-03-29T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 49745,
+   "median_abs_log_ratio": 0.000931,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 30,
+   "spot": "CFXUSDT",
+   "spot_episode": 0,
+   "perp": "CFXUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-02-20T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 33106,
+   "median_abs_log_ratio": 0.000703,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 31,
+   "spot": "CHZUSDT",
+   "spot_episode": 0,
+   "perp": "CHZUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-01-21T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 51353,
+   "median_abs_log_ratio": 0.00081,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 32,
+   "spot": "COMPUSDT",
+   "spot_episode": 0,
+   "perp": "COMPUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-06-30T09:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 56271,
+   "median_abs_log_ratio": 0.000903,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 33,
+   "spot": "CRVUSDT",
+   "spot_episode": 0,
+   "perp": "CRVUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-01T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 54761,
+   "median_abs_log_ratio": 0.001093,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 34,
+   "spot": "CYBERUSDT",
+   "spot_episode": 0,
+   "perp": "CYBERUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-08-21T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 28740,
+   "median_abs_log_ratio": 0.000962,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 35,
+   "spot": "DASHUSDT",
+   "spot_episode": 0,
+   "perp": "DASHUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-04T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59800,
+   "median_abs_log_ratio": 0.000823,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 36,
+   "spot": "DENTUSDT",
+   "spot_episode": 0,
+   "perp": "DENTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-03-24T04:00",
+   "last_hour": "2026-04-28T09:00",
+   "hours": 44670,
+   "median_abs_log_ratio": 0.001067,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 37,
+   "spot": "DEXEUSDT",
+   "spot_episode": 0,
+   "perp": "DEXEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-12-24T11:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 16957,
+   "median_abs_log_ratio": 0.000915,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 38,
+   "spot": "DOGEUSDT",
+   "spot_episode": 0,
+   "perp": "DOGEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-07-10T09:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 56031,
+   "median_abs_log_ratio": 0.000532,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 39,
+   "spot": "DOGSUSDT",
+   "spot_episode": 0,
+   "perp": "DOGSUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-08-26T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 19836,
+   "median_abs_log_ratio": 0.000728,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 40,
+   "spot": "DOTUSDT",
+   "spot_episode": 0,
+   "perp": "DOTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-08-22T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 55001,
+   "median_abs_log_ratio": 0.000667,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 41,
+   "spot": "DUSKUSDT",
+   "spot_episode": 0,
+   "perp": "DUSKUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-01-07T03:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 42933,
+   "median_abs_log_ratio": 0.000864,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 42,
+   "spot": "DYDXUSDT",
+   "spot_episode": 0,
+   "perp": "DYDXUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-09-10T03:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 45789,
+   "median_abs_log_ratio": 0.000827,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 43,
+   "spot": "EDUUSDT",
+   "spot_episode": 0,
+   "perp": "EDUUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-04-30T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 31452,
+   "median_abs_log_ratio": 0.000785,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 44,
+   "spot": "EIGENUSDT",
+   "spot_episode": 0,
+   "perp": "EIGENUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-10-01T06:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 18978,
+   "median_abs_log_ratio": 0.000841,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 45,
+   "spot": "ENAUSDT",
+   "spot_episode": 0,
+   "perp": "ENAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-04-02T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 23340,
+   "median_abs_log_ratio": 0.000671,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 46,
+   "spot": "ENJUSDT",
+   "spot_episode": 0,
+   "perp": "ENJUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-29T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 54089,
+   "median_abs_log_ratio": 0.000995,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 47,
+   "spot": "EOSUSDT",
+   "spot_episode": 0,
+   "perp": "EOSUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-08T08:00",
+   "last_hour": "2025-05-28T08:00",
+   "hours": 47209,
+   "median_abs_log_ratio": 0.000851,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 48,
+   "spot": "ETCUSDT",
+   "spot_episode": 0,
+   "perp": "ETCUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-16T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 60256,
+   "median_abs_log_ratio": 0.000635,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 49,
+   "spot": "ETHFIUSDT",
+   "spot_episode": 0,
+   "perp": "ETHFIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-03-18T15:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 23697,
+   "median_abs_log_ratio": 0.000708,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 50,
+   "spot": "ETHUSDT",
+   "spot_episode": 0,
+   "perp": "ETHUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-01T00:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 60624,
+   "median_abs_log_ratio": 0.000466,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 51,
+   "spot": "FETUSDT",
+   "spot_episode": 0,
+   "perp": "FETUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-01-17T02:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 33934,
+   "median_abs_log_ratio": 0.000669,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 52,
+   "spot": "FILUSDT",
+   "spot_episode": 0,
+   "perp": "FILUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-10-16T06:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 53682,
+   "median_abs_log_ratio": 0.000635,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 53,
+   "spot": "FLOKIUSDT",
+   "spot_episode": 0,
+   "perp": "1000FLOKIUSDT",
+   "perp_episode": 0,
+   "mult": 1000.0,
+   "first_hour": "2023-05-06T16:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 31304,
+   "median_abs_log_ratio": 0.000707,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 54,
+   "spot": "FTMUSDT",
+   "spot_episode": 0,
+   "perp": "FTMUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-24T07:00",
+   "last_hour": "2025-01-13T09:00",
+   "hours": 37731,
+   "median_abs_log_ratio": 0.000701,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 55,
+   "spot": "FTTUSDT",
+   "spot_episode": 0,
+   "perp": "FTTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-04-15T03:00",
+   "last_hour": "2022-11-21T04:00",
+   "hours": 5282,
+   "median_abs_log_ratio": 0.000657,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 56,
+   "spot": "GALAUSDT",
+   "spot_episode": 0,
+   "perp": "GALAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-09-18T03:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 45597,
+   "median_abs_log_ratio": 0.000612,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 57,
+   "spot": "GASUSDT",
+   "spot_episode": 0,
+   "perp": "GASUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-10-25T02:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 27190,
+   "median_abs_log_ratio": 0.000856,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 58,
+   "spot": "GMTUSDT",
+   "spot_episode": 0,
+   "perp": "GMTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-03-15T04:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 41324,
+   "median_abs_log_ratio": 0.000725,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 59,
+   "spot": "GRTUSDT",
+   "spot_episode": 0,
+   "perp": "GRTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-12-19T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 52145,
+   "median_abs_log_ratio": 0.000854,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 60,
+   "spot": "HBARUSDT",
+   "spot_episode": 0,
+   "perp": "HBARUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-03-17T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 50033,
+   "median_abs_log_ratio": 0.000707,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 61,
+   "spot": "HIFIUSDT",
+   "spot_episode": 0,
+   "perp": "HIFIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-09-16T14:00",
+   "last_hour": "2025-09-24T02:00",
+   "hours": 17725,
+   "median_abs_log_ratio": 0.000777,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 62,
+   "spot": "HOOKUSDT",
+   "spot_episode": 0,
+   "perp": "HOOKUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-01-23T03:00",
+   "last_hour": "2026-03-31T09:00",
+   "hours": 27919,
+   "median_abs_log_ratio": 0.000811,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 63,
+   "spot": "HOTUSDT",
+   "spot_episode": 0,
+   "perp": "HOTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-03-30T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 49721,
+   "median_abs_log_ratio": 0.000909,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 64,
+   "spot": "HYPEUSDT",
+   "spot_episode": 0,
+   "perp": "HYPEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2026-09-24T11:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 1621,
+   "median_abs_log_ratio": 0.000494,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 65,
+   "spot": "ICPUSDT",
+   "spot_episode": 0,
+   "perp": "ICPUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-05-11T03:00",
+   "last_hour": "2022-06-17T09:00",
+   "hours": 9655,
+   "median_abs_log_ratio": 0.00065,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 66,
+   "spot": "ICPUSDT",
+   "spot_episode": 0,
+   "perp": "ICPUSDT",
+   "perp_episode": 1,
+   "mult": 1.0,
+   "first_hour": "2022-09-27T02:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 36622,
+   "median_abs_log_ratio": 0.000694,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 67,
+   "spot": "ICXUSDT",
+   "spot_episode": 0,
+   "perp": "ICXUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-15T06:00",
+   "last_hour": "2026-09-02T08:00",
+   "hours": 52275,
+   "median_abs_log_ratio": 0.000943,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 68,
+   "spot": "IDUSDT",
+   "spot_episode": 0,
+   "perp": "IDUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-03-23T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 32362,
+   "median_abs_log_ratio": 0.000837,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 69,
+   "spot": "INJUSDT",
+   "spot_episode": 0,
+   "perp": "INJUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-08-17T02:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 37606,
+   "median_abs_log_ratio": 0.000663,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 70,
+   "spot": "IOSTUSDT",
+   "spot_episode": 0,
+   "perp": "IOSTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-21T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59392,
+   "median_abs_log_ratio": 0.000948,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 71,
+   "spot": "IOTAUSDT",
+   "spot_episode": 0,
+   "perp": "IOTAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-12T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59608,
+   "median_abs_log_ratio": 0.000948,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 72,
+   "spot": "JASMYUSDT",
+   "spot_episode": 0,
+   "perp": "JASMYUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-04-20T03:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 40461,
+   "median_abs_log_ratio": 0.000693,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 73,
+   "spot": "JUPUSDT",
+   "spot_episode": 0,
+   "perp": "JUPUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-01-31T18:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 24822,
+   "median_abs_log_ratio": 0.00079,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 74,
+   "spot": "KAVAUSDT",
+   "spot_episode": 0,
+   "perp": "KAVAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-07-28T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 55601,
+   "median_abs_log_ratio": 0.00096,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 75,
+   "spot": "KITEUSDT",
+   "spot_episode": 0,
+   "perp": "KITEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-11-03T13:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 9419,
+   "median_abs_log_ratio": 0.000911,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 76,
+   "spot": "KSMUSDT",
+   "spot_episode": 0,
+   "perp": "KSMUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-10-14T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 53729,
+   "median_abs_log_ratio": 0.000994,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 77,
+   "spot": "LDOUSDT",
+   "spot_episode": 0,
+   "perp": "LDOUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-09-22T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 36732,
+   "median_abs_log_ratio": 0.000659,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 78,
+   "spot": "LENDUSDT",
+   "spot_episode": 0,
+   "perp": "LENDUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-07-23T09:00",
+   "last_hour": "2020-10-16T23:00",
+   "hours": 2055,
+   "median_abs_log_ratio": 0.001617,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 79,
+   "spot": "LINAUSDT",
+   "spot_episode": 0,
+   "perp": "LINAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-03-19T07:00",
+   "last_hour": "2025-04-03T09:00",
+   "hours": 35427,
+   "median_abs_log_ratio": 0.000965,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 80,
+   "spot": "LINKUSDT",
+   "spot_episode": 0,
+   "perp": "LINKUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-17T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 60232,
+   "median_abs_log_ratio": 0.000579,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 81,
+   "spot": "LOOMUSDT",
+   "spot_episode": 0,
+   "perp": "LOOMUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-10-11T14:00",
+   "last_hour": "2024-09-02T02:00",
+   "hours": 7837,
+   "median_abs_log_ratio": 0.000785,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 82,
+   "spot": "LRCUSDT",
+   "spot_episode": 0,
+   "perp": "LRCUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-10-19T07:00",
+   "last_hour": "2026-03-31T09:00",
+   "hours": 47739,
+   "median_abs_log_ratio": 0.000947,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 83,
+   "spot": "LTCUSDT",
+   "spot_episode": 0,
+   "perp": "LTCUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-09T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 60424,
+   "median_abs_log_ratio": 0.00059,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 84,
+   "spot": "LUNAUSDT",
+   "spot_episode": 0,
+   "perp": "LUNAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-01-28T07:00",
+   "last_hour": "2022-05-19T15:00",
+   "hours": 11433,
+   "median_abs_log_ratio": 0.000795,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 85,
+   "spot": "LUNAUSDT",
+   "spot_episode": 1,
+   "perp": "LUNA2USDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-09-10T03:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 37029,
+   "median_abs_log_ratio": 0.000722,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 86,
+   "spot": "LUNCUSDT",
+   "spot_episode": 0,
+   "perp": "1000LUNCUSDT",
+   "perp_episode": 0,
+   "mult": 1000.0,
+   "first_hour": "2022-09-09T13:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 37043,
+   "median_abs_log_ratio": 0.000823,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 87,
+   "spot": "MAGICUSDT",
+   "spot_episode": 0,
+   "perp": "MAGICUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-01-25T03:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 33741,
+   "median_abs_log_ratio": 0.000798,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 88,
+   "spot": "MANAUSDT",
+   "spot_episode": 0,
+   "perp": "MANAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-03-15T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 50081,
+   "median_abs_log_ratio": 0.000768,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 89,
+   "spot": "MANTAUSDT",
+   "spot_episode": 0,
+   "perp": "MANTAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-01-18T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 25138,
+   "median_abs_log_ratio": 0.000909,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 90,
+   "spot": "MASKUSDT",
+   "spot_episode": 0,
+   "perp": "MASKUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-08-27T03:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 46125,
+   "median_abs_log_ratio": 0.000693,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 91,
+   "spot": "MATICUSDT",
+   "spot_episode": 0,
+   "perp": "MATICUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-10-22T07:00",
+   "last_hour": "2024-09-11T08:00",
+   "hours": 34082,
+   "median_abs_log_ratio": 0.000614,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 92,
+   "spot": "MKRUSDT",
+   "spot_episode": 0,
+   "perp": "MKRUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-08-13T07:00",
+   "last_hour": "2025-09-15T08:00",
+   "hours": 44618,
+   "median_abs_log_ratio": 0.000743,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 93,
+   "spot": "NEARUSDT",
+   "spot_episode": 0,
+   "perp": "NEARUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-10-15T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 53704,
+   "median_abs_log_ratio": 0.000696,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 94,
+   "spot": "NEIROUSDT",
+   "spot_episode": 0,
+   "perp": "NEIROUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-09-16T11:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 19333,
+   "median_abs_log_ratio": 0.000762,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 95,
+   "spot": "NEOUSDT",
+   "spot_episode": 0,
+   "perp": "NEOUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-17T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59488,
+   "median_abs_log_ratio": 0.000849,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 96,
+   "spot": "NOTUSDT",
+   "spot_episode": 0,
+   "perp": "NOTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-05-16T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 22282,
+   "median_abs_log_ratio": 0.000701,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 97,
+   "spot": "NULSUSDT",
+   "spot_episode": 0,
+   "perp": "NULSUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-08-26T08:00",
+   "last_hour": "2025-04-21T09:00",
+   "hours": 5714,
+   "median_abs_log_ratio": 0.000698,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 98,
+   "spot": "OGUSDT",
+   "spot_episode": 0,
+   "perp": "OGUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-05-12T09:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 13623,
+   "median_abs_log_ratio": 0.001154,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 99,
+   "spot": "OMGUSDT",
+   "spot_episode": 0,
+   "perp": "OMGUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-07-02T09:00",
+   "last_hour": "2024-06-24T02:00",
+   "hours": 34866,
+   "median_abs_log_ratio": 0.00082,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 100,
+   "spot": "OMUSDT",
+   "spot_episode": 0,
+   "perp": "OMUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-02-13T14:00",
+   "last_hour": "2026-03-02T09:00",
+   "hours": 17948,
+   "median_abs_log_ratio": 0.000707,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 101,
+   "spot": "ONDOUSDT",
+   "spot_episode": 0,
+   "perp": "ONDOUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-04-11T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 14362,
+   "median_abs_log_ratio": 0.000633,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 102,
+   "spot": "ONEUSDT",
+   "spot_episode": 0,
+   "perp": "ONEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-03-18T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 50009,
+   "median_abs_log_ratio": 0.00096,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 103,
+   "spot": "ONTUSDT",
+   "spot_episode": 0,
+   "perp": "ONTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-11T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59632,
+   "median_abs_log_ratio": 0.000975,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 104,
+   "spot": "OPUSDT",
+   "spot_episode": 0,
+   "perp": "OPUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-06-01T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 39442,
+   "median_abs_log_ratio": 0.000622,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 105,
+   "spot": "ORDIUSDT",
+   "spot_episode": 0,
+   "perp": "ORDIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-11-07T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 26868,
+   "median_abs_log_ratio": 0.000625,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 106,
+   "spot": "PENGUUSDT",
+   "spot_episode": 0,
+   "perp": "PENGUUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-12-17T16:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 17120,
+   "median_abs_log_ratio": 0.000736,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 107,
+   "spot": "PEOPLEUSDT",
+   "spot_episode": 0,
+   "perp": "PEOPLEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-12-24T04:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 43268,
+   "median_abs_log_ratio": 0.000691,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 108,
+   "spot": "PEPEUSDT",
+   "spot_episode": 0,
+   "perp": "1000PEPEUSDT",
+   "perp_episode": 0,
+   "mult": 1000.0,
+   "first_hour": "2023-05-05T18:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 31326,
+   "median_abs_log_ratio": 0.001005,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 109,
+   "spot": "PNUTUSDT",
+   "spot_episode": 0,
+   "perp": "PNUTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-11-11T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 17988,
+   "median_abs_log_ratio": 0.000662,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 110,
+   "spot": "PUMPUSDT",
+   "spot_episode": 0,
+   "perp": "PUMPUSDT",
+   "perp_episode": 1,
+   "mult": 1.0,
+   "first_hour": "2025-09-11T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 10692,
+   "median_abs_log_ratio": 0.000685,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 111,
+   "spot": "QNTUSDT",
+   "spot_episode": 0,
+   "perp": "QNTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2022-10-20T02:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 36070,
+   "median_abs_log_ratio": 0.000934,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 112,
+   "spot": "QTUMUSDT",
+   "spot_episode": 0,
+   "perp": "QTUMUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-20T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59416,
+   "median_abs_log_ratio": 0.000946,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 113,
+   "spot": "REUSDT",
+   "spot_episode": 0,
+   "perp": "REUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2026-06-18T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 3970,
+   "median_abs_log_ratio": 0.001579,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 114,
+   "spot": "RNDRUSDT",
+   "spot_episode": 0,
+   "perp": "RNDRUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-02-03T02:00",
+   "last_hour": "2024-07-23T08:00",
+   "hours": 12871,
+   "median_abs_log_ratio": 0.000652,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 115,
+   "spot": "ROSEUSDT",
+   "spot_episode": 0,
+   "perp": "ROSEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-12-31T03:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 43101,
+   "median_abs_log_ratio": 0.000785,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 116,
+   "spot": "RUNEUSDT",
+   "spot_episode": 0,
+   "perp": "RUNEUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-04T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 54689,
+   "median_abs_log_ratio": 0.000777,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 117,
+   "spot": "SANDUSDT",
+   "spot_episode": 0,
+   "perp": "SANDUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-01-25T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 51257,
+   "median_abs_log_ratio": 0.0007,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 118,
+   "spot": "SEIUSDT",
+   "spot_episode": 0,
+   "perp": "SEIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-08-17T02:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 28846,
+   "median_abs_log_ratio": 0.000782,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 119,
+   "spot": "SHIBUSDT",
+   "spot_episode": 0,
+   "perp": "1000SHIBUSDT",
+   "perp_episode": 0,
+   "mult": 1000.0,
+   "first_hour": "2021-05-10T17:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 48727,
+   "median_abs_log_ratio": 0.00062,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 120,
+   "spot": "SLPUSDT",
+   "spot_episode": 0,
+   "perp": "SLPUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-10-31T14:00",
+   "last_hour": "2024-05-22T09:00",
+   "hours": 4892,
+   "median_abs_log_ratio": 0.000938,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 121,
+   "spot": "SLPUSDT",
+   "spot_episode": 0,
+   "perp": "SLPUSDT",
+   "perp_episode": 1,
+   "mult": 1.0,
+   "first_hour": "2025-07-23T11:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 11893,
+   "median_abs_log_ratio": 0.002114,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 122,
+   "spot": "SOLUSDT",
+   "spot_episode": 0,
+   "perp": "SOLUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-14T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 54449,
+   "median_abs_log_ratio": 0.000544,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 123,
+   "spot": "SRMUSDT",
+   "spot_episode": 0,
+   "perp": "SRMUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-05T02:00",
+   "last_hour": "2022-11-22T04:00",
+   "hours": 19395,
+   "median_abs_log_ratio": 0.001111,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 124,
+   "spot": "STRKUSDT",
+   "spot_episode": 0,
+   "perp": "STRKUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-02-20T17:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 24343,
+   "median_abs_log_ratio": 0.000752,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 125,
+   "spot": "STXUSDT",
+   "spot_episode": 0,
+   "perp": "STXUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-02-21T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 33082,
+   "median_abs_log_ratio": 0.000725,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 126,
+   "spot": "SUIUSDT",
+   "spot_episode": 0,
+   "perp": "SUIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-05-03T16:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 31376,
+   "median_abs_log_ratio": 0.00053,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 127,
+   "spot": "SUSDT",
+   "spot_episode": 0,
+   "perp": "SUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-01-16T10:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 16406,
+   "median_abs_log_ratio": 0.00101,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 128,
+   "spot": "SUSHIUSDT",
+   "spot_episode": 0,
+   "perp": "SUSHIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-04T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 54689,
+   "median_abs_log_ratio": 0.000869,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 129,
+   "spot": "SXPUSDT",
+   "spot_episode": 0,
+   "perp": "SXPUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-07-21T09:00",
+   "last_hour": "2025-12-12T09:00",
+   "hours": 47281,
+   "median_abs_log_ratio": 0.000873,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 130,
+   "spot": "TAOUSDT",
+   "spot_episode": 0,
+   "perp": "TAOUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-04-11T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 23122,
+   "median_abs_log_ratio": 0.000534,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 131,
+   "spot": "THETAUSDT",
+   "spot_episode": 0,
+   "perp": "THETAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-05-27T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 57088,
+   "median_abs_log_ratio": 0.000861,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 132,
+   "spot": "TIAUSDT",
+   "spot_episode": 0,
+   "perp": "TIAUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-10-31T18:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 27030,
+   "median_abs_log_ratio": 0.000711,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 133,
+   "spot": "TLMUSDT",
+   "spot_episode": 0,
+   "perp": "TLMUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2021-07-16T03:00",
+   "last_hour": "2022-06-16T08:00",
+   "hours": 8046,
+   "median_abs_log_ratio": 0.000886,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 134,
+   "spot": "TLMUSDT",
+   "spot_episode": 0,
+   "perp": "TLMUSDT",
+   "perp_episode": 1,
+   "mult": 1.0,
+   "first_hour": "2023-03-30T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 32196,
+   "median_abs_log_ratio": 0.000995,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 135,
+   "spot": "TONUSDT",
+   "spot_episode": 0,
+   "perp": "TONUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-08-08T10:00",
+   "last_hour": "2026-06-30T09:00",
+   "hours": 16584,
+   "median_abs_log_ratio": 0.000535,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 136,
+   "spot": "TRBUSDT",
+   "spot_episode": 0,
+   "perp": "TRBUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-03T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 54713,
+   "median_abs_log_ratio": 0.000782,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 137,
+   "spot": "TRUMPUSDT",
+   "spot_episode": 0,
+   "perp": "TRUMPUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-01-19T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 16336,
+   "median_abs_log_ratio": 0.00072,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 138,
+   "spot": "TRXUSDT",
+   "spot_episode": 0,
+   "perp": "TRXUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-15T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 60280,
+   "median_abs_log_ratio": 0.000633,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 139,
+   "spot": "TUTUSDT",
+   "spot_episode": 0,
+   "perp": "TUTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-03-27T21:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 14715,
+   "median_abs_log_ratio": 0.000911,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 140,
+   "spot": "TWTUSDT",
+   "spot_episode": 0,
+   "perp": "TWTUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-11-03T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 26962,
+   "median_abs_log_ratio": 0.000959,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 141,
+   "spot": "UNIUSDT",
+   "spot_episode": 0,
+   "perp": "UNIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-18T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 54353,
+   "median_abs_log_ratio": 0.000626,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 142,
+   "spot": "USUALUSDT",
+   "spot_episode": 0,
+   "perp": "USUALUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-12-18T13:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 17099,
+   "median_abs_log_ratio": 0.001126,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 143,
+   "spot": "VETUSDT",
+   "spot_episode": 0,
+   "perp": "VETUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-14T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59560,
+   "median_abs_log_ratio": 0.00085,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 144,
+   "spot": "VIRTUALUSDT",
+   "spot_episode": 0,
+   "perp": "VIRTUALUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-04-11T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 14362,
+   "median_abs_log_ratio": 0.000801,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 145,
+   "spot": "WAVESUSDT",
+   "spot_episode": 0,
+   "perp": "WAVESUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-08-12T07:00",
+   "last_hour": "2024-06-18T08:00",
+   "hours": 33746,
+   "median_abs_log_ratio": 0.000819,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 146,
+   "spot": "WIFUSDT",
+   "spot_episode": 0,
+   "perp": "WIFUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-03-05T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 24010,
+   "median_abs_log_ratio": 0.000671,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 147,
+   "spot": "WLDUSDT",
+   "spot_episode": 0,
+   "perp": "WLDUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-07-24T12:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 29412,
+   "median_abs_log_ratio": 0.000554,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 148,
+   "spot": "WLFIUSDT",
+   "spot_episode": 0,
+   "perp": "WLFIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-09-01T13:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 10931,
+   "median_abs_log_ratio": 0.000857,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 149,
+   "spot": "XLMUSDT",
+   "spot_episode": 0,
+   "perp": "XLMUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-20T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 60160,
+   "median_abs_log_ratio": 0.000715,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 150,
+   "spot": "XMRUSDT",
+   "spot_episode": 0,
+   "perp": "XMRUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-03T08:00",
+   "last_hour": "2024-02-27T02:00",
+   "hours": 35635,
+   "median_abs_log_ratio": 0.000836,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 151,
+   "spot": "XPLUSDT",
+   "spot_episode": 0,
+   "perp": "XPLUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2025-09-25T13:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 10355,
+   "median_abs_log_ratio": 0.000956,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 152,
+   "spot": "XRPUSDT",
+   "spot_episode": 0,
+   "perp": "XRPUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-01-06T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 60496,
+   "median_abs_log_ratio": 0.000558,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 153,
+   "spot": "XTZUSDT",
+   "spot_episode": 0,
+   "perp": "XTZUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-06T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59752,
+   "median_abs_log_ratio": 0.001146,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 154,
+   "spot": "YFIIUSDT",
+   "spot_episode": 0,
+   "perp": "YFIIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-09-03T07:00",
+   "last_hour": "2022-04-19T09:00",
+   "hours": 14235,
+   "median_abs_log_ratio": 0.001041,
+   "perp_status": "delisted"
+  },
+  {
+   "segment": 155,
+   "spot": "YFIUSDT",
+   "spot_episode": 0,
+   "perp": "YFIUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-08-31T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 54785,
+   "median_abs_log_ratio": 0.000859,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 156,
+   "spot": "YGGUSDT",
+   "spot_episode": 0,
+   "perp": "YGGUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2023-08-05T03:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 29133,
+   "median_abs_log_ratio": 0.000835,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 157,
+   "spot": "ZECUSDT",
+   "spot_episode": 0,
+   "perp": "ZECUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-02-05T08:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 59776,
+   "median_abs_log_ratio": 0.000768,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 158,
+   "spot": "ZENUSDT",
+   "spot_episode": 0,
+   "perp": "ZENUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-11-24T07:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 52745,
+   "median_abs_log_ratio": 0.000805,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 159,
+   "spot": "ZILUSDT",
+   "spot_episode": 0,
+   "perp": "ZILUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2020-06-18T09:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 56559,
+   "median_abs_log_ratio": 0.000901,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 160,
+   "spot": "ZROUSDT",
+   "spot_episode": 0,
+   "perp": "ZROUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2024-06-20T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 21442,
+   "median_abs_log_ratio": 0.000821,
+   "perp_status": "listed"
+  },
+  {
+   "segment": 161,
+   "spot": "\u5e01\u5b89\u4eba\u751fUSDT",
+   "spot_episode": 0,
+   "perp": "\u5e01\u5b89\u4eba\u751fUSDT",
+   "perp_episode": 0,
+   "mult": 1.0,
+   "first_hour": "2026-01-07T14:00",
+   "last_hour": "2026-11-30T23:00",
+   "hours": 7858,
+   "median_abs_log_ratio": 0.000694,
+   "perp_status": "listed"
+  }
+ ],
+ "per_spot": {
+  "1000SATSUSDT": {
+   "candidates": [
+    {
+     "perp": "1000SATSUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 26025,
+     "median_abs_log_ratio": 0.000935,
+     "matched": true,
+     "first_hour": "2023-12-12T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    0
+   ]
+  },
+  "AAVEUSDT": {
+   "candidates": [
+    {
+     "perp": "AAVEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 53661,
+     "median_abs_log_ratio": 0.000639,
+     "matched": true,
+     "first_hour": "2020-10-16T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    1
+   ]
+  },
+  "ADAUSDT": {
+   "candidates": [
+    {
+     "perp": "ADAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59864,
+     "median_abs_log_ratio": 0.000611,
+     "matched": true,
+     "first_hour": "2020-01-31T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    2
+   ]
+  },
+  "AGIXUSDT": {
+   "candidates": [
+    {
+     "perp": "AGIXUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 11857,
+     "median_abs_log_ratio": 0.000631,
+     "matched": true,
+     "first_hour": "2023-02-17T08:00",
+     "last_hour": "2024-07-02T09:00"
+    }
+   ],
+   "segments": [
+    3
+   ]
+  },
+  "AIUSDT": {
+   "candidates": [
+    {
+     "perp": "AIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 20182,
+     "median_abs_log_ratio": 0.000817,
+     "matched": true,
+     "first_hour": "2024-01-08T12:00",
+     "last_hour": "2026-05-05T10:00"
+    }
+   ],
+   "segments": [
+    4
+   ]
+  },
+  "ALGOUSDT": {
+   "candidates": [
+    {
+     "perp": "ALGOUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 56584,
+     "median_abs_log_ratio": 0.000807,
+     "matched": true,
+     "first_hour": "2020-06-16T09:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    5
+   ]
+  },
+  "ALICEUSDT": {
+   "candidates": [
+    {
+     "perp": "ALICEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 50048,
+     "median_abs_log_ratio": 0.000983,
+     "matched": true,
+     "first_hour": "2021-03-16T03:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    6
+   ]
+  },
+  "ALTUSDT": {
+   "candidates": [
+    {
+     "perp": "ALTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 24969,
+     "median_abs_log_ratio": 0.000785,
+     "matched": true,
+     "first_hour": "2024-01-25T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    7
+   ]
+  },
+  "APEUSDT": {
+   "candidates": [
+    {
+     "perp": "APEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 41263,
+     "median_abs_log_ratio": 0.000754,
+     "matched": true,
+     "first_hour": "2022-03-17T15:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    8
+   ]
+  },
+  "APTUSDT": {
+   "candidates": [
+    {
+     "perp": "APTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 36092,
+     "median_abs_log_ratio": 0.000647,
+     "matched": true,
+     "first_hour": "2022-10-19T02:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    9
+   ]
+  },
+  "ARBUSDT": {
+   "candidates": [
+    {
+     "perp": "ARBUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 32359,
+     "median_abs_log_ratio": 0.000562,
+     "matched": true,
+     "first_hour": "2023-03-23T15:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    10
+   ]
+  },
+  "ARKUSDT": {
+   "candidates": [
+    {
+     "perp": "ARKUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 27975,
+     "median_abs_log_ratio": 0.000984,
+     "matched": true,
+     "first_hour": "2023-09-22T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    11
+   ]
+  },
+  "ASTERUSDT": {
+   "candidates": [
+    {
+     "perp": "ASTERUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 10092,
+     "median_abs_log_ratio": 0.000641,
+     "matched": true,
+     "first_hour": "2025-10-06T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    12
+   ]
+  },
+  "ATOMUSDT": {
+   "candidates": [
+    {
+     "perp": "ATOMUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59692,
+     "median_abs_log_ratio": 0.000742,
+     "matched": true,
+     "first_hour": "2020-02-07T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    13
+   ]
+  },
+  "ATUSDT": {
+   "candidates": [
+    {
+     "perp": "ATUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 8842,
+     "median_abs_log_ratio": 0.000727,
+     "matched": true,
+     "first_hour": "2025-11-27T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    14
+   ]
+  },
+  "AUCTIONUSDT": {
+   "candidates": [
+    {
+     "perp": "AUCTIONUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 25954,
+     "median_abs_log_ratio": 0.000895,
+     "matched": true,
+     "first_hour": "2023-12-15T13:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    15
+   ]
+  },
+  "AVAXUSDT": {
+   "candidates": [
+    {
+     "perp": "AVAXUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 54213,
+     "median_abs_log_ratio": 0.000619,
+     "matched": true,
+     "first_hour": "2020-09-23T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    16
+   ]
+  },
+  "AXSUSDT": {
+   "candidates": [
+    {
+     "perp": "AXSUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 52821,
+     "median_abs_log_ratio": 0.001064,
+     "matched": true,
+     "first_hour": "2020-11-20T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    17
+   ]
+  },
+  "BANDUSDT": {
+   "candidates": [
+    {
+     "perp": "BANDUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 55557,
+     "median_abs_log_ratio": 0.000922,
+     "matched": true,
+     "first_hour": "2020-07-29T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    18
+   ]
+  },
+  "BANKUSDT": {
+   "candidates": [
+    {
+     "perp": "BANKUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 9178,
+     "median_abs_log_ratio": 0.001441,
+     "matched": true,
+     "first_hour": "2025-11-13T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    19
+   ]
+  },
+  "BATUSDT": {
+   "candidates": [
+    {
+     "perp": "BATUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59553,
+     "median_abs_log_ratio": 0.001013,
+     "matched": true,
+     "first_hour": "2020-02-13T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    20
+   ]
+  },
+  "BCCUSDT": {
+   "candidates": [],
+   "segments": []
+  },
+  "BCHABCUSDT": {
+   "candidates": [],
+   "segments": []
+  },
+  "BCHSVUSDT": {
+   "candidates": [],
+   "segments": []
+  },
+  "BCHUSDT": {
+   "candidates": [
+    {
+     "perp": "BCHUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 60592,
+     "median_abs_log_ratio": 0.000677,
+     "matched": true,
+     "first_hour": "2020-01-01T00:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    21
+   ]
+  },
+  "BLZUSDT": {
+   "candidates": [
+    {
+     "perp": "BLZUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 37373,
+     "median_abs_log_ratio": 0.000924,
+     "matched": true,
+     "first_hour": "2020-09-17T07:00",
+     "last_hour": "2024-12-30T08:00"
+    }
+   ],
+   "segments": [
+    22
+   ]
+  },
+  "BNBUSDT": {
+   "candidates": [
+    {
+     "perp": "BNBUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59625,
+     "median_abs_log_ratio": 0.000552,
+     "matched": true,
+     "first_hour": "2020-02-10T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    23
+   ]
+  },
+  "BOMEUSDT": {
+   "candidates": [
+    {
+     "perp": "BOMEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 23747,
+     "median_abs_log_ratio": 0.000664,
+     "matched": true,
+     "first_hour": "2024-03-16T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    24
+   ]
+  },
+  "BONKUSDT": {
+   "candidates": [
+    {
+     "perp": "1000BONKUSDT",
+     "mult": 1000.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 25959,
+     "median_abs_log_ratio": 0.00065,
+     "matched": true,
+     "first_hour": "2023-12-15T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    25
+   ]
+  },
+  "BTCUSDT": {
+   "candidates": [
+    {
+     "perp": "BTCUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 60592,
+     "median_abs_log_ratio": 0.000457,
+     "matched": true,
+     "first_hour": "2020-01-01T00:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    26
+   ]
+  },
+  "BTTUSDT": {
+   "candidates": [
+    {
+     "perp": "BTTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 6777,
+     "median_abs_log_ratio": 0.000941,
+     "matched": true,
+     "first_hour": "2021-04-06T07:00",
+     "last_hour": "2022-01-21T02:00"
+    }
+   ],
+   "segments": [
+    27
+   ]
+  },
+  "CAKEUSDT": {
+   "candidates": [
+    {
+     "perp": "CAKEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 26987,
+     "median_abs_log_ratio": 0.000744,
+     "matched": true,
+     "first_hour": "2023-11-02T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    28
+   ]
+  },
+  "CELRUSDT": {
+   "candidates": [
+    {
+     "perp": "CELRUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 49732,
+     "median_abs_log_ratio": 0.000931,
+     "matched": true,
+     "first_hour": "2021-03-29T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    29
+   ]
+  },
+  "CFXUSDT": {
+   "candidates": [
+    {
+     "perp": "CFXUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 33104,
+     "median_abs_log_ratio": 0.000703,
+     "matched": true,
+     "first_hour": "2023-02-20T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    30
+   ]
+  },
+  "CHZUSDT": {
+   "candidates": [
+    {
+     "perp": "CHZUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 51338,
+     "median_abs_log_ratio": 0.00081,
+     "matched": true,
+     "first_hour": "2021-01-21T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    31
+   ]
+  },
+  "COMPUSDT": {
+   "candidates": [
+    {
+     "perp": "COMPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 56251,
+     "median_abs_log_ratio": 0.000903,
+     "matched": true,
+     "first_hour": "2020-06-30T09:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    32
+   ]
+  },
+  "CRVUSDT": {
+   "candidates": [
+    {
+     "perp": "CRVUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 54741,
+     "median_abs_log_ratio": 0.001093,
+     "matched": true,
+     "first_hour": "2020-09-01T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    33
+   ]
+  },
+  "CYBERUSDT": {
+   "candidates": [
+    {
+     "perp": "CYBERUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 28739,
+     "median_abs_log_ratio": 0.000962,
+     "matched": true,
+     "first_hour": "2023-08-21T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    34
+   ]
+  },
+  "DASHUSDT": {
+   "candidates": [
+    {
+     "perp": "DASHUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59768,
+     "median_abs_log_ratio": 0.000823,
+     "matched": true,
+     "first_hour": "2020-02-04T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    35
+   ]
+  },
+  "DENTUSDT": {
+   "candidates": [
+    {
+     "perp": "DENTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 44489,
+     "median_abs_log_ratio": 0.001067,
+     "matched": true,
+     "first_hour": "2021-03-24T04:00",
+     "last_hour": "2026-04-28T09:00"
+    }
+   ],
+   "segments": [
+    36
+   ]
+  },
+  "DEXEUSDT": {
+   "candidates": [
+    {
+     "perp": "DEXEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 16957,
+     "median_abs_log_ratio": 0.000915,
+     "matched": true,
+     "first_hour": "2024-12-24T11:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    37
+   ]
+  },
+  "DOGEUSDT": {
+   "candidates": [
+    {
+     "perp": "DOGEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 56011,
+     "median_abs_log_ratio": 0.000532,
+     "matched": true,
+     "first_hour": "2020-07-10T09:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    38
+   ]
+  },
+  "DOGSUSDT": {
+   "candidates": [
+    {
+     "perp": "DOGSUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 19835,
+     "median_abs_log_ratio": 0.000728,
+     "matched": true,
+     "first_hour": "2024-08-26T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    39
+   ]
+  },
+  "DOTUSDT": {
+   "candidates": [
+    {
+     "perp": "DOTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 54981,
+     "median_abs_log_ratio": 0.000667,
+     "matched": true,
+     "first_hour": "2020-08-22T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    40
+   ]
+  },
+  "DUSKUSDT": {
+   "candidates": [
+    {
+     "perp": "DUSKUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 42931,
+     "median_abs_log_ratio": 0.000864,
+     "matched": true,
+     "first_hour": "2022-01-07T03:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    41
+   ]
+  },
+  "DYDXUSDT": {
+   "candidates": [
+    {
+     "perp": "DYDXUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 45785,
+     "median_abs_log_ratio": 0.000827,
+     "matched": true,
+     "first_hour": "2021-09-10T03:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    42
+   ]
+  },
+  "EDUUSDT": {
+   "candidates": [
+    {
+     "perp": "EDUUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 31451,
+     "median_abs_log_ratio": 0.000785,
+     "matched": true,
+     "first_hour": "2023-04-30T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    43
+   ]
+  },
+  "EIGENUSDT": {
+   "candidates": [
+    {
+     "perp": "EIGENUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 18977,
+     "median_abs_log_ratio": 0.000841,
+     "matched": true,
+     "first_hour": "2024-10-01T06:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    44
+   ]
+  },
+  "ENAUSDT": {
+   "candidates": [
+    {
+     "perp": "ENAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 23339,
+     "median_abs_log_ratio": 0.000671,
+     "matched": true,
+     "first_hour": "2024-04-02T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    45
+   ]
+  },
+  "ENJUSDT": {
+   "candidates": [
+    {
+     "perp": "ENJUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 54069,
+     "median_abs_log_ratio": 0.000995,
+     "matched": true,
+     "first_hour": "2020-09-29T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    46
+   ]
+  },
+  "EOSUSDT": {
+   "candidates": [
+    {
+     "perp": "EOSUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 47009,
+     "median_abs_log_ratio": 0.000851,
+     "matched": true,
+     "first_hour": "2020-01-08T08:00",
+     "last_hour": "2025-05-28T08:00"
+    }
+   ],
+   "segments": [
+    47
+   ]
+  },
+  "ERDUSDT": {
+   "candidates": [],
+   "segments": []
+  },
+  "ETCUSDT": {
+   "candidates": [
+    {
+     "perp": "ETCUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 60224,
+     "median_abs_log_ratio": 0.000635,
+     "matched": true,
+     "first_hour": "2020-01-16T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    48
+   ]
+  },
+  "ETHFIUSDT": {
+   "candidates": [
+    {
+     "perp": "ETHFIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 23696,
+     "median_abs_log_ratio": 0.000708,
+     "matched": true,
+     "first_hour": "2024-03-18T15:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    49
+   ]
+  },
+  "ETHUSDT": {
+   "candidates": [
+    {
+     "perp": "ETHUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 60592,
+     "median_abs_log_ratio": 0.000466,
+     "matched": true,
+     "first_hour": "2020-01-01T00:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    50
+   ]
+  },
+  "FETUSDT": {
+   "candidates": [
+    {
+     "perp": "FETUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 33932,
+     "median_abs_log_ratio": 0.000669,
+     "matched": true,
+     "first_hour": "2023-01-17T02:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    51
+   ]
+  },
+  "FILUSDT": {
+   "candidates": [
+    {
+     "perp": "FILUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 53542,
+     "median_abs_log_ratio": 0.000635,
+     "matched": true,
+     "first_hour": "2020-10-16T06:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    52
+   ]
+  },
+  "FLOKIUSDT": {
+   "candidates": [
+    {
+     "perp": "1000FLOKIUSDT",
+     "mult": 1000.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 31303,
+     "median_abs_log_ratio": 0.000707,
+     "matched": true,
+     "first_hour": "2023-05-06T16:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    53
+   ]
+  },
+  "FTMUSDT": {
+   "candidates": [
+    {
+     "perp": "FTMUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 37423,
+     "median_abs_log_ratio": 0.000701,
+     "matched": true,
+     "first_hour": "2020-09-24T07:00",
+     "last_hour": "2025-01-13T09:00"
+    }
+   ],
+   "segments": [
+    54
+   ]
+  },
+  "FTTUSDT": {
+   "candidates": [
+    {
+     "perp": "FTTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 5114,
+     "median_abs_log_ratio": 0.000657,
+     "matched": true,
+     "first_hour": "2022-04-15T03:00",
+     "last_hour": "2022-11-21T04:00"
+    }
+   ],
+   "segments": [
+    55
+   ]
+  },
+  "GALAUSDT": {
+   "candidates": [
+    {
+     "perp": "GALAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 45593,
+     "median_abs_log_ratio": 0.000612,
+     "matched": true,
+     "first_hour": "2021-09-18T03:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    56
+   ]
+  },
+  "GASUSDT": {
+   "candidates": [
+    {
+     "perp": "GASUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 27189,
+     "median_abs_log_ratio": 0.000856,
+     "matched": true,
+     "first_hour": "2023-10-25T02:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    57
+   ]
+  },
+  "GMTUSDT": {
+   "candidates": [
+    {
+     "perp": "GMTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 41274,
+     "median_abs_log_ratio": 0.000725,
+     "matched": true,
+     "first_hour": "2022-03-15T04:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    58
+   ]
+  },
+  "GRTUSDT": {
+   "candidates": [
+    {
+     "perp": "GRTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 52006,
+     "median_abs_log_ratio": 0.000854,
+     "matched": true,
+     "first_hour": "2020-12-19T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    59
+   ]
+  },
+  "HBARUSDT": {
+   "candidates": [
+    {
+     "perp": "HBARUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 49900,
+     "median_abs_log_ratio": 0.000707,
+     "matched": true,
+     "first_hour": "2021-03-17T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    60
+   ]
+  },
+  "HIFIUSDT": {
+   "candidates": [
+    {
+     "perp": "HIFIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 17556,
+     "median_abs_log_ratio": 0.000777,
+     "matched": true,
+     "first_hour": "2023-09-16T14:00",
+     "last_hour": "2025-09-24T02:00"
+    }
+   ],
+   "segments": [
+    61
+   ]
+  },
+  "HOOKUSDT": {
+   "candidates": [
+    {
+     "perp": "HOOKUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 27749,
+     "median_abs_log_ratio": 0.000811,
+     "matched": true,
+     "first_hour": "2023-01-23T03:00",
+     "last_hour": "2026-03-31T09:00"
+    }
+   ],
+   "segments": [
+    62
+   ]
+  },
+  "HOTUSDT": {
+   "candidates": [
+    {
+     "perp": "HOTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 49588,
+     "median_abs_log_ratio": 0.000909,
+     "matched": true,
+     "first_hour": "2021-03-30T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    63
+   ]
+  },
+  "HYPEUSDT": {
+   "candidates": [
+    {
+     "perp": "HYPEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 1621,
+     "median_abs_log_ratio": 0.000494,
+     "matched": true,
+     "first_hour": "2026-09-24T11:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    64
+   ]
+  },
+  "ICPUSDT": {
+   "candidates": [
+    {
+     "perp": "ICPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 9481,
+     "median_abs_log_ratio": 0.00065,
+     "matched": true,
+     "first_hour": "2021-05-11T03:00",
+     "last_hour": "2022-06-17T09:00"
+    },
+    {
+     "perp": "ICPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 1,
+     "common_hours": 36620,
+     "median_abs_log_ratio": 0.000694,
+     "matched": true,
+     "first_hour": "2022-09-27T02:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    65,
+    66
+   ]
+  },
+  "ICXUSDT": {
+   "candidates": [
+    {
+     "perp": "ICXUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 52087,
+     "median_abs_log_ratio": 0.000943,
+     "matched": true,
+     "first_hour": "2020-09-15T06:00",
+     "last_hour": "2026-09-02T08:00"
+    }
+   ],
+   "segments": [
+    67
+   ]
+  },
+  "IDUSDT": {
+   "candidates": [
+    {
+     "perp": "IDUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 32360,
+     "median_abs_log_ratio": 0.000837,
+     "matched": true,
+     "first_hour": "2023-03-23T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    68
+   ]
+  },
+  "INJUSDT": {
+   "candidates": [
+    {
+     "perp": "INJUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 37604,
+     "median_abs_log_ratio": 0.000663,
+     "matched": true,
+     "first_hour": "2022-08-17T02:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    69
+   ]
+  },
+  "IOSTUSDT": {
+   "candidates": [
+    {
+     "perp": "IOSTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59366,
+     "median_abs_log_ratio": 0.000948,
+     "matched": true,
+     "first_hour": "2020-02-21T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    70
+   ]
+  },
+  "IOTAUSDT": {
+   "candidates": [
+    {
+     "perp": "IOTAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59457,
+     "median_abs_log_ratio": 0.000948,
+     "matched": true,
+     "first_hour": "2020-02-12T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    71
+   ]
+  },
+  "JASMYUSDT": {
+   "candidates": [
+    {
+     "perp": "JASMYUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 40459,
+     "median_abs_log_ratio": 0.000693,
+     "matched": true,
+     "first_hour": "2022-04-20T03:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    72
+   ]
+  },
+  "JUPUSDT": {
+   "candidates": [
+    {
+     "perp": "JUPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 24821,
+     "median_abs_log_ratio": 0.00079,
+     "matched": true,
+     "first_hour": "2024-01-31T18:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    73
+   ]
+  },
+  "KAVAUSDT": {
+   "candidates": [
+    {
+     "perp": "KAVAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 55581,
+     "median_abs_log_ratio": 0.00096,
+     "matched": true,
+     "first_hour": "2020-07-28T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    74
+   ]
+  },
+  "KITEUSDT": {
+   "candidates": [
+    {
+     "perp": "KITEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 9419,
+     "median_abs_log_ratio": 0.000911,
+     "matched": true,
+     "first_hour": "2025-11-03T13:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    75
+   ]
+  },
+  "KSMUSDT": {
+   "candidates": [
+    {
+     "perp": "KSMUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 53589,
+     "median_abs_log_ratio": 0.000994,
+     "matched": true,
+     "first_hour": "2020-10-14T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    76
+   ]
+  },
+  "LDOUSDT": {
+   "candidates": [
+    {
+     "perp": "LDOUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 36730,
+     "median_abs_log_ratio": 0.000659,
+     "matched": true,
+     "first_hour": "2022-09-22T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    77
+   ]
+  },
+  "LENDUSDT": {
+   "candidates": [
+    {
+     "perp": "LENDUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 1887,
+     "median_abs_log_ratio": 0.001617,
+     "matched": true,
+     "first_hour": "2020-07-23T09:00",
+     "last_hour": "2020-10-16T23:00"
+    }
+   ],
+   "segments": [
+    78
+   ]
+  },
+  "LINAUSDT": {
+   "candidates": [
+    {
+     "perp": "LINAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 35126,
+     "median_abs_log_ratio": 0.000965,
+     "matched": true,
+     "first_hour": "2021-03-19T07:00",
+     "last_hour": "2025-04-03T09:00"
+    }
+   ],
+   "segments": [
+    79
+   ]
+  },
+  "LINKUSDT": {
+   "candidates": [
+    {
+     "perp": "LINKUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 60200,
+     "median_abs_log_ratio": 0.000579,
+     "matched": true,
+     "first_hour": "2020-01-17T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    80
+   ]
+  },
+  "LOOMUSDT": {
+   "candidates": [
+    {
+     "perp": "LOOMUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 7669,
+     "median_abs_log_ratio": 0.000785,
+     "matched": true,
+     "first_hour": "2023-10-11T14:00",
+     "last_hour": "2024-09-02T02:00"
+    }
+   ],
+   "segments": [
+    81
+   ]
+  },
+  "LRCUSDT": {
+   "candidates": [
+    {
+     "perp": "LRCUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 47431,
+     "median_abs_log_ratio": 0.000947,
+     "matched": true,
+     "first_hour": "2020-10-19T07:00",
+     "last_hour": "2026-03-31T09:00"
+    }
+   ],
+   "segments": [
+    82
+   ]
+  },
+  "LTCUSDT": {
+   "candidates": [
+    {
+     "perp": "LTCUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 60272,
+     "median_abs_log_ratio": 0.00059,
+     "matched": true,
+     "first_hour": "2020-01-09T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    83
+   ]
+  },
+  "LUNAUSDT": {
+   "candidates": [
+    {
+     "perp": "LUNAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 11132,
+     "median_abs_log_ratio": 0.000795,
+     "matched": true,
+     "first_hour": "2021-01-28T07:00",
+     "last_hour": "2022-05-19T15:00"
+    },
+    {
+     "perp": "LUNA2USDT",
+     "mult": 1.0,
+     "spot_episode": 1,
+     "perp_episode": 0,
+     "common_hours": 37027,
+     "median_abs_log_ratio": 0.000722,
+     "matched": true,
+     "first_hour": "2022-09-10T03:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    84,
+    85
+   ]
+  },
+  "LUNCUSDT": {
+   "candidates": [
+    {
+     "perp": "1000LUNCUSDT",
+     "mult": 1000.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 37041,
+     "median_abs_log_ratio": 0.000823,
+     "matched": true,
+     "first_hour": "2022-09-09T13:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    86
+   ]
+  },
+  "MAGICUSDT": {
+   "candidates": [
+    {
+     "perp": "MAGICUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 33739,
+     "median_abs_log_ratio": 0.000798,
+     "matched": true,
+     "first_hour": "2023-01-25T03:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    87
+   ]
+  },
+  "MANAUSDT": {
+   "candidates": [
+    {
+     "perp": "MANAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 49948,
+     "median_abs_log_ratio": 0.000768,
+     "matched": true,
+     "first_hour": "2021-03-15T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    88
+   ]
+  },
+  "MANTAUSDT": {
+   "candidates": [
+    {
+     "perp": "MANTAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 25137,
+     "median_abs_log_ratio": 0.000909,
+     "matched": true,
+     "first_hour": "2024-01-18T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    89
+   ]
+  },
+  "MASKUSDT": {
+   "candidates": [
+    {
+     "perp": "MASKUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 46001,
+     "median_abs_log_ratio": 0.000693,
+     "matched": true,
+     "first_hour": "2021-08-27T03:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    90
+   ]
+  },
+  "MATICUSDT": {
+   "candidates": [
+    {
+     "perp": "MATICUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 33895,
+     "median_abs_log_ratio": 0.000614,
+     "matched": true,
+     "first_hour": "2020-10-22T07:00",
+     "last_hour": "2024-09-11T08:00"
+    }
+   ],
+   "segments": [
+    91
+   ]
+  },
+  "MKRUSDT": {
+   "candidates": [
+    {
+     "perp": "MKRUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 44310,
+     "median_abs_log_ratio": 0.000743,
+     "matched": true,
+     "first_hour": "2020-08-13T07:00",
+     "last_hour": "2025-09-15T08:00"
+    }
+   ],
+   "segments": [
+    92
+   ]
+  },
+  "NEARUSDT": {
+   "candidates": [
+    {
+     "perp": "NEARUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 53564,
+     "median_abs_log_ratio": 0.000696,
+     "matched": true,
+     "first_hour": "2020-10-15T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    93
+   ]
+  },
+  "NEIROUSDT": {
+   "candidates": [
+    {
+     "perp": "NEIROUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 19332,
+     "median_abs_log_ratio": 0.000762,
+     "matched": true,
+     "first_hour": "2024-09-16T11:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    94
+   ]
+  },
+  "NEOUSDT": {
+   "candidates": [
+    {
+     "perp": "NEOUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59457,
+     "median_abs_log_ratio": 0.000849,
+     "matched": true,
+     "first_hour": "2020-02-17T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    95
+   ]
+  },
+  "NOTUSDT": {
+   "candidates": [
+    {
+     "perp": "NOTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 22281,
+     "median_abs_log_ratio": 0.000701,
+     "matched": true,
+     "first_hour": "2024-05-16T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    96
+   ]
+  },
+  "NULSUSDT": {
+   "candidates": [
+    {
+     "perp": "NULSUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 5545,
+     "median_abs_log_ratio": 0.000698,
+     "matched": true,
+     "first_hour": "2024-08-26T08:00",
+     "last_hour": "2025-04-21T09:00"
+    }
+   ],
+   "segments": [
+    97
+   ]
+  },
+  "OGUSDT": {
+   "candidates": [
+    {
+     "perp": "OGUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 13623,
+     "median_abs_log_ratio": 0.001154,
+     "matched": true,
+     "first_hour": "2025-05-12T09:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    98
+   ]
+  },
+  "OMGUSDT": {
+   "candidates": [
+    {
+     "perp": "OMGUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 34559,
+     "median_abs_log_ratio": 0.00082,
+     "matched": true,
+     "first_hour": "2020-07-02T09:00",
+     "last_hour": "2024-06-24T02:00"
+    }
+   ],
+   "segments": [
+    99
+   ]
+  },
+  "OMUSDT": {
+   "candidates": [
+    {
+     "perp": "OMUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 17779,
+     "median_abs_log_ratio": 0.000707,
+     "matched": true,
+     "first_hour": "2024-02-13T14:00",
+     "last_hour": "2026-03-02T09:00"
+    }
+   ],
+   "segments": [
+    100
+   ]
+  },
+  "ONDOUSDT": {
+   "candidates": [
+    {
+     "perp": "ONDOUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 14362,
+     "median_abs_log_ratio": 0.000633,
+     "matched": true,
+     "first_hour": "2025-04-11T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    101
+   ]
+  },
+  "ONEUSDT": {
+   "candidates": [
+    {
+     "perp": "ONEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 49876,
+     "median_abs_log_ratio": 0.00096,
+     "matched": true,
+     "first_hour": "2021-03-18T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    102
+   ]
+  },
+  "ONTUSDT": {
+   "candidates": [
+    {
+     "perp": "ONTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59601,
+     "median_abs_log_ratio": 0.000975,
+     "matched": true,
+     "first_hour": "2020-02-11T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    103
+   ]
+  },
+  "OPUSDT": {
+   "candidates": [
+    {
+     "perp": "OPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 39440,
+     "median_abs_log_ratio": 0.000622,
+     "matched": true,
+     "first_hour": "2022-06-01T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    104
+   ]
+  },
+  "ORDIUSDT": {
+   "candidates": [
+    {
+     "perp": "ORDIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 26867,
+     "median_abs_log_ratio": 0.000625,
+     "matched": true,
+     "first_hour": "2023-11-07T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    105
+   ]
+  },
+  "PENGUUSDT": {
+   "candidates": [
+    {
+     "perp": "PENGUUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 17120,
+     "median_abs_log_ratio": 0.000736,
+     "matched": true,
+     "first_hour": "2024-12-17T16:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    106
+   ]
+  },
+  "PEOPLEUSDT": {
+   "candidates": [
+    {
+     "perp": "PEOPLEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 43146,
+     "median_abs_log_ratio": 0.000691,
+     "matched": true,
+     "first_hour": "2021-12-24T04:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    107
+   ]
+  },
+  "PEPEUSDT": {
+   "candidates": [
+    {
+     "perp": "1000PEPEUSDT",
+     "mult": 1000.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 31325,
+     "median_abs_log_ratio": 0.001005,
+     "matched": true,
+     "first_hour": "2023-05-05T18:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    108
+   ]
+  },
+  "PNUTUSDT": {
+   "candidates": [
+    {
+     "perp": "PNUTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 17988,
+     "median_abs_log_ratio": 0.000662,
+     "matched": true,
+     "first_hour": "2024-11-11T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    109
+   ]
+  },
+  "PUMPUSDT": {
+   "candidates": [
+    {
+     "perp": "PUMPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 1,
+     "common_hours": 10692,
+     "median_abs_log_ratio": 0.000685,
+     "matched": true,
+     "first_hour": "2025-09-11T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    110
+   ]
+  },
+  "QNTUSDT": {
+   "candidates": [
+    {
+     "perp": "QNTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 36068,
+     "median_abs_log_ratio": 0.000934,
+     "matched": true,
+     "first_hour": "2022-10-20T02:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    111
+   ]
+  },
+  "QTUMUSDT": {
+   "candidates": [
+    {
+     "perp": "QTUMUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59390,
+     "median_abs_log_ratio": 0.000946,
+     "matched": true,
+     "first_hour": "2020-02-20T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    112
+   ]
+  },
+  "REUSDT": {
+   "candidates": [
+    {
+     "perp": "REUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 3970,
+     "median_abs_log_ratio": 0.001579,
+     "matched": true,
+     "first_hour": "2026-06-18T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    113
+   ]
+  },
+  "RNDRUSDT": {
+   "candidates": [
+    {
+     "perp": "RNDRUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 12702,
+     "median_abs_log_ratio": 0.000652,
+     "matched": true,
+     "first_hour": "2023-02-03T02:00",
+     "last_hour": "2024-07-23T08:00"
+    }
+   ],
+   "segments": [
+    114
+   ]
+  },
+  "ROSEUSDT": {
+   "candidates": [
+    {
+     "perp": "ROSEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 42979,
+     "median_abs_log_ratio": 0.000785,
+     "matched": true,
+     "first_hour": "2021-12-31T03:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    115
+   ]
+  },
+  "RUNEUSDT": {
+   "candidates": [
+    {
+     "perp": "RUNEUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 54669,
+     "median_abs_log_ratio": 0.000777,
+     "matched": true,
+     "first_hour": "2020-09-04T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    116
+   ]
+  },
+  "SANDUSDT": {
+   "candidates": [
+    {
+     "perp": "SANDUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 51122,
+     "median_abs_log_ratio": 0.0007,
+     "matched": true,
+     "first_hour": "2021-01-25T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    117
+   ]
+  },
+  "SEIUSDT": {
+   "candidates": [
+    {
+     "perp": "SEIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 28845,
+     "median_abs_log_ratio": 0.000782,
+     "matched": true,
+     "first_hour": "2023-08-17T02:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    118
+   ]
+  },
+  "SHIBUSDT": {
+   "candidates": [
+    {
+     "perp": "1000SHIBUSDT",
+     "mult": 1000.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 48719,
+     "median_abs_log_ratio": 0.00062,
+     "matched": true,
+     "first_hour": "2021-05-10T17:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    119
+   ]
+  },
+  "SLPUSDT": {
+   "candidates": [
+    {
+     "perp": "SLPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 4724,
+     "median_abs_log_ratio": 0.000938,
+     "matched": true,
+     "first_hour": "2023-10-31T14:00",
+     "last_hour": "2024-05-22T09:00"
+    },
+    {
+     "perp": "SLPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 1,
+     "common_hours": 11893,
+     "median_abs_log_ratio": 0.002114,
+     "matched": true,
+     "first_hour": "2025-07-23T11:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    120,
+    121
+   ]
+  },
+  "SOLUSDT": {
+   "candidates": [
+    {
+     "perp": "SOLUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 54309,
+     "median_abs_log_ratio": 0.000544,
+     "matched": true,
+     "first_hour": "2020-09-14T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    122
+   ]
+  },
+  "SRMUSDT": {
+   "candidates": [
+    {
+     "perp": "SRMUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 19209,
+     "median_abs_log_ratio": 0.001111,
+     "matched": true,
+     "first_hour": "2020-09-05T02:00",
+     "last_hour": "2022-11-22T04:00"
+    }
+   ],
+   "segments": [
+    123
+   ]
+  },
+  "STRKUSDT": {
+   "candidates": [
+    {
+     "perp": "STRKUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 24342,
+     "median_abs_log_ratio": 0.000752,
+     "matched": true,
+     "first_hour": "2024-02-20T17:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    124
+   ]
+  },
+  "STXUSDT": {
+   "candidates": [
+    {
+     "perp": "STXUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 33080,
+     "median_abs_log_ratio": 0.000725,
+     "matched": true,
+     "first_hour": "2023-02-21T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    125
+   ]
+  },
+  "SUIUSDT": {
+   "candidates": [
+    {
+     "perp": "SUIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 31375,
+     "median_abs_log_ratio": 0.00053,
+     "matched": true,
+     "first_hour": "2023-05-03T16:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    126
+   ]
+  },
+  "SUSDT": {
+   "candidates": [
+    {
+     "perp": "SUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 16406,
+     "median_abs_log_ratio": 0.00101,
+     "matched": true,
+     "first_hour": "2025-01-16T10:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    127
+   ]
+  },
+  "SUSHIUSDT": {
+   "candidates": [
+    {
+     "perp": "SUSHIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 54549,
+     "median_abs_log_ratio": 0.000869,
+     "matched": true,
+     "first_hour": "2020-09-04T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    128
+   ]
+  },
+  "SXPUSDT": {
+   "candidates": [
+    {
+     "perp": "SXPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 47093,
+     "median_abs_log_ratio": 0.000873,
+     "matched": true,
+     "first_hour": "2020-07-21T09:00",
+     "last_hour": "2025-12-12T09:00"
+    }
+   ],
+   "segments": [
+    129
+   ]
+  },
+  "TAOUSDT": {
+   "candidates": [
+    {
+     "perp": "TAOUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 23121,
+     "median_abs_log_ratio": 0.000534,
+     "matched": true,
+     "first_hour": "2024-04-11T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    130
+   ]
+  },
+  "TFUELUSDT": {
+   "candidates": [],
+   "segments": []
+  },
+  "THETAUSDT": {
+   "candidates": [
+    {
+     "perp": "THETAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 57065,
+     "median_abs_log_ratio": 0.000861,
+     "matched": true,
+     "first_hour": "2020-05-27T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    131
+   ]
+  },
+  "TIAUSDT": {
+   "candidates": [
+    {
+     "perp": "TIAUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 27029,
+     "median_abs_log_ratio": 0.000711,
+     "matched": true,
+     "first_hour": "2023-10-31T18:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    132
+   ]
+  },
+  "TLMUSDT": {
+   "candidates": [
+    {
+     "perp": "TLMUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 7872,
+     "median_abs_log_ratio": 0.000886,
+     "matched": true,
+     "first_hour": "2021-07-16T03:00",
+     "last_hour": "2022-06-16T08:00"
+    },
+    {
+     "perp": "TLMUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 1,
+     "common_hours": 32195,
+     "median_abs_log_ratio": 0.000995,
+     "matched": true,
+     "first_hour": "2023-03-30T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    133,
+    134
+   ]
+  },
+  "TONUSDT": {
+   "candidates": [
+    {
+     "perp": "TONUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 16415,
+     "median_abs_log_ratio": 0.000535,
+     "matched": true,
+     "first_hour": "2024-08-08T10:00",
+     "last_hour": "2026-06-30T09:00"
+    }
+   ],
+   "segments": [
+    135
+   ]
+  },
+  "TRBUSDT": {
+   "candidates": [
+    {
+     "perp": "TRBUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 54573,
+     "median_abs_log_ratio": 0.000782,
+     "matched": true,
+     "first_hour": "2020-09-03T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    136
+   ]
+  },
+  "TRUMPUSDT": {
+   "candidates": [
+    {
+     "perp": "TRUMPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 16336,
+     "median_abs_log_ratio": 0.00072,
+     "matched": true,
+     "first_hour": "2025-01-19T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    137
+   ]
+  },
+  "TRXUSDT": {
+   "candidates": [
+    {
+     "perp": "TRXUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 60128,
+     "median_abs_log_ratio": 0.000633,
+     "matched": true,
+     "first_hour": "2020-01-15T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    138
+   ]
+  },
+  "TUTUSDT": {
+   "candidates": [
+    {
+     "perp": "TUTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 14715,
+     "median_abs_log_ratio": 0.000911,
+     "matched": true,
+     "first_hour": "2025-03-27T21:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    139
+   ]
+  },
+  "TWTUSDT": {
+   "candidates": [
+    {
+     "perp": "TWTUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 26961,
+     "median_abs_log_ratio": 0.000959,
+     "matched": true,
+     "first_hour": "2023-11-03T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    140
+   ]
+  },
+  "UNIUSDT": {
+   "candidates": [
+    {
+     "perp": "UNIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 54333,
+     "median_abs_log_ratio": 0.000626,
+     "matched": true,
+     "first_hour": "2020-09-18T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    141
+   ]
+  },
+  "USUALUSDT": {
+   "candidates": [
+    {
+     "perp": "USUALUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 17099,
+     "median_abs_log_ratio": 0.001126,
+     "matched": true,
+     "first_hour": "2024-12-18T13:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    142
+   ]
+  },
+  "VETUSDT": {
+   "candidates": [
+    {
+     "perp": "VETUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59409,
+     "median_abs_log_ratio": 0.00085,
+     "matched": true,
+     "first_hour": "2020-02-14T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    143
+   ]
+  },
+  "VIRTUALUSDT": {
+   "candidates": [
+    {
+     "perp": "VIRTUALUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 14362,
+     "median_abs_log_ratio": 0.000801,
+     "matched": true,
+     "first_hour": "2025-04-11T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    144
+   ]
+  },
+  "WAVESUSDT": {
+   "candidates": [
+    {
+     "perp": "WAVESUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 33439,
+     "median_abs_log_ratio": 0.000819,
+     "matched": true,
+     "first_hour": "2020-08-12T07:00",
+     "last_hour": "2024-06-18T08:00"
+    }
+   ],
+   "segments": [
+    145
+   ]
+  },
+  "WIFUSDT": {
+   "candidates": [
+    {
+     "perp": "WIFUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 24009,
+     "median_abs_log_ratio": 0.000671,
+     "matched": true,
+     "first_hour": "2024-03-05T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    146
+   ]
+  },
+  "WINUSDT": {
+   "candidates": [],
+   "segments": []
+  },
+  "WLDUSDT": {
+   "candidates": [
+    {
+     "perp": "WLDUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 29411,
+     "median_abs_log_ratio": 0.000554,
+     "matched": true,
+     "first_hour": "2023-07-24T12:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    147
+   ]
+  },
+  "WLFIUSDT": {
+   "candidates": [
+    {
+     "perp": "WLFIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 10931,
+     "median_abs_log_ratio": 0.000857,
+     "matched": true,
+     "first_hour": "2025-09-01T13:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    148
+   ]
+  },
+  "WRXUSDT": {
+   "candidates": [],
+   "segments": []
+  },
+  "XLMUSDT": {
+   "candidates": [
+    {
+     "perp": "XLMUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 60008,
+     "median_abs_log_ratio": 0.000715,
+     "matched": true,
+     "first_hour": "2020-01-20T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    149
+   ]
+  },
+  "XMRUSDT": {
+   "candidates": [
+    {
+     "perp": "XMRUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 35436,
+     "median_abs_log_ratio": 0.000836,
+     "matched": true,
+     "first_hour": "2020-02-03T08:00",
+     "last_hour": "2024-02-27T02:00"
+    }
+   ],
+   "segments": [
+    150
+   ]
+  },
+  "XPLUSDT": {
+   "candidates": [
+    {
+     "perp": "XPLUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 10355,
+     "median_abs_log_ratio": 0.000956,
+     "matched": true,
+     "first_hour": "2025-09-25T13:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    151
+   ]
+  },
+  "XRPUSDT": {
+   "candidates": [
+    {
+     "perp": "XRPUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 60344,
+     "median_abs_log_ratio": 0.000558,
+     "matched": true,
+     "first_hour": "2020-01-06T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    152
+   ]
+  },
+  "XTZUSDT": {
+   "candidates": [
+    {
+     "perp": "XTZUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59720,
+     "median_abs_log_ratio": 0.001146,
+     "matched": true,
+     "first_hour": "2020-02-06T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    153
+   ]
+  },
+  "YFIIUSDT": {
+   "candidates": [
+    {
+     "perp": "YFIIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 13929,
+     "median_abs_log_ratio": 0.001041,
+     "matched": true,
+     "first_hour": "2020-09-03T07:00",
+     "last_hour": "2022-04-19T09:00"
+    }
+   ],
+   "segments": [
+    154
+   ]
+  },
+  "YFIUSDT": {
+   "candidates": [
+    {
+     "perp": "YFIUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 54645,
+     "median_abs_log_ratio": 0.000859,
+     "matched": true,
+     "first_hour": "2020-08-31T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    155
+   ]
+  },
+  "YGGUSDT": {
+   "candidates": [
+    {
+     "perp": "YGGUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 29132,
+     "median_abs_log_ratio": 0.000835,
+     "matched": true,
+     "first_hour": "2023-08-05T03:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    156
+   ]
+  },
+  "ZECUSDT": {
+   "candidates": [
+    {
+     "perp": "ZECUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 59624,
+     "median_abs_log_ratio": 0.000768,
+     "matched": true,
+     "first_hour": "2020-02-05T08:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    157
+   ]
+  },
+  "ZENUSDT": {
+   "candidates": [
+    {
+     "perp": "ZENUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 52605,
+     "median_abs_log_ratio": 0.000805,
+     "matched": true,
+     "first_hour": "2020-11-24T07:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    158
+   ]
+  },
+  "ZILUSDT": {
+   "candidates": [
+    {
+     "perp": "ZILUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 56416,
+     "median_abs_log_ratio": 0.000901,
+     "matched": true,
+     "first_hour": "2020-06-18T09:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    159
+   ]
+  },
+  "ZROUSDT": {
+   "candidates": [
+    {
+     "perp": "ZROUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 21441,
+     "median_abs_log_ratio": 0.000821,
+     "matched": true,
+     "first_hour": "2024-06-20T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    160
+   ]
+  },
+  "\u5e01\u5b89\u4eba\u751fUSDT": {
+   "candidates": [
+    {
+     "perp": "\u5e01\u5b89\u4eba\u751fUSDT",
+     "mult": 1.0,
+     "spot_episode": 0,
+     "perp_episode": 0,
+     "common_hours": 7858,
+     "median_abs_log_ratio": 0.000694,
+     "matched": true,
+     "first_hour": "2026-01-07T14:00",
+     "last_hour": "2026-11-30T23:00"
+    }
+   ],
+   "segments": [
+    161
+   ]
+  }
+ },
+ "contracts": {
+  "1000BONKUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-11-22T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6625,
+   "funding_first": "2023-11-22T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-11-22T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-11-22T12:00",
+   "premium_first": "2023-11-22T14:00",
+   "oi_first": "2023-11-22T14:05"
+  },
+  "1000FLOKIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-05-06T16:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3913,
+   "funding_first": "2023-05-06T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2023-05-06T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-05-06T12:00",
+   "premium_first": "2023-05-06T16:00",
+   "oi_first": "2023-05-06T16:35"
+  },
+  "1000LUNCUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-09-09T13:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4630,
+   "funding_first": "2022-09-09T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2022-09-09T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-09-09T09:00",
+   "premium_first": "2022-09-09T13:00",
+   "oi_first": "2022-09-09T13:05"
+  },
+  "1000PEPEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-05-05T16:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3916,
+   "funding_first": "2023-05-05T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2023-05-05T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-05-05T11:00",
+   "premium_first": "2023-05-05T16:00",
+   "oi_first": "2023-05-05T16:35"
+  },
+  "1000SATSUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-12-12T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6505,
+   "funding_first": "2023-12-12T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-12-12T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-12-12T10:00",
+   "premium_first": "2023-12-12T14:00",
+   "oi_first": "2023-12-12T14:05"
+  },
+  "1000SHIBUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-05-10T17:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6091,
+   "funding_first": "2021-05-10T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2021-05-10T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-05-10T09:00",
+   "premium_first": "2021-05-10T13:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "AAVEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-10-16T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6710,
+   "funding_first": "2020-10-16T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-10-16T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-10-16T03:00",
+   "premium_first": "2020-10-16T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "ADAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-31T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7522,
+   "funding_first": "2020-01-19T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-19T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-19T09:00",
+   "premium_first": "2020-01-31T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "AGIXUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-02-16T14:00",
+     "last_bar": "2024-06-25T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 2565,
+   "funding_first": "2023-02-15T16:00",
+   "funding_last": "2025-06-19T08:00",
+   "funding_interval_history": [
+    [
+     "2023-02-15T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-02-15T12:00",
+   "premium_first": "2023-02-16T14:00",
+   "oi_first": "2023-02-16T14:20"
+  },
+  "AIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-01-08T12:00",
+     "last_bar": "2026-04-28T10:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 5045,
+   "funding_first": "2024-01-08T16:00",
+   "funding_last": "2026-04-28T08:00",
+   "funding_interval_history": [
+    [
+     "2024-01-08T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-01-08T08:00",
+   "premium_first": "2024-01-08T12:00",
+   "oi_first": "2024-01-08T12:35"
+  },
+  "ALGOUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-06-16T09:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7122,
+   "funding_first": "2020-06-01T00:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-06-01T00:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-06-01T00:00",
+   "premium_first": "2020-06-16T09:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "ALICEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-03-16T03:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7146,
+   "funding_first": "2021-03-15T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2021-03-15T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-02-28T01:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-03-03T08:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-03-15T15:00",
+   "premium_first": "2021-03-16T03:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "ALTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-01-25T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6241,
+   "funding_first": "2024-01-25T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-01-25T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-01-25T11:00",
+   "premium_first": "2024-01-25T14:00",
+   "oi_first": "2024-01-25T14:05"
+  },
+  "APEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-03-17T15:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5158,
+   "funding_first": "2022-03-17T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2022-03-17T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-03-17T13:00",
+   "premium_first": "2022-03-17T15:00",
+   "oi_first": "2022-03-17T15:05"
+  },
+  "APTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-10-19T02:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4513,
+   "funding_first": "2022-10-18T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2022-10-18T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-10-19T01:00",
+   "premium_first": "2022-10-19T02:00",
+   "oi_first": "2022-10-19T02:05"
+  },
+  "ARBUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-03-23T15:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4046,
+   "funding_first": "2023-03-23T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2023-03-23T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-03-23T13:00",
+   "premium_first": "2023-03-23T15:00",
+   "oi_first": "2023-03-23T15:05"
+  },
+  "ARKUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-09-19T16:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5726,
+   "funding_first": "2023-09-19T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-09-19T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2025-02-17T16:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-02-01T17:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-02-02T12:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-09-14T05:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-09-17T00:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-09-30T21:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-10-08T20:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-10-24T09:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-10-28T00:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-09-19T09:00",
+   "premium_first": "2023-09-19T14:00",
+   "oi_first": "2023-09-19T14:35"
+  },
+  "ASTERUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-09-19T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 2624,
+   "funding_first": "2025-09-19T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-09-19T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-09-19T11:00",
+   "premium_first": "2025-09-19T12:00",
+   "oi_first": "2025-09-19T12:05"
+  },
+  "ATOMUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-07T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7468,
+   "funding_first": "2020-02-06T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-02-06T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-06T08:00",
+   "premium_first": "2020-02-07T12:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "ATUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-10-29T11:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 2384,
+   "funding_first": "2025-10-29T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-10-29T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-10-29T10:00",
+   "premium_first": "2025-10-29T11:00",
+   "oi_first": "2025-10-29T11:35"
+  },
+  "AUCTIONUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-12-15T13:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6549,
+   "funding_first": "2023-12-15T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-12-15T16:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-01-25T17:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-01-29T04:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-12-15T11:00",
+   "premium_first": "2023-12-15T13:00",
+   "oi_first": "2023-12-15T13:05"
+  },
+  "AVAXUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-23T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6781,
+   "funding_first": "2020-09-22T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-09-22T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-22T09:00",
+   "premium_first": "2020-09-23T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "AXSUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-11-20T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7712,
+   "funding_first": "2020-11-20T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2020-11-20T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-01-17T17:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-01-26T08:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-11-20T03:00",
+   "premium_first": "2020-11-20T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "BANDUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-07-29T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6947,
+   "funding_first": "2020-07-29T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-07-29T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-07-29T03:00",
+   "premium_first": "2020-07-29T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "BANKUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-04-18T18:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3649,
+   "funding_first": "2025-04-18T20:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-04-18T20:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-07-30T13:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-08-05T08:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-04-18T18:00",
+   "premium_first": "2025-04-18T18:00",
+   "oi_first": "2025-04-18T18:35"
+  },
+  "BATUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-13T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7448,
+   "funding_first": "2020-02-13T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-02-13T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-13T04:00",
+   "premium_first": "2020-02-13T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "BCHUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-01T00:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7578,
+   "funding_first": "2020-01-01T00:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-01T00:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-01T00:00",
+   "premium_first": "2020-01-01T00:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "BLZUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-17T07:00",
+     "last_bar": "2024-12-23T08:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 7133,
+   "funding_first": "2020-09-16T16:00",
+   "funding_last": "2025-06-19T08:00",
+   "funding_interval_history": [
+    [
+     "2020-09-16T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-08-14T12:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2023-08-31T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-09-05T20:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2023-09-13T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-10-12T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-16T12:00",
+   "premium_first": "2020-09-17T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "BNBUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-10T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7457,
+   "funding_first": "2020-02-10T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-02-10T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-01T00:00",
+   "premium_first": "2020-02-10T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "BOMEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-03-16T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5937,
+   "funding_first": "2024-03-16T00:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-03-16T00:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2024-03-16T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-03-16T00:00",
+   "premium_first": "2024-03-16T12:00",
+   "oi_first": "2024-03-16T12:35"
+  },
+  "BTCUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-01T00:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7578,
+   "funding_first": "2020-01-01T00:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-01T00:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-01T00:00",
+   "premium_first": "2020-01-01T00:00",
+   "oi_first": "2020-09-01T00:00"
+  },
+  "BTTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-04-06T07:00",
+     "last_bar": "2022-01-14T02:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 892,
+   "funding_first": "2021-04-06T08:00",
+   "funding_last": "2022-01-28T08:00",
+   "funding_interval_history": [
+    [
+     "2021-04-06T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-04-06T03:00",
+   "premium_first": "2021-04-06T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "CAKEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-11-02T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6745,
+   "funding_first": "2023-11-02T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-11-02T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-11-02T08:00",
+   "premium_first": "2023-11-02T12:00",
+   "oi_first": "2023-11-02T12:50"
+  },
+  "CELRUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-03-29T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6218,
+   "funding_first": "2021-03-29T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2021-03-29T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-03-29T05:00",
+   "premium_first": "2021-03-29T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "CFXUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-02-20T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4139,
+   "funding_first": "2023-02-20T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2023-02-20T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-02-20T06:00",
+   "premium_first": "2023-02-20T14:00",
+   "oi_first": "2023-02-20T14:35"
+  },
+  "CHZUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-01-21T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6480,
+   "funding_first": "2021-01-01T00:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2021-01-01T00:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-01-01T00:00",
+   "premium_first": "2021-01-21T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "COMPUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-06-30T09:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7034,
+   "funding_first": "2020-06-30T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-06-30T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-06-30T02:00",
+   "premium_first": "2020-06-30T09:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "CRVUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-01T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6845,
+   "funding_first": "2020-09-01T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-09-01T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-01T03:00",
+   "premium_first": "2020-09-01T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "CYBERUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-08-21T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7067,
+   "funding_first": "2023-08-16T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-08-16T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-08-31T12:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2023-09-02T10:00",
+     2.0,
+     "published"
+    ],
+    [
+     "2023-09-04T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-10-12T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-08-21T00:00",
+   "premium_first": "2023-08-21T12:00",
+   "oi_first": "2023-08-21T12:05"
+  },
+  "DASHUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-04T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7475,
+   "funding_first": "2020-02-04T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-02-04T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-04T05:00",
+   "premium_first": "2020-02-04T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "DENTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-03-24T04:00",
+     "last_bar": "2026-04-21T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 5563,
+   "funding_first": "2021-03-24T08:00",
+   "funding_last": "2026-04-21T08:00",
+   "funding_interval_history": [
+    [
+     "2021-03-24T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-03-24T03:00",
+   "premium_first": "2021-03-24T04:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "DEXEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-12-24T11:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4543,
+   "funding_first": "2024-12-24T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-12-24T12:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-07-21T09:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-08-07T08:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-12-24T10:00",
+   "premium_first": "2024-12-24T11:00",
+   "oi_first": "2024-12-24T11:35"
+  },
+  "DOGEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-07-10T09:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7004,
+   "funding_first": "2020-07-10T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-07-10T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-07-10T03:00",
+   "premium_first": "2020-07-10T09:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "DOGSUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-08-26T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4957,
+   "funding_first": "2024-08-26T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-08-26T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-08-26T12:00",
+   "premium_first": "2024-08-26T12:00",
+   "oi_first": "2024-08-26T12:35"
+  },
+  "DOTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-08-22T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6881,
+   "funding_first": "2020-08-20T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-08-20T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-08-20T02:00",
+   "premium_first": "2020-08-22T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "DUSKUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-01-07T03:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6398,
+   "funding_first": "2022-01-06T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2022-01-06T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-01-19T09:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-01-24T00:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-01-06T11:00",
+   "premium_first": "2022-01-07T03:00",
+   "oi_first": "2022-01-07T03:35"
+  },
+  "DYDXUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-09-10T03:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5725,
+   "funding_first": "2021-09-09T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2021-09-09T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-09-09T08:00",
+   "premium_first": "2021-09-10T03:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "EDUUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-04-30T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3937,
+   "funding_first": "2023-04-28T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2023-04-28T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-04-28T13:00",
+   "premium_first": "2023-04-30T12:00",
+   "oi_first": "2023-04-30T12:05"
+  },
+  "EIGENUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-10-01T06:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4743,
+   "funding_first": "2024-10-01T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-10-01T08:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-10-01T05:00",
+   "premium_first": "2024-10-01T06:00",
+   "oi_first": "2024-10-01T06:05"
+  },
+  "ENAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-04-02T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5833,
+   "funding_first": "2024-04-02T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-04-02T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-04-02T08:00",
+   "premium_first": "2024-04-02T12:00",
+   "oi_first": "2024-04-02T12:35"
+  },
+  "ENJUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-29T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7803,
+   "funding_first": "2020-09-29T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2020-09-29T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-03-18T09:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-03-23T16:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-04-08T17:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-04-18T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-29T02:00",
+   "premium_first": "2020-09-29T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "EOSUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-08T08:00",
+     "last_bar": "2025-05-21T08:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 7556,
+   "funding_first": "2020-01-08T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-08T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-08T05:00",
+   "premium_first": "2020-01-08T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "ETCUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-16T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7532,
+   "funding_first": "2020-01-16T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-16T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-16T06:00",
+   "premium_first": "2020-01-16T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "ETHFIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-03-18T15:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5923,
+   "funding_first": "2024-03-18T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-03-18T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-03-18T12:00",
+   "premium_first": "2024-03-18T15:00",
+   "oi_first": "2024-03-18T15:35"
+  },
+  "ETHUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-01T00:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7578,
+   "funding_first": "2020-01-01T00:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-01T00:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-01T00:00",
+   "premium_first": "2020-01-01T00:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "FETUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-01-17T02:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4244,
+   "funding_first": "2023-01-16T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2023-01-16T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-01-16T06:00",
+   "premium_first": "2023-01-17T02:00",
+   "oi_first": "2023-01-17T02:35"
+  },
+  "FILUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-10-16T06:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6710,
+   "funding_first": "2020-10-16T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-10-16T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-10-16T02:00",
+   "premium_first": "2020-10-16T06:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "FTMUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-24T07:00",
+     "last_bar": "2025-01-06T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 5190,
+   "funding_first": "2020-09-23T16:00",
+   "funding_last": "2025-06-19T08:00",
+   "funding_interval_history": [
+    [
+     "2020-09-23T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-23T10:00",
+   "premium_first": "2020-09-24T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "FTTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-04-15T03:00",
+     "last_bar": "2022-11-14T04:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 3522,
+   "funding_first": "2022-04-14T16:00",
+   "funding_last": "2025-06-19T08:00",
+   "funding_interval_history": [
+    [
+     "2022-04-14T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2022-11-10T04:00",
+     2.0,
+     "published"
+    ],
+    [
+     "2022-11-14T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-04-14T09:00",
+   "premium_first": "2022-04-15T03:00",
+   "oi_first": "2022-04-15T03:35"
+  },
+  "GALAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-09-18T03:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5701,
+   "funding_first": "2021-09-17T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2021-09-17T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-09-17T09:00",
+   "premium_first": "2021-09-18T03:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "GASUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-10-25T02:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6835,
+   "funding_first": "2023-10-24T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-10-24T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-10-25T04:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2025-04-10T08:00",
+     2.0,
+     "published"
+    ],
+    [
+     "2025-04-16T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-10-24T13:00",
+   "premium_first": "2023-10-25T02:00",
+   "oi_first": "2023-10-25T02:50"
+  },
+  "GMTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-03-15T04:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6232,
+   "funding_first": "2022-03-14T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2022-03-14T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-01-09T17:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-01-14T20:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-03-14T12:00",
+   "premium_first": "2022-03-15T04:00",
+   "oi_first": "2022-03-15T04:05"
+  },
+  "GRTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-12-19T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6518,
+   "funding_first": "2020-12-19T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-12-19T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-12-19T05:00",
+   "premium_first": "2020-12-19T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "HBARUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-03-17T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6254,
+   "funding_first": "2021-03-17T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2021-03-17T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-03-17T03:00",
+   "premium_first": "2021-03-17T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "HIFIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-09-16T14:00",
+     "last_bar": "2025-10-03T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 4414,
+   "funding_first": "2023-09-16T08:00",
+   "funding_last": "2025-10-03T08:00",
+   "funding_interval_history": [
+    [
+     "2023-09-16T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-09-17T08:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2023-09-18T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-10-12T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-09-16T05:00",
+   "premium_first": "2023-09-16T14:00",
+   "oi_first": "2023-09-16T14:35"
+  },
+  "HOOKUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-01-23T03:00",
+     "last_bar": "2026-03-24T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 3478,
+   "funding_first": "2023-01-20T08:00",
+   "funding_last": "2026-03-24T08:00",
+   "funding_interval_history": [
+    [
+     "2023-01-20T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-01-20T07:00",
+   "premium_first": "2023-01-23T03:00",
+   "oi_first": "2023-01-23T03:05"
+  },
+  "HOTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-03-30T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6434,
+   "funding_first": "2021-03-30T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2021-03-30T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-11-03T01:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-11-06T04:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-11-08T13:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-11-13T00:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-03-30T03:00",
+   "premium_first": "2021-03-30T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "HYPEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-05-30T10:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3296,
+   "funding_first": "2025-05-30T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-05-30T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-05-30T09:00",
+   "premium_first": "2025-05-30T10:00",
+   "oi_first": "2025-05-30T10:35"
+  },
+  "ICPUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-05-11T03:00",
+     "last_bar": "2022-06-10T09:00",
+     "status": "delisted"
+    },
+    {
+     "episode": 1,
+     "first_bar": "2022-09-27T02:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4656,
+   "funding_first": "2022-09-01T00:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2022-09-01T00:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-05-11T02:00",
+   "premium_first": "2021-05-11T03:00",
+   "oi_first": "2021-12-23T00:00"
+  },
+  "ICXUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-15T06:00",
+     "last_bar": "2026-08-26T08:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 7052,
+   "funding_first": "2020-09-14T16:00",
+   "funding_last": "2026-08-26T08:00",
+   "funding_interval_history": [
+    [
+     "2020-09-14T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-03-11T09:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-03-13T04:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-14T11:00",
+   "premium_first": "2020-09-15T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "IDUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-03-23T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4673,
+   "funding_first": "2023-03-23T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-03-23T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-05-29T17:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-06-02T20:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-03-23T05:00",
+   "premium_first": "2023-03-23T14:00",
+   "oi_first": "2023-03-23T14:35"
+  },
+  "INJUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-08-17T02:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4702,
+   "funding_first": "2022-08-16T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2022-08-16T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-08-16T08:00",
+   "premium_first": "2022-08-17T02:00",
+   "oi_first": "2022-08-17T02:50"
+  },
+  "IOSTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-21T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7898,
+   "funding_first": "2020-02-21T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2020-02-21T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-09-10T01:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-09-15T20:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-10-21T21:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-10-28T20:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-19T11:00",
+   "premium_first": "2020-02-21T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "IOTAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-12T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7451,
+   "funding_first": "2020-02-12T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-02-12T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-12T04:00",
+   "premium_first": "2020-02-12T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "JASMYUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-04-20T03:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5060,
+   "funding_first": "2022-04-19T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2022-04-19T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-04-19T03:00",
+   "premium_first": "2022-04-20T03:00",
+   "oi_first": "2022-04-20T03:35"
+  },
+  "JUPUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-01-31T18:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6202,
+   "funding_first": "2024-02-01T04:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-02-01T04:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-01-31T17:00",
+   "premium_first": "2024-02-01T03:00",
+   "oi_first": "2024-01-31T18:35"
+  },
+  "KAVAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-07-28T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 8855,
+   "funding_first": "2020-07-28T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2020-07-28T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2025-11-09T09:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2025-12-20T20:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-07-28T03:00",
+   "premium_first": "2020-07-28T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "KITEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-10-29T10:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 2384,
+   "funding_first": "2025-10-29T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-10-29T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-10-29T10:00",
+   "premium_first": "2025-10-29T09:00",
+   "oi_first": "2025-10-29T10:35"
+  },
+  "KSMUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-10-14T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6716,
+   "funding_first": "2020-10-14T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-10-14T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-10-14T03:00",
+   "premium_first": "2020-10-14T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "LDOUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-09-22T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4592,
+   "funding_first": "2022-09-22T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2022-09-22T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-09-22T02:00",
+   "premium_first": "2022-09-22T12:00",
+   "oi_first": "2022-09-22T12:05"
+  },
+  "LENDUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-07-23T09:00",
+     "last_bar": "2020-10-09T23:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 243,
+   "funding_first": "2020-07-21T08:00",
+   "funding_last": "2020-10-10T00:00",
+   "funding_interval_history": [
+    [
+     "2020-07-21T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-07-21T03:00",
+   "premium_first": "2020-07-23T09:00",
+   "oi_first": null
+  },
+  "LINAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-03-19T07:00",
+     "last_bar": "2025-03-27T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 4660,
+   "funding_first": "2021-03-19T08:00",
+   "funding_last": "2025-06-19T08:00",
+   "funding_interval_history": [
+    [
+     "2021-03-19T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-03-19T03:00",
+   "premium_first": "2021-03-19T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "LINKUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-17T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7529,
+   "funding_first": "2020-01-17T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-17T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-17T07:00",
+   "premium_first": "2020-01-17T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "LOOMUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-10-11T14:00",
+     "last_bar": "2024-12-09T08:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 3702,
+   "funding_first": "2023-10-11T08:00",
+   "funding_last": "2025-06-19T08:00",
+   "funding_interval_history": [
+    [
+     "2023-10-11T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-10-11T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-10-11T07:00",
+   "premium_first": "2023-10-11T14:00",
+   "oi_first": "2023-10-11T14:35"
+  },
+  "LRCUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-10-19T07:00",
+     "last_bar": "2026-03-24T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 6662,
+   "funding_first": "2020-10-19T08:00",
+   "funding_last": "2026-03-24T08:00",
+   "funding_interval_history": [
+    [
+     "2020-10-19T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2025-12-11T01:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-01-02T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-10-19T05:00",
+   "premium_first": "2020-10-19T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "LTCUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-09T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7553,
+   "funding_first": "2020-01-09T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-09T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-09T04:00",
+   "premium_first": "2020-01-09T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "LUNA2USDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-09-10T03:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6258,
+   "funding_first": "2022-09-10T00:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2022-09-10T00:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2025-12-05T17:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-01-05T08:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-09-09T16:00",
+   "premium_first": "2022-09-10T03:00",
+   "oi_first": "2022-09-10T03:05"
+  },
+  "LUNAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-01-28T07:00",
+     "last_bar": "2022-05-12T15:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 1410,
+   "funding_first": "2021-01-28T08:00",
+   "funding_last": "2022-05-13T00:00",
+   "funding_interval_history": [
+    [
+     "2021-01-28T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-01-28T03:00",
+   "premium_first": "2021-01-28T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "MAGICUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-01-25T03:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5986,
+   "funding_first": "2023-01-23T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-01-23T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2025-04-21T20:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-01-23T12:00",
+   "premium_first": "2023-01-25T03:00",
+   "oi_first": "2023-01-25T03:05"
+  },
+  "MANAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-03-15T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6260,
+   "funding_first": "2021-03-15T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2021-03-15T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-03-15T03:00",
+   "premium_first": "2021-03-15T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "MANTAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-01-18T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6283,
+   "funding_first": "2024-01-18T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-01-18T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-01-18T10:00",
+   "premium_first": "2024-01-18T14:00",
+   "oi_first": "2024-01-18T14:05"
+  },
+  "MASKUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-08-27T03:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 8143,
+   "funding_first": "2021-08-26T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2021-08-26T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2025-06-07T01:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2025-07-18T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-08-26T02:00",
+   "premium_first": "2021-08-27T03:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "MATICUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-10-22T07:00",
+     "last_bar": "2024-09-04T08:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 6692,
+   "funding_first": "2020-10-22T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-10-22T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-10-22T06:00",
+   "premium_first": "2020-10-22T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "MKRUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-08-13T07:00",
+     "last_bar": "2025-09-08T08:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 5557,
+   "funding_first": "2020-08-13T08:00",
+   "funding_last": "2025-09-08T08:00",
+   "funding_interval_history": [
+    [
+     "2020-08-13T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-08-13T03:00",
+   "premium_first": "2020-08-13T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "NEARUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-10-15T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6715,
+   "funding_first": "2020-10-14T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-10-14T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-10-14T09:00",
+   "premium_first": "2020-10-15T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "NEIROUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-09-16T11:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4832,
+   "funding_first": "2024-09-16T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-09-16T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-09-16T10:00",
+   "premium_first": "2024-09-16T11:00",
+   "oi_first": "2024-09-16T11:35"
+  },
+  "NEOUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-17T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7436,
+   "funding_first": "2020-02-17T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-02-17T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-17T04:00",
+   "premium_first": "2020-02-17T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "NOTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-05-16T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5569,
+   "funding_first": "2024-05-16T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-05-16T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-05-16T13:00",
+   "premium_first": "2024-05-16T14:00",
+   "oi_first": "2024-05-16T14:05"
+  },
+  "NULSUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-08-26T08:00",
+     "last_bar": "2025-04-14T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 1783,
+   "funding_first": "2024-08-26T08:00",
+   "funding_last": "2025-06-19T08:00",
+   "funding_interval_history": [
+    [
+     "2024-08-26T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2024-08-26T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-08-26T07:00",
+   "premium_first": "2024-08-26T08:00",
+   "oi_first": "2024-08-26T08:35"
+  },
+  "OGUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-05-12T09:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3404,
+   "funding_first": "2025-05-12T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-05-12T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-05-12T08:00",
+   "premium_first": "2025-05-12T09:00",
+   "oi_first": "2025-05-12T09:05"
+  },
+  "OMGUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-07-02T09:00",
+     "last_bar": "2025-01-31T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 5448,
+   "funding_first": "2020-07-01T00:00",
+   "funding_last": "2025-06-19T08:00",
+   "funding_interval_history": [
+    [
+     "2020-07-01T00:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2021-11-11T14:00",
+     2.0,
+     "published"
+    ],
+    [
+     "2021-11-12T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-07-01T00:00",
+   "premium_first": "2020-07-02T09:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "OMUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-02-13T14:00",
+     "last_bar": "2026-02-23T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 4623,
+   "funding_first": "2024-02-13T08:00",
+   "funding_last": "2026-02-23T08:00",
+   "funding_interval_history": [
+    [
+     "2024-02-13T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2024-02-13T16:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-02-13T13:00",
+     1.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-02-13T07:00",
+   "premium_first": "2024-02-13T14:00",
+   "oi_first": "2024-02-13T14:05"
+  },
+  "ONDOUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-01-20T13:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6271,
+   "funding_first": "2024-01-20T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-01-20T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-01-20T08:00",
+   "premium_first": "2024-01-20T13:00",
+   "oi_first": "2024-01-20T13:05"
+  },
+  "ONEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-03-18T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6690,
+   "funding_first": "2021-03-18T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2021-03-18T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-09-18T01:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-09-22T12:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-09-25T01:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-10-02T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-03-18T02:00",
+   "premium_first": "2021-03-18T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "ONTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-11T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 8940,
+   "funding_first": "2020-02-11T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2020-02-11T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2025-12-27T17:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-01-02T20:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2026-03-24T13:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-04-13T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-11T05:00",
+   "premium_first": "2020-02-11T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "OPUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-06-01T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4931,
+   "funding_first": "2022-06-01T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2022-06-01T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-06-01T06:00",
+   "premium_first": "2022-06-01T14:00",
+   "oi_first": "2022-06-01T06:20"
+  },
+  "ORDIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-11-07T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6715,
+   "funding_first": "2023-11-07T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-11-07T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-11-07T11:00",
+   "premium_first": "2023-11-07T12:00",
+   "oi_first": "2023-11-07T12:35"
+  },
+  "PENGUUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-12-17T16:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4279,
+   "funding_first": "2024-12-17T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-12-17T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2024-12-17T20:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-12-17T14:00",
+   "premium_first": "2024-12-17T16:00",
+   "oi_first": "2024-12-17T16:20"
+  },
+  "PEOPLEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-12-24T04:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5410,
+   "funding_first": "2021-12-23T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2021-12-23T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-12-23T11:00",
+   "premium_first": "2021-12-24T04:00",
+   "oi_first": "2021-12-23T11:35"
+  },
+  "PNUTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-11-11T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4495,
+   "funding_first": "2024-11-11T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-11-11T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-11-11T10:00",
+   "premium_first": "2024-11-11T12:00",
+   "oi_first": "2024-11-11T12:35"
+  },
+  "PUMPUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-04-12T14:00",
+     "last_bar": "2025-06-13T08:00",
+     "status": "delisted"
+    },
+    {
+     "episode": 1,
+     "first_bar": "2025-07-10T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3458,
+   "funding_first": "2025-04-12T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-04-12T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-04-12T14:00",
+   "premium_first": "2025-04-12T14:00",
+   "oi_first": "2025-04-12T14:35"
+  },
+  "QNTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2022-10-20T02:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4508,
+   "funding_first": "2022-10-20T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2022-10-20T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2022-10-20T01:00",
+   "premium_first": "2022-10-20T02:00",
+   "oi_first": "2022-10-20T02:35"
+  },
+  "QTUMUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-20T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7398,
+   "funding_first": "2020-03-01T00:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-03-01T00:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-19T11:00",
+   "premium_first": "2020-02-20T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "REUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2026-06-18T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 991,
+   "funding_first": "2026-06-18T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2026-06-18T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2026-06-18T13:00",
+   "premium_first": "2026-06-23T00:00",
+   "oi_first": "2026-06-18T14:05"
+  },
+  "RNDRUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-02-03T02:00",
+     "last_bar": "2024-07-16T08:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 1678,
+   "funding_first": "2023-02-03T08:00",
+   "funding_last": "2024-08-15T08:00",
+   "funding_interval_history": [
+    [
+     "2023-02-03T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-02-03T02:00",
+   "premium_first": "2023-02-03T02:00",
+   "oi_first": "2023-02-03T02:35"
+  },
+  "ROSEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-12-31T03:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5390,
+   "funding_first": "2021-12-30T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2021-12-30T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-12-30T02:00",
+   "premium_first": "2021-12-31T03:00",
+   "oi_first": "2021-12-30T02:30"
+  },
+  "RUNEUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-04T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6836,
+   "funding_first": "2020-09-04T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-09-04T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-04T03:00",
+   "premium_first": "2020-09-04T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "SANDUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-01-25T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6407,
+   "funding_first": "2021-01-25T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2021-01-25T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-01-25T02:00",
+   "premium_first": "2021-01-25T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "SEIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-08-17T02:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3607,
+   "funding_first": "2023-08-16T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2023-08-16T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-08-16T09:00",
+   "premium_first": "2023-08-17T02:00",
+   "oi_first": "2023-08-17T02:35"
+  },
+  "SLPUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-10-31T14:00",
+     "last_bar": "2024-05-15T09:00",
+     "status": "delisted"
+    },
+    {
+     "episode": 1,
+     "first_bar": "2025-07-23T11:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6555,
+   "funding_first": "2023-10-31T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-10-31T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-10-31T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-10-31T06:00",
+   "premium_first": "2023-10-31T14:00",
+   "oi_first": "2023-10-31T14:35"
+  },
+  "SOLUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-14T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6883,
+   "funding_first": "2020-09-13T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-09-13T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2022-11-09T20:00",
+     4.0,
+     "published"
+    ],
+    [
+     "2022-11-10T04:00",
+     2.0,
+     "published"
+    ],
+    [
+     "2022-11-18T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-13T11:00",
+   "premium_first": "2020-09-14T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "SRMUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-05T02:00",
+     "last_bar": "2022-11-15T04:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 4241,
+   "funding_first": "2020-09-04T16:00",
+   "funding_last": "2024-07-19T00:00",
+   "funding_interval_history": [
+    [
+     "2020-09-04T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-04T10:00",
+   "premium_first": "2020-09-05T02:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "STRKUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-02-20T17:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6085,
+   "funding_first": "2024-02-20T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-02-20T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2024-02-20T20:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-02-20T12:00",
+   "premium_first": "2024-02-20T17:00",
+   "oi_first": "2024-02-20T17:05"
+  },
+  "STXUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-02-21T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4136,
+   "funding_first": "2023-02-21T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2023-02-21T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-02-21T03:00",
+   "premium_first": "2023-02-21T14:00",
+   "oi_first": "2023-02-21T14:35"
+  },
+  "SUIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-05-03T16:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3922,
+   "funding_first": "2023-05-03T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2023-05-03T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-05-03T12:00",
+   "premium_first": "2023-05-03T16:00",
+   "oi_first": "2023-05-03T16:05"
+  },
+  "SUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-01-16T10:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4100,
+   "funding_first": "2025-01-16T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-01-16T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-01-16T09:00",
+   "premium_first": "2025-01-16T10:00",
+   "oi_first": "2025-01-16T10:05"
+  },
+  "SUSHIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-04T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6836,
+   "funding_first": "2020-09-04T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-09-04T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-04T03:00",
+   "premium_first": "2020-09-04T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "SXPUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-07-21T09:00",
+     "last_bar": "2025-12-05T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 5890,
+   "funding_first": "2020-07-21T08:00",
+   "funding_last": "2025-12-05T08:00",
+   "funding_interval_history": [
+    [
+     "2020-07-21T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-07-21T03:00",
+   "premium_first": "2020-07-21T09:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "TAOUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-04-11T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5779,
+   "funding_first": "2024-04-11T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-04-11T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-04-11T12:00",
+   "premium_first": "2024-04-11T14:00",
+   "oi_first": "2024-04-11T14:35"
+  },
+  "THETAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-05-27T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7138,
+   "funding_first": "2020-05-26T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-05-26T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-05-26T11:00",
+   "premium_first": "2020-05-27T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "TIAUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-10-31T18:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6756,
+   "funding_first": "2023-10-31T20:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-10-31T20:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-10-31T16:00",
+   "premium_first": "2023-10-31T18:00",
+   "oi_first": "2023-10-31T18:05"
+  },
+  "TLMUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2021-07-16T03:00",
+     "last_bar": "2022-06-09T08:00",
+     "status": "delisted"
+    },
+    {
+     "episode": 1,
+     "first_bar": "2023-03-30T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4955,
+   "funding_first": "2023-03-01T00:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-03-01T00:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-03-02T01:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-03-03T04:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2021-07-16T02:00",
+   "premium_first": "2021-07-16T03:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "TONUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-03-01T12:00",
+     "last_bar": "2026-06-23T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 5064,
+   "funding_first": "2024-03-01T08:00",
+   "funding_last": "2026-06-23T08:00",
+   "funding_interval_history": [
+    [
+     "2024-03-01T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2024-03-01T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-03-01T07:00",
+   "premium_first": "2024-03-01T12:00",
+   "oi_first": "2024-03-01T12:35"
+  },
+  "TRBUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-03T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 10275,
+   "funding_first": "2020-09-03T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2020-09-03T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-10-12T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-03T02:00",
+   "premium_first": "2020-09-03T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "TRUMPUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-01-18T13:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4087,
+   "funding_first": "2025-01-18T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-01-18T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-01-18T11:00",
+   "premium_first": "2025-01-18T13:00",
+   "oi_first": "2025-01-18T13:05"
+  },
+  "TRXUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-15T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7535,
+   "funding_first": "2020-01-15T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-15T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-15T03:00",
+   "premium_first": "2020-01-15T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "TUTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-03-20T09:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3722,
+   "funding_first": "2025-03-20T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-03-20T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-03-20T08:00",
+   "premium_first": "2025-03-20T09:00",
+   "oi_first": "2025-03-20T09:05"
+  },
+  "TWTUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-11-03T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6740,
+   "funding_first": "2023-11-03T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-11-03T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-11-03T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-11-03T06:00",
+   "premium_first": "2023-11-03T14:00",
+   "oi_first": "2023-11-03T14:35"
+  },
+  "UNIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-18T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6797,
+   "funding_first": "2020-09-17T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-09-17T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-17T07:00",
+   "premium_first": "2020-09-18T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "USUALUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-12-18T13:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4273,
+   "funding_first": "2024-12-18T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-12-18T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-12-18T11:00",
+   "premium_first": "2024-12-18T13:00",
+   "oi_first": "2024-12-18T13:05"
+  },
+  "VETUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-14T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7445,
+   "funding_first": "2020-02-14T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-02-14T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-14T03:00",
+   "premium_first": "2020-02-14T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "VIRTUALUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-12-10T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 4321,
+   "funding_first": "2024-12-10T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-12-10T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-12-10T11:00",
+   "premium_first": "2024-12-10T12:00",
+   "oi_first": "2024-12-10T12:35"
+  },
+  "WAVESUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-08-12T07:00",
+     "last_bar": "2024-06-11T08:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 5317,
+   "funding_first": "2020-08-12T08:00",
+   "funding_last": "2025-06-19T08:00",
+   "funding_interval_history": [
+    [
+     "2020-08-12T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-08-12T03:00",
+   "premium_first": "2020-08-12T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "WIFUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-01-18T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6283,
+   "funding_first": "2024-01-18T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-01-18T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-01-18T08:00",
+   "premium_first": "2024-01-18T14:00",
+   "oi_first": "2024-01-18T14:20"
+  },
+  "WLDUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-07-24T12:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 3676,
+   "funding_first": "2023-07-24T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2023-07-24T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-07-24T09:00",
+   "premium_first": "2023-07-24T12:00",
+   "oi_first": "2023-07-24T12:05"
+  },
+  "WLFIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-08-23T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 2786,
+   "funding_first": "2025-08-23T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-08-23T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-08-23T08:00",
+   "premium_first": "2025-08-23T08:00",
+   "oi_first": "2025-08-23T08:35"
+  },
+  "XLMUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-20T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7522,
+   "funding_first": "2020-01-19T16:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-19T16:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-19T09:00",
+   "premium_first": "2020-01-20T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "XMRUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-03T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7485,
+   "funding_first": "2020-02-01T00:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-02-01T00:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-01T00:00",
+   "premium_first": "2020-02-03T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "XPLUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-08-22T09:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 2792,
+   "funding_first": "2025-08-22T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-08-22T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2025-08-22T09:00",
+   "premium_first": "2025-08-22T09:00",
+   "oi_first": "2025-08-22T09:35"
+  },
+  "XRPUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-01-06T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7562,
+   "funding_first": "2020-01-06T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-01-06T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-01-06T03:00",
+   "premium_first": "2020-01-06T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "XTZUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-06T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 9009,
+   "funding_first": "2020-02-04T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2020-02-04T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2025-07-20T09:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2025-07-22T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-04T05:00",
+   "premium_first": "2020-02-06T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "YFIIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-09-03T07:00",
+     "last_bar": "2022-04-12T09:00",
+     "status": "delisted"
+    }
+   ],
+   "funding_events": 1765,
+   "funding_first": "2020-09-03T08:00",
+   "funding_last": "2022-04-14T08:00",
+   "funding_interval_history": [
+    [
+     "2020-09-03T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-09-03T02:00",
+   "premium_first": "2020-09-03T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "YFIUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-08-31T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6848,
+   "funding_first": "2020-08-31T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-08-31T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-08-31T05:00",
+   "premium_first": "2020-08-31T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "YGGUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2023-08-05T03:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7088,
+   "funding_first": "2023-08-04T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2023-08-04T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-08-07T14:00",
+     2.0,
+     "published"
+    ],
+    [
+     "2023-08-08T16:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2023-10-12T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2023-08-04T12:00",
+   "premium_first": "2023-08-05T03:00",
+   "oi_first": "2023-08-05T03:35"
+  },
+  "ZECUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-02-05T08:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 7475,
+   "funding_first": "2020-02-04T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-02-04T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-02-04T05:00",
+   "premium_first": "2020-02-05T08:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "ZENUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-11-24T07:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 6593,
+   "funding_first": "2020-11-24T08:00",
+   "funding_last": "2026-11-30T16:00",
+   "funding_interval_history": [
+    [
+     "2020-11-24T08:00",
+     8.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-11-24T03:00",
+   "premium_first": "2020-11-24T07:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "ZILUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2020-06-18T09:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 8144,
+   "funding_first": "2020-06-17T08:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2020-06-17T08:00",
+     8.0,
+     "published"
+    ],
+    [
+     "2026-02-02T17:00",
+     1.0,
+     "published"
+    ],
+    [
+     "2026-02-12T04:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2020-06-17T07:00",
+   "premium_first": "2020-06-18T09:00",
+   "oi_first": "2021-12-01T00:00"
+  },
+  "ZROUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2024-06-20T14:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 5359,
+   "funding_first": "2024-06-20T16:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2024-06-20T16:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2024-06-20T13:00",
+   "premium_first": "2024-06-20T14:00",
+   "oi_first": "2024-06-20T14:35"
+  },
+  "\u5e01\u5b89\u4eba\u751fUSDT": {
+   "episodes": [
+    {
+     "episode": 0,
+     "first_bar": "2025-10-20T11:00",
+     "last_bar": "2026-11-30T23:00",
+     "status": "listed"
+    }
+   ],
+   "funding_events": 2438,
+   "funding_first": "2025-10-20T12:00",
+   "funding_last": "2026-11-30T20:00",
+   "funding_interval_history": [
+    [
+     "2025-10-20T12:00",
+     4.0,
+     "published"
+    ]
+   ],
+   "mark_first": "2026-10-01T00:00",
+   "premium_first": "2026-10-15T00:00",
+   "oi_first": "2025-10-20T11:05"
+  }
+ }
+}

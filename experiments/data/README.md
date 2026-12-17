@@ -17,6 +17,15 @@ uv run pytest tests ../envs_real/tests   # 85 tests; data-dependent ones skip wi
 uv run python ../envs_real/bench.py      # CPU throughput -> envs_real/bench_cpu.json
 ```
 
+Perpetual futures (batch E4 preparation; section "Perpetual futures" below):
+
+```sh
+uv run python fetch_perp.py all          # USDⓈ-M klines, mark, premium, funding, open interest
+uv run python build_perp.py              # needs build.py's panel; ~2 min
+uv run pytest tests/test_perp.py ../envs_carry/tests
+uv run python ../envs_carry/bench.py     # CPU throughput -> envs_carry/bench_cpu.json
+```
+
 `fetch.py all` runs `symbols` (list every symbol on the source), `ranking` (daily klines of all
 candidates), `select` (`universe.json`), `bars` (1h and 5m klines of the universe) and
 `manifest` (`manifest.json`). It refuses any month from 2027-01 (frozen final test).
@@ -91,3 +100,56 @@ archives are kept as published: decisions read hourly features, fills read 5-min
 | `test_splits.py` | `splits.json` equals `splits.py`; segments contiguous; train < validation < test, 30-day embargoes, test blocks tile 2022-01..2026-06; the final test is refused; the panel ends before it |
 | `test_survivorship.py` | point-in-time ranking on synthetic listings/delistings; a reused ticker starts afresh; ranking ignores the future; members traded the day before the rebalance (BCHABC not in December 2019); delisted pairs in the universe and in monthly top 20s; membership only within a listing episode 30+ days old; delisted pairs have bars in their period and none after |
 | `test_build.py` | kline columns land in the right fields; grid placement, duplicates, off-grid rows; final-test bars refused; 5m/1h agreement above 99.5% |
+
+## Perpetual futures (USDⓈ-M; `perp.py`, `fetch_perp.py`, `build_perp.py`, `perp_features.py`)
+
+Data and environment preparation for batch E4 (funding and basis carry). No strategy here.
+Decisions: `docs/decisions/DATA.md`, section "Perpetual futures and the carry environment".
+
+- **Source:** `data.binance.vision/data/futures/um`: monthly `klines` (1h, 5m),
+  `markPriceKlines` (1h), `premiumIndexKlines` (1h), `fundingRate`, and daily `metrics` (open
+  interest), requested 2019-09..2026-11. The archive starts in 2020-01; open interest in 2020-09
+  at the earliest. Every zip SHA-256-checked against its published `.CHECKSUM`.
+- **Universe (`perp_universe.json`):** contracts named like a panel pair (same base, 1000 /
+  10000 / 1000000 / 1M multiples, aliases LUNA2 and BCH); joined to the spot pair on the hours
+  where both causal listing episodes overlap and prices agree (median |log(perp / (mult x
+  spot))| <= 2%). 158 of 165 spot pairs, 162 joined segments, 30 with a perpetual that was later
+  delisted. Listing episodes count only bars with trades: the archive keeps flat zero-trade bars
+  for 28 dead contracts (269,731 hours). Funding intervals as published (8/4/2/1 h; 41
+  contracts changed, dated history per contract).
+- **Panel (`$HRL_DATA_DIR/panel/perp`):** `bars_perp_1h.parquet` (trade OHLCV + mark + premium,
+  per contract, as published, `zero_trade` flag), `bars_perp_5m.parquet`, `funding.parquet`,
+  `oi_5m.parquet`, `features_perp_1h.parquet`; `dense/`: float32 [time, spot column] arrays per
+  spot unit (`p_*`, `m5p_*`, `p_features`, `p_segment`) + `meta.json`, read by
+  `experiments/envs_carry`.
+- **Committed:** `manifest_perp.json`, `perp_universe.json`, `build_report_perp.json`; the perp
+  part of `FEATURES.md`.
+- **Tests (`tests/test_perp.py`):** readers and paths; funding times on the hour; funding placed at
+  the hour it closes and visible one bar later; funding sums against brute force for three lags;
+  basis joins bars of the same open time and never fills; open-interest as-of against brute force;
+  shuffling future rows and truncation leave past features unchanged (synthetic and real BTC);
+  no window crosses a segment start; matching under ticker reuse and multipliers; perp episodes
+  follow the spot rule; 2027 refused. With data: manifest checksums on disk (sampled), LUNA ->
+  LUNA2 and delisted contracts, dense segments and the one-hour-shift check of the spot/perp
+  join, funding times, intervals and visibility in the stored features.
+
+### Data volume (perpetuals)
+
+| | Files | Rows | Size |
+|---|---|---|---|
+| 1h trade klines | 8,505 | 6,144,829 | 266 MB |
+| 5m trade klines | 8,505 | 73,737,523 | 2.74 GB |
+| 1h mark-price klines | 8,575 | 6,189,900 | 140 MB |
+| 1h premium-index klines | 8,278 | 5,957,784 | 122 MB |
+| fundingRate | 8,281 | 901,088 events | 8 MB |
+| metrics (open interest, daily files) | 211,489 | 60,311,644 snapshots | 2.4 GB on disk |
+| Panel Parquet (`bars_perp_1h`, `bars_perp_5m`, `features_perp_1h`, `funding`, `oi_5m`) | 5 | | 0.7 / 2.8 / 0.4 / 0.005 / 0.8 GB |
+| Dense arrays for `envs_carry` | 25 | 78,144 h x 165, 937,728 x 165 | 3.3 GB |
+
+159 contracts, 2020-01..2026-11. Open interest starts 2020-09 (BTCUSDT; median contract
+2022-01) and covers 85% of joined hours. From `build_report_perp.json`: 5,808,486 joined
+asset-hours; inside them 8,670 hourly perp bars and 3,396 spot bars are missing (none filled),
+19,690 mark and 22,228 premium bars missing; 868,451 funding events, 77.7% positive, 0.5% zero,
+21.8% negative (a description of the data, not a strategy result); 269,731 zero-trade hourly perp
+bars, almost all from 28 contracts after they stopped trading (no price in dense arrays); funding times at most 47 ms off the hour; no
+duplicate or misaligned rows.

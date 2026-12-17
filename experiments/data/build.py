@@ -191,6 +191,13 @@ def consistency_5m_vs_1h(c1: dict, c5: dict, s: str) -> dict:
             "quote_volume_rel_diff_gt_1e-6": int((d_qv > 1e-6).sum())}
 
 
+def write_features_md() -> None:
+    """FEATURES.md: the spot lineage (features.py) and the perpetual one (perp_features.py)."""
+    import perp_features as PF
+
+    (C.HERE / "FEATURES.md").write_text(F.lineage_markdown() + PF.lineage_markdown())
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--data-dir", type=Path, default=None)
@@ -198,7 +205,7 @@ def main(argv=None) -> None:
     ap.add_argument("--workers", type=int, default=32)
     a = ap.parse_args(argv)
     if a.features_md:
-        (C.HERE / "FEATURES.md").write_text(F.lineage_markdown())
+        write_features_md()
         print("wrote FEATURES.md")
         return
     t_start = time.time()
@@ -299,7 +306,7 @@ def main(argv=None) -> None:
     report["panel_files_sha256"] = {p.name: sha(p) for p in sorted(out.glob("*.parquet"))}
     report["build_seconds"] = round(time.time() - t_start)
     (C.HERE / "build_report.json").write_text(json.dumps(report, indent=1) + "\n")
-    (C.HERE / "FEATURES.md").write_text(F.lineage_markdown())
+    write_features_md()
     print(f"done in {time.time() - t_start:.0f}s")
 
 
