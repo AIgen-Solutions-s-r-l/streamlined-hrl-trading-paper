@@ -28,3 +28,27 @@ front-loading. It is labelled in the text as an illustrative v2 choice, not a v1
 `.gitignore` ignored `*.out` (LaTeX `hyperref` output). The check output `checks/almgren_chriss.out`
 must be committed so that paper numbers are traceable, so `.gitignore` gets the exception
 `!checks/*.out`.
+
+## 2026-12-17: C, one risk convention: losses, confidence level written as 0.95
+
+v1 used both $\mathrm{CVaR}_\beta[L_P]$ (losses, confidence level) and $\mathrm{CVaR}_{0.05}[R_P]$ (returns,
+tail probability). v2 keeps the convention that most of v1 already used, and that Rockafellar and
+Uryasev use: VaR/CVaR on the loss $L_P=-R_P$, $\beta$ the confidence level (0.95), one-sided limits.
+It is stated once, in Sec. 5 ("Risk and portfolio conventions"), and the other passages point to it.
+Empirical CVaR is the RU minimum; VaR stays the lower empirical quantile of A.1, without interpolation,
+because that is the definition the review asks the example to follow.
+
+## 2026-12-17: C, $L_{\max}$ is the gross-exposure cap
+
+v1 wrote $\mathbf{1}^\top w^+ + \mathbf{1}^\top w^- \le 1+L_{\max}$ but used $\|w\|_1\le1.5$ in A.5 and a leverage
+$\ell\in[0,L_{\max}]$ in the SPA action space. Reading $L_{\max}$ as the cap on $\|w\|_1$ makes all three
+consistent with one parameter, so v2 uses $\|w\|_1\le L_{\max}$, $L_{\max}\ge1$.
+
+## 2026-12-17: C, long-only for the agents, long-short as the general formulation
+
+The SPA action space ($\Delta^{n-1}\times[0,L_{\max}]$) can only produce non-negative weights, so the agents'
+feasible set is long-only with signed cash, $w=\ell s$, $c=1-\ell$. The v1 EOA constraint
+($w\in\Delta^n$, $\sum w=1$) is replaced by that set, because it contradicted the leverage in the action
+space. A.3/A.5 are kept as a long-short formulation and labelled as not reachable by the action space as
+specified; changing the action space to signed weights would be a design change, not a correction. No
+reported result depends on this: the experiments are single-asset baselines (Sec. 9, limitations 2 and 4).
