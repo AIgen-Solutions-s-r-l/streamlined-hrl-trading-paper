@@ -911,7 +911,7 @@ def merge(exp: str, out: Path, sc, ctx_deps) -> None:
 def latency_report(out: Path, exp: str, sc) -> dict:
     """p50/p99 wall-clock of one decision per level at batch 1 (M1's profiling.latency), first
     fitted seed of every arm in this run; ELTRA (one window) separately."""
-    from m1.nets import gru_hidden, gru_step, mlp_apply  # noqa: PLC0415
+    from m1.nets import gru_hidden, gru_step  # noqa: PLC0415
     from xl.config import n_assets  # noqa: PLC0415
     pre = {"xl2": ["xl2"], "xl3": ["xl3b"], "xl4": ["xl4"], "xl5": ["xl5"], "xl5ext": ["xl5ext"]}[exp]
     rep = {}
@@ -929,13 +929,14 @@ def latency_report(out: Path, exp: str, sc) -> dict:
                 p0 = jax.tree_util.tree_map(lambda a: jnp.asarray(a[0]), p)
                 d = dims[lv]
                 o = jnp.zeros((sum(d) if isinstance(d, tuple) else d,))
-                if A.RECURRENT[lv]:
+                if lv != "eoa":
                     h = jnp.zeros((gru_hidden(p0),))
                     stat = latency(lambda h, o, q=p0: gru_step(q, h, o), (h, o), sc.latency_reps)
-                else:
-                    o = jnp.zeros((n, o.shape[0]))  # the EOA decides for every asset at once
-                    stat = latency(lambda o, q=p0: jax.vmap(mlp_apply, (None, 0))(q, o), (o,),
-                                   sc.latency_reps)
+                else:  # the EOA steps every asset at once (shared weights, per-asset state)
+                    h = jnp.zeros((n, gru_hidden(p0)))
+                    o = jnp.zeros((n, o.shape[0]))
+                    stat = latency(lambda h, o, q=p0: jax.vmap(gru_step, (None, 0, 0))(q, h, o),
+                                   (h, o), sc.latency_reps)
                 rep[key][lv] = dict(stat, params=A.n_params(p0), flops=policy_forward_flops(p0))
     return rep
 

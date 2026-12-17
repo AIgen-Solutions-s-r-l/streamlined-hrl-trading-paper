@@ -14,9 +14,12 @@ assets change (docs/decisions/XL.md, 2026-12-17, "multi-asset agents"):
 * Three levels: SPA band centre w_c = l s and half-width b = 0.5 L_max sigmoid(a_1) / N (M1's band
   for N = 1); the TAA's per-asset position in the band, w_a = clip(w_c,a - b + 2 b sigmoid(a_a)),
   scaled down if sum w > L_max, and its urgency.
-* EOA: one policy with shared weights applied per asset (as ELTRA): M1's 8 observations of the
-  asset's parent order (+ the asset's ELTRA outputs unless `hrl2_no_skb`) and, with 5-minute
-  execution, 4 slice observations (slice index, last slice return, volume, spread). Hourly mode:
+* EOA: one recurrent policy (M1's GRU) with shared weights applied per asset (as ELTRA), with
+  one hidden state per asset carried through the episode, evaluated at every decision (every hour,
+  every slice at 5 minutes) with or without an order, as M1's recurrent EOA. Observation: M1's 8
+  quantities of the asset's parent order (+ the asset's ELTRA outputs unless `hrl2_no_skb`) and,
+  with 5-minute execution, 4 slice observations (slice index, last slice return, volume, spread).
+  Hourly mode:
   M1's action (fraction of the remaining parent this hour; remainder forced at the deadline).
   5-minute mode: per slice, the share of the remaining parent sent as a market order and the share
   rested passively; in the deadline hour the market share is at least the TWAP pace (the
@@ -45,8 +48,8 @@ from m1 import ppo as ppo_mod  # noqa: E402
 from m1.arms import FEEDBACK_DIM, _deadline, _merge, _reshape  # noqa: E402
 from m1.config import EnvConfig as M1Env  # noqa: E402
 from m1.execution import cvar_ru  # noqa: E402
-from m1.nets import (gaussian_logp, gru_hidden, gru_init, gru_step, mlp_apply, mlp_init,  # noqa: E402
-                     sample_action)
+from m1.arms import apply_seq as m1_apply_seq  # noqa: E402
+from m1.nets import gaussian_logp, gru_hidden, gru_init, gru_step, sample_action  # noqa: E402
 
 from .backend import SliceObs  # noqa: E402
 from .config import N_FEATURES, RunCfg  # noqa: E402
@@ -86,7 +89,10 @@ ARMS: dict[str, ArmSpec] = {
     "hrl2_filter": ArmSpec("hrl2_filter", 2, "filter"),
     "hrl2_cap": ArmSpec("hrl2_cap", 2, "eltra", capacity=True),
 }
-RECURRENT = {"flat": True, "spa": True, "taa": True, "eoa": False}
+# Every level is M1's GRU actor-critic with recurrent PPO (M1, "recurrent EOA policy"); the EOA's
+# hidden state is per asset and carried through the episode, every hour (every slice at 5 minutes),
+# with or without an order to work.
+RECURRENT = {"flat": True, "spa": True, "taa": True, "eoa": True}
 
 
 def level_names(spec: ArmSpec) -> tuple[str, ...]:
@@ -133,8 +139,7 @@ def init_params(key, spec: ArmSpec, rc: RunCfg, n: int, hidden: int | None = Non
         k = jax.random.fold_in(key, i)
         d = dims[lv]
         d = sum(d) if isinstance(d, tuple) else d
-        init = gru_init if RECURRENT[lv] else mlp_init
-        out[lv] = init(k, d, acts[lv], hidden)
+        out[lv] = gru_init(k, d, acts[lv], hidden)
     return out
 
 
@@ -290,10 +295,11 @@ def _new_dirv(backend, bs, params, w, deadline, env: M1Env, slot, alive) -> Dirv
     return Dirv(q, x, mid, v, deadline, active, w, slot)
 
 
-def _eoa_policy(p, obs, key, det):
-    mean, log_std, v = jax.vmap(mlp_apply, (None, 0))(p, obs)
+def _eoa_policy(p, h, obs, key, det):
+    """One EOA step for every asset: shared GRU weights, per-asset hidden state h [N, hidden]."""
+    h, mean, log_std, v = jax.vmap(gru_step, (None, 0, 0))(p, h, obs)
     a = sample_action(key, mean, log_std, det)
-    return a, gaussian_logp(mean, log_std, a), v
+    return a, gaussian_logp(mean, log_std, a), v, h
 
 
 # ------------------------------------------------------------------------------------------------
@@ -307,7 +313,7 @@ def _eoa_hour_fn(spec: ArmSpec, rc: RunCfg, backend, params_env, p_eoa, det: boo
     tol = env.done_tol
 
     def hour(carry, xs):
-        bs, rk, dirv, key, is_acc, used = carry
+        bs, rk, dirv, h_e, key, is_acc, used = carry
         hx, h = xs
         # a directive is bound to the asset each slot held at issue; it is cancelled when the slot
         # changes asset (replay: monthly re-ranking), and nothing trades after ruin
@@ -330,7 +336,7 @@ def _eoa_hour_fn(spec: ArmSpec, rc: RunCfg, backend, params_env, p_eoa, det: boo
             obs = base(rem0, px, mid, v, h.astype(F32))
             if spec.eoa_skb:
                 obs = jnp.concatenate([obs, hx.mkt], -1)
-            a, logp, val = _eoa_policy(p_eoa, obs, k_pol, det)
+            a, logp, val, h_e = _eoa_policy(p_eoa, h_e, obs, k_pol, det)
             f = jax.nn.sigmoid(a[:, 0])
             g = jnp.where(active0, jnp.where(forced, rem0, f * rem0), 0.0)
             bs2, out, _, _ = backend.hour(bs, pos + g, hx.hkey, params_env)
@@ -340,7 +346,7 @@ def _eoa_hour_fn(spec: ArmSpec, rc: RunCfg, backend, params_env, p_eoa, det: boo
             target = jnp.where(active0, dirv.q, pos)
 
             def ex(so: SliceObs, j, c):
-                kk, run = c
+                kk, run, h_e = c
                 jf = j.astype(F32)
                 rem = dirv.q - so.pos
                 # completion with the marks of this moment (after slice j - 1): a complete parent
@@ -355,14 +361,15 @@ def _eoa_hour_fn(spec: ArmSpec, rc: RunCfg, backend, params_env, p_eoa, det: boo
                 if spec.eoa_skb:
                     o = jnp.concatenate([o, hx.mkt], -1)
                 kk, ks = jax.random.split(kk)
-                a, logp, val = _eoa_policy(p_eoa, o, ks, det)
+                a, logp, val, h_e = _eoa_policy(p_eoa, h_e, o, ks, det)
                 aggr = jax.nn.sigmoid(a[:, 0])
                 aggr = jnp.where(forced, jnp.maximum(aggr, 1.0 / (L - jf)), aggr)
                 aggr = jnp.where(run, aggr, 0.0)
                 passive = jnp.where(run, jax.nn.sigmoid(a[:, 1]), 0.0)
-                return aggr, passive, None, (kk, run), (o, a, logp, val, run, comp)
+                return aggr, passive, None, (kk, run, h_e), (o, a, logp, val, run, comp)
 
-            bs2, out, _, aux6 = backend.hour(bs, target, hx.hkey, params_env, ex, (k_pol, active0))
+            bs2, out, (_, _, h_e), aux6 = backend.hour(bs, target, hx.hkey, params_env, ex,
+                                                       (k_pol, active0, h_e))
             o_e, a_e, lp_e, v_e, act, comp_before = aux6
             aux = (o_e, a_e, lp_e, v_e)
 
@@ -387,14 +394,15 @@ def _eoa_hour_fn(spec: ArmSpec, rc: RunCfg, backend, params_env, p_eoa, det: boo
                           take(pmask.astype(F32)), take(actf))
         ret = jnp.expm1(out.logret)
         rk2, preward, _, _ = risk_step(rk, out.value, ret, env, out.ruined)
+        # the recurrent EOA is evaluated for every asset at every decision (M1: every hour)
         hi = HourRec(out.value, ret, preward, out.notional, out.spread, out.impact, out.fee,
                      jnp.sum(slip) + out.extra_is, w2, dirv.w, jnp.float32(0.0),
-                     jnp.any(active0).astype(F32), jnp.sum(actf), pos2, dirv.q, out.opp,
-                     out.gross, out.ruined, px2)
+                     jnp.any(active0).astype(F32), jnp.float32(L * pos.shape[0]), pos2, dirv.q,
+                     out.opp, out.gross, out.ruined, px2)
         is_acc = is_acc + jnp.sum(slip)
         used = used + jnp.any(active0).astype(F32)
         dirv = dirv._replace(active=active0 & ~jnp.any(done, 0))
-        return (bs2, rk2, dirv, key, is_acc, used), (tr, hi)
+        return (bs2, rk2, dirv, h_e, key, is_acc, used), (tr, hi)
 
     return hour
 
@@ -561,6 +569,7 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
     days = _reshape(hx_all, D, k_spa)
     p_spa, p_eoa = params["spa"], params["eoa"]
     h_spa0 = jnp.zeros((gru_hidden(p_spa),))
+    h_eoa0 = jnp.zeros((n, gru_hidden(p_eoa)))  # one hidden state per asset, zero at the start
     fb0 = jnp.zeros((FEEDBACK_DIM,))
 
     def spa_obs(bs, rk, hx0, fb):
@@ -572,7 +581,7 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
         eoa_hour = _eoa_hour_fn(spec, rc, backend, pe, p_eoa, det, k_spa, sel)
 
         def day(carry, xs):
-            bs, rk, h, fb, key = carry
+            bs, rk, h, h_e, fb, key = carry
             dx, di = xs
             hx0 = _first(dx)
             obs = spa_obs(bs, rk, hx0, fb)
@@ -584,8 +593,8 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
             alive0 = rk.alive
             dirv = _new_dirv(backend, bs, pe, w, _deadline(jax.nn.sigmoid(a[1]), k_spa), env,
                              hx0.slot, alive0)
-            c0 = (bs, rk, dirv, key, jnp.float32(0.0), jnp.float32(0.0))
-            (bs, rk, _, key, is_acc, used), (tr_e, hi) = jax.lax.scan(
+            c0 = (bs, rk, dirv, h_e, key, jnp.float32(0.0), jnp.float32(0.0))
+            (bs, rk, _, h_e, key, is_acc, used), (tr_e, hi) = jax.lax.scan(
                 eoa_hour, c0, (dx, jnp.arange(k_spa)))
             hi = hi._replace(new_order=hi.new_order.at[0].set(jnp.sum(dirv.active).astype(F32)),
                              decisions=hi.decisions.at[0].add(1.0))
@@ -594,9 +603,10 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
             m = alive0.astype(F32)
             tr_s = ppo_mod.Traj(obs, a, logp, val, r, last, m, m)
             fb = _feedback(is_acc, dirv.v_arr, used, k_spa)
-            return (bs, rk, h, fb, key), (tr_s, tr_e, hi)
+            return (bs, rk, h, h_e, fb, key), (tr_s, tr_e, hi)
 
-        _, (tr_s, tr_e, hi) = jax.lax.scan(day, (bs0, rk0, h_spa0, fb0, key), (days, jnp.arange(D)))
+        _, (tr_s, tr_e, hi) = jax.lax.scan(day, (bs0, rk0, h_spa0, h_eoa0, fb0, key),
+                                           (days, jnp.arange(D)))
         return {"spa": tr_s, "eoa": _eoa_traj(tr_e, 3)}, _merge(hi)
 
     # three levels
@@ -607,7 +617,7 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
     eoa_hour = _eoa_hour_fn(spec, rc, backend, pe, p_eoa, det, k_taa, sel)
 
     def block(carry, xs):
-        bs, rk, h_t, fb, key, wc, bw = carry
+        bs, rk, h_t, h_e, fb, key, wc, bw = carry
         bx, bi = xs
         hx0 = _first(bx)
         pos, px, mid, v, w_act, cash_w = _state_view(backend, bs, pe)
@@ -622,19 +632,19 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
         alive0 = rk.alive
         dirv = _new_dirv(backend, bs, pe, w, _deadline(jax.nn.sigmoid(a[0]), k_taa), env,
                          hx0.slot, alive0)
-        c0 = (bs, rk, dirv, key, jnp.float32(0.0), jnp.float32(0.0))
-        (bs, rk, _, key, is_acc, used), (tr_e, hi) = jax.lax.scan(
+        c0 = (bs, rk, dirv, h_e, key, jnp.float32(0.0), jnp.float32(0.0))
+        (bs, rk, _, h_e, key, is_acc, used), (tr_e, hi) = jax.lax.scan(
             eoa_hour, c0, (bx, jnp.arange(k_taa)))
         hi = hi._replace(new_order=hi.new_order.at[0].set(jnp.sum(dirv.active).astype(F32)),
                          decisions=hi.decisions.at[0].add(1.0))
         r = hi.reward.sum() * P.reward_scale_portfolio
         fb = _feedback(is_acc, dirv.v_arr, used, k_taa)
         ruin = (alive0 & ~rk.alive).astype(F32)
-        return (bs, rk, h_t, fb, key, wc, bw), ((obs, a, logp, val, r, alive0.astype(F32), ruin),
-                                                tr_e, hi, fb)
+        return (bs, rk, h_t, h_e, fb, key, wc, bw), ((obs, a, logp, val, r, alive0.astype(F32),
+                                                      ruin), tr_e, hi, fb)
 
     def day3(carry, xs):
-        bs, rk, h_s, h_t, fb_s, fb_t, key = carry
+        bs, rk, h_s, h_t, h_e, fb_s, fb_t, key = carry
         dx, di = xs
         hx0 = _first(dx)
         obs = spa_obs(bs, rk, hx0, fb_s)
@@ -646,8 +656,8 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
         bw = 0.5 * L_max * jax.nn.sigmoid(a[1]) / n
         bxs = _reshape(dx, B, k_taa)
         alive0 = rk.alive
-        c0 = (bs, rk, h_t, fb_t, key, wc, bw)
-        (bs, rk, h_t, fb_t, key, _, _), (tr_t, tr_e, hi, fbs) = jax.lax.scan(
+        c0 = (bs, rk, h_t, h_e, fb_t, key, wc, bw)
+        (bs, rk, h_t, h_e, fb_t, key, _, _), (tr_t, tr_e, hi, fbs) = jax.lax.scan(
             block, c0, (bxs, jnp.arange(B)))
         fb_s = jnp.stack([fbs[:, 0].sum(), fbs[:, 1].mean()])
         hi = _merge(hi)
@@ -656,9 +666,9 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
         last = ((di == D - 1) | (alive0 & ~rk.alive)).astype(F32)
         m = alive0.astype(F32)
         tr_s = ppo_mod.Traj(obs, a, logp, val, r, last, m, m)
-        return (bs, rk, h_s, h_t, fb_s, fb_t, key), (tr_s, tr_t, tr_e, hi)
+        return (bs, rk, h_s, h_t, h_e, fb_s, fb_t, key), (tr_s, tr_t, tr_e, hi)
 
-    c0 = (bs0, rk0, h_spa0, h_taa0, fb0, fb0, key)
+    c0 = (bs0, rk0, h_spa0, h_taa0, h_eoa0, fb0, fb0, key)
     _, (tr_s, tr_t, tr_e, hi) = jax.lax.scan(day3, c0, (days, jnp.arange(D)))
     obs_t, a_t, lp_t, v_t, r_t, m_t, ruin_t = (_merge(x) for x in tr_t)
     last_t = jnp.maximum(jnp.zeros((D * B,)).at[-1].set(1.0), ruin_t)
@@ -686,20 +696,7 @@ def _apply_seq(level: str, rc: RunCfg):
             m, v = jax.vmap(one)(pre)
             return m, p["log_std"], v
         return fs
-    if RECURRENT[level]:
-        def f(p, obs):
-            def one(o):
-                h0 = jnp.zeros((gru_hidden(p),))
-                _, (m, v) = jax.lax.scan(lambda h, x: (lambda r: (r[0], (r[1], r[3])))(
-                    gru_step(p, h, x)), h0, o)
-                return m, v
-            m, v = jax.vmap(one)(obs)
-            return m, p["log_std"], v
-        return f
-
-    def g(p, obs):
-        return mlp_apply(p, obs)
-    return g
+    return m1_apply_seq  # every other level: M1's recurrent re-evaluation from a zero state
 
 
 def _flatten_eoa(tr):

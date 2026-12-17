@@ -10,9 +10,12 @@ rates are computed per (arm, preset, cadence) and the slower one is used:
   flops  rate = R_M1(arm) x F_M1(arm) / F_XL(arm, preset, cadence) for the policy part (F: analytic
          FLOPs per tick, M1's convention: 2 x dense weights per forward, 1 rollout pass + 3 per PPO
          epoch), plus the market pass scaled by M1's hrl2 GPU/CPU speed-up;
-  cpu    rate = R_M1(arm) x C_XL / C_M1(arm), with C the CPU rates on the same host (M1:
-         docs/m1-sizing.md, all threads, 256 envs; XL: this script's input, including the market
-         pass).
+  cpu    rate = R_M1(arm) x C_XL / C_M1(arm), with C the CPU rates on the same host (M1: the
+         feed-forward-EOA code of the 4090 measurements, docs/m1-sizing.md Sec. 2, all threads, 256
+         envs; XL: this script's input, all threads, including the market pass).
+
+M1's 4090 rates predate M1's recurrent EOA (docs/m1-sizing.md, Sec. 4a); XL uses the recurrent
+EOA, whose extra cost is in XL's FLOPs and CPU rates but not in M1's GPU rates.
 
 Both ignore what does not show in FLOPs or CPU ratios (memory traffic, kernel launches, the
 sequential 12-slice scan), so the XL-0 pilot must measure them before any other experiment runs.
@@ -44,11 +47,13 @@ M1_GPU_ELTRA_TRAIN = 225_904.0  # samples/s, h 64, T 24, batch 512
 M1_GPU_ELTRA_INFER = 3_136_558.0  # windows/s, h 64, T 24
 # analytic FLOPs per env-step of M1 (same file: flops_per_run / env-steps per run)
 M1_FLOPS = {"hrl2": 3_692_411.0, "hrl3": 3_887_931.0, "flat": 841_984.0}
-# ---- M1 CPU rates (docs/m1-sizing.md, AMD EPYC 7502P, all threads, 256 envs). Different host
-# from this script's input: the CPU-ratio scaling inherits that difference (stated in the doc).
-M1_CPU = {"hrl2": 21_332.0, "hrl3": 18_072.0, "flat": 23_476.0}
-M1_CPU_ELTRA_TRAIN = 4_429.0
-M1_CPU_ELTRA_INFER = 31_893.0
+# ---- M1 CPU rates of the SAME code as the 4090 measurements (feed-forward EOA, commit 8468893),
+# measured on the same host as this script's input (AMD EPYC 9455, all threads, 256 envs, 720-h
+# episodes): docs/m1-sizing.md Sec. 2, results/m1/bench-cpu-ff-eoa-paired-multithread.json. ELTRA
+# is unchanged by the recurrent EOA: results/m1/bench-cpu-recurrent-eoa-multithread.json.
+M1_CPU = {"hrl2": 61_742.0, "hrl3": 51_462.0, "flat": 57_580.0}
+M1_CPU_ELTRA_TRAIN = 15_234.0  # batch 512
+M1_CPU_ELTRA_INFER = 101_587.0
 M1_ARM = {"hrl2": "hrl2", "hrl2_no_eltra": "hrl2", "hrl2_filter": "hrl2", "hrl2_no_skb": "hrl2",
           "hrl2_cap": "hrl2", "hrl3": "hrl3", "flat": "flat"}
 PRICE = 0.89

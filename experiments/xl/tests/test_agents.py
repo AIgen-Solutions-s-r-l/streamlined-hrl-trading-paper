@@ -225,7 +225,7 @@ def test_five_minute_completion_is_decided_inside_the_hour():
     pe = pe._replace(participation=jnp.float32(1e9))
     spec = A.ARMS["hrl2"]
     p = _params(spec, rc, be.n)
-    p["eoa"]["a3"]["b"] = jnp.array([12.0, -12.0])  # market share ~1, passive ~0
+    p["eoa"]["a"]["b"] = jnp.array([12.0, -12.0])  # market share ~1, passive ~0
     ep = _ep(rc, pe, spec, n=2)
     tr, hi = jax.jit(jax.vmap(lambda e, k: A.rollout(p, e, k, spec, be, pe, True)))(
         ep, jax.random.split(jax.random.PRNGKey(0), 2))
@@ -313,11 +313,12 @@ def test_eoa_shares_weights_across_assets():
     rc, pe, be = cell("m", True)
     p = _params(A.ARMS["hrl2"], rc, be.n)["eoa"]
     obs = jax.random.normal(jax.random.PRNGKey(0), (be.n, A.obs_dims(A.ARMS["hrl2"], be.n, True)["eoa"]))
+    h = jax.random.normal(jax.random.PRNGKey(3), (be.n, rc.hidden))
     perm = jax.random.permutation(jax.random.PRNGKey(1), be.n)
-    a1, lp1, v1 = A._eoa_policy(p, obs, jax.random.PRNGKey(2), True)
-    a2, lp2, v2 = A._eoa_policy(p, obs[perm], jax.random.PRNGKey(2), True)
-    np.testing.assert_allclose(np.asarray(a1[perm]), np.asarray(a2), rtol=1e-6, atol=1e-6)
-    np.testing.assert_allclose(np.asarray(v1[perm]), np.asarray(v2), rtol=1e-6, atol=1e-6)
+    a1, lp1, v1, h1 = A._eoa_policy(p, h, obs, jax.random.PRNGKey(2), True)
+    a2, lp2, v2, h2 = A._eoa_policy(p, h[perm], obs[perm], jax.random.PRNGKey(2), True)
+    for x, y in ((a1, a2), (v1, v2), (h1, h2)):
+        np.testing.assert_allclose(np.asarray(x[perm]), np.asarray(y), rtol=1e-5, atol=1e-6)
 
 
 def test_gru_step_pre_is_m1_gru_step():
@@ -328,6 +329,25 @@ def test_gru_step_pre_is_m1_gru_step():
     got = A.gru_step_pre(p, h, o @ p["emb"]["w"] + p["emb"]["b"])
     for a, b in zip(ref, got):
         np.testing.assert_allclose(np.asarray(a), np.asarray(b), rtol=1e-5, atol=1e-6)
+
+
+@pytest.mark.parametrize("execution", [False, True])
+def test_recurrent_eoa_ppo_reevaluation_matches_rollout(execution):
+    """The EOA's per-asset hidden state runs through the whole episode in the rollout; M1's
+    recurrent PPO re-evaluates each (environment, asset) sequence from a zero state and must
+    reproduce the rollout's values and log-probabilities."""
+    rc, pe, be = cell("s", execution)
+    spec = A.ARMS["hrl2"]
+    ep = _ep(rc, pe, spec, n=2)
+    p = _params(spec, rc, be.n)
+    tr, _ = jax.jit(jax.vmap(lambda e, k: A.rollout(p, e, k, spec, be, pe)))(
+        ep, jax.random.split(jax.random.PRNGKey(0), 2))
+    t = A._flatten_eoa(tr["eoa"])
+    mean, log_std, v = jax.jit(A._apply_seq("eoa", rc))(p["eoa"], t.obs)
+    from m1.nets import gaussian_logp  # noqa: PLC0415
+    np.testing.assert_allclose(np.asarray(v), np.asarray(t.value), rtol=1e-4, atol=1e-4)
+    np.testing.assert_allclose(np.asarray(gaussian_logp(mean, log_std, t.act)), np.asarray(t.logp),
+                               rtol=1e-4, atol=1e-3)
 
 
 def test_flat_five_minute_ppo_reevaluation_matches_rollout():

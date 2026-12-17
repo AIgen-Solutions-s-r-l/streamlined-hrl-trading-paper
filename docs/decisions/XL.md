@@ -233,7 +233,12 @@ read (envs_real refuses it; only the folds' development `test` blocks are replay
   / N` (M1's band for N = 1; without 1/N a band of +-0.5 per asset would dwarf weights of 1/N);
   TAA position per asset in the band and one urgency; targets scaled down if their sum exceeds
   `L_max`.
-- **EOA: one policy with shared weights applied per asset** (as ELTRA). Observation: M1's eight
+- **EOA: one policy with shared weights applied per asset** (as ELTRA). It is M1's recurrent EOA
+  (M1 decision "recurrent EOA policy", merged on `v2` during this work): a GRU actor-critic, here
+  with one hidden state per asset, zero at the episode start and carried through the episode; it
+  is evaluated for every asset at every decision (every hour; every slice at 5 minutes), with or
+  without an order to work, and PPO re-evaluates each (environment, asset) sequence from a zero
+  state (tested to reproduce the rollout). Observation: M1's eight
   quantities of the asset's parent order (+ the asset's ELTRA outputs unless `hrl2_no_skb`); with
   5-minute execution, four more (slice index, last slice return, slice volume, spread). Hourly
   cadence: M1's action (fraction of the remaining parent this hour, remainder forced in the
@@ -261,8 +266,8 @@ read (envs_real refuses it; only the folds' development `test` blocks are replay
   env's exact log value change), then M1's CVaR and drawdown terms.
 - **Metrics:** `envs_xl.m1_interface.episode_metrics` (M1's definitions, N assets), plus XL's
   opportunity cost of unfilled parents (`opp_bps`), ruin flag and mean gross. Orders per day
-  count assets with a new parent order; decisions per day count per-asset EOA decisions (x12 at
-  5 minutes).
+  count assets with a new parent order; decisions per day count every policy evaluation: N EOA
+  steps per hour (12 N at 5 minutes) plus the SPA's and the TAA's.
 - **Capacity control (XL-5):** hrl2 with the hidden size of all its levels chosen so that its total
   parameter count is closest to hrl3's (within 2 %, tested).
 - **Learning rate:** 3e-4 (the middle of M1's grid) wherever XL does not tune; `xl4lr` checks M1's
