@@ -90,8 +90,9 @@ def policy_flops_per_tick(arm: str, preset: str, execution: bool, sc) -> dict:
         else:
             out["flat"] = f["flat"] * L * (1 + 3 * e)
     out["total"] = sum(out.values())
-    out["eval_total"] = sum(v / (1 + 3 * e) if k != "eoa" else f["eoa"] * L * n
-                            for k, v in out.items() if k != "total")
+    # one rollout forward per decision, no PPO (reported; evaluation is charged at the training rate)
+    out["eval_total"] = (f.get("spa", 0.0) / rc.m1env.k_spa + f.get("taa", 0.0) / rc.m1env.k_taa
+                         + f.get("eoa", 0.0) * L * n + f.get("flat", 0.0) * L)
     return out
 
 
@@ -206,11 +207,17 @@ def work(sc) -> list[dict]:
         tr += t
         ev += v + [(arm, "m", False, S * 6 * ev_eps * H)]
     ev.append(("hrl2", "m", False, n_base * 6 * ev_eps * H))  # baselines (charged at hrl2's rate)
-    ev.append(("hrl2", "m", False, (7 * S + n_base) * 9 * 6 * H))  # (c) replay, about 54 episodes
+    # (c) replay, about 54 episodes: XL-2's arms but the filter (4) and XL-3b's (2), x seeds, and the
+    # baselines; ELTRA outputs on the replay are computed per policy and shard (not cached)
+    n_real = 54
+    ev.append(("hrl2", "m", False, (6 * S + n_base) * n_real * H))
+    real_eltra = [((64, 24), 2), ((128, 72), 1), ((256, 168), 1)]
     cache = [(st, "m", c, hT, ev_eps) for hT in diag for c in CONDS for st in ("eval",)]
     cache += [("train_stress", "m", "random", (64, 24), pool_eps), ("val", "m", "base", (64, 24), val_eps)]
     exps.append(dict(name="XL-3 robustness, stress training, sim-to-real", key="xl3", groups=6 + 2 + 1,
-                     train=tr, eval=ev, eltra_train=[], eltra_infer=[], cache=cache, contrasts=3))
+                     train=tr, eval=ev, eltra_train=[],
+                     eltra_infer=[(hT[0], hT[1], k * S * n_real * H * N["m"]) for hT, k in real_eltra],
+                     cache=cache, contrasts=3))
     # XL-4 learning-rate check (one seed, three rates)
     nu_lr = max(1, round(sc.lr_check_ticks / (E * H)))
     tr, ev, cache = [], [], []
@@ -340,6 +347,8 @@ def main():
             f"per GPU-h {r['contrasts'] / r['gpu_h']:6.2f}")
     text = "\n".join(L) + "\n"
     a.out.write_text(text)
+    (a.out.parent / (a.out.stem + "_budget.json")).write_text(json.dumps(
+        {r["key"]: round(r["gpu_h"], 3) for r in rows}, indent=1))
     (a.out.with_suffix(".json")).write_text(json.dumps(dict(
         rates={f"{k[0]}|{k[1]}|{'5min' if k[2] else 'hourly'}": v for k, v in rates.items()},
         eltra={f"{h}|{T}": v for (h, T), v in er.items()},

@@ -81,11 +81,17 @@ def test_diverged_episodes_count_as_failures():
     wt[1, 2, 0] = np.nan
     hi = HourRec(value=np.full((E, H), 1e7), ret=z, reward=z, notional=z, spread=z, impact=z, fee=z,
                  is_cost=z, w_actual=w, w_target=wt, new_order=z, order_active=z, decisions=z,
-                 units=w, q_target=w, opp=z, gross=z, ruined=z, px=w + 1)
+                 units=w, q_target=w, opp=z, gross=z, ruined=z, px=w + 1, bad=z)
     em = AN.episode_metrics(hi, 1e7)
     assert em["nonfinite"].tolist() == [0, 1, 0]
     u = AN.unit_summary(em)
     assert u["n_nonfinite"] == 1 and np.isclose(u["net_return"], -1 / 3)
+    assert np.isclose(u["nonfinite"], 1 / 3)  # the failure fraction over all episodes
+    # a non-finite policy output (e.g. the EOA's) flags the episode even if values stay finite
+    bad = z.copy()
+    bad[2, 4] = 1.0
+    em = AN.episode_metrics(hi._replace(w_target=w, bad=bad), 1e7)
+    assert em["nonfinite"].tolist() == [0, 0, 1]
 
 
 def test_run_manifest_and_dependency_checks(tmp_path):
@@ -106,6 +112,9 @@ def test_run_manifest_and_dependency_checks(tmp_path):
     with pytest.raises(SystemExit):  # not merged yet
         R.check_deps("xl2", SCALES["smoke"], {"xl1": dep})
     (dep / "raw" / "merged").write_text("x")
+    with pytest.raises(SystemExit):  # shard 0 never finished
+        R.check_deps("xl2", SCALES["smoke"], {"xl1": dep})
+    (dep / "raw" / "done_shard0").write_text("x")
     R.check_deps("xl2", SCALES["smoke"], {"xl1": dep})
     with pytest.raises(SystemExit):  # wrong scale
         R.check_deps("xl2", SCALES["full"], {"xl1": dep})

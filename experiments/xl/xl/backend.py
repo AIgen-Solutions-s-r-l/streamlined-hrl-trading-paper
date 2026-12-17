@@ -70,6 +70,8 @@ class HourOut(NamedTuple):
     rem_end: jax.Array  # [N] unfilled remainder of the hour's parent (before it is dropped)
     mid_end: jax.Array  # [N] mid at the end of the hour
     extra_is: jax.Array  # [] shortfall of fills outside the slots (replay: compulsory exits)
+    pos_end: jax.Array  # [N] units after the hour, in the slot layout of the hour's decision
+    px_end: jax.Array  # [N] conversion prices after the hour, same layout
 
 
 Executor = Callable
@@ -100,6 +102,7 @@ class SimBackend:
         self.cfg = env_config(rc)
         self.env = XLEnv(self.cfg)
         self.n = self.cfg.n_assets
+        self.n_ids = self.n  # asset identities (slots never change asset in the simulator)
         self.L = self.env.L
 
     # -- keys --------------------------------------------------------------------------------
@@ -149,22 +152,37 @@ class SimBackend:
              executor: Executor | None = None, exc=None):
         env = self.env
         v, pf = env._value(s, params)
-        target_units = feasible_target(self.pos(s), target_units, pf, v, params.max_gross)
+        pos = self.pos(s)
+        target_units = feasible_target(pos, target_units, pf, v, params.max_gross)
         w = target_units * pf / jnp.where(jnp.abs(v) > TINY, v, TINY)
-        if not self.cfg.execution:
+
+        def begin(s):
+            # envs_xl's hour start (regime, path, liquidity), then the parent set to exactly
+            # target - position: the env's own proportional projection of the target vector, which
+            # binds when held positions alone exceed the cap after price moves, would reverse
+            # pending orders (review, 2026-12-17). Exposure-increasing fills stay capped by the
+            # env's fill check.
+            s = env._begin_hour(s, w, key, params)
+            parent = target_units - pos
+            return s._replace(parent=parent, remaining=parent, w_target=w)
+
+        if not self.cfg.execution:  # envs_xl's hourly step with the exact parent
             ones = jnp.ones(self.n, F32)
-            s2, _, r, _, info = env.step(s, Action(w, ones, jnp.zeros_like(ones)), key, params)
+            s2 = begin(s)
+            s2, r, info = env._slice(s2, ones, jnp.zeros_like(ones), params)
+            s2, info, _ = env._end_hour(s2, info, params)
             out = HourOut(value=info.value, logret=r, slice_logret=r[None], fill=s2.filled[None],
                           paid=s2.paid[None], notional=info.notional,
                           spread=info.spread_paid - info.spread_captured,
                           impact=info.temp_impact + info.perm_own + info.perm_carry,
                           fee=info.fees, opp=info.is_opp, gross=info.gross, ruined=s2.ruined,
                           rem_end=info.remaining, mid_end=self.marks(s2, params)[1],
-                          extra_is=jnp.float32(0.0))
+                          extra_is=jnp.float32(0.0), pos_end=self.pos(s2),
+                          px_end=self.marks(s2, params)[0])
             return s2, out, exc, None
 
         obs_pre = env._obs(s, params)
-        s = env._begin_hour(s, w, key, params)
+        s = begin(s)
         L = self.L
 
         def body(carry, j):
@@ -195,5 +213,6 @@ class SimBackend:
                       spread=tot("spread_paid") - tot("spread_captured"),
                       impact=tot("temp_impact") + tot("perm_own") + tot("perm_carry"),
                       fee=tot("fees"), opp=info.is_opp, gross=last.gross, ruined=s.ruined,
-                      rem_end=rem_end, mid_end=self.marks(s, params)[1], extra_is=jnp.float32(0.0))
+                      rem_end=rem_end, mid_end=self.marks(s, params)[1], extra_is=jnp.float32(0.0),
+                      pos_end=self.pos(s), px_end=self.marks(s, params)[0])
         return s, out, exc, aux

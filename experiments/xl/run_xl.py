@@ -637,6 +637,8 @@ def merge_xl4lr(out: Path) -> dict:
     for r in rows:
         key = f"{r['arm']}|{r['preset']}|{r['mode']}"
         nr = np.mean([v["net_return"] for v in r["val_final"].values()])
+        if not r.get("params_finite", True):
+            nr = -1.0  # a diverged fit counts as a total loss (as non-finite outcomes)
         sel.setdefault(key, []).append((float(r["lr"][0]), float(nr)))
     out_sel = {}
     for key, v in sel.items():
@@ -737,7 +739,10 @@ PRIMARY = {
                                                   ("hrl2_no_eltra_stress", "hrl2_no_eltra"))],
     "xl5": [("hrl3@h64T24", "hrl2@h64T24", "base", m) for m in ("net_return", "decisions_per_day",
                                                                   "tracking_gap")],
-    "xl5ext": [("hrl3_ext@h64T24", "hrl2_ext@h64T24", "base", m) for m in ("net_return", "tracking_gap")],
+    "xl5ext": [("hrl3_ext@h64T24", "hrl2_ext@h64T24", "base", m)
+               for m in ("net_return", "decisions_per_day", "tracking_gap")]
+    + [("hrl3_ext@h64T24", "hrl3@h64T24", "base", "net_return"),
+       ("hrl2_ext@h64T24", "hrl2@h64T24", "base", "net_return")],
 }
 
 
@@ -820,9 +825,11 @@ def merge(exp: str, out: Path, sc, ctx_deps) -> None:
         pre = {"xl2": ["xl2"], "xl3": ["xl3a", "xl3b", "xl3base"], "xl4": ["xl4", "xl4base"],
                "xl5": ["xl5"], "xl5ext": ["xl5ext"]}[exp]
         summ = C.summarize(collect(out, pre))
-        if exp == "xl5" and ctx_deps and "xl4" in ctx_deps:
+        if exp in ("xl5", "xl5ext") and ctx_deps and "xl4" in ctx_deps:
             summ.update({k: v for k, v in C.summarize(collect(ctx_deps["xl4"], ["xl4"])).items()
                          if k[1:] == ("l", "5min")})
+        if exp == "xl5ext" and ctx_deps and "xl5" in ctx_deps:  # the original fits, same seeds
+            summ.update(C.summarize(collect(ctx_deps["xl5"], ["xl5"])))
         S["units"] = {f"{k[0]}|{k[1]}|{k[2]}": {c: {f"{u[0]}|{u[1]}": s for u, s in us.items()}
                                                  for c, us in v.items()} for k, v in summ.items()}
         L += ["Mean over units (seed x path set) of the per-unit mean over episodes "
@@ -966,28 +973,52 @@ def _wait(files, timeout_s: float, what: str) -> None:
 
 
 def manifest_of(exp: str, sc, nshards: int, args, deps: dict) -> dict:
-    return dict(experiment=exp, scale=sc.name, nshards=nshards, cells=args.cells,
-                no_real=bool(args.no_real), deps={k: str(v) for k, v in sorted(deps.items())})
+    """What fixes a run's outputs: experiment, scale, shard count, dependencies, and only the
+    options that matter to this experiment (so a cut applied later to xl4 does not invalidate the
+    pilot's directory)."""
+    m = dict(experiment=exp, scale=sc.name, nshards=nshards,
+             deps={k: str(v) for k, v in sorted(deps.items())})
+    if exp == "xl4":
+        m["cells"] = args.cells
+    if exp == "xl3":
+        m["no_real"] = bool(args.no_real)
+    if exp == "xl0":
+        m["bench"] = {k: getattr(args, k, None) for k in (
+            "bench_envs", "bench_horizon", "bench_updates", "bench_eltra_steps", "bench_arms",
+            "bench_presets", "bench_infer_windows", "no_rbg")}
+    return m
 
 
 def check_manifest(out: Path, exp: str, sc, nshards: int, args, deps: dict) -> None:
-    """A run directory belongs to one configuration: its markers and raw files are reused only by
-    the same experiment, scale, shard count, options and dependencies; anything else is refused."""
-    m = manifest_of(exp, sc, nshards, args, deps)
+    """A run directory belongs to one configuration. The first process claims it atomically
+    (O_EXCL); every other process, now or on a resume, must present the same manifest. A
+    directory with run artifacts but no manifest is refused."""
+    m = json.loads(json.dumps(manifest_of(exp, sc, nshards, args, deps)))
     f = out / "manifest.json"
-    if f.exists():
-        old = json.loads(f.read_text())
-        if old != json.loads(json.dumps(m)):
-            raise SystemExit(f"{out} was started with {old}; refusing to resume with {m}. "
-                             "Use a new --out.")
+    if not f.exists() and any((out / "raw").glob("*")):
+        raise SystemExit(f"{out} holds run artifacts but no manifest; use a new --out")
+    try:
+        fd = os.open(f, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        with os.fdopen(fd, "w") as fh:
+            fh.write(json.dumps(m, indent=1))
+        return
+    except FileExistsError:
+        pass
+    for _ in range(50):  # the winner may still be writing
+        try:
+            old = json.loads(f.read_text())
+            break
+        except json.JSONDecodeError:
+            time.sleep(0.1)
     else:
-        tmp = out / f"manifest.json.tmp{os.getpid()}"
-        tmp.write_text(json.dumps(m, indent=1))
-        os.replace(tmp, f)
+        raise SystemExit(f"{f}: unreadable manifest")
+    if old != m:
+        raise SystemExit(f"{out} was started with {old}; refusing to run with {m}. Use a new --out.")
 
 
 def check_deps(exp: str, sc, deps: dict) -> None:
-    """Each dependency is a finished (merged) run of the named experiment at the same scale."""
+    """Each dependency is a finished run of the named experiment at the same scale: manifest,
+    every shard's completion marker and the merge marker present."""
     for name in DEPS[exp]:
         if name not in deps:
             continue  # missing deps are reported by the experiment when it needs them
@@ -999,6 +1030,10 @@ def check_deps(exp: str, sc, deps: dict) -> None:
         if m["experiment"] != name or m["scale"] != sc.name:
             raise SystemExit(f"--deps {d}: is {m['experiment']} at scale {m['scale']}, "
                              f"needed {name} at scale {sc.name}")
+        missing = [k for k in range(int(m.get("nshards", 1)))
+                   if not (d / "raw" / f"done_shard{k}").exists()]
+        if missing:
+            raise SystemExit(f"--deps {d}: shards {missing} did not finish")
 
 
 def run_one(exp: str, args, out: Path, deps: dict, cache: Path | None) -> None:
@@ -1029,6 +1064,9 @@ def run_one(exp: str, args, out: Path, deps: dict, cache: Path | None) -> None:
             _wait([merged], ctx.barrier_timeout_s, f"merge of {exp}")
             return
         _wait(done, ctx.barrier_timeout_s, f"all shards of {exp}")
+    missing = [k for k in range(nshards) if not done[k].exists()]
+    if missing:
+        raise SystemExit(f"{out}: shards {missing} have not finished; nothing merged")
     merge(exp, out, sc, deps)
     merged.write_text(dt.datetime.now().isoformat())
     print(f"-> {out / 'summary.md'}")
@@ -1055,8 +1093,9 @@ def main():
     ap.add_argument("--bench-arms", nargs="*", default=None)
     ap.add_argument("--bench-presets", nargs="*", default=None)
     ap.add_argument("--no-rbg", action="store_true")
-    ap.add_argument("--budget-approved", action="store_true",
-                    help="all at full scale: continue past xl0 (after the budget amendment)")
+    ap.add_argument("--budget", type=Path, default=None,
+                    help="all at full scale: JSON {experiment: approved GPU-h estimate} (after the "
+                         "budget amendment); without it the campaign stops after xl0")
     ap.add_argument("--max-gpu-hours", type=float, default=33.7 * 1.2,
                     help="all: stop before an experiment once this many device-hours are spent "
                          "(protocol: target 33.7 GPU-h, +20 %%)")
@@ -1078,23 +1117,38 @@ def main():
         return
     cache = args.cache or out / "cache"
     deps: dict = {}
-    nshards = int(os.environ.get("NSHARDS", 1))
-    spent_h = 0.0
+    shard, nshards = int(os.environ.get("SHARD", 0)), int(os.environ.get("NSHARDS", 1))
+    budget = json.loads(args.budget.read_text()) if args.budget else None
+    spend_f = out / "spend.json"
     for exp in EXPERIMENTS:
-        if args.scale == "full" and exp != "xl0" and not args.budget_approved:
-            print("Stopped after xl0: the protocol requires rerunning plan_budget.py / "
-                  "tools/xl_sizing.py with the measured rates, applying the cut rules and recording "
-                  "an amendment before anything else runs. Re-run with --budget-approved.")
-            return
-        if spent_h > args.max_gpu_hours:
-            print(f"Stopped before {exp}: {spent_h:.1f} device-hours spent > --max-gpu-hours "
-                  f"{args.max_gpu_hours}")
-            return
         sub = out / exp
         sub.mkdir(parents=True, exist_ok=True)
+        adm_f = out / f"admission_{exp}.json"
+        if shard == 0 and not adm_f.exists():
+            # one admission decision for all shards, from the spending persisted across restarts
+            spent = json.loads(spend_f.read_text())["device_hours"] if spend_f.exists() else 0.0
+            if args.scale == "full" and exp != "xl0" and budget is None:
+                adm = dict(admit=False, reason="the protocol's budget gate: rerun the sizing with "
+                           "XL-0's measured rates, apply the cut rules, record an amendment, then "
+                           "pass the approved per-experiment estimates with --budget")
+            else:
+                est = 0.0 if (args.scale != "full" or exp == "xl0") else float(budget.get(exp, float("inf")))
+                adm = dict(admit=spent + est <= args.max_gpu_hours, spent_device_hours=spent,
+                           estimate_gpu_hours=est, limit=args.max_gpu_hours)
+            tmp = out / f"{adm_f.name}.tmp"
+            tmp.write_text(json.dumps(adm, indent=1))
+            os.replace(tmp, adm_f)
+        _wait([adm_f], 24 * 3600, f"admission of {exp}")
+        adm = json.loads(adm_f.read_text())
+        if not adm["admit"]:
+            print(f"Not starting {exp}: {adm}")
+            return
         t0 = time.perf_counter()
         run_one(exp, args, sub, {k: deps[k] for k in DEPS[exp] if k in deps}, cache)
-        spent_h += nshards * (time.perf_counter() - t0) / 3600  # every shard holds a device
+        if shard == 0:  # shard 0 returns after every shard finished and the merge: whole duration
+            spent = json.loads(spend_f.read_text())["device_hours"] if spend_f.exists() else 0.0
+            spend_f.write_text(json.dumps(dict(device_hours=spent + nshards * (time.perf_counter() - t0)
+                                               / 3600, last=exp), indent=1))
         deps[exp] = sub
 
 

@@ -137,10 +137,16 @@ def validate_starts(starts, src: RealSource, horizon: int) -> None:
     """Host-side: every start has its history and whole episode inside the cut source and in no
     forbidden segment (envs_real.check_start)."""
     cfg = RealConfig(episode_hours=horizon, lookback=WARMUP + 1)
+    folds = json.loads(D.SPLITS.read_text())["folds"]
+    blocks = [D.segment_bounds("test", f["fold"]) for f in folds]
     for h0 in np.asarray(starts).tolist():
         check_start(cfg, src.data, int(h0))
         if int(h0) + horizon + 1 > src.data.feat.shape[0]:
             raise PermissionError(f"start {h0}: episode beyond the cut source")
+        a = D.T0_MS + (int(h0) + 1) * D.HOUR_MS
+        b = D.T0_MS + (int(h0) + horizon + 1) * D.HOUR_MS
+        if not any(lo <= a and b <= hi for lo, hi in blocks):
+            raise PermissionError(f"start {h0}: episode not inside a walk-forward test block")
 
 
 def eval_starts(horizon: int, folds=range(9), segment: str = "test", max_per_fold: int | None = None,
@@ -214,6 +220,7 @@ class RealBackend:
         self.src = src
         self.cfg = cfg or RealConfig(episode_hours=rc.horizon)
         self.n = src.slots.shape[1]
+        self.n_ids = int(src.raw.shape[1])  # asset identities = replay columns
         self.L = SUBS if rc.execution else 1
 
     def hour_keys(self, ep: MarketEp):
@@ -261,6 +268,13 @@ class RealBackend:
         w_col = jnp.zeros(C, F32).at[ci].add(jnp.where(ok, w_slot, 0.0))
         s = decide(cfg, d, s, w_col)
         h = s.h
+        # parent = target - holdings exactly for tradable slot assets: envs_real's proportional
+        # projection of the weights (when holdings alone exceed the cap) would reverse pending
+        # orders; compulsory exits and ineligible assets keep envs_real's rule
+        tq = jnp.zeros(C, F32).at[ci].add(jnp.where(ok, target_units, 0.0))
+        in_slot0 = jnp.zeros(C, jnp.int32).at[ci].add(ok.astype(jnp.int32)) > 0
+        exact = in_slot0 & d.eligible[h] & ~s.must_exit & (d.mark5[SUBS * (h + 1) - 1] > 0)
+        s = s._replace(parent=jnp.where(exact, tq - s.q, s.parent).astype(F32))
         in_slot = jnp.zeros(C, jnp.int32).at[ci].add(ok.astype(jnp.int32)) > 0
         arrival = s.arrival
         adv, sigma, hs = d.adv[h], d.sigma[h], d.half_spread
@@ -313,9 +327,12 @@ class RealBackend:
         jm = SUBS * (s.h + 1) - 1
         gross = jnp.sum(jnp.where(s.q != 0, s.q * d.mark5[jm], 0.0)) / jnp.where(vv > 0, vv, 1.0)
         mk = d.mark5[jm][ci]
+        # after finish_hour the clock is at the next decision, whose slots may hold other assets:
+        # report the hour's end in the layout of its own decision (columns ci)
         out = HourOut(value=vv, logret=reward, slice_logret=slr, fill=fill, paid=paid,
                       notional=info["traded_notional"], spread=info["spread"],
                       impact=info["impact"], fee=info["fee"], opp=info["shortfall_opportunity"],
                       gross=gross, ruined=info["bankrupt"], rem_end=jnp.where(ok, s.parent[ci], 0.0),
-                      mid_end=jnp.where(ok & (mk > 0), mk, 1.0), extra_is=jnp.sum(xis))
+                      mid_end=jnp.where(ok & (mk > 0), mk, 1.0), extra_is=jnp.sum(xis),
+                      pos_end=jnp.where(ok, s.q[ci], 0.0), px_end=jnp.where(ok & (mk > 0), mk, 1.0))
         return s, out, exc, aux

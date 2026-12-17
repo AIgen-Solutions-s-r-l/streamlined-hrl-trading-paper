@@ -11,6 +11,12 @@
   V0 / N minus everything paid for that asset), so the v1 sizing quirks (targets from current cash,
   minimum trade 0.01 units, buys capped at cash / price) apply per sleeve, as in M1. Orders go
   through the same environment as the learned arms (hourly slice or TWAP).
+
+State is kept per asset identity (on the replay, assets move between rank slots at month starts):
+a fixed quantity holds while the asset stays in the slots; a sleeve opens with V0 / N when its
+asset is first seen. The replay's compulsory sale of an asset that left the top 20 happens
+outside the slots; its proceeds are not credited back to that asset's sleeve (an exploratory
+simplification). After ruin nothing is sent.
 """
 from __future__ import annotations
 
@@ -41,20 +47,24 @@ def rollout(rule: str, ep: MarketEp, key, backend, params_env):
     hx_all = hours_of(ARMS["hrl2"], ep, backend)
     bs0 = backend.start(ep, pe)
     n = ep.close.shape[-1]
+    n_ids = backend.n_ids
     v0 = backend.marks(bs0, pe)[2]
     ex = twap if rc.execution else None
     sleeve_v0 = v0 / n
 
     def hour(carry, xs):
-        bs, q_fix, cash_s, bought, hold_val, slot_prev, key = carry
+        bs, tabs, slot_prev, alive, key = carry
+        q_tab, cash_tab, bought_tab, seen_tab = tabs
         hx, rin = xs
-        # state is kept per asset: when a slot changes asset (replay), its fixed quantity is
-        # dropped (the replay sells the departed asset) and its sleeve inherits the departed
-        # holding's last value as cash (the forced sale's proceeds)
-        changed = hx.slot != slot_prev
-        q_fix = jnp.where(changed, 0.0, q_fix)
-        cash_s = jnp.where(changed, cash_s + hold_val, cash_s)
-        bought = bought & ~changed
+        # state belongs to the asset, not to the slot (replay: monthly re-ranking moves assets
+        # between slots). A fixed quantity holds only while the asset stays in the slots; a v1
+        # sleeve is opened with V0 / N when its asset is first seen and keeps its own cash.
+        idx = jnp.where(hx.slot >= 0, hx.slot, n_ids)
+        was = (hx.slot[:, None] == slot_prev[None, :]).any(1)
+        seen = seen_tab[idx]
+        q_fix = jnp.where(was, q_tab[idx], 0.0)
+        cash_s = jnp.where(seen, cash_tab[idx], sleeve_v0)
+        bought = bought_tab[idx] & seen
         pos, px, mid, v, w_act, _ = _state_view(backend, bs, pe)
         key, k1, k2 = jax.random.split(key, 3)
         if rule in ("equal_weight", "buy_and_hold", "cash"):
@@ -80,22 +90,26 @@ def rollout(rule: str, ep: MarketEp, key, backend, params_env):
             q = jnp.where(q < 0, jnp.maximum(q, -pos), q)
             q = jnp.where(jnp.abs(q) > env.min_trade_units, q, 0.0)
             q = q * (hx.elig > 0) - pos * (hx.elig <= 0)  # ineligible slots are sold
+        q = jnp.where(alive, q, 0.0)  # nothing is sent after ruin
         # what is actually sent: item C on targets, scaling only exposure-increasing legs
         target = backend.feasible(bs, pos + q, pe)
         bs2, out, _, _ = backend.hour(bs, target, hx.hkey, pe, ex, None)
         cash_s = cash_s - out.paid.sum(0)
-        pos2, px2, _, v2, w2, _ = _state_view(backend, bs2, pe)
+        pos2, px2, v2 = out.pos_end, out.px_end, out.value
+        w2 = pos2 * px2 / v2  # the hour's end, in the layout of its decision
         sent = target - pos
         traded = jnp.any(sent != 0).astype(F32)
         hi = HourRec(out.value, jnp.expm1(out.logret), out.logret, out.notional, out.spread,
                      out.impact, out.fee, jnp.sum(out.paid - out.fill * mid) + out.extra_is, w2,
                      target * px / v, jnp.sum(sent != 0).astype(F32), traded, jnp.float32(0.0),
-                     pos2, target, out.opp, out.gross, out.ruined, px2)
-        carry = (bs2, q_fix, cash_s, bought | (out.fill.sum(0) != 0), pos2 * px2, hx.slot, key)
-        return carry, hi
+                     pos2, target, out.opp, out.gross, out.ruined, px2, jnp.float32(0.0))
+        tabs = (q_tab.at[idx].set(q_fix), cash_tab.at[idx].set(cash_s),
+                bought_tab.at[idx].set(bought | (out.fill.sum(0) != 0)), seen_tab.at[idx].set(True))
+        return (bs2, tabs, hx.slot, alive & ~out.ruined, key), hi
 
-    c0 = (bs0, jnp.zeros(n, F32), jnp.full((n,), sleeve_v0, F32), jnp.zeros(n, bool),
-          jnp.zeros(n, F32), ep.slot[0], key)
+    m = n_ids + 1  # + a dummy row for empty slots
+    tabs0 = (jnp.zeros(m, F32), jnp.zeros(m, F32), jnp.zeros(m, bool), jnp.zeros(m, bool))
+    c0 = (bs0, tabs0, ep.slot[0], jnp.bool_(True), key)
     _, hi = jax.lax.scan(hour, c0, (hx_all, ep.rules if ep.rules.shape[-1] == 6
                                     else jnp.zeros(ep.close.shape + (6,), F32)))
     return hi

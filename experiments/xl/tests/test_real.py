@@ -89,13 +89,21 @@ def test_month_boundary_compulsory_exit_is_accounted(src):
     hi = jax.jit(BL.make_eval("buy_and_hold", be, None))(ep, jax.random.PRNGKey(0))
     slot = np.asarray(ep.slot[0])
     k = int(np.argmax((slot[1:] != slot[:-1]).any(1))) + 1  # first hour with a change
-    changed = slot[k] != slot[k - 1]
+    new = ~np.isin(slot[k], slot[k - 1]) & (slot[k] >= 0)  # assets entering the top 20
     qt = np.asarray(hi.q_target[0])
-    assert (qt[k:, changed] <= 1e-9).all()  # no purchase of the new assets in those slots
+    assert new.any()
+    assert (qt[k:, new] <= 1e-9).all()  # buy-and-hold never buys an asset that entered later
     # the departed assets are sold outside the slots: cash weight + slot weights < 1 while held
     w = np.asarray(hi.w_actual[0])
     assert (w.sum(-1)[k:] < 1.0 + 1e-6).all()
     assert np.isfinite(np.asarray(hi.is_cost)).all()
+    # assets that stay in the top 20 but change rank keep their holdings (no liquidation)
+    u = np.asarray(hi.units[0])
+    before = {int(c): u[k - 1, j] for j, c in enumerate(slot[k - 1]) if c >= 0}
+    after = {int(c): u[k, j] for j, c in enumerate(slot[k]) if c >= 0}
+    moved = [c for c in before if c in after and list(slot[k - 1]).index(c) != list(slot[k]).index(c)]
+    for c in moved:
+        assert after[c] >= 0.98 * before[c], (c, before[c], after[c])
 
 
 def test_replay_baselines_and_policy(src):

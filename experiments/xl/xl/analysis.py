@@ -36,7 +36,8 @@ def episode_metrics(hi, v0: float) -> dict[str, np.ndarray]:
     out["ruined"] = np.asarray(hi.ruined, np.float64).max(1)
     out["gross"] = np.asarray(hi.gross, np.float64).mean(1)
     fin = lambda a: np.isfinite(np.asarray(a, np.float64)).reshape(a.shape[0], -1).all(1)  # noqa: E731
-    out["nonfinite"] = (~(fin(hi.value) & fin(hi.w_target) & fin(hi.w_actual))).astype(np.float64)
+    bad = np.asarray(getattr(hi, "bad", np.zeros(np.shape(hi.value))), np.float64).max(1) > 0
+    out["nonfinite"] = (~(fin(hi.value) & fin(hi.w_target) & fin(hi.w_actual)) | bad).astype(np.float64)
     return out
 
 
@@ -53,6 +54,7 @@ def unit_summary(ep: dict[str, np.ndarray]) -> dict[str, float]:
         m = np.isfinite(v) & ~bad
         return float(v[m].mean()) if m.any() else float("nan")
     out = {k: mean(v) for k, v in ep.items()}
+    out["nonfinite"] = float(bad.mean())  # the failure fraction, over all episodes
     nr = np.where(bad, -1.0, nr)
     out["net_return"] = float(nr.mean())
     out["episode_cvar95"] = _cvar(-nr)

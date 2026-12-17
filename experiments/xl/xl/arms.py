@@ -235,6 +235,7 @@ class HourRec(NamedTuple):
     gross: jax.Array
     ruined: jax.Array
     px: jax.Array  # [N] conversion price after the hour (to recompute notionals in tests)
+    bad: jax.Array  # [] 1 if any policy output of the hour is not finite (a diverged policy)
 
 
 class Dirv(NamedTuple):
@@ -305,6 +306,16 @@ def _eoa_policy(p, h, obs, key, det):
 # ------------------------------------------------------------------------------------------------
 # EOA: one hour of a directive (hourly or 5-minute execution)
 # ------------------------------------------------------------------------------------------------
+def gather_state(h_tab, slot, slot_prev, n_ids: int):
+    """The EOA's hidden state belongs to the asset, not to the slot. h_tab [n_ids + 1, hidden] has
+    one row per asset identity and a dummy row for empty slots (slot -1). An asset that was in no
+    slot in the previous hour (replay: entering the top 20) starts from zero. Returns the
+    per-slot states and the rows to write them back to."""
+    idx = jnp.where(slot >= 0, slot, n_ids)
+    was = (slot[:, None] == slot_prev[None, :]).any(1) & (slot >= 0)
+    return jnp.where(was[:, None], h_tab[idx], 0.0), idx
+
+
 def _eoa_hour_fn(spec: ArmSpec, rc: RunCfg, backend, params_env, p_eoa, det: bool, k_opt: int,
                  sel):
     env, P = rc.m1env, rc.ppo
@@ -312,18 +323,25 @@ def _eoa_hour_fn(spec: ArmSpec, rc: RunCfg, backend, params_env, p_eoa, det: boo
     execution = rc.execution
     tol = env.done_tol
 
+    n_ids = backend.n_ids
+
     def hour(carry, xs):
-        bs, rk, dirv, h_e, key, is_acc, used = carry
+        bs, rk, dirv, (h_tab, slot_prev), key, is_acc, used = carry
         hx, h = xs
         # a directive is bound to the asset each slot held at issue; it is cancelled when the slot
         # changes asset (replay: monthly re-ranking), and nothing trades after ruin
         dirv = dirv._replace(active=dirv.active & (hx.slot == dirv.slot) & rk.alive)
+        h_e, idx = gather_state(h_tab, hx.slot, slot_prev, n_ids)
         pos, px, mid, v, _, _ = _state_view(backend, bs, params_env)
         rem0 = dirv.q - pos
         absx = jnp.maximum(jnp.abs(dirv.x), TINY)
         sgn = jnp.sign(dirv.x)
         forced = h >= dirv.deadline - 1
         active0 = dirv.active
+        # executable this hour: item C can leave no room for a pending buy (no cash); such a
+        # parent stays in the directive but gives no policy sample, reward or speed penalty
+        feas = backend.feasible(bs, jnp.where(active0, dirv.q, pos), params_env)
+        can = jnp.abs(feas - pos) * px / v > tol
 
         def base(rem, px_, mid_, v_, tfrac):
             return jnp.stack([
@@ -373,7 +391,10 @@ def _eoa_hour_fn(spec: ArmSpec, rc: RunCfg, backend, params_env, p_eoa, det: boo
             o_e, a_e, lp_e, v_e, act, comp_before = aux6
             aux = (o_e, a_e, lp_e, v_e)
 
-        pos2, px2, mid2, v2, w2, _ = _state_view(backend, bs2, params_env)
+        h_tab = h_tab.at[idx].set(h_e)  # back to the assets' rows (empty slots: the dummy row)
+        bad = ~jnp.isfinite(aux[1]).all()
+        pos2, px2, v2 = out.pos_end, out.px_end, out.value
+        w2 = pos2 * px2 / v2  # the hour's end, in the layout of its decision
         slip = out.paid - out.fill * dirv.p_arr  # [L, N]
         rem_after = rem0 - jnp.cumsum(out.fill, 0)
         comp_end = jnp.abs(rem_after[-1]) * px2 / v2 < tol
@@ -382,27 +403,29 @@ def _eoa_hour_fn(spec: ArmSpec, rc: RunCfg, backend, params_env, p_eoa, det: boo
         else:
             complete = comp_end[None]
         last = (jnp.arange(L) == L - 1)[:, None]
-        done = act & (complete | (forced & last))
+        ret = jnp.expm1(out.logret)
+        rk2, preward, _, _ = risk_step(rk, out.value, ret, env, out.ruined)
+        ruin_now = rk.alive & ~rk2.alive
+        done = act & (complete | (forced & last) | (ruin_now & last))  # ruin ends every parent
         r = -slip / dirv.v_arr - (env.lambda_speed / L) * jnp.abs(rem_after) / absx
-        actf = act.astype(F32)
+        act_m = act & can[None]
+        actf = act_m.astype(F32)
         # the action is fully forced in the deadline's last decision (hourly: the whole hour)
-        pmask = act & ~(forced & last)
+        pmask = act_m & ~(forced & last)
         obs_e, a_e, lp_e, v_e = aux
         take = lambda z: z[:, sel]  # noqa: E731  (EOA PPO subset of assets)
         tr = ppo_mod.Traj(take(obs_e), take(a_e), take(lp_e), take(v_e),
                           take(actf * r * P.reward_scale_execution), take(done.astype(F32)),
                           take(pmask.astype(F32)), take(actf))
-        ret = jnp.expm1(out.logret)
-        rk2, preward, _, _ = risk_step(rk, out.value, ret, env, out.ruined)
         # the recurrent EOA is evaluated for every asset at every decision (M1: every hour)
         hi = HourRec(out.value, ret, preward, out.notional, out.spread, out.impact, out.fee,
                      jnp.sum(slip) + out.extra_is, w2, dirv.w, jnp.float32(0.0),
                      jnp.any(active0).astype(F32), jnp.float32(L * pos.shape[0]), pos2, dirv.q,
-                     out.opp, out.gross, out.ruined, px2)
+                     out.opp, out.gross, out.ruined, px2, bad.astype(F32))
         is_acc = is_acc + jnp.sum(slip)
         used = used + jnp.any(active0).astype(F32)
         dirv = dirv._replace(active=active0 & ~jnp.any(done, 0))
-        return (bs2, rk2, dirv, h_e, key, is_acc, used), (tr, hi)
+        return (bs2, rk2, dirv, (h_tab, hx.slot), key, is_acc, used), (tr, hi)
 
     return hour
 
@@ -492,7 +515,8 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
                 bs2, out, _, _ = backend.hour(bs, pos + order, hx.hkey, pe)
                 ret = jnp.expm1(out.logret)
                 rk2, preward, _, _ = risk_step(rk, out.value, ret, env, out.ruined)
-                pos2, px2, _, v2, w2, _ = _state_view(backend, bs2, pe)
+                pos2, px2, v2 = out.pos_end, out.px_end, out.value
+                w2 = pos2 * px2 / v2  # the hour's end, in the layout of its decision
                 last = ((hx.step == H - 1) | (rk.alive & ~rk2.alive)).astype(F32)
                 m = rk.alive.astype(F32)
                 tr = ppo_mod.Traj(obs, a, logp, val, preward * P.reward_scale_portfolio, last, m, m)
@@ -500,7 +524,7 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
                 hi = HourRec(out.value, ret, preward, out.notional, out.spread, out.impact,
                              out.fee, jnp.sum(out.paid - out.fill * mid) + out.extra_is, w2, w,
                              jnp.sum(active).astype(F32), af, jnp.float32(1.0), pos2, pos + order,
-                             out.opp, out.gross, out.ruined, px2)
+                             out.opp, out.gross, out.ruined, px2, (~jnp.isfinite(a).all()).astype(F32))
                 return (bs2, rk2, h, key), (tr, hi)
 
             _, (tr, hi) = jax.lax.scan(hour, (bs0, rk0, h0, key), hx_all)
@@ -551,12 +575,13 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
             last = (ends & (jnp.arange(L) == L - 1)).astype(F32)
             m = jnp.full((L,), rk.alive.astype(F32))
             tr = ppo_mod.Traj(step_obs, a, logp, val, r_sl, last, m, m)
-            pos2, px2, mid2, v2, w2, _ = _state_view(backend, bs2, pe)
+            pos2, px2, v2 = out.pos_end, out.px_end, out.value
+            w2 = pos2 * px2 / v2  # the hour's end, in the layout of its decision
             # each slice's orders are decided at that slice: arrival = the mid before the slice
             hi = HourRec(out.value, ret, preward, out.notional, out.spread, out.impact, out.fee,
                          jnp.sum(out.paid - out.fill * mids) + out.extra_is, w2, ws[-1],
                          jnp.sum(nact), (jnp.sum(nact) > 0).astype(F32), jnp.float32(L), pos2,
-                         tgts[-1], opp, out.gross, out.ruined, px2)
+                         tgts[-1], opp, out.gross, out.ruined, px2, (~jnp.isfinite(a).all()).astype(F32))
             return (bs2, rk2, h, key), (tr, hi, hourly)
 
         _, (tr, hi, hourly) = jax.lax.scan(hour, (bs0, rk0, h0, key), hx_all)
@@ -569,7 +594,8 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
     days = _reshape(hx_all, D, k_spa)
     p_spa, p_eoa = params["spa"], params["eoa"]
     h_spa0 = jnp.zeros((gru_hidden(p_spa),))
-    h_eoa0 = jnp.zeros((n, gru_hidden(p_eoa)))  # one hidden state per asset, zero at the start
+    # one hidden state per asset identity (+ a dummy row for empty slots), zero at the start
+    h_eoa0 = (jnp.zeros((backend.n_ids + 1, gru_hidden(p_eoa))), ep.slot[0])
     fb0 = jnp.zeros((FEEDBACK_DIM,))
 
     def spa_obs(bs, rk, hx0, fb):
@@ -597,7 +623,8 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
             (bs, rk, _, h_e, key, is_acc, used), (tr_e, hi) = jax.lax.scan(
                 eoa_hour, c0, (dx, jnp.arange(k_spa)))
             hi = hi._replace(new_order=hi.new_order.at[0].set(jnp.sum(dirv.active).astype(F32)),
-                             decisions=hi.decisions.at[0].add(1.0))
+                             decisions=hi.decisions.at[0].add(1.0),
+                             bad=hi.bad.at[0].max((~jnp.isfinite(a).all()).astype(F32)))
             r = hi.reward.sum() * P.reward_scale_portfolio
             last = ((di == D - 1) | (alive0 & ~rk.alive)).astype(F32)
             m = alive0.astype(F32)
@@ -636,7 +663,8 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
         (bs, rk, _, h_e, key, is_acc, used), (tr_e, hi) = jax.lax.scan(
             eoa_hour, c0, (bx, jnp.arange(k_taa)))
         hi = hi._replace(new_order=hi.new_order.at[0].set(jnp.sum(dirv.active).astype(F32)),
-                         decisions=hi.decisions.at[0].add(1.0))
+                         decisions=hi.decisions.at[0].add(1.0),
+                         bad=hi.bad.at[0].max((~jnp.isfinite(a).all()).astype(F32)))
         r = hi.reward.sum() * P.reward_scale_portfolio
         fb = _feedback(is_acc, dirv.v_arr, used, k_taa)
         ruin = (alive0 & ~rk.alive).astype(F32)
@@ -661,7 +689,8 @@ def rollout(params: dict, ep: MarketEp, key, spec: ArmSpec, backend, params_env,
             block, c0, (bxs, jnp.arange(B)))
         fb_s = jnp.stack([fbs[:, 0].sum(), fbs[:, 1].mean()])
         hi = _merge(hi)
-        hi = hi._replace(decisions=hi.decisions.at[0].add(1.0))
+        hi = hi._replace(decisions=hi.decisions.at[0].add(1.0),
+                         bad=hi.bad.at[0].max((~jnp.isfinite(a).all()).astype(F32)))
         r = hi.reward.sum() * P.reward_scale_portfolio
         last = ((di == D - 1) | (alive0 & ~rk.alive)).astype(F32)
         m = alive0.astype(F32)

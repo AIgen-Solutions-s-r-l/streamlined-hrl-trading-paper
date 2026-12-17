@@ -200,8 +200,9 @@ def fingerprint(rc: RunCfg, pe, ds: DataSet, eref: EltraRef) -> str:
         a = np.asarray(leaf)
         h.update(str(a.shape).encode())
         h.update(np.ascontiguousarray(a).tobytes())
-    h.update(repr((eref.ecfg, rc.preset, rc.horizon, rc.warmup, ds.split, ds.sub, ds.cond,
-                   ds.chunk, XL_SEED)).encode())
+    from .config import SPLITS  # noqa: PLC0415
+    h.update(repr((eref.ecfg, rc.preset, rc.horizon, rc.warmup, ds.split, SPLITS[ds.split], ds.sub,
+                   ds.cond, ds.chunk, XL_SEED, str(jax.config.jax_default_prng_impl))).encode())
     return h.hexdigest()[:16]
 
 

@@ -400,3 +400,75 @@ def test_training_step_runs_and_changes_parameters():
         diff = jax.tree_util.tree_map(lambda a, b: float(jnp.abs(a - b).max()), params[lv], p2[lv])
         assert max(jax.tree_util.tree_leaves(diff)) > 0
     _ = NORM
+
+
+def test_eoa_state_follows_the_asset_not_the_slot():
+    """Review finding (cycle 2): the recurrent EOA's state followed rank slots. It is keyed by
+    asset identity: a swap moves the states with the assets, an entering asset starts at zero,
+    an empty slot reads and writes only the dummy row."""
+    n_ids = 6
+    tab = jnp.arange((n_ids + 1) * 2, dtype=jnp.float32).reshape(n_ids + 1, 2) + 1.0
+    prev = jnp.array([0, 1, 2])
+    h, idx = A.gather_state(tab, jnp.array([1, 0, 2]), prev, n_ids)  # rank swap of assets 0, 1
+    np.testing.assert_array_equal(np.asarray(h), np.asarray(tab[jnp.array([1, 0, 2])]))
+    h, idx = A.gather_state(tab, jnp.array([5, 1, -1]), prev, n_ids)  # 5 enters, slot 2 empty
+    np.testing.assert_array_equal(np.asarray(h[0]), 0.0)
+    np.testing.assert_array_equal(np.asarray(h[1]), np.asarray(tab[1]))
+    np.testing.assert_array_equal(np.asarray(h[2]), 0.0)
+    assert idx.tolist() == [5, 1, n_ids]
+
+
+def test_unexecutable_parent_gives_no_policy_sample():
+    """Review finding (cycle 2): a pending buy that item C cannot execute (no cash left) still
+    produced policy samples and speed penalties. It stays in the directive but is masked."""
+    rc, pe, be = cell("s", True)
+    pe = pe._replace(participation=jnp.float32(1e9))
+    spec = A.ARMS["hrl2"]
+    ep1 = first(_ep(rc, pe, spec, n=2))
+    bs = be.start(ep1, pe)
+    keys = be.hour_keys(ep1)
+    exe = lambda so, j, c: (jnp.ones_like(so.rem), jnp.zeros_like(so.rem), None, c, None)  # noqa: E731
+    px, _, v = be.marks(bs, pe)
+    bs, _, _, _ = be.hour(bs, jnp.full(be.n, 0.25) * v / px, keys[rc.warmup], pe, exe, None)  # fully invested
+    pos, px, mid, v, _, _ = A._state_view(be, bs, pe)
+    q = pos.at[0].multiply(1.5)  # buy more of asset 0, sell nothing: infeasible under the cap
+    dirv = A.Dirv(q, q - pos, mid, v, jnp.int32(5), jnp.array([True, False, False, False]),
+                  q * px / v, ep1.slot[0])
+    p = _params(spec, rc, be.n)
+    hour = A._eoa_hour_fn(spec, rc, be, pe, p["eoa"], True, 24, jnp.arange(be.n))
+    hx = A.hours_of(spec, ep1, be)
+    hx1 = jax.tree_util.tree_map(lambda a: a[1], hx)
+    h0 = (jnp.zeros((be.n_ids + 1, rc.hidden)), ep1.slot[0])
+    rk = A.risk_init(v, rc.m1env)
+    carry = (bs, rk, dirv, h0, jax.random.PRNGKey(0), jnp.float32(0.0), jnp.float32(0.0))
+    (bs2, _, dirv2, _, _, _, _), (tr, hi) = jax.jit(hour)(carry, (hx1, jnp.int32(0)))
+    assert float(np.asarray(tr.pmask).sum()) == 0 and float(np.asarray(tr.reward).sum()) == 0
+    assert bool(dirv2.active[0])  # the strategic residual is kept
+    np.testing.assert_allclose(np.asarray(be.pos(bs2)), np.asarray(pos), rtol=1e-5)
+
+
+def test_holdings_above_the_cap_never_reverse_a_parent():
+    """Review finding (cycle 2): when held positions alone exceed the gross cap (price moves), the
+    environment's proportional projection of the target vector turned buys into sales. The
+    backend now sets the parent to exactly target - position; exposure-increasing fills stay
+    capped by the environment's fill check."""
+    for execution in (False, True):
+        rc, pe, be = cell("s", execution)
+        pe = pe._replace(participation=jnp.float32(1e9))
+        ep = first(batch(rc, pe, need_of(A.ARMS["flat"]), n=2))
+        bs = be.start(ep, pe)
+        keys = be.hour_keys(ep)
+        exe = (lambda so, j, c: (jnp.ones_like(so.rem), jnp.zeros_like(so.rem), None, c, None)) \
+            if execution else None
+        hour = jax.jit(lambda s, tu, k, p_: be.hour(s, tu, k, p_, exe, None)[:2])
+        px, _, v = be.marks(bs, pe)
+        bs, _ = hour(bs, jnp.array([0.6, 0.0, 0.4, 0.0]) * v / px, keys[rc.warmup], pe)
+        # tighten the cap below the held exposure (the same state as after a price rise)
+        pe2 = pe._replace(max_gross=jnp.float32(0.9))
+        pos0 = np.asarray(be.pos(bs), np.float64)
+        req = pos0 + np.array([50.0, 3240.0, -1.0, 0.0])
+        bs, out = hour(bs, jnp.asarray(req, jnp.float32), keys[rc.warmup + 1], pe2)
+        fills = np.asarray(out.fill, np.float64)
+        parent = req - pos0
+        assert (fills * parent[None] >= -1e-6).all(), (fills.sum(0), parent)
+        assert fills.sum(0)[0] >= -1e-6 and fills.sum(0)[2] <= 1e-6

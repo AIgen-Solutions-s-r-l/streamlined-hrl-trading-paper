@@ -336,7 +336,7 @@ a regression test where the defect is testable:
   above the gross cap; envs_xl (and envs_real) then scale the whole target vector, which turned a
   pending buy into a sale. The backends now apply item C to targets by scaling only the
   exposure-increasing legs by one factor (`backend.feasible_target`); sales are kept. Baselines
-  record the target actually sent.
+  record the target actually sent. (Completed in cycle 2, below.)
 - **Slots.** A directive is bound to the asset each slot held at its issue and cancelled only if
   the slot changes asset later (a directive issued at the change hour was cancelled before).
   Baseline quantities and v1 sleeves follow the asset: a changed slot drops its fixed quantity and
@@ -385,3 +385,42 @@ documentation of pairing, preset s and the exactness test.
 MINOR finding not changed: the TAA's targets are scaled down when their sum exceeds `L_max`,
 which can move a weight below its band; the band is a soft constraint of the TAA, and the gross cap
 (item C) takes precedence.
+
+Second cycle (Codex, xhigh, on the revised code after the rebase): of the 19 BLOCKER/MAJOR findings
+7 were verified fixed, 11 partially and 1 not; 6 new MAJOR and 3 MINOR findings. Changes:
+
+- **Exact parents.** When held positions alone exceed the cap (after price moves), the
+  environments' proportional projection of the target vector still bound and reversed pending
+  orders. Both backends now start the hour with envs_xl's / envs_real's own logic and then set
+  each tradable asset's parent to exactly `target - position`; exposure-increasing fills remain
+  capped by the environments' fill checks (envs_real: compulsory exits and ineligible assets keep
+  its rule). Holdings above the cap are not force-sold (envs_xl never deleverages by force).
+- **State by asset identity.** The recurrent EOA's hidden state, the baselines' fixed quantities
+  and their v1 sleeves are kept per asset (replay column), not per rank slot; an asset entering
+  the slots starts from zero (EOA) or a new sleeve. Training happens only in the simulator, where
+  slots never change asset, so PPO's re-evaluation per slot sequence is exact there.
+- **Executable parents.** A pending parent that item C cannot execute this hour (no room) stays in
+  the directive but gives no policy sample, reward or speed penalty.
+- **Ruin** also ends every active parent's PPO episode, and baselines send nothing after ruin.
+  Positions are held (not liquidated) after ruin, so the value still moves with prices.
+- **Divergence:** a non-finite policy output in any hour (any level) flags the episode; the
+  learning-rate check scores a fit with non-finite parameters as a total loss.
+- **Replay protection:** episode starts must lie inside a walk-forward `test` block (not only
+  outside forbidden segments). envs_real's loader reads the whole panel into host memory before
+  the cut; nothing beyond the cut reaches any array the replay or the agents use (envs_real is
+  not modified here).
+- **Campaign:** the cache fingerprint also covers the numeric key stream and the PRNG
+  implementation; the manifest is claimed atomically (O_EXCL), lists only the options that matter
+  to its experiment (so a later cut of XL-4 cells does not invalidate the pilot), and directories
+  with artifacts but no manifest are refused; dependencies need every shard's completion marker;
+  a merge refuses missing shards; `--experiment all` admits an experiment only through one
+  decision of shard 0 that every shard reads, from spending persisted across restarts plus the
+  experiment's approved estimate (`--budget`, from `tools/xl_sizing.py`), within `--max-gpu-hours`.
+- **Contrasts:** XL-5ext adds decisions per day and compares each extended hierarchy with its own
+  5M-hour fit on the same seeds.
+- **Sizing:** evaluation FLOPs of the flat agent, the replayed policy count (the filter arm is not
+  replayed) and the replay's uncached encoder windows.
+
+Kept as designed (cycle 2, PARTIAL): the SPA's execution feedback covers its own directive's
+parents; the replay's compulsory exits of assets outside the slots enter the hour's
+implementation shortfall but not that feedback.
