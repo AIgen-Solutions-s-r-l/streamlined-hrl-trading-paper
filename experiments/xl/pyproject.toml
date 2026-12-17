@@ -1,0 +1,27 @@
+[project]
+name = "xl-exploratory"
+version = "0.1.0"
+description = "Exploratory XL campaign (issue #1): M1's agents extended to N assets on the XL simulated environments and the real-data replay. Not confirmatory; no output goes into the paper."
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "jax>=0.4.35",
+    "optax>=0.2.3",
+    "numpy>=1.26",
+    "envs-xl",
+]
+
+[project.optional-dependencies]
+cuda = ["jax[cuda12]>=0.4.35"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+envs-xl = { path = "../envs_xl", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

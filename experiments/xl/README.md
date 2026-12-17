@@ -1,0 +1,89 @@
+# XL: M1's agents on N assets (exploratory, part of issue #1)
+
+M1's arms (two-level HRL, three-level, flat, no-ELTRA, no-SKB) extended to N assets and wired onto
+the XL simulated environments (`experiments/envs_xl/`) and the real-data replay
+(`experiments/envs_real/`), with the campaign script for the exploratory plan
+[`docs/protocol-xl.md`](../../docs/protocol-xl.md) (DRAFT).
+
+**Status: EXPLORATORY.** No output of this directory goes into the paper. Nothing here touches
+M1's frozen test split (XL has its own key streams) or the real-data final test period (envs_real
+refuses it; only the walk-forward folds' development test blocks are replayed). Decisions:
+[`docs/decisions/XL.md`](../../docs/decisions/XL.md) (section "multi-asset agents"). Sizing:
+[`docs/xl-sizing.md`](../../docs/xl-sizing.md).
+
+```bash
+cd experiments/xl
+uv sync                      # CPU
+uv sync --extra cuda         # CUDA 12
+uv run pytest                # tests, CPU (about 15 minutes; tests/test_real.py needs the panel)
+uv run python run_xl.py --experiment all --scale smoke --out ../../results/xl/smoke-<date>/
+```
+
+M1 (`experiments/m1/m1`) is imported, never modified. `envs_xl` is a path dependency;
+`envs_real` and `m1` are put on `sys.path` by `xl/paths.py`.
+
+## Campaign
+
+```bash
+uv run python run_xl.py --experiment <name> --scale {smoke,full} --out ../../results/xl/<run-id>/ \
+    [--deps <dirs of prerequisite runs>]
+```
+
+| `--experiment` | Protocol section | Needs `--deps` |
+|---|---|---|
+| `xl0` | XL-0 pilot: ELTRA training samples/s for the nine (h, T), training ticks/s per arm x preset x cadence, compile times, memory, env-step `cost_analysis`, `scan` unroll, `rbg` PRNG | - |
+| `xl1` | XL-1 ELTRA scaling (h in {64, 128, 256} x T in {24, 72, 168}) -> regime classification, vs the reference filter | - |
+| `xl2` | XL-2 ELTRA scale -> policy: hrl2 with ELTRA 64/24, 128/72, 256/168, hrl2_no_eltra, hrl2 with the filter posterior | xl1 |
+| `xl3` | XL-3 (a) XL-2's policies under base + 4 stresses + all; (b) stress-randomised training; (c) sim-to-real on the replay | xl1, xl2 |
+| `xl4lr` | learning-rate check per (preset, cadence) cell (reserve) | xl1 |
+| `xl4` | XL-4 presets s/m/l x hourly/5-minute: hrl2 (ELTRA 64/24) and flat; non-RL baselines | xl1 (xl4lr) |
+| `xl5` | XL-5 preset l, 5-minute: hrl3 and capacity-matched hrl2 (hrl2 and flat from xl4) | xl1, xl4 |
+| `xl5ext` | XL-5's 10M-hour extension of hrl3 and hrl2 on 3 seeds | xl1, xl4, xl5 |
+| `all` | all of the above in order, in `<out>/<name>/`, one shared ELTRA-output cache | - |
+
+**Sharding, one seed per GPU.** Start one process per GPU with `SHARD=k NSHARDS=n` and
+`CUDA_VISIBLE_DEVICES=k`. Each process computes its share of the ELTRA-output cache (blocks
+`b mod n == k`), waits for the others (file barrier), fits and evaluates only its seeds
+(`seed mod n == k`; XL-1: fits assigned by planned cost) and writes `raw/*_shard<k>.pkl`. Shard 0
+then waits for every shard and merges (`summary.md`, `summary.json`); `--stage merge` re-runs only
+the merge. With `--experiment all` the other shards wait for each merge before the next experiment.
+
+```bash
+for k in 0 1 2 3 4; do
+  CUDA_VISIBLE_DEVICES=$k SHARD=$k NSHARDS=5 uv run python run_xl.py --experiment xl2 \
+      --scale full --out ../../results/xl/xl2-<date>/ --deps ../../results/xl/xl1-<date>/ &
+done; wait
+```
+
+Outputs of a run: `config_shard<k>.json` (scale, git commit, devices, deps), `logs/`,
+`raw/` (fits: parameters, Adam states, training logs, validation learning curves at the
+checkpoints; per-episode evaluation metrics per seed, path set and condition; throughput),
+`cache/` (ELTRA outputs, float16), `summary.md` / `summary.json` (per-unit tables, the
+pre-declared contrasts with descriptive 95 % intervals, throughput, decision latency). A smoke
+summary is labelled NOT A RESULT.
+
+## Design (details and reasons in `docs/decisions/XL.md`)
+
+| Module | Content |
+|---|---|
+| `xl/market.py` | market pass: XL path of `warmup + horizon + 1` bars per episode (`envs_xl.m1_interface.simulate_path`'s keys and bars, tested equal), M1's 50 features per asset, per-asset ELTRA outputs with shared weights (`m1.market.eltra_outputs`), M1's observables (close, volume, realised vol, return), v1-rule inputs, filter posterior |
+| `xl/backend.py` | `SimBackend`: the XL env jump-started at bar `warmup - 1` from the market pass plus one non-trading warm-up hour (reproduces the market pass's closes bit for bit); one hour toward target units, hourly slice or 12 five-minute slices with an executor |
+| `xl/arms.py` | the arms on N assets: SPA (item C's action set: leverage x softmax over eligible assets, one urgency), TAA, per-asset EOA with shared weights (hourly fraction, or per-slice market and passive shares), flat (hourly, or a target every slice); M1's networks, PPO update, rewards, option structure; chunk-free `make_update` / `make_eval` |
+| `xl/eltra_xl.py` | XL-1: banks of asset windows, M1's two-phase ELTRA training with epochs and early stopping, classification metrics (balanced accuracy, macro-F1, log-loss, Brier, ECE, switch delay), reference forward filter (with/without liquidity emissions) |
+| `xl/baselines.py` | equal weight (daily, TWAP), buy-and-hold, cash, M1's v1 rules per asset sleeve |
+| `xl/real.py` | the replay as 20 slots of the point-in-time top 20; `RealBackend` (envs_real's decide/execute/finish_hour) |
+| `xl/campaign.py` | path sets (common random numbers), ELTRA-output cache, sharding, fit and evaluation loops |
+| `xl/analysis.py` | per-unit (seed x path set) summaries, paired descriptive intervals |
+| `run_xl.py` | the experiments, merge and summaries |
+| `tools/xl_sizing.py` | work per experiment, CPU rates (from `xl0`), GPU estimate from M1's RTX 4090 rates |
+
+## Tests
+
+| File | What |
+|---|---|
+| `test_market.py` | market pass = `envs_xl` `simulate_path`; the env pass reproduces it exactly (both cadences, stress scenarios); warm-up covers T = 168; stress onsets after the warm-up; ELTRA per asset with shared weights (equals per-asset `skb_outputs`, permutation equivariant); causality of features and ELTRA windows; no five-minute data of hour t+1 in bar t's features |
+| `test_agents.py` | trajectory and observation shapes of every arm and cadence; item C feasibility (w >= 0, sum w <= L_max, ineligible = 0, long-only positions, gross <= cap) under wide exploration; positions change only by fills and fills never exceed or reverse the parent; directives complete at the deadline without caps (M1's invariant); no look-ahead from five-minute bars into SPA/TAA decisions or earlier EOA actions (the env's future keys replaced); EOA weight sharing; `gru_step_pre` = M1's `gru_step`; the flat 5-minute PPO re-evaluation reproduces the rollout; EOA PPO subset; capacity control; a training step |
+| `test_learning.py` | PPO beats the untrained policy on an easy multi-asset market (hrl2 and flat; M1's criterion) |
+| `test_eltra_xl.py` | metrics on known cases, switch delay, the filter (normalised, causal, informative), volume features removed, early stopping keeps the best epoch |
+| `test_campaign.py` | path sets deterministic and disjoint, conditions share paths, cache round trip (float16), sharding helpers |
+| `test_real.py` | (panel needed) episode starts only in the folds' test blocks, never the final test; slots = point-in-time top 20; baselines and a policy on the replay (cash constant, feasible allocations); positions change by fills |

@@ -179,3 +179,204 @@ findings, all accepted:
 
 A first attempt at this cycle stopped on the provider's content filter and produced no findings.
 It was rerun with a neutrally worded brief.
+
+## 2026-12-17: multi-asset agents, environments wiring and campaign script (`experiments/xl/`)
+
+Code: `experiments/xl/` (README there). M1's code is imported unchanged (networks, PPO update,
+reward definitions and weights, option structure and deadline rule, ELTRA and its training phases,
+features, CVaR estimator); `envs_xl` and `envs_real` are unchanged (the adapters live in
+`experiments/xl/`). Exploratory: no output goes into the paper; M1's frozen test split is never
+generated (XL has its own key streams, root 20261218); the real-data final test period is never
+read (envs_real refuses it; only the folds' development `test` blocks are replayed).
+
+### Environments
+
+- **Two passes over one market path.** An episode's market data (M1's `make_episodes` on XL
+  paths) are computed first from the episode key with `envs_xl.m1_interface.simulate_path`'s keys
+  and bars (`xl.market.market_path`, tested equal bar for bar, plus the log fundamental). The
+  environment is then jump-started at bar `warmup - 1` from that pass and steps one non-trading
+  warm-up hour, so its clock, regime, fundamental and observation buffers at the first decision
+  are those of an environment that ran from bar 0. Tested: the environment reproduces the market
+  pass's closes bit for bit at every decision bar, in both cadences and under stress (exact
+  equality in `tests/test_market.py`). Reason:
+  M1's agents read features of the whole warm-up; stepping 217 warm-up hours through the
+  environment would cost about 30 % more environment work for the same numbers.
+- **Warm-up 217 bars for every run** (`FEATURE_LOOKBACK + 168 - 1`), so all arms and experiments
+  decide on the same bars and no ELTRA window wraps (the latent M1 issue recorded above).
+- **Stress onsets moved past the warm-up.** envs_xl's onset window for an episode of H decision
+  hours, shifted by the warm-up: no stress falls in the warm-up.
+- **Conditions share paths.** An evaluation episode is fixed by (key stream, path set, index); the
+  condition changes only the four scenario switches, so crash vs base is paired per episode.
+  Stress-randomised training (XL-3b) draws the condition per episode uniformly from the six
+  (base, four stresses, all): the protocol does not fix the mixture.
+- **Real-data replay as 20 slots.** A policy trained on preset m has 20 asset slots; slot k at
+  hour h holds the column with point-in-time rank k + 1 (`pit_rank`, causal). A directive whose
+  slot changed asset is cancelled; the replay forces the sale of an asset that left the top 20.
+  A slot is tradable only if the column is eligible (envs_real) and its listing life covers the
+  217 warm-up bars. Market data per slot: M1's 50 features on the column's hourly bars as
+  `envs_real.m1_episodes` replays them. Hourly cadence on the replay = fraction 1 of the remaining
+  parent at every 5-minute bar (as fast as the 1 % participation cap allows: the analogue of the
+  simulator's single hourly slice); the replay's own cost model (item B) applies; passive orders
+  do not exist there. Episodes tile each fold's test block without overlap. Sim-trained ELTRA and
+  feature normaliser are applied unchanged (the transfer is the question). Initial value: the
+  replay's 1e6 (the simulator's is 1e7); returns are comparable, cost levels are not.
+- **Not wired:** training on the replay (no experiment of the plan needs it) and the flat
+  agent's per-slice retargeting on the replay.
+
+### Agents (N assets)
+
+- **SPA action set (item C):** leverage `l = L_max sigmoid(a_0)` times a softmax over the
+  eligible assets, `w = l s`: long-only, signed cash `1 - sum w`, gross `<= L_max = 1`. One urgency
+  gives one deadline for the whole directive (M1's rule). For N = 1 this is M1's SPA plus an inert
+  logit.
+- **Three levels:** SPA band centre `w_c = l s` and absolute half-width `b = 0.5 L_max sigmoid(a_1)
+  / N` (M1's band for N = 1; without 1/N a band of +-0.5 per asset would dwarf weights of 1/N);
+  TAA position per asset in the band and one urgency; targets scaled down if their sum exceeds
+  `L_max`.
+- **EOA: one policy with shared weights applied per asset** (as ELTRA). Observation: M1's eight
+  quantities of the asset's parent order (+ the asset's ELTRA outputs unless `hrl2_no_skb`); with
+  5-minute execution, four more (slice index, last slice return, slice volume, spread). Hourly
+  cadence: M1's action (fraction of the remaining parent this hour, remainder forced in the
+  deadline hour). 5-minute cadence: per slice, the share of the remaining parent sent as a market
+  order and the share rested at the touch; in the deadline hour the market share is at least the
+  TWAP pace. XL's parent orders live one hour, so the directive's remainder is re-sent every hour
+  until complete or past its deadline; with participation caps a directive can end incomplete
+  (counted in tracking gap and opportunity cost; M1's forced completion is exact only without
+  caps, tested). Reward per asset and decision: M1's `-(IS + fees)/V_arr - lambda_speed
+  |remaining|/|parent|`, with IS against the issuing decision's mid (own impact included) and the
+  speed weight divided by 12 per slice. In 5-minute mode the policy mask includes the deadline hour
+  (the policy's share still acts above the TWAP floor).
+- **EOA PPO batch:** all assets unless the update would exceed 8M EOA decisions; then a random
+  subset of assets per environment and update (at full scale: 86 of 100 for preset l hourly, 7 of
+  20/100 for the 5-minute cells of m and l, all assets otherwise). Every
+  asset acts in the environment; the subset only bounds the memory of the update.
+- **Flat agent:** hourly, item C's target weights filled at once (M1). At the finest cadence
+  (5-minute XL-4/XL-5 cells) it sets a new target at every slice, sent as market orders (the
+  remaining parent is replaced before each slice); its reward per slice is the slice return minus
+  the hour's risk terms / (24 x 12), so the hour's sum is M1's hourly reward to first order. Its
+  hourly part of the observation (the 50 x N features) is stored once per hour and the PPO update
+  embeds it once per hour (`SplitObs`, `gru_step_pre`; tested to reproduce the rollout's values
+  and log-probabilities).
+- **Portfolio reward** from XL's value marked at the fundamental: `R_t = expm1(env reward)` (the
+  env's exact log value change), then M1's CVaR and drawdown terms.
+- **Metrics:** `envs_xl.m1_interface.episode_metrics` (M1's definitions, N assets), plus XL's
+  opportunity cost of unfilled parents (`opp_bps`), ruin flag and mean gross. Orders per day
+  count assets with a new parent order; decisions per day count per-asset EOA decisions (x12 at
+  5 minutes).
+- **Capacity control (XL-5):** hrl2 with the hidden size of all its levels chosen so that its total
+  parameter count is closest to hrl3's (within 2 %, tested).
+- **Learning rate:** 3e-4 (the middle of M1's grid) wherever XL does not tune; `xl4lr` checks M1's
+  three rates per (preset, cadence) cell and arm on 1 seed and 1M ticks, selected on validation
+  net return (the protocol's reserve item).
+- **XL-5 extension:** continues each fit from its saved parameters and Adam states on the
+  following blocks of the same training pool.
+
+### ELTRA and regime classification (XL-1)
+
+- Per-asset ELTRA with shared weights (M1's `eltra_outputs` over assets as environments; tested
+  equal to per-asset `skb_outputs` and permutation-equivariant).
+- **Banks:** preset m, hourly, base; 98 training paths (8 years x 20 assets = 1.41M windows), 25
+  validation and 25 test paths (2 years each), 8 calibration paths, disjoint key streams; window
+  ends at bars 217 .. 217 + 719 for every T, so the nine (h, T) are trained and tested on the same
+  windows. Targets and losses are M1's.
+- **Training:** phase 1 in epochs (windows / batch steps, sampled with replacement as M1), at most
+  15, early stopping on validation log-loss (16,384 fixed windows) with patience 2, best epoch
+  kept; phase 2 (confidence head) is M1's with 2,000 steps. Batch 512 (M1 full scale).
+- **Second input set:** the six volume-based features (indices 4, 5, 43, 44, 45, 46 of
+  `m1.features`) set to zero in every bank and window (a constant standardises to 0).
+- **Reference filter:** true P; Gaussian return emissions with the true per-regime mean
+  (`(mu - kappa x_{t-1}) dt`) and factor covariance (`sigma^2 dt D (rho L L' + (1 - rho) I) D`);
+  jumps ignored; with volume, an independent lognormal per asset for the hourly volume, moment-
+  matched to the liquidity level times the mean of 12 slice lognormals. The protocol's sentence
+  ("plus lognormal liquidity emissions in the second input set") is ambiguous; the filter is
+  given the same inputs as ELTRA (decision above): with volume emissions it is the reference for
+  the 50-feature set, without them for the no-volume set. Both are reported.
+- **XL-2 filter arm:** ELTRA 64/24's outputs with the filter's posterior (with volume) in place of
+  the five regime probabilities, the same posterior for every asset. Under stress (XL-3) the
+  filter keeps the base model, so it is misspecified there by construction. It is not replayed on
+  real data (XL-3c): it needs the simulator's model, so it is a reference, not a deployable arm.
+- **Raw-feature normaliser** (hrl2_no_eltra, flat) from XL-1's training bank, applied to every
+  preset and to the replay; **ELTRA 64/24 seed 0** (trained on preset m) serves XL-3/4/5 on
+  presets s and l as well. For l this is a transfer within the same per-asset volatility range
+  (multipliers 0.7-1.5) but to smaller volumes; for s, to a homogeneous cross-section (every
+  multiplier 1, M2's marginal law) and larger volumes. Both are transfers, stated with the results.
+
+### Campaign mechanics
+
+- **Common random numbers:** all arms, seeds and experiments use the same training pool (PPO
+  iteration u uses pool episodes `u x n_envs ..`), validation set and evaluation sets for a preset.
+  The stress-randomised training of XL-3b uses its own key stream (`rl_train_stress`), so its
+  episodes are not paired with the base pool's; its evaluation is paired (same sets).
+- **ELTRA-output cache:** ELTRA is frozen during RL, so its outputs on a path set depend only on
+  (set, condition, preset, ELTRA). They are computed once, sharded over blocks, stored as float16
+  (`cache/`), and read by every fit and evaluation (the protocol's "cached once per configuration on
+  a shared training pool"). float16 rounds probabilities and standardised forecasts to about 3
+  significant digits (tested within 2e-3 of the float32 values).
+- **Sharding:** `SHARD`/`NSHARDS`; seeds `s mod NSHARDS`; XL-1 fits by longest-processing-time on
+  their planned cost; cache blocks `b mod NSHARDS`; file barriers; shard 0 merges.
+- **Analysis:** unit = (seed, path set); per-unit means over episodes and episode CVaR across the
+  unit's episodes; paired differences with 95 % t-intervals over units, descriptive only;
+  non-finite outcomes counted as -100 % (as M1) and reported. Baselines have one unit per path
+  set (seed 0).
+- **Smoke scale:** 2 seeds, 4 environments, 48-hour episodes, 2 PPO iterations per fit, tiny
+  ELTRA banks: it checks that every experiment runs end to end; its numbers are not results.
+
+### Independent review of this code (Codex, reasoning effort xhigh), 2026-12-17
+
+A read-only adversarial review of `experiments/xl/` and this section, briefed neutrally, returned
+1 BLOCKER, 18 MAJOR and 15 MINOR findings (confidence 96). Every BLOCKER and MAJOR was fixed with
+a regression test where the defect is testable:
+
+- **Parent reversal (BLOCKER).** A partially executed rebalance could ask for an hourly target
+  above the gross cap; envs_xl (and envs_real) then scale the whole target vector, which turned a
+  pending buy into a sale. The backends now apply item C to targets by scaling only the
+  exposure-increasing legs by one factor (`backend.feasible_target`); sales are kept. Baselines
+  record the target actually sent.
+- **Slots.** A directive is bound to the asset each slot held at its issue and cancelled only if
+  the slot changes asset later (a directive issued at the change hour was cancelled before).
+  Baseline quantities and v1 sleeves follow the asset: a changed slot drops its fixed quantity and
+  its sleeve inherits the departed holding's value as cash.
+- **Replay accounting.** The sale of an asset that left the top 20 happens outside the slots; its
+  shortfall (fills against the decision mark, costs included) is added to the hour's
+  implementation shortfall (`HourOut.extra_is`), and the cash weight comes from the replay's cash,
+  not from 1 - slot weights.
+- **Replay protection.** The source is cut at the first hour of `unused` / `final_test` whatever
+  the panel holds, and every episode start is validated on the host (`check_start`, inside the
+  cut source) before any JAX code runs.
+- **Five-minute completion.** Completion is decided inside the slice scan with the marks of that
+  moment; a completed parent stops trading; done flags, masks and rewards come from the same
+  state. The policy mask excludes the deadline's last slice, where the market share is forced to 1.
+- **Ruin is absorbing.** From the hour the environment reports ruin (replay: bankruptcy) no order
+  is sent, every level's PPO samples are masked, and its trajectory ends there.
+- **Divergence.** Episodes with non-finite values, targets or weights are flagged and count as a
+  total loss (a NaN policy traded nothing and scored like cash); fits record non-finite parameters.
+- **Flat agent at 5 minutes.** The remainder replaced at each slice is charged its opportunity
+  cost from its own arrival mid, and the last slice's remainder from the last slice's mid; the
+  recorded target quantity is the slice's own.
+- **Campaign.** The cache namespace is a hash of every input that determines a block (encoder
+  weights and configuration, environment parameters, preset, horizon, warm-up, key stream,
+  condition, block size, campaign seed) and shapes are checked on load. A run directory holds a
+  manifest (experiment, scale, shard count, options, dependencies); an incompatible resume is
+  refused. Dependencies must be merged runs of the named experiment at the same scale, and the
+  XL-5 extension checks the saved update index. XL-3 consolidates XL-2's policies by label (any
+  shard counts), and its replay results are accumulated over shards. `--experiment all` at full
+  scale stops after XL-0 unless `--budget-approved` (the protocol's budget gate) and stops before
+  any experiment once `--max-gpu-hours` device-hours are spent.
+- **Contrasts.** XL-3 adds stress-randomised vs base training for hrl2_no_eltra, and base-condition
+  costs of randomised training; XL-5ext compares the extended hierarchies.
+- **Sizing.** The flat agent's PPO FLOPs at 5 minutes count the hourly embedding once per hour;
+  cache work counts each block once across experiments; evaluation work includes validation
+  checkpoints, baselines and the replay, each at its own arm's rate.
+
+MINOR findings fixed: switch-detection delay now requires the arg-max to switch into the new
+regime (the time to the first correct arg-max is reported separately); paired intervals list only
+the units they use; the reported best ELTRA epoch is the one whose parameters are kept; XL-0
+unrolls the 12-slice scan (not the hour loop) and runs XLA's cost analysis on one compiled hour;
+budgets use the nearest number of PPO iterations (the actual ticks are recorded); the deadline,
+conservation and look-ahead tests were strengthened (prices recorded independently, a no-fill
+mutation control, the reversal scenario, future market arrays perturbed as well as keys);
+documentation of pairing, preset s and the exactness test.
+
+MINOR finding not changed: the TAA's targets are scaled down when their sum exceeds `L_max`,
+which can move a weight below its band; the band is a soft constraint of the TAA, and the gross cap
+(item C) takes precedence.
