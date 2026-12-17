@@ -1,12 +1,16 @@
 """The compared architectures: rollouts (one environment, vmapped) and the PPO training loop.
 
 Arms (docs/protocol-m1.md, docs/decisions/M1.md):
-  hrl2           ELTRA -> SKB -> SPA (daily, recurrent PPO) -> EOA (hourly, PPO): the proposal.
-  hrl3           ELTRA -> SKB -> SPA (daily) -> tactical agent TAA (every 4 h, recurrent PPO) -> EOA.
-  flat           one recurrent PPO policy acting hourly on the raw features, orders filled at once.
+  hrl2           ELTRA -> SKB -> SPA (daily) -> EOA (hourly): the proposal.
+  hrl3           ELTRA -> SKB -> SPA (daily) -> tactical agent TAA (every 4 h) -> EOA.
+  flat           one policy acting hourly on the raw features, orders filled at once.
   hrl2_no_eltra  hrl2 with the SKB carrying the 50 raw features instead of ELTRA's outputs.
   hrl2_no_skb    hrl2 where only the SPA reads the SKB; the EOA sees its directive and the market.
 The ablation "without the tactical level" is hrl3 -> hrl2.
+
+Every policy, the EOA included, is the same GRU actor-critic trained with recurrent PPO. Its hidden
+state is zero at the start of an episode and is carried through it; for the EOA that means across
+parent orders, hour by hour, also in hours with no order to work.
 
 All levels share the hourly primitive clock. A level with decision interval K discounts by
 gamma**K per decision (semi-MDP). SPA and TAA rewards are the portfolio reward summed over their
@@ -34,8 +38,7 @@ from .eltra import EltraState, skb_dim
 from .execution import PORT_OBS_DIM, Port, hour_step, init_port, port_obs, target_units
 from .features import N_FEATURES
 from .market import Episodes, Normalizer, make_episodes
-from .nets import (gaussian_logp, gru_hidden, gru_init, gru_step, mlp_apply, mlp_init,
-                   sample_action)
+from .nets import gaussian_logp, gru_hidden, gru_init, gru_step, sample_action
 
 
 @dataclass(frozen=True)
@@ -95,7 +98,6 @@ def obs_dims(spec: ArmSpec, ecfg: EltraConfig) -> dict[str, int]:
 
 
 ACT_DIMS = {"flat": 1, "spa": 2, "taa": 2, "eoa": 1}
-RECURRENT = {"flat": True, "spa": True, "taa": True, "eoa": False}
 
 
 def level_names(spec: ArmSpec) -> tuple[str, ...]:
@@ -111,8 +113,7 @@ def init_params(key, spec: ArmSpec, s: Setup) -> dict:
     out = {}
     for i, lv in enumerate(level_names(spec)):
         k = jax.random.fold_in(key, i)
-        init = gru_init if RECURRENT[lv] else mlp_init
-        out[lv] = init(k, dims[lv], ACT_DIMS[lv], s.ppo.hidden)
+        out[lv] = gru_init(k, dims[lv], ACT_DIMS[lv], s.ppo.hidden)
     return out
 
 
@@ -129,7 +130,7 @@ class HourInfo(NamedTuple):
     w_target: jax.Array  # weight targeted by the order-issuing level
     new_order: jax.Array  # a parent order was issued this hour
     order_active: jax.Array  # a parent order was being worked this hour
-    decisions: jax.Array  # policy evaluations this hour (all levels)
+    decisions: jax.Array  # policy evaluations this hour (all levels; the EOA runs every hour)
     units: jax.Array  # units held after the hour's fill
     q_target: jax.Array  # target units of the parent order being worked (or of the decision)
 
@@ -190,7 +191,7 @@ def _eoa_block(spec: ArmSpec, s: Setup, p_eoa, det: bool, k_opt: int):
     env, cost, P = s.env, s.cost, s.ppo
 
     def hour(carry, xs):
-        port, dirv, key, step, is_acc, used = carry
+        port, dirv, h_eoa, key, step, is_acc, used = carry
         hx, h = xs
         rem = dirv.q_target - port.units
         absx = jnp.maximum(jnp.abs(dirv.x), 1e-12)
@@ -201,7 +202,7 @@ def _eoa_block(spec: ArmSpec, s: Setup, p_eoa, det: bool, k_opt: int):
             jnp.log1p(jnp.abs(rem) * hx.close / jnp.maximum(hx.volume, 1.0)),
             100.0 * sgn * jnp.log(hx.close / dirv.p_arr), 100.0 * hx.sigma, 100.0 * hx.ret])
         obs = jnp.concatenate([base, _mkt(spec, hx)]) if spec.eoa_skb else base
-        mean, log_std, v = mlp_apply(p_eoa, obs)
+        h_eoa, mean, log_std, v = gru_step(p_eoa, h_eoa, obs)
         key, k = jax.random.split(key)
         a = sample_action(k, mean, log_std, det)
         logp = gaussian_logp(mean, log_std, a)
@@ -224,10 +225,10 @@ def _eoa_block(spec: ArmSpec, s: Setup, p_eoa, det: bool, k_opt: int):
         hi = HourInfo(port2.value, info.ret, info.reward, info.notional, info.spread_cost,
                       info.impact_cost, info.fee, slip + info.fee,
                       port2.units * hx.close_next / port2.value, dirv.w_target,
-                      jnp.float32(0.0), act_f, act_f, port2.units, dirv.q_target)
+                      jnp.float32(0.0), act_f, jnp.float32(1.0), port2.units, dirv.q_target)
         used = used + act_f
         dirv = dirv._replace(active=dirv.active & ~done)
-        return (port2, dirv, key, step + 1, is_acc + slip + info.fee, used), (tr, hi)
+        return (port2, dirv, h_eoa, key, step + 1, is_acc + slip + info.fee, used), (tr, hi)
 
     return hour
 
@@ -281,13 +282,14 @@ def rollout(params: dict, ep: Episodes, key, spec: ArmSpec, s: Setup, det: bool 
     days = _reshape(hx_all, D, k_spa)
     p_spa, p_eoa = params["spa"], params["eoa"]
     h_spa0 = jnp.zeros((gru_hidden(p_spa),))
+    h_eoa0 = jnp.zeros((gru_hidden(p_eoa),))
     fb0 = jnp.zeros((FEEDBACK_DIM,))
 
     if spec.levels == 2:
         eoa_hour = _eoa_block(spec, s, p_eoa, det, k_spa)
 
         def day(carry, xs):
-            port, h, fb, key, step = carry
+            port, h, h_eoa, fb, key, step = carry
             dx, di = xs
             hx0 = jax.tree_util.tree_map(lambda a: a[0], dx)
             obs = jnp.concatenate([port_obs(port, hx0.close, step, env), _mkt(spec, hx0), fb])
@@ -298,8 +300,8 @@ def rollout(params: dict, ep: Episodes, key, spec: ArmSpec, s: Setup, det: bool 
             w = L * jax.nn.sigmoid(a[0])
             dl = _deadline(jax.nn.sigmoid(a[1]), k_spa)
             dirv = _new_directive(port, w, dl, hx0.close, env)
-            c0 = (port, dirv, key, step, jnp.float32(0.0), jnp.float32(0.0))
-            (port, dirv_end, key, step, is_acc, used), (tr_e, hi) = jax.lax.scan(
+            c0 = (port, dirv, h_eoa, key, step, jnp.float32(0.0), jnp.float32(0.0))
+            (port, _, h_eoa, key, step, is_acc, used), (tr_e, hi) = jax.lax.scan(
                 eoa_hour, c0, (dx, jnp.arange(k_spa)))
             hi = hi._replace(new_order=hi.new_order.at[0].set(dirv.active.astype(jnp.float32)),
                              decisions=hi.decisions.at[0].add(1.0))
@@ -307,9 +309,9 @@ def rollout(params: dict, ep: Episodes, key, spec: ArmSpec, s: Setup, det: bool 
             last = (di == D - 1).astype(jnp.float32)
             tr_s = ppo_mod.Traj(obs, a, logp, v, r, last, jnp.float32(1.0), jnp.float32(1.0))
             fb = _feedback(is_acc, dirv.v_arr, used, k_spa)
-            return (port, h, fb, key, step), (tr_s, tr_e, hi)
+            return (port, h, h_eoa, fb, key, step), (tr_s, tr_e, hi)
 
-        _, (tr_s, tr_e, hi) = jax.lax.scan(day, (port0, h_spa0, fb0, key, jnp.int32(0)),
+        _, (tr_s, tr_e, hi) = jax.lax.scan(day, (port0, h_spa0, h_eoa0, fb0, key, jnp.int32(0)),
                                            (days, jnp.arange(D)))
         return {"spa": tr_s, "eoa": _merge(tr_e)}, _merge(hi)
 
@@ -321,7 +323,7 @@ def rollout(params: dict, ep: Episodes, key, spec: ArmSpec, s: Setup, det: bool 
     eoa_hour = _eoa_block(spec, s, p_eoa, det, k_taa)
 
     def block(carry, xs):
-        port, h_t, fb, key, step, wc, bw = carry
+        port, h_t, h_e, fb, key, step, wc, bw = carry
         bx, bi = xs
         hx0 = jax.tree_util.tree_map(lambda a: a[0], bx)
         obs = jnp.concatenate([port_obs(port, hx0.close, step, env), _mkt(spec, hx0),
@@ -333,20 +335,20 @@ def rollout(params: dict, ep: Episodes, key, spec: ArmSpec, s: Setup, det: bool 
         w = jnp.clip(wc - bw + 2.0 * bw * jax.nn.sigmoid(a[0]), 0.0, L)
         dl = _deadline(jax.nn.sigmoid(a[1]), k_taa)
         dirv = _new_directive(port, w, dl, hx0.close, env)
-        c0 = (port, dirv, key, step, jnp.float32(0.0), jnp.float32(0.0))
-        (port, _, key, step, is_acc, used), (tr_e, hi) = jax.lax.scan(
+        c0 = (port, dirv, h_e, key, step, jnp.float32(0.0), jnp.float32(0.0))
+        (port, _, h_e, key, step, is_acc, used), (tr_e, hi) = jax.lax.scan(
             eoa_hour, c0, (bx, jnp.arange(k_taa)))
         hi = hi._replace(new_order=hi.new_order.at[0].set(dirv.active.astype(jnp.float32)),
                          decisions=hi.decisions.at[0].add(1.0))
         r = hi.reward.sum() * s.ppo.reward_scale_portfolio
         tr_t = (obs, a, logp, v, r)
         fb = _feedback(is_acc, dirv.v_arr, used, k_taa)
-        return (port, h_t, fb, key, step, wc, bw), (tr_t, tr_e, hi, fb)
+        return (port, h_t, h_e, fb, key, step, wc, bw), (tr_t, tr_e, hi, fb)
 
     def day3(carry, xs):
         # fb_s: the SPA's feedback, aggregated over the previous day's parent orders (summed
         # shortfall, mean fraction of time used); fb_t: the TAA's, from its last parent order
-        port, h_s, h_t, fb_s, fb_t, key, step = carry
+        port, h_s, h_t, h_e, fb_s, fb_t, key, step = carry
         dx, di = xs
         hx0 = jax.tree_util.tree_map(lambda a: a[0], dx)
         obs = jnp.concatenate([port_obs(port, hx0.close, step, env), _mkt(spec, hx0), fb_s])
@@ -357,8 +359,8 @@ def rollout(params: dict, ep: Episodes, key, spec: ArmSpec, s: Setup, det: bool 
         wc = L * jax.nn.sigmoid(a[0])
         bw = 0.5 * L * jax.nn.sigmoid(a[1])
         bxs = _reshape(dx, B, k_taa)
-        c0 = (port, h_t, fb_t, key, step, wc, bw)
-        (port, h_t, fb_t, key, step, _, _), (tr_t, tr_e, hi, fbs) = jax.lax.scan(
+        c0 = (port, h_t, h_e, fb_t, key, step, wc, bw)
+        (port, h_t, h_e, fb_t, key, step, _, _), (tr_t, tr_e, hi, fbs) = jax.lax.scan(
             block, c0, (bxs, jnp.arange(B)))
         fb_s = jnp.stack([fbs[:, 0].sum(), fbs[:, 1].mean()])
         hi = _merge(hi)
@@ -366,9 +368,9 @@ def rollout(params: dict, ep: Episodes, key, spec: ArmSpec, s: Setup, det: bool 
         r = hi.reward.sum() * s.ppo.reward_scale_portfolio
         last = (di == D - 1).astype(jnp.float32)
         tr_s = ppo_mod.Traj(obs, a, logp, v, r, last, jnp.float32(1.0), jnp.float32(1.0))
-        return (port, h_s, h_t, fb_s, fb_t, key, step), (tr_s, tr_t, _merge(tr_e), hi)
+        return (port, h_s, h_t, h_e, fb_s, fb_t, key, step), (tr_s, tr_t, _merge(tr_e), hi)
 
-    c0 = (port0, h_spa0, h_taa0, fb0, fb0, key, jnp.int32(0))
+    c0 = (port0, h_spa0, h_taa0, h_eoa0, fb0, fb0, key, jnp.int32(0))
     _, (tr_s, tr_t, tr_e, hi) = jax.lax.scan(day3, c0, (days, jnp.arange(D)))
     obs_t, a_t, lp_t, v_t, r_t = (_merge(x) for x in tr_t)
     last_t = jnp.zeros((D * B,)).at[-1].set(1.0)
@@ -380,22 +382,18 @@ def rollout(params: dict, ep: Episodes, key, spec: ArmSpec, s: Setup, det: bool 
 # ----------------------------------------------------------------------------------------------
 # Training
 # ----------------------------------------------------------------------------------------------
-def _apply_seq(level: str):
-    if RECURRENT[level]:
-        def f(p, obs):  # obs [n, T, o]
-            def one(o):
-                h0 = jnp.zeros((gru_hidden(p),))
-                _, (m, v) = jax.lax.scan(lambda h, x: (lambda r: (r[0], (r[1], r[3])))(
-                    gru_step(p, h, x)), h0, o)
-                return m, v
-            m, v = jax.vmap(one)(obs)
-            return m, p["log_std"], v
-        return f
+def apply_seq(p: dict, obs: jax.Array):
+    """Re-evaluate a policy over whole episodes, obs [n, T, o], from a zero hidden state."""
 
-    def g(p, obs):
-        m, ls, v = mlp_apply(p, obs)
-        return m, ls, v
-    return g
+    def step(h, x):
+        h, mean, _, v = gru_step(p, h, x)
+        return h, (mean, v)
+
+    def one(o):
+        return jax.lax.scan(step, jnp.zeros((gru_hidden(p),)), o)[1]
+
+    mean, v = jax.vmap(one)(obs)
+    return mean, p["log_std"], v
 
 
 def episodes_for(spec: ArmSpec, s: Setup, key, scenario_ids, norm: Normalizer,
@@ -433,7 +431,7 @@ def make_train(spec: ArmSpec, s: Setup, n_envs: int, n_updates: int):
                 gamma = s.ppo.gamma ** level_interval(lv, s.env)
                 new_p[lv], new_o[lv], stats[lv] = ppo_mod.update(
                     params[lv], opt_states[lv], trajs[lv], jax.random.fold_in(k_upd, i),
-                    _apply_seq(lv), opt, s.ppo, gamma, ent_coef)
+                    apply_seq, opt, s.ppo, gamma, ent_coef)
             log = dict(episode_return=(hi.value[:, -1] / s.env.initial_capital - 1.0).mean(),
                        **{f"{lv}_stats": stats[lv] for lv in levels})
             return (new_p, new_o), log

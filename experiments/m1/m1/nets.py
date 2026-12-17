@@ -1,4 +1,4 @@
-"""Actor-critic networks in plain JAX: MLP (feed-forward) and GRU (recurrent).
+"""The recurrent (GRU) actor-critic in plain JAX, used by every level of every arm.
 
 Policies are diagonal Gaussians over unbounded actions with a state-independent log-std; the
 environment maps actions to their domain with a sigmoid (squashing is part of the environment,
@@ -19,28 +19,6 @@ def _dense(key, din, dout, scale):
 
 def _apply(d, x):
     return x @ d["w"] + d["b"]
-
-
-def mlp_init(key, obs_dim: int, act_dim: int, hidden: int) -> dict:
-    k = jax.random.split(key, 6)
-    s = jnp.sqrt(2.0)
-    return dict(
-        a1=_dense(k[0], obs_dim, hidden, s), a2=_dense(k[1], hidden, hidden, s),
-        a3=_dense(k[2], hidden, act_dim, 0.01),
-        c1=_dense(k[3], obs_dim, hidden, s), c2=_dense(k[4], hidden, hidden, s),
-        c3=_dense(k[5], hidden, 1, 1.0),
-        log_std=jnp.zeros((act_dim,), jnp.float32),
-    )
-
-
-def mlp_apply(p: dict, obs: jax.Array):
-    a = jnp.tanh(_apply(p["a1"], obs))
-    a = jnp.tanh(_apply(p["a2"], a))
-    mean = _apply(p["a3"], a)
-    c = jnp.tanh(_apply(p["c1"], obs))
-    c = jnp.tanh(_apply(p["c2"], c))
-    v = _apply(p["c3"], c)[..., 0]
-    return mean, p["log_std"], v
 
 
 def gru_init(key, obs_dim: int, act_dim: int, hidden: int) -> dict:

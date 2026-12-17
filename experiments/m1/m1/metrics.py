@@ -13,7 +13,8 @@ Definitions (fixed here; docs/protocol-m1.md refers to them):
   orders_per_day    parent orders issued per day.
   tracking_gap      mean |w_actual - w_target| over hours (coordination: how far execution lags
                     the directive).
-  decisions_per_day policy evaluations per day, all levels.
+  decisions_per_day policy evaluations per day, all levels. The recurrent EOA is evaluated every
+                    hour (it updates its hidden state), also with no order to work.
 Per run (one method, one seed, one scenario): the mean over test episodes of each metric, plus
   episode_cvar95    CVaR_0.95 of the episode loss -net_return across test episodes (RU).
 """

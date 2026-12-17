@@ -8,7 +8,7 @@ import numpy as np
 
 
 def policy_forward_flops(params) -> int:
-    """Analytic FLOPs of one forward decision of an MLP or GRU actor-critic: 2 per weight of
+    """Analytic FLOPs of one forward decision of a GRU actor-critic: 2 per weight of
     every dense matrix (element-wise operations ignored). Actor and critic are both counted,
     as both are evaluated during a rollout."""
     leaves = jax.tree_util.tree_leaves_with_path(params)

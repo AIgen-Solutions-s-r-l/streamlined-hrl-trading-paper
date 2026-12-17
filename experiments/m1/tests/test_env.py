@@ -10,6 +10,7 @@ import pytest
 from m1 import arms as A, baselines as BL, eltra as E, market as M
 from m1.config import CostConfig, EltraConfig, EnvConfig, PPOConfig, scenario_arrays, v1_sim_params
 from m1.execution import hour_step, init_port
+from m1.nets import gaussian_logp, gru_hidden, gru_step
 
 ENV = EnvConfig(horizon=48)
 N = 8
@@ -138,3 +139,34 @@ def test_decisions_do_not_use_the_next_bar(setup, arm):
                                   np.asarray(b.w_target[:, : t + 1]))
     np.testing.assert_array_equal(np.asarray(a.units[:, : t + 1]), np.asarray(b.units[:, : t + 1]))
     assert not np.array_equal(np.asarray(a.value[:, t]), np.asarray(b.value[:, t]))
+
+
+@pytest.mark.parametrize("arm", ["hrl2", "hrl3", "hrl2_no_eltra", "hrl2_no_skb"])
+def test_eoa_is_recurrent_and_resets_at_episode_start(setup, arm):
+    """The EOA's hidden state is zero at the first hour of an episode and is then carried through
+    all of its parent orders: what the rollout recorded equals a re-evaluation from a zero state
+    over the whole episode (the one PPO uses), and an input changes the outputs of later hours."""
+    s, st, norm = setup
+    spec = A.ARMS[arm]
+    params = A.init_params(jax.random.PRNGKey(1), spec, s)
+    p = params["eoa"]
+    tr = _rollout(s, spec, _episodes(s, st, norm, spec))[0]["eoa"]
+    obs = tr.obs  # [N, H, o]
+
+    mean, log_std, v = A.apply_seq(p, obs)
+    np.testing.assert_allclose(np.asarray(v), np.asarray(tr.value), rtol=0, atol=1e-5)
+    np.testing.assert_allclose(np.asarray(gaussian_logp(mean, log_std, tr.act)),
+                               np.asarray(tr.logp), rtol=0, atol=1e-4)
+
+    # the first hour of an episode sees no past: it is one step from the zero state
+    h0 = jnp.zeros((gru_hidden(p),))
+    v0 = jax.vmap(lambda o: gru_step(p, h0, o)[3])(obs[:, 0])
+    np.testing.assert_allclose(np.asarray(tr.value[:, 0]), np.asarray(v0), rtol=0, atol=1e-5)
+
+    # changing the input of hour t changes later outputs, across parent orders, not earlier ones
+    t = 5
+    later = ENV.k_spa + 1  # the second day: another parent order
+    v2 = A.apply_seq(p, obs.at[:, t].add(1.0))[2]
+    np.testing.assert_array_equal(np.asarray(v2[:, :t]), np.asarray(v[:, :t]))
+    assert (np.abs(np.asarray(v2[:, t + 1] - v[:, t + 1])) > 1e-6).all()
+    assert (np.asarray(v2[:, later]) != np.asarray(v[:, later])).any()
