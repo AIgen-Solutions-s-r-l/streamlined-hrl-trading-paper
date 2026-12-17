@@ -4,9 +4,20 @@ Batch E1 of the edge search (issues #1, #8), run exactly as preregistered in
 [`docs/protocol-real-e1.md`](protocol-real-e1.md) and
 [`experiments/edge/grid_e1.json`](../experiments/edge/grid_e1.json).
 
-- Preregistration commit: `d686c814946a62c5e5872cbcabc5764543ed6464`. It precedes every
-  computation on market returns for these strategies. Runner commit for all ledger rows:
-  `a86cef21c623c242965cc1c6fc999c3c6b582ad9` (clean tree).
+- Preregistration commit: **`1133bb2`** on this branch. It precedes every computation on
+  market returns for these strategies. The runner commit for all ledger rows is **`77ebc3b`**,
+  from a clean tree.
+- **Commit mapping after rebase.** The work was done on top of `82c273b`. The branch was then
+  rebased onto `v2` at `c7a3a2b` (PR #30, M1 files only), which rewrote the hashes. The ledger,
+  `run.json` and `e1_stats.out` record the hashes from before the rebase:
+
+  | Recorded in the ledger | On this branch | Content |
+  |---|---|---|
+  | `d686c814946a62c5e5872cbcabc5764543ed6464` | `1133bb2` | preregistration: `grid_e1.json` blob `7678cbf`, `protocol-real-e1.md` blob `9f54097` in both |
+  | `cbed2c045c7156fdf55cea4f00e34ca018a8fa3d` | `284d8f1` | runner, attempt 1: `experiments/edge` tree `3e477b0` in both |
+  | `a86cef21c623c242965cc1c6fc999c3c6b582ad9` | `77ebc3b` | runner, attempt 2, which wrote the ledger: trees of `experiments/edge` (`370fe42`), `experiments/envs_real` (`ef7468d`), `experiments/data` (`6d85fdd`) and `checks/e1_stats.py` (`5efcac7`) identical in both |
+
+  The rebase changed no file that E1 reads or runs.
 - Data id `a45b74863d337557`. It hashes the universe, manifest and splits checksums and the SHA-256
   of every dense array read (in [`results/edge/e1/run.json`](../results/edge/e1/run.json)). The
   panel was rebuilt from the checksummed archives. Its Parquet SHA-256 values equal those in the
@@ -194,5 +205,6 @@ threshold. The ridge coefficients are stable across folds: they load on `ret_168
 - K = 10 is a lower bound on search exposure. Prior informal searches on this market history
   cannot be reconstructed.
 - The preregistration commit was made locally before the first strategy computation and is
-  pushed with the branch. Its precedence is shown by the git history: `d686c81` comes before
-  `cbed2c0`, `a86cef2` and the results commit.
+  pushed with the branch. Its precedence is shown by the git history: `1133bb2`, formerly
+  `d686c81`, comes before the runner commits and the results commit. The ledger records the
+  hashes from before the rebase (mapping above).
