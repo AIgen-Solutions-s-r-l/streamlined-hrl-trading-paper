@@ -1,0 +1,139 @@
+{
+  "batch": "E1",
+  "status": "preregistered; frozen at the commit that adds this file. Any change after that commit is a dated amendment in docs/protocol-real-e1.md that states which outcomes had been seen.",
+  "protocol": "docs/protocol-real-e1.md",
+  "issues": [1, 8],
+  "data": {
+    "panel": "experiments/data build (bars_1h, bars_5m, features_1h, dense/), HRL_DATA_DIR, outside git",
+    "assets": "pit20_union",
+    "eligibility": "pit20",
+    "pit_k": 20,
+    "splits": "experiments/data/splits.json, nine folds exactly as written",
+    "segments_used": {
+      "fit": "train of each fold (ridge only); labels must end at or before the train end",
+      "evaluate": "test of each fold (2022-01-01 .. 2026-07-01, 1642 days)",
+      "validation": "not used by any trial in E1 (no tuning exists to use it for)",
+      "forbidden": ["unused (2026-07-01 .. 2027-01-01)", "final_test (2027)"]
+    },
+    "host_arrays_truncated_at": "2026-07-01T00:00:00Z (no row at or after it is loaded by the runner)"
+  },
+  "execution": {
+    "env": "experiments/envs_real (Config, step functions), unchanged",
+    "initial_value_usdt": 1000000.0,
+    "max_gross": 1.0,
+    "fee_bps": 10.0,
+    "half_spread": "2 bps BTCUSDT/ETHUSDT, 10 bps others (envs_real.data)",
+    "impact_coef": 1.0,
+    "impact_exp": 0.5,
+    "impact_cap": 0.10,
+    "cost_scale": 1.0,
+    "participation": 0.01,
+    "exec_delay_5m": 1,
+    "delist_haircut": 1.0,
+    "schedule_within_hour": "TWAP over the active 5-minute bars of the hour after the decision (envs_real.twap_fracs)",
+    "rebalance_working_time_hours": 1,
+    "after_working_hour": "unfilled parent is cancelled; filled units are held until the next decision; compulsory sales (asset no longer eligible) continue every hour at the TWAP pace until the holding is 0",
+    "terminal_residual_recovery": 0.0
+  },
+  "schedule": {
+    "block_start": "test start of the fold, in cash, value = initial_value",
+    "decision_clock": "00:00 UTC of a calendar day = close of the hourly bar 23:00-24:00 of the previous day (env decision hour h = hour index of 00:00 minus 1); executed in hour 00:00-01:00",
+    "cycle_days": 21,
+    "rebalance_days_in_cycle": [0, 7, 14],
+    "exit_day_in_cycle": 20,
+    "exit_rule": "every hourly decision on the exit day has target 0 (all assets)",
+    "final_cycle": "if R < 21 days remain in the block, the cycle has length R, its exit day is R-1, and a rebalance at cycle day k is made only if R - k >= 7; if R < 7 no entry is made",
+    "hold_controls_schedule": "BTC hold and ETH hold: one entry at block day 0, target 0 at every hourly decision of the last day of the block"
+  },
+  "trials": [
+    {"id": "T01", "name": "mom168_ungated", "family": "codex_rank", "score": "ret_168h", "gate": "none"},
+    {"id": "T02", "name": "mom168_btc90", "family": "codex_rank", "score": "ret_168h", "gate": "btc_ret90_pos"},
+    {"id": "T03", "name": "rev24_ungated", "family": "codex_rank", "score": "-ret_24h", "gate": "none"},
+    {"id": "T04", "name": "rev24_btc90", "family": "codex_rank", "score": "-ret_24h", "gate": "btc_ret90_pos"},
+    {"id": "T05", "name": "lowvol_ungated", "family": "codex_rank", "score": "-sigma_1d_30d", "gate": "none"},
+    {"id": "T06", "name": "lowvol_btc90", "family": "codex_rank", "score": "-sigma_1d_30d", "gate": "btc_ret90_pos"},
+    {"id": "T07", "name": "ridge_ungated", "family": "codex_rank", "score": "ridge", "gate": "none"},
+    {"id": "T08", "name": "ridge_btc90", "family": "codex_rank", "score": "ridge", "gate": "btc_ret90_pos"},
+    {"id": "T09", "name": "volmanaged_btceth_trend", "family": "gemini_tstrend"},
+    {"id": "T10", "name": "ridge_convex_notrade", "family": "gemini_convex"}
+  ],
+  "codex_rank": {
+    "candidates_at_decision": "eligible[h] and present_h[h] and known[h] and every feature the score needs is finite at row h",
+    "top_k": 5,
+    "weight_each": 0.2,
+    "unused_slots": "cash",
+    "order": "score descending; ties broken by the fixed score order (ret_168h, -ret_24h, -sigma_1d_30d, ridge) of the remaining scores, then by symbol ascending",
+    "gate_btc_ret90_pos": "invest only if BTCUSDT ret_90d at row h is finite and > 0 (log return); otherwise all targets 0 (cash), including when BTCUSDT is missing, unknown or not present"
+  },
+  "ridge": {
+    "inputs": ["ret_168h", "ret_24h", "sigma_1d_30d", "taker_imb_24h", "log(adv_30d)"],
+    "input_transform": "within-date percentile rank over the date's sample, (rank_avg - 1) / (n - 1) - 0.5 (0 if n = 1)",
+    "sample_dates": "every 00:00 UTC in [2019-01-01, train_end) of the fold with date + 7 days <= train_end",
+    "sample_assets": "eligible[h], present_h[h], known[h] and all five inputs finite at row h (h = decision hour of the date)",
+    "min_assets_per_date": 2,
+    "label": "simple return of holding from the decision mark (mark5 at the last 5-minute bar of hour h) to the first of: (a) the decision mark 7 days later; (b) the decision mark of the first hour h' in (h, h+168] at which the asset is not eligible (forced exit, then cash); (c) a listing-episode end (exit5) in the window, which gives -1 (full write-off, delist_haircut 1); minus the mean of these returns over the date's sample",
+    "objective": "(1/D) sum_d (1/n_d) ||y_d - X_d b||^2 + 0.01 ||b||^2, no intercept, closed form",
+    "penalty": 0.01,
+    "penalty_sweep": false,
+    "score_at_decision": "X_h b with X_h ranked over the decision's candidate set"
+  },
+  "gemini_tstrend": {
+    "assets": ["BTCUSDT", "ETHUSDT"],
+    "sleeve_weight": 0.5,
+    "trend_on": "ret_90d at row h finite and > 0",
+    "vol_annual": "sigma_1d_30d at row h x sqrt(365)",
+    "target_vol_annual": 0.5,
+    "weight": "w_a = 0.5 x 1[trend_on] x min(1, 0.5 / vol_annual_a); 0 if the asset is not a candidate (codex_rank candidate rule with features ret_90d and sigma_1d_30d)",
+    "schedule": "the common 21-day cycle"
+  },
+  "gemini_convex": {
+    "forecast": "ridge score at the decision (same fitted coefficients as T07/T08), interpreted as the 7-day return relative to the eligible mean",
+    "risk": "diagonal: s_i^2 = 7 x sigma_1d_30d_i^2",
+    "risk_aversion_lambda": 2.0,
+    "linear_cost_i": "cost_scale_assumed 1 x (fee 10 bps + half spread_i + sigma_1d_30d_i x sqrt(0.2 x V / adv_30d_i)), V = current portfolio value; capped at fee + half spread + 0.10",
+    "problem": "maximize sum_i mu_i w_i - (lambda/2) s_i^2 w_i^2 - c_i |w_i - w0_i| subject to 0 <= w_i <= 0.2, sum_i w_i <= 1; w0 = current weights at the decision mark; non-candidates have w_i = 0",
+    "solver": "separable closed form per asset at multiplier nu (soft threshold, then clip to the box), bisection on nu >= 0 for the budget (60 iterations)",
+    "no_trade_band": "after solving, if |w_i - w0_i| < 0.02 for a candidate, w_i = w0_i",
+    "hyperparameter_sweep": false,
+    "schedule": "the common 21-day cycle"
+  },
+  "controls": {
+    "selectable": false,
+    "list": [
+      {"id": "C_cash", "rule": "target 0 always"},
+      {"id": "C_ew", "rule": "equal weight over codex_rank candidates (no feature requirement), gross 1, common cycle"},
+      {"id": "C_ew_btc90", "rule": "C_ew with the BTC 90-day gate"},
+      {"id": "C_btc", "rule": "100% BTCUSDT if a candidate, hold-control schedule"},
+      {"id": "C_eth", "rule": "100% ETHUSDT if a candidate, hold-control schedule"}
+    ],
+    "matched_benchmarks": "for each trial Txx, M_Txx: at each of the trial's rebalance decisions, equal weight over codex_rank candidates (no feature requirement) scaled to the trial's target gross at that decision (0 when the trial is in cash); same schedule, costs and exits"
+  },
+  "stress": [
+    {"id": "base", "changes": {}},
+    {"id": "cost_x2", "changes": {"cost_scale": 2.0}},
+    {"id": "size_half", "changes": {"initial_value": 500000.0}},
+    {"id": "size_double", "changes": {"initial_value": 2000000.0}},
+    {"id": "delay_plus1", "changes": {"exec_delay_5m": 2}}
+  ],
+  "statistics": {
+    "returns": "UTC daily simple returns of NAV over idle USDT at zero yield, cash days included; the nine test blocks concatenated (1642 days); terminal residual valued at 0 on the last day of each block",
+    "sharpe": "sqrt(365) x mean / sample SD (ddof 1), net and gross (gross adds back fee, spread and impact of the day)",
+    "ci": "Lo (2002) GMM delta method with Newey-West (Bartlett) long-run covariance of (r - mu, (r - mu)^2 - sigma^2), 21 daily lags, 95% two-sided",
+    "cvar": "item C convention: losses L = -r (daily), beta = 0.95, Rockafellar-Uryasev empirical CVaR (checks/var_cvar_example.py)",
+    "dsr": "Bailey and Lopez de Prado (2014), K = 10, V = sample variance (ddof 1) of the ten trials' daily net Sharpe ratios, SR0 = sqrt(V) x ((1-g) Phi^-1(1-1/K) + g Phi^-1(1-1/(K e))), DSR = Phi((SR - SR0) sqrt(T-1) / sqrt(1 - skew SR + (kurt_raw - 1)/4 SR^2)), daily units, T = 1642",
+    "pbo": "CSCV over the nine test blocks: every split of the nine blocks into a 4-set and a 5-set, each used once as in-sample and once as out-of-sample (2 x 126 = 252 splits); in-sample best of the ten trials by net Sharpe; omega = out-of-sample rank (midranks) / 11; PBO = fraction of splits with logit(omega) <= 0. Sensitivity: 18 calendar quarters, C(18, 9) = 48620 splits",
+    "threshold": "SR* = 1.5 + Phi^-1(1 - 0.05/K) x sqrt((1 + 1.5^2/730) / Y), K = 10, Y = 1642/365 = 2.716 (one-sided 5% Bonferroni over K against SR <= 1.5, iid Gaussian planning SE)",
+    "threshold_value": 2.7163
+  },
+  "decision_rule": {
+    "promising_if_all": [
+      "net Sharpe (base, concatenated nine test blocks) >= 2.7163",
+      "DSR (K = 10) >= 0.95",
+      "PBO (nine-block CSCV) < 0.2",
+      "net Sharpe at cost_x2 >= 1.0"
+    ],
+    "undefined": "a series with zero variance, a failed run or a missing fold is not promising",
+    "otherwise": "the batch is reported as negative",
+    "multiplicity": "K = 10 for E1; any further idea is a new batch with its own preregistration and K accumulates (E2 would start at K = 10 + its own trials)"
+  }
+}
