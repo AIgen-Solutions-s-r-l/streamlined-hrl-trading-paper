@@ -21,7 +21,7 @@ AlphaPulse Research\\
 \maketitle
 
 \begin{abstract}
-This paper presents a streamlined hierarchical reinforcement learning framework for algorithmic trading that addresses the complexity of multi-scale financial decision making through systematic architectural design and comprehensive empirical validation. The system integrates an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA) with a two-level hierarchical RL framework, representing a significant advancement in the application of parsimony principles to trading system design. ELTRA employs a multi-task architecture combining price forecasting, volatility prediction, and market regime n through a shared encoder with specialized heads. The hierarchical framework consists of a Strategic Portfolio Agent (SPA) for portfolio-wide allocation decisions and risk management, coordinated with an Execution Optimization Agent (EOA) for optimal trade execution and market impact minimization. Through comprehensive empirical validation across 12 scenarios encompassing multiple market conditions and time horizons (17,424 total observations), we provide evidence supporting the effectiveness of simplified architectural approaches. Our baseline analysis reveals mean reversion strategies achieving superior performance (2.03% average return, 1.67 Sharpe ratio) across all market regimes, providing crucial insights for HRL system design. The results validate that thoughtful architectural simplification, combined with rigorous empirical methodology, produces trading systems that are both theoretically sound and practically implementable, establishing a framework for systematic alpha generation with robust risk management across diverse market conditions.
+This paper presents a streamlined hierarchical reinforcement learning framework for algorithmic trading that addresses the complexity of multi-scale financial decision making through systematic architectural design and comprehensive empirical validation. The system integrates an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA) with a two-level hierarchical RL framework, representing a significant advancement in the application of parsimony principles to trading system design. ELTRA employs a multi-task architecture combining price forecasting, volatility prediction, and market regime n through a shared encoder with specialized heads. The hierarchical framework consists of a Strategic Portfolio Agent (SPA) for portfolio-wide allocation decisions and risk management, coordinated with an Execution Optimization Agent (EOA) for optimal trade execution and market impact minimization. Through comprehensive empirical validation across 12 scenarios encompassing multiple market conditions and time horizons (11,904 simulated hourly observations), we provide evidence supporting the effectiveness of simplified architectural approaches. Our baseline analysis reveals mean reversion strategies achieving superior performance (2.03% average return, 1.67 mean annualized per-run Sharpe ratio) across all market regimes, providing crucial insights for HRL system design. The results validate that thoughtful architectural simplification, combined with rigorous empirical methodology, produces trading systems that are both theoretically sound and practically implementable, establishing a framework for systematic alpha generation with robust risk management across diverse market conditions.
 \end{abstract}
 
 \textbf{Keywords:} Hierarchical Reinforcement Learning, Algorithmic Trading, Market Regime Detection, LSTM, Architecture Simplification, Empirical Validation, Mean Reversion, Financial Machine Learning
@@ -632,22 +632,24 @@ C_{\text{total}} = C_{\text{spread}} + C_{\text{impact}} + C_{\text{timing}} + C
 C_{\text{spread}} = \frac{1}{2} \times \text{bid-ask spread} \times |q|
 \end{equation}
 
+Here the spread is in currency per unit and $|q|$ in units; a relative spread, as quoted below, must first be multiplied by the price $P$.
+
 Typical crypto spreads: BTC (0.01-0.05\%), ETH (0.02-0.08\%), alts (0.05-0.50\%)
 
 \textbf{Market Impact Component:}
 \begin{equation}
-C_{\text{impact}} = \lambda \times \left(\frac{|q|}{V}\right)^{\gamma} \times \sigma
+C_{\text{impact}} = \lambda \times \left(\frac{|q|}{V}\right)^{\gamma} \times \sigma \times P\,|q|
 \end{equation}
 \end{equation}
 
-where $\lambda \approx 0.1$, $\gamma \approx 0.6$, $V$ is average daily volume, $\sigma$ is volatility.
+where $\lambda \approx 0.1$, $\gamma \approx 0.6$, $V$ is average daily volume (same units as $q$), $\sigma$ is the return volatility over the same daily horizon and $P$ is the price; the factor $P\,|q|$ turns the fractional impact into a currency cost, comparable with $C_{\text{spread}}$.
 
 \textbf{Annual Transaction Cost Estimate:}
-For a $10M portfolio with 2 annual turnover:
+For a \$10M portfolio with an annual turnover of 2 (illustrative assumed cost rates, not measurements):
 \begin{itemize}
-\item Spread costs: $10M \times 2 \times 0.025\\% = $5,000$
-\item Impact costs: $10M \times 2 \times 0.05\\% = $10,000$  
-\item Total transaction costs: $\approx 0.15\\%$ annually
+\item Spread costs: $\$10\text{M} \times 2 \times 0.025\% = \$5{,}000$
+\item Impact costs: $\$10\text{M} \times 2 \times 0.05\% = \$10{,}000$
+\item Total transaction costs: $\approx 0.15\%$ annually
 
 \end{itemize}
 \textbf{Performance Adjustment Clarification:}
@@ -1052,8 +1054,8 @@ We utilized a sophisticated synthetic market data generator implementing:
 \end{itemize}
 \textbf{Dataset Statistics Across All Scenarios:}
 \begin{itemize}
-\item \textbf{Total Data Points:} 17,424 hourly observations across 12 scenarios
-\item \textbf{Market Regime Distribution:} Bear (34.2\%), Bull (31.8\%), Sideways (19.4\%), High-vol (8.9\%), Low-vol (5.7\%)
+\item \textbf{Total Data Points:} 11,904 hourly observations across 12 scenarios, one run (seed 42) per scenario. A run of $d$ days generates $24d$ hourly bars and drops the first 24 (rolling 24-hour volatility), leaving 144, 696 and 2,136 rows for $d=7,30,90$; the nominal count is $4\cdot(7+30+90)\cdot 24=12{,}192$. The baseline strategies skip a further 20 bars, so each run has 124, 676 or 2,116 portfolio values. The figure of 17,424 given in v1 is \textbf{unverified}: it matches neither the code nor the result file, and no warm-up, number of runs or aggregation that produces it has been found
+\item \textbf{Market Regime Distribution:} Bear (34.2\%), Bull (31.8\%), Sideways (19.4\%), High-vol (8.9\%), Low-vol (5.7\%) (unverified: the result file has no regime counts)
 \item \textbf{Price Dynamics:} Realistic volatility clustering with annualized volatilities ranging from 12\% to 35\%
 \item \textbf{Market Conditions Applied:} Trend adjustments (-1.5\% to +2.0\% annually), volatility scaling (15\% to 35\%)
 
@@ -1261,14 +1263,14 @@ The empirical validation across 12 scenarios demonstrates clear performance diff
 
 \textbf{Overall Performance Ranking (Mean Returns Across All Scenarios):}
 
-| Rank | Strategy | Mean Return | Std Deviation | Sharpe Ratio | Win Rate |
+| Rank | Strategy | Mean Return | Std Deviation | Mean/Std Ratio | Win Rate |
 |------|----------|-------------|---------------|--------------|----------|
 | 1 | \textbf{Mean Reversion (z>2.0)} | \textbf{2.03\%} | \textbf{2.46\%} | \textbf{0.82} | \textbf{75.0\%} |
-| 2 | Random | 0.31\% | 2.18\% | 0.14 | 58.3\% |
+| 2 | Random | 0.31\% | 2.18\% | 0.14$^{\dagger}$ | 58.3\% |
 | 3 | Momentum (12h, 2.0\%) | -0.11\% | 2.19\% | -0.05 | 41.7\% |
-| 4 | Buy and Hold | -0.34\% | 1.87\% | -0.18 | 41.7\% |
-| 5 | MA Crossover (10,50) | -1.20\% | 1.82\% | -0.66 | 25.0\% |
-| 6 | MA Crossover (5,20) | -1.97\% | 1.41\% | -1.40 | 16.7\% |
+| 4 | Buy and Hold | -0.34\% | 1.87\% | -0.18$^{\dagger}$ | 41.7\% |
+| 5 | MA Crossover (10,50) | -1.20\% | 1.82\% | -0.66$^{\dagger}$ | 25.0\% |
+| 6 | MA Crossover (5,20) | -1.97\% | 1.41\% | -1.40$^{\dagger}$ | 16.7\% |
 
 \textbf{Risk-Adjusted Performance Analysis:}
 
@@ -1277,9 +1279,16 @@ The empirical validation across 12 scenarios demonstrates clear performance diff
 | \textbf{Mean Reversion} | \textbf{1.67} | \textbf{0.77} | \textbf{4.2\%} | \textbf{8.9\%} |
 | Random | 0.75 | 1.88 | 3.1\% | 7.8\% |
 | Momentum | 0.44 | 2.61 | 5.3\% | 12.1\% |
-| Buy and Hold | -0.18 | 1.45 | 4.7\% | 17.8\% |
-| MA (10,50) | -0.66 | 2.12 | 6.8\% | 15.4\% |
-| MA (5,20) | -1.40 | 1.63 | 8.2\% | 18.9\% |
+| Buy and Hold | -0.18$^{\dagger}$ | 1.45 | 4.7\% | 17.8\% |
+| MA (10,50) | -0.66$^{\dagger}$ | 2.12 | 6.8\% | 15.4\% |
+| MA (5,20) | -1.40$^{\dagger}$ | 1.63 | 8.2\% | 18.9\% |
+
+\textbf{Definition of the two Sharpe figures.} The two tables report different quantities.
+\begin{itemize}
+\item \textbf{Mean/Std Ratio} (first table; labelled ``Sharpe Ratio'' in v1; 0.82 for Mean Reversion): the mean of the 12 per-run total returns divided by their population standard deviation (2.03\% / 2.46\%). It is a dispersion ratio across scenarios, not a Sharpe ratio of a return series: it has no return frequency, is not annualized, subtracts no risk-free rate and mixes 7-, 30- and 90-day returns.
+\item \textbf{Mean Sharpe} (second table; 1.67 for Mean Reversion): the arithmetic mean of 12 per-run Sharpe ratios. Each is computed from the hourly portfolio returns $r$ of one run after warm-up as $\sqrt{8760}\,\bar r/\mathrm{std}(r)$ (sample standard deviation, zero risk-free rate, $8760=365\cdot 24$). ``Sharpe Consistency'' (0.77) is the population standard deviation of those 12 values. Annualizing runs as short as 6 days makes the individual values very noisy.
+\end{itemize}
+$^{\dagger}$ \textbf{Unverified:} the value does not match the committed result file. The daggered values in the second table repeat those of the first table's ratio.
 
 \textbf{Performance by Market Condition:}
 
@@ -1291,21 +1300,21 @@ The empirical validation across 12 scenarios demonstrates clear performance diff
 | High Volatility | Mean Reversion | +8.56\% | Buy and Hold | -17.82\% |
 
 \textbf{Performance Consistency Analysis:}
-Results presented are means across 10 Monte Carlo runs per scenario:
+Results come from a single run (seed 42) per scenario; the statement in v1 that they are means across 10 Monte Carlo runs is \textbf{unverified}.
 \begin{itemize}
 \item Mean Reversion strategy outperformed all others in 11 out of 12 scenario types (91.7\% scenario win rate)
 \item Moving Average strategies showed consistent underperformance across all market regimes (16.7\%-25.0\% win rates)
 \item Random strategy demonstrated stable performance, ranking 2nd overall (58.3\% win rate)
 
 \end{itemize}
-\textbf{Statistical Testing Note:} With 6 strategies tested across 12 scenarios (72 pairwise comparisons), formal statistical testing requires multiple comparison correction (e.g., Bonferroni adjustment: \alpha = 0.05/72  0.0007). The consistency of results across independent Monte Carlo runs provides empirical support, but definitive statistical significance claims await formal hypothesis testing implementation.
+\textbf{Statistical Testing Note:} With 6 strategies tested across 12 scenarios (72 pairwise comparisons), formal statistical testing requires multiple comparison correction (e.g., Bonferroni adjustment: \alpha = 0.05/72  0.0007). With one run per scenario there is no run-to-run consistency to report, and definitive statistical significance claims await formal hypothesis testing implementation.
 
 \subsection{Analysis and Discussion}
 
 \textbf{Key Findings:}
 
 \begin{enumerate}
-\item \textbf{Mean Reversion Dominance:} Mean reversion strategy achieved superior performance across all market conditions, with 2.03\% average return and 1.67 Sharpe ratio, demonstrating the effectiveness of statistical arbitrage approaches in synthetic markets with regime switching.
+\item \textbf{Mean Reversion Dominance:} Mean reversion strategy achieved superior performance across all market conditions, with 2.03\% average return and 1.67 mean annualized per-run Sharpe ratio, demonstrating the effectiveness of statistical arbitrage approaches in synthetic markets with regime switching.
 
 \item \textbf{Market Regime Sensitivity:} Performance rankings showed significant variation across market conditions, with high-volatility environments providing the greatest differentiation between strategies (8.56\% vs -17.82\% spread).
 
@@ -1327,7 +1336,7 @@ Results presented are means across 10 Monte Carlo runs per scenario:
 \textbf{Statistical Robustness:}
 \begin{itemize}
 \item 75\% win rate for mean reversion across scenarios provides empirical confidence
-\item Sharpe ratio consistency (0.77 standard deviation) indicates reliable risk-adjusted performance
+\item The per-run annualized Sharpe ratios have a standard deviation of 0.77 across the 12 scenarios
 \item Consistent outperformance across 11/12 scenarios (91.7\%) demonstrates strategy robustness
 
 \end{itemize}
@@ -1431,7 +1440,7 @@ To facilitate replication and extension of this research, we provide comprehensi
 \begin{itemize}
 \item Initial price: $50,000
 \item Time step: 1/365/24 (hourly)
-\item Monte Carlo runs: 10 independent seeds per scenario (420-429, 520-529, ..., 1520-1529)
+\item Monte Carlo runs: one per scenario (seed 42). The 10 independent seeds per scenario listed in v1 (420-429, 520-529, ..., 1520-1529) are \textbf{unverified}
 \item \textbf{Regime-Switching Jump Diffusion Model:}
 \end{itemize}
  \1
@@ -1498,7 +1507,7 @@ This work proposes a streamlined architectural approach motivated by complexity 
 The extensive validation framework encompassing 12 scenarios across 4 market conditions and 3 time horizons provides unprecedented insight into systematic trading strategy performance. Key empirical findings include:
 
 \begin{itemize}
-\item \textbf{Mean reversion dominance} across all market regimes (2.03\% average return, 1.67 Sharpe ratio)
+\item \textbf{Mean reversion dominance} across all market regimes (2.03\% average return, 1.67 mean annualized per-run Sharpe ratio)
 \item \textbf{Technical analysis limitations} in regime-switching environments (negative Sharpe ratios for moving average strategies)
 \item \textbf{Market efficiency benchmarking} through randomized trading baseline analysis
 \item \textbf{Regime-dependent performance attribution} revealing critical importance of market state n
@@ -1722,7 +1731,7 @@ Implementation Shortfall (Perold, 1988) in return terms:
 \mathrm{IS} = \operatorname{sgn}(Q)\,\frac{\mathrm{VWAP}_{exec}-P_{arr}}{P_{arr}}.
 \end{equation}
 
-Additional metrics: slippage $= \mathrm{VWAP}_{exec}-\mathrm{VWAP}\_{mkt}$, fill rate $= \sum_k q\_k/|Q|$, price improvement vs. midpoint, queue-jump penalties, and cancel/replace counts. These feed L3 rewards and TCA.
+Additional metrics: slippage $= \mathrm{VWAP}_{exec}-\mathrm{VWAP}\_{mkt}$ (price units per share, sign as for a buy order), fill rate $= \sum_k q\_k/|Q|$, price improvement vs. midpoint, queue-jump penalties, and cancel/replace counts. These feed L3 rewards and TCA.
 
 \subsection{B.1 Numerical Example: Implementation Shortfall and Slippage}
 
@@ -1735,10 +1744,10 @@ Assume a buy order with $Q=10,000$ shares, arrival price $P_{arr}=100$. Executio
 Implementation Shortfall (return terms):
 
 \begin{equation}
-\mathrm{IS} = +\frac{100.125-100}{100} = 0.125\\%.
+\mathrm{IS} = +\frac{100.125-100}{100} = 0.00125 = 0.125\% = 12.5\ \text{bps}.
 \end{equation}
 
-If the market VWAP over the window is $\mathrm{VWAP}_{mkt}=100.09$, the slippage vs. market is $100.125-100.09=0.035$ (3.5 bps), while price improvement vs. midpoint depends on the mid available at fill times. These metrics feed the L3 reward (Sec. 5.2) [18].
+If the market VWAP over the window is $\mathrm{VWAP}_{mkt}=100.09$, the slippage vs. market is $100.125-100.09=0.035$ per share (3.5 bps of the arrival price), while price improvement vs. midpoint depends on the mid available at fill times. These metrics feed the L3 reward (Sec. 5.2) [18]. The example is illustrative: the baseline backtests fill every order at the bar close, with no spread, fees or slippage, so no reported experimental return is computed with these formulas.
 
 \subsection{B.2 TCA Metrics Summary (Backtest)}
 
