@@ -1,0 +1,23 @@
+PLANNING ESTIMATE (not a measurement). Rates: E_BASE = 5e+05 ex/s, R_BASE = 2.5e+05 ticks/s
+CPU env rates (sim-hours/s, best batch) from bench/results/cpu.json; m-hourly reference 806156
+  planning ticks/s l-exec  :         7641 simulated hours/s
+  planning ticks/s l-hourly:        91693 simulated hours/s
+  planning ticks/s m-exec  :        20833 simulated hours/s
+  planning ticks/s m-hourly:       250000 simulated hours/s
+  planning ticks/s s-exec  :        20833 simulated hours/s
+  planning ticks/s s-hourly:       250000 simulated hours/s
+ELTRA cost factors f(h, T):
+  h= 64: T=24:   1.00  T=72:   3.00  T=168:   7.00
+  h=128: T=24:   3.59  T=72:  10.76  T=168:  25.11
+  h=256: T=24:  13.52  T=72:  40.56  T=168:  94.64
+
+experiment                                         policy ticks  ELTRA samples  compute h overhead h  total h   cum h   cum $
+XL-0 pilot                                                    0              0       2.00       0.00     2.00    2.00    1.78
+XL-1 ELTRA scaling -> regime classification                   0       3.78e+08       6.05       1.00     7.05    9.05    8.06
+XL-2 ELTRA scale -> policy (m, hourly)                 1.25e+08          3e+08       2.11       0.67     2.78   11.83   10.53
+XL-3 robustness: stress, shift, sim-to-real            1.41e+08       4.56e+08       3.25       0.75     4.00   15.83   14.09
+XL-4 assets (4/20/100) x frequency (1h/5min)           1.95e+09        6.2e+08       3.53       1.25     4.78   20.61   18.34
+XL-5 hierarchy depth 2 vs 3 (l, 5 min)                 1.32e+09              0       4.00       0.33     4.33   24.94   22.20
+
+ceiling 67.4 GPU-h ($60 at $0.89/h); planning target 33.7 GPU-h
+planned total 24.94 GPU-h = $22.20; reserve to the planning target 8.77 GPU-h; to the ceiling 42.48 GPU-h

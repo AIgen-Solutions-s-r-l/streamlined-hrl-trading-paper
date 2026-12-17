@@ -1,0 +1,8 @@
+[1] reduction to M2: preset s, execution off, 4000 paths x 168 h, keys as in the test
+  default (must pass)  min KS p levels 9.71e-02  increments 4.01e-01  jump-tail z 0.29, -0.13, -0.81, -1.34  -> passes the test
+  sigma x 1.1          min KS p levels 5.06e-04  increments 1.60e-02  jump-tail z 5.76, 5.11, 4.52, 4.27  -> FAILS the test
+  no jumps             min KS p levels 1.08e-01  increments 3.85e-01  jump-tail z -18.84, -19.08, -19.33, -19.14  -> FAILS the test
+  kappa = 0            min KS p levels 1.08e-01  increments 4.01e-01  jump-tail z 0.29, -0.13, -0.81, -1.34  -> passes the test
+[2] mutations of env.py (in memory)
+  gross after the review's rebalance: with the check 1.0000, without 1.3890 (cap 1.0)
+  largest value gain over the start, frozen-market passive round trips: correct -2411.312500, pre-impact passive fills 207247.53 (currency)
