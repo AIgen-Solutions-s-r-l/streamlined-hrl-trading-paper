@@ -22,6 +22,7 @@ import jax  # noqa: E402
 from m1 import arms as A, eltra as E  # noqa: E402
 from m1.baselines import BASELINES  # noqa: E402
 from m1.config import SCALES, SCENARIOS, CostConfig, scenario_arrays, v1_sim_params  # noqa: E402
+from m1.nets import count  # noqa: E402
 from m1.profiling import eltra_forward_flops, policy_forward_flops  # noqa: E402
 
 ELTRA_ARMS = [a for a, s in A.ARMS.items() if s.uses_eltra]
@@ -48,6 +49,7 @@ def work(sc) -> dict:
         pol = sum(policy_forward_flops(p[lv]) / A.level_interval(lv, env) * (1 + 3 * ppo.epochs)
                   for lv in A.level_names(spec))
         arms[name] = dict(env_steps=runs * steps_run,
+                          params={lv: count(p[lv]) for lv in A.level_names(spec)},
                           flops_per_env_step=pol + (e_fwd if spec.uses_eltra else 0),
                           eval_env_steps=runs * val_eps * env.horizon
                           + sc.seeds * test_eps * env.horizon)
@@ -73,6 +75,11 @@ def main(paths):
         L.append(f"   {n:14s} training env-steps {a['env_steps']:>14,}  analytic FLOPs/env-step "
                  f"{a['flops_per_env_step']:>12,.0f}  total {a['env_steps'] * a['flops_per_env_step']:.3e}"
                  f"  eval env-steps {a['eval_env_steps']:,}")
+    L.append(f"   policy parameters per level (GRU {sc.ppo.hidden}, actor and critic; ELTRA "
+             f"{E.count_params(E.init_params(jax.random.PRNGKey(0), sc.eltra)):,} not included)")
+    for n, a in w["arms"].items():
+        per = ", ".join(f"{lv} {c:,}" for lv, c in a["params"].items())
+        L.append(f"   {n:14s} {sum(a['params'].values()):>9,}  ({per})")
     L += [f"   RL training total: {tot_rl:,} env-steps, {tot_fl:.3e} FLOPs (analytic; simulator and "
           f"element-wise work not counted)",
           f"   ELTRA training: {w['eltra_samples']:,} samples, "

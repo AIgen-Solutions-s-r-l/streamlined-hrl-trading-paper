@@ -7,8 +7,8 @@ Modules (interfaces documented in ../README.md):
     eltra       ELTRA multi-task LSTM + attention encoder and its supervised training
     market      episode construction: paths, scenario transforms, features, ELTRA outputs
     execution   execution and cost model, portfolio accounting (one hourly step)
-    nets        MLP / GRU actor-critic networks
-    ppo         PPO update for one level (masked, recurrent or feed-forward)
+    nets        GRU actor-critic network
+    ppo         PPO update for one level (masked, recurrent)
     arms        the compared architectures: rollout + training loop
     baselines   the six v1 rule-based strategies (and a cash baseline) in JAX
     metrics     per-episode metrics (net return, drawdown, CVaR (RU), turnover, IS, ...)

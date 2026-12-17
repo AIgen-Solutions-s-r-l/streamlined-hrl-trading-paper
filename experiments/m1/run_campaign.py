@@ -339,7 +339,7 @@ def latency_report(sc, setup, out: Path, arms: list[str], tag0: str) -> dict:
                                   sc.latency_reps),
                         flops=eltra_fwd_flops(ecfg),
                         params=E.count_params(st.params))
-    from m1.nets import gru_hidden, gru_step, mlp_apply  # noqa: PLC0415
+    from m1.nets import gru_hidden, gru_step  # noqa: PLC0415
     for arm in arms:
         tr = load(out / "raw" / f"train_{arm}{tag0}.pkl")
         p = take(tr["params"], 0)
@@ -347,13 +347,9 @@ def latency_report(sc, setup, out: Path, arms: list[str], tag0: str) -> dict:
         rep[arm] = {}
         for lv in A.level_names(A.ARMS[arm]):
             o = jnp.zeros((dims[lv],))
-            if A.RECURRENT[lv]:
-                h = jnp.zeros((gru_hidden(p[lv]),))
-                fn = lambda h, o, q=p[lv]: gru_step(q, h, o)  # noqa: E731
-                args = (h, o)
-            else:
-                fn = lambda o, q=p[lv]: mlp_apply(q, o)  # noqa: E731
-                args = (o,)
+            h = jnp.zeros((gru_hidden(p[lv]),))
+            fn = lambda h, o, q=p[lv]: gru_step(q, h, o)  # noqa: E731
+            args = (h, o)
             rep[arm][lv] = dict(**latency(fn, args, sc.latency_reps), flops=policy_forward_flops(p[lv]),
                                 params=count_params(p[lv]),
                                 interval_hours=A.level_interval(lv, sc.env))

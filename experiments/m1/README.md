@@ -37,7 +37,7 @@ uv run python bench.py --out ../../results/m1/bench-<device>.json            # t
 | `m1/eltra.py` | `init_params(key, cfg)`; `forward(params, x[T, d]) -> [2 + n_regimes + 1]`; `train(key, train_bank, calib_bank, cfg) -> (EltraState, log)`; `skb_outputs(state, window) -> [8]`; `evaluate(...)` | 80,136 parameters (5 regimes); 80,201 with the paper's 6 |
 | `m1/market.py` | `split_key(root, split)`; `make_episodes(key, n_envs, scenario_ids, sim, scen, env, ecfg, norm, eltra, need_feats, need_rules) -> Episodes` (env-major `[N, H, ...]`); `make_eltra_bank(...) -> Bank`; `fit_normalizer(bank)` | one episode of exogenous market data per reset |
 | `m1/execution.py` | `hour_step(port, order_units, close, close_next, volume_next, sigma, cost, env) -> (Port, StepInfo)`; `cvar_ru(losses, beta)`; `port_obs(...)` | fill at next open (= `close_t`) with spread, impact, fee; mark at `close_{t+1}` |
-| `m1/nets.py` | `mlp_init/mlp_apply`, `gru_init/gru_step`, Gaussian log-prob/entropy | actor-critic |
+| `m1/nets.py` | `gru_init/gru_step`, Gaussian log-prob/entropy | recurrent actor-critic, all levels |
 | `m1/ppo.py` | `Traj(obs, act, logp, value, reward, done, pmask, vmask)` env-major `[N, T]`; `update(params, opt_state, traj, key, apply_seq, opt, cfg, gamma, ent_coef)` | masked GAE/PPO; recurrent sequences from zero state |
 | `m1/arms.py` | `ARMS`; `rollout(params, ep_one_env, key, spec, setup, det) -> ({level: Traj}, HourInfo[H])`; `make_train(spec, setup, n_envs, n_updates) -> train(data_key, policy_key, lr, ent_coef, eltra_state, norm)`; `make_eval(spec, setup)` | `hrl2`, `hrl3`, `flat`, `hrl2_no_eltra`, `hrl2_no_skb` |
 | `m1/baselines.py` | `BASELINES`; `make_eval(rule, setup) -> evaluate(path_key, scenario_ids, norm, policy_key)` | the six v1 rules + cash |
