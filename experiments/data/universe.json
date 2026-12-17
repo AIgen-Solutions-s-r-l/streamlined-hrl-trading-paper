@@ -1,0 +1,8385 @@
+{
+ "rule": "Survivorship-aware universe selection from daily klines of *every* candidate USDT pair.\n\nCandidates: all USDT spot pairs that ever had a monthly kline file on data.binance.vision from\n2018-01 on, delisted pairs included, minus fiat-pegged bases and leveraged tokens (common.py).\nLiquidity = daily quote volume in USDT.\n\nTwo sets are selected; the panel is their union.\n\n1. **Point-in-time top 20 (item B rule).** At each month start m (2018-02 on), the pairs listed at\n   m are ranked by the median daily quote volume of the 30 days before m (a missing day counts as\n   0). Listed at m: first bar at least 30 days before m and at least one bar in the 7 days before\n   m. Uses only data before m. Every pair that is ever in a monthly top 20 is in the panel, so\n   the point-in-time top N (N <= 20) is exact.\n2. **Top 60 over the period (task rule).** For each calendar month, a pair's share of the total\n   quote volume of all candidates listed that month; the 60 pairs with the highest mean share\n   over all months 2018-01..last (a month in which a pair did not trade counts as 0). The mean of\n   monthly shares keeps 2018 as heavy as 2025, whatever the growth of total volume. This set is\n   chosen with hindsight; it fixes *which columns* exist, never *when* a pair may be traded.",
+ "params": {
+  "k_pit": 20,
+  "n_top": 60,
+  "score_days": 30,
+  "min_age_days": 30,
+  "alive_days": 7,
+  "episode_gap_days": 7,
+  "liquidity": "daily quote volume (USDT)"
+ },
+ "last_month": "2026-11",
+ "excluded_tokenized_equities": [
+  "AAOIBUSDT",
+  "AAPLBUSDT",
+  "ADBEBUSDT",
+  "AGPUBUSDT",
+  "ALABBUSDT",
+  "AMATBUSDT",
+  "AMCBUSDT",
+  "AMDBUSDT",
+  "AMZNBUSDT",
+  "ANTBUSDT",
+  "APPBUSDT",
+  "ARMBUSDT",
+  "ARTYBUSDT",
+  "ASMLBUSDT",
+  "ASTSBUSDT",
+  "AVGOBUSDT",
+  "AXTIBUSDT",
+  "BABABUSDT",
+  "BBBUSDT",
+  "BEBUSDT",
+  "BMNRBUSDT",
+  "BNCBUSDT",
+  "BOTBUSDT",
+  "BRKBBUSDT",
+  "BSPBUSDT",
+  "CBRSBUSDT",
+  "COHRBUSDT",
+  "COINBUSDT",
+  "CRCLBUSDT",
+  "CRDOBUSDT",
+  "CRMBUSDT",
+  "CRWDBUSDT",
+  "CRWVBUSDT",
+  "CYPHBUSDT",
+  "DELLBUSDT",
+  "DJTBUSDT",
+  "DRAMBUSDT",
+  "EWJBUSDT",
+  "EWTBUSDT",
+  "EWYBUSDT",
+  "EWZBUSDT",
+  "EWZSBUSDT",
+  "FLNCBUSDT",
+  "FRHCBUSDT",
+  "FWDIBUSDT",
+  "GEVBUSDT",
+  "GLWBUSDT",
+  "GMEBUSDT",
+  "GOOGLBUSDT",
+  "GPROBUSDT",
+  "GSBUSDT",
+  "HIMSBUSDT",
+  "HOODBUSDT",
+  "HPEBUSDT",
+  "IBITBUSDT",
+  "IBMBUSDT",
+  "IGVBUSDT",
+  "INTCBUSDT",
+  "INTWBUSDT",
+  "IRENBUSDT",
+  "IWMBUSDT",
+  "JPMBUSDT",
+  "KORUBUSDT",
+  "KSTRBUSDT",
+  "LITEBUSDT",
+  "LLYBUSDT",
+  "MDBBUSDT",
+  "MELIBUSDT",
+  "METABUSDT",
+  "MRNABUSDT",
+  "MRVLBUSDT",
+  "MSFTBUSDT",
+  "MSTRBUSDT",
+  "MUBUSDT",
+  "MUUBUSDT",
+  "MVLLBUSDT",
+  "NBISBUSDT",
+  "NFLXBUSDT",
+  "NOKBUSDT",
+  "NUBUSDT",
+  "NVDABUSDT",
+  "ORCLBUSDT",
+  "PDDBUSDT",
+  "PENGBUSDT",
+  "PLTRBUSDT",
+  "PYPLBUSDT",
+  "QCOMBUSDT",
+  "QNTBUSDT",
+  "QQQBUSDT",
+  "RDDTBUSDT",
+  "RKLBBUSDT",
+  "SECZBUSDT",
+  "SHAZBUSDT",
+  "SKDDBUSDT",
+  "SKHYBUSDT",
+  "SKUUBUSDT",
+  "SMCIBUSDT",
+  "SMHBUSDT",
+  "SNDKBUSDT",
+  "SNXXBUSDT",
+  "SOXLBUSDT",
+  "SOXSBUSDT",
+  "SOXXBUSDT",
+  "SPCXBUSDT",
+  "SPYBUSDT",
+  "SQQQBUSDT",
+  "STXBUSDT",
+  "TMFBUSDT",
+  "TQQQBUSDT",
+  "TSLABUSDT",
+  "TSMBUSDT",
+  "TTWOBUSDT",
+  "USARBUSDT",
+  "UVXYBUSDT",
+  "VSTBUSDT",
+  "WDCBUSDT",
+  "WENBUSDT",
+  "ZMBUSDT"
+ ],
+ "n_candidates_with_data": 592,
+ "n_candidates_delisted": 196,
+ "top60": [
+  "BTCUSDT",
+  "ETHUSDT",
+  "XRPUSDT",
+  "BNBUSDT",
+  "SOLUSDT",
+  "DOGEUSDT",
+  "EOSUSDT",
+  "LTCUSDT",
+  "ADAUSDT",
+  "TRXUSDT",
+  "LINKUSDT",
+  "PEPEUSDT",
+  "NEOUSDT",
+  "BCHUSDT",
+  "SHIBUSDT",
+  "MATICUSDT",
+  "ETCUSDT",
+  "ZECUSDT",
+  "DOTUSDT",
+  "AVAXUSDT",
+  "XLMUSDT",
+  "SUIUSDT",
+  "BCHABCUSDT",
+  "NEARUSDT",
+  "VETUSDT",
+  "BCCUSDT",
+  "LUNAUSDT",
+  "FILUSDT",
+  "BTTUSDT",
+  "FTMUSDT",
+  "UNIUSDT",
+  "ONTUSDT",
+  "ATOMUSDT",
+  "FETUSDT",
+  "ARBUSDT",
+  "GALAUSDT",
+  "WLDUSDT",
+  "WIFUSDT",
+  "SANDUSDT",
+  "ENAUSDT",
+  "GMTUSDT",
+  "AAVEUSDT",
+  "RUNEUSDT",
+  "CHZUSDT",
+  "TRUMPUSDT",
+  "OPUSDT",
+  "AXSUSDT",
+  "XTZUSDT",
+  "APTUSDT",
+  "HBARUSDT",
+  "CRVUSDT",
+  "APEUSDT",
+  "IOTAUSDT",
+  "ALGOUSDT",
+  "ICPUSDT",
+  "DASHUSDT",
+  "MANAUSDT",
+  "THETAUSDT",
+  "QTUMUSDT",
+  "TAOUSDT"
+ ],
+ "pit_top20_union": [
+  "1000SATSUSDT",
+  "AAVEUSDT",
+  "ADAUSDT",
+  "AGIXUSDT",
+  "AIUSDT",
+  "ALGOUSDT",
+  "ALICEUSDT",
+  "ALTUSDT",
+  "APEUSDT",
+  "APTUSDT",
+  "ARBUSDT",
+  "ARKUSDT",
+  "ASTERUSDT",
+  "ATOMUSDT",
+  "ATUSDT",
+  "AUCTIONUSDT",
+  "AVAXUSDT",
+  "AXSUSDT",
+  "BANDUSDT",
+  "BANKUSDT",
+  "BATUSDT",
+  "BCCUSDT",
+  "BCHABCUSDT",
+  "BCHSVUSDT",
+  "BCHUSDT",
+  "BLZUSDT",
+  "BNBUSDT",
+  "BOMEUSDT",
+  "BONKUSDT",
+  "BTCUSDT",
+  "BTTUSDT",
+  "CAKEUSDT",
+  "CELRUSDT",
+  "CFXUSDT",
+  "CHZUSDT",
+  "COMPUSDT",
+  "CRVUSDT",
+  "CYBERUSDT",
+  "DASHUSDT",
+  "DENTUSDT",
+  "DEXEUSDT",
+  "DOGEUSDT",
+  "DOGSUSDT",
+  "DOTUSDT",
+  "DUSKUSDT",
+  "DYDXUSDT",
+  "EDUUSDT",
+  "EIGENUSDT",
+  "ENAUSDT",
+  "ENJUSDT",
+  "EOSUSDT",
+  "ERDUSDT",
+  "ETCUSDT",
+  "ETHFIUSDT",
+  "ETHUSDT",
+  "FETUSDT",
+  "FILUSDT",
+  "FLOKIUSDT",
+  "FTMUSDT",
+  "FTTUSDT",
+  "GALAUSDT",
+  "GASUSDT",
+  "GMTUSDT",
+  "GRTUSDT",
+  "HBARUSDT",
+  "HIFIUSDT",
+  "HOOKUSDT",
+  "HOTUSDT",
+  "HYPEUSDT",
+  "ICPUSDT",
+  "ICXUSDT",
+  "IDUSDT",
+  "INJUSDT",
+  "IOSTUSDT",
+  "IOTAUSDT",
+  "JASMYUSDT",
+  "JUPUSDT",
+  "KAVAUSDT",
+  "KITEUSDT",
+  "KSMUSDT",
+  "LDOUSDT",
+  "LENDUSDT",
+  "LINAUSDT",
+  "LINKUSDT",
+  "LOOMUSDT",
+  "LRCUSDT",
+  "LTCUSDT",
+  "LUNAUSDT",
+  "LUNCUSDT",
+  "MAGICUSDT",
+  "MANAUSDT",
+  "MANTAUSDT",
+  "MASKUSDT",
+  "MATICUSDT",
+  "MKRUSDT",
+  "NEARUSDT",
+  "NEIROUSDT",
+  "NEOUSDT",
+  "NOTUSDT",
+  "NULSUSDT",
+  "OGUSDT",
+  "OMGUSDT",
+  "OMUSDT",
+  "ONDOUSDT",
+  "ONEUSDT",
+  "ONTUSDT",
+  "OPUSDT",
+  "ORDIUSDT",
+  "PENGUUSDT",
+  "PEOPLEUSDT",
+  "PEPEUSDT",
+  "PNUTUSDT",
+  "PUMPUSDT",
+  "QNTUSDT",
+  "QTUMUSDT",
+  "REUSDT",
+  "RNDRUSDT",
+  "ROSEUSDT",
+  "RUNEUSDT",
+  "SANDUSDT",
+  "SEIUSDT",
+  "SHIBUSDT",
+  "SLPUSDT",
+  "SOLUSDT",
+  "SRMUSDT",
+  "STRKUSDT",
+  "STXUSDT",
+  "SUIUSDT",
+  "SUSDT",
+  "SUSHIUSDT",
+  "SXPUSDT",
+  "TAOUSDT",
+  "TFUELUSDT",
+  "THETAUSDT",
+  "TIAUSDT",
+  "TLMUSDT",
+  "TONUSDT",
+  "TRBUSDT",
+  "TRUMPUSDT",
+  "TRXUSDT",
+  "TUTUSDT",
+  "TWTUSDT",
+  "UNIUSDT",
+  "USUALUSDT",
+  "VETUSDT",
+  "VIRTUALUSDT",
+  "WAVESUSDT",
+  "WIFUSDT",
+  "WINUSDT",
+  "WLDUSDT",
+  "WLFIUSDT",
+  "WRXUSDT",
+  "XLMUSDT",
+  "XMRUSDT",
+  "XPLUSDT",
+  "XRPUSDT",
+  "XTZUSDT",
+  "YFIIUSDT",
+  "YFIUSDT",
+  "YGGUSDT",
+  "ZECUSDT",
+  "ZENUSDT",
+  "ZILUSDT",
+  "ZROUSDT",
+  "\u5e01\u5b89\u4eba\u751fUSDT"
+ ],
+ "panel": [
+  {
+   "symbol": "1000SATSUSDT",
+   "first_bar": "2023-12-12",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-12-12",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0009969116604834109,
+   "balanced_share_rank": 93,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "AAVEUSDT",
+   "first_bar": "2020-10-15",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-10-15",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0023334074271029533,
+   "balanced_share_rank": 42,
+   "in_top60": true,
+   "months_in_pit_top20": 11
+  },
+  {
+   "symbol": "ADAUSDT",
+   "first_bar": "2018-04-17",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-04-17",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.014827725024680155,
+   "balanced_share_rank": 9,
+   "in_top60": true,
+   "months_in_pit_top20": 92
+  },
+  {
+   "symbol": "AGIXUSDT",
+   "first_bar": "2023-02-17",
+   "listed_before_period": false,
+   "last_bar": "2024-07-01",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2023-02-17",
+     "2024-07-01"
+    ]
+   ],
+   "balanced_share": 0.00043603757890584146,
+   "balanced_share_rank": 182,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "AIUSDT",
+   "first_bar": "2024-01-04",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-01-04",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0003155621857054657,
+   "balanced_share_rank": 237,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "ALGOUSDT",
+   "first_bar": "2019-06-22",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-06-22",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0018840760145248396,
+   "balanced_share_rank": 54,
+   "in_top60": true,
+   "months_in_pit_top20": 6
+  },
+  {
+   "symbol": "ALICEUSDT",
+   "first_bar": "2021-03-15",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-03-15",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0009055089921362856,
+   "balanced_share_rank": 102,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "ALTUSDT",
+   "first_bar": "2024-01-25",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-01-25",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0004176880420179239,
+   "balanced_share_rank": 191,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "APEUSDT",
+   "first_bar": "2022-03-17",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2022-03-17",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0019008953460424019,
+   "balanced_share_rank": 52,
+   "in_top60": true,
+   "months_in_pit_top20": 8
+  },
+  {
+   "symbol": "APTUSDT",
+   "first_bar": "2022-10-19",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2022-10-19",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.001973789773506768,
+   "balanced_share_rank": 49,
+   "in_top60": true,
+   "months_in_pit_top20": 9
+  },
+  {
+   "symbol": "ARBUSDT",
+   "first_bar": "2023-03-23",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-03-23",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.003104327793283802,
+   "balanced_share_rank": 35,
+   "in_top60": true,
+   "months_in_pit_top20": 19
+  },
+  {
+   "symbol": "ARKUSDT",
+   "first_bar": "2023-09-22",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-09-22",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00021789779255241952,
+   "balanced_share_rank": 325,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "ASTERUSDT",
+   "first_bar": "2025-10-06",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-10-06",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0008085313564231334,
+   "balanced_share_rank": 110,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "ATOMUSDT",
+   "first_bar": "2019-04-29",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-04-29",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0031675971447400956,
+   "balanced_share_rank": 33,
+   "in_top60": true,
+   "months_in_pit_top20": 22
+  },
+  {
+   "symbol": "ATUSDT",
+   "first_bar": "2025-11-27",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-11-27",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00010783571718437782,
+   "balanced_share_rank": 470,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "AUCTIONUSDT",
+   "first_bar": "2021-10-29",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-10-29",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00038450281894996893,
+   "balanced_share_rank": 205,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "AVAXUSDT",
+   "first_bar": "2020-09-22",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-09-22",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.005596455566634389,
+   "balanced_share_rank": 20,
+   "in_top60": true,
+   "months_in_pit_top20": 50
+  },
+  {
+   "symbol": "AXSUSDT",
+   "first_bar": "2020-11-04",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-11-04",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.001977318041863388,
+   "balanced_share_rank": 47,
+   "in_top60": true,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "BANDUSDT",
+   "first_bar": "2019-09-18",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-09-18",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0007689100279419349,
+   "balanced_share_rank": 117,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "BANKUSDT",
+   "first_bar": "2025-11-13",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-11-13",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00018722603773602538,
+   "balanced_share_rank": 359,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "BATUSDT",
+   "first_bar": "2019-03-04",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-03-04",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0009034085688005186,
+   "balanced_share_rank": 103,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "BCCUSDT",
+   "first_bar": "2018-01-01",
+   "listed_before_period": true,
+   "last_bar": "2018-11-20",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2018-01-01",
+     "2018-11-20"
+    ]
+   ],
+   "balanced_share": 0.004109552923856686,
+   "balanced_share_rank": 26,
+   "in_top60": true,
+   "months_in_pit_top20": 10
+  },
+  {
+   "symbol": "BCHABCUSDT",
+   "first_bar": "2018-11-16",
+   "listed_before_period": false,
+   "last_bar": "2019-11-28",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2018-11-16",
+     "2019-11-28"
+    ]
+   ],
+   "balanced_share": 0.004783833645161425,
+   "balanced_share_rank": 23,
+   "in_top60": true,
+   "months_in_pit_top20": 12
+  },
+  {
+   "symbol": "BCHSVUSDT",
+   "first_bar": "2018-11-16",
+   "listed_before_period": false,
+   "last_bar": "2019-04-22",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2018-11-16",
+     "2019-04-22"
+    ]
+   ],
+   "balanced_share": 0.001452480725164838,
+   "balanced_share_rank": 68,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "BCHUSDT",
+   "first_bar": "2019-11-28",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-11-28",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.006478953217940629,
+   "balanced_share_rank": 14,
+   "in_top60": true,
+   "months_in_pit_top20": 24
+  },
+  {
+   "symbol": "BLZUSDT",
+   "first_bar": "2020-08-11",
+   "listed_before_period": false,
+   "last_bar": "2024-12-25",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2020-08-11",
+     "2024-12-25"
+    ]
+   ],
+   "balanced_share": 0.00046485017248957893,
+   "balanced_share_rank": 166,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "BNBUSDT",
+   "first_bar": "2018-01-01",
+   "listed_before_period": true,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-01-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.03501245577291551,
+   "balanced_share_rank": 4,
+   "in_top60": true,
+   "months_in_pit_top20": 106
+  },
+  {
+   "symbol": "BOMEUSDT",
+   "first_bar": "2024-03-16",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-03-16",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.001076800693268396,
+   "balanced_share_rank": 86,
+   "in_top60": false,
+   "months_in_pit_top20": 6
+  },
+  {
+   "symbol": "BONKUSDT",
+   "first_bar": "2023-12-15",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-12-15",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0015326795237607816,
+   "balanced_share_rank": 64,
+   "in_top60": false,
+   "months_in_pit_top20": 7
+  },
+  {
+   "symbol": "BTCUSDT",
+   "first_bar": "2018-01-01",
+   "listed_before_period": true,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-01-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.33525227380253864,
+   "balanced_share_rank": 1,
+   "in_top60": true,
+   "months_in_pit_top20": 106
+  },
+  {
+   "symbol": "BTTUSDT",
+   "first_bar": "2019-01-31",
+   "listed_before_period": false,
+   "last_bar": "2022-01-17",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2019-01-31",
+     "2022-01-17"
+    ]
+   ],
+   "balanced_share": 0.0035810962278532295,
+   "balanced_share_rank": 29,
+   "in_top60": true,
+   "months_in_pit_top20": 12
+  },
+  {
+   "symbol": "CAKEUSDT",
+   "first_bar": "2021-02-19",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-02-19",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0013608740158144177,
+   "balanced_share_rank": 73,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "CELRUSDT",
+   "first_bar": "2019-03-25",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-03-25",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0008730314618071017,
+   "balanced_share_rank": 105,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "CFXUSDT",
+   "first_bar": "2021-03-29",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-03-29",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0011239739358258891,
+   "balanced_share_rank": 83,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "CHZUSDT",
+   "first_bar": "2019-09-06",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-09-06",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0021906974584753,
+   "balanced_share_rank": 44,
+   "in_top60": true,
+   "months_in_pit_top20": 9
+  },
+  {
+   "symbol": "COMPUSDT",
+   "first_bar": "2020-06-25",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-06-25",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0007875029601242657,
+   "balanced_share_rank": 112,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "CRVUSDT",
+   "first_bar": "2020-08-15",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-08-15",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0019177281238313742,
+   "balanced_share_rank": 51,
+   "in_top60": true,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "CYBERUSDT",
+   "first_bar": "2023-08-15",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-08-15",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0005553793679013447,
+   "balanced_share_rank": 149,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "DASHUSDT",
+   "first_bar": "2019-03-28",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-03-28",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0017485065947290702,
+   "balanced_share_rank": 56,
+   "in_top60": true,
+   "months_in_pit_top20": 7
+  },
+  {
+   "symbol": "DENTUSDT",
+   "first_bar": "2019-08-27",
+   "listed_before_period": false,
+   "last_bar": "2026-04-28",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2019-08-27",
+     "2026-04-28"
+    ]
+   ],
+   "balanced_share": 0.0005269604221226392,
+   "balanced_share_rank": 155,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "DEXEUSDT",
+   "first_bar": "2021-07-23",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-07-23",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00032027589837309734,
+   "balanced_share_rank": 234,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "DOGEUSDT",
+   "first_bar": "2019-07-05",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-07-05",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.016230560804592894,
+   "balanced_share_rank": 6,
+   "in_top60": true,
+   "months_in_pit_top20": 66
+  },
+  {
+   "symbol": "DOGSUSDT",
+   "first_bar": "2024-08-26",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-08-26",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0003803466618090291,
+   "balanced_share_rank": 207,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "DOTUSDT",
+   "first_bar": "2020-08-18",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-08-18",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.005847521976391532,
+   "balanced_share_rank": 19,
+   "in_top60": true,
+   "months_in_pit_top20": 29
+  },
+  {
+   "symbol": "DUSKUSDT",
+   "first_bar": "2019-07-22",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-07-22",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0004288981893025068,
+   "balanced_share_rank": 185,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "DYDXUSDT",
+   "first_bar": "2021-09-09",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-09-09",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0013269046054276206,
+   "balanced_share_rank": 74,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "EDUUSDT",
+   "first_bar": "2023-04-28",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-04-28",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0004615874865031879,
+   "balanced_share_rank": 167,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "EIGENUSDT",
+   "first_bar": "2024-10-01",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-10-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0004125221461804504,
+   "balanced_share_rank": 194,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "ENAUSDT",
+   "first_bar": "2024-04-02",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-04-02",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.002460628927562882,
+   "balanced_share_rank": 40,
+   "in_top60": true,
+   "months_in_pit_top20": 23
+  },
+  {
+   "symbol": "ENJUSDT",
+   "first_bar": "2019-04-18",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-04-18",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0010037924162214248,
+   "balanced_share_rank": 92,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "EOSUSDT",
+   "first_bar": "2018-05-28",
+   "listed_before_period": false,
+   "last_bar": "2025-05-26",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2018-05-28",
+     "2025-05-26"
+    ]
+   ],
+   "balanced_share": 0.016131898613521052,
+   "balanced_share_rank": 7,
+   "in_top60": true,
+   "months_in_pit_top20": 41
+  },
+  {
+   "symbol": "ERDUSDT",
+   "first_bar": "2019-07-04",
+   "listed_before_period": false,
+   "last_bar": "2020-08-31",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2019-07-04",
+     "2020-08-31"
+    ]
+   ],
+   "balanced_share": 0.00036542671496544234,
+   "balanced_share_rank": 211,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "ETCUSDT",
+   "first_bar": "2018-06-12",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-06-12",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.006242698118592845,
+   "balanced_share_rank": 17,
+   "in_top60": true,
+   "months_in_pit_top20": 33
+  },
+  {
+   "symbol": "ETHFIUSDT",
+   "first_bar": "2024-03-18",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-03-18",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0007821861709689678,
+   "balanced_share_rank": 114,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "ETHUSDT",
+   "first_bar": "2018-01-01",
+   "listed_before_period": true,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-01-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.1369297478791302,
+   "balanced_share_rank": 2,
+   "in_top60": true,
+   "months_in_pit_top20": 106
+  },
+  {
+   "symbol": "FETUSDT",
+   "first_bar": "2019-02-28",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-02-28",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.003113910404230858,
+   "balanced_share_rank": 34,
+   "in_top60": true,
+   "months_in_pit_top20": 15
+  },
+  {
+   "symbol": "FILUSDT",
+   "first_bar": "2020-10-15",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-10-15",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0036659349437970427,
+   "balanced_share_rank": 28,
+   "in_top60": true,
+   "months_in_pit_top20": 18
+  },
+  {
+   "symbol": "FLOKIUSDT",
+   "first_bar": "2023-05-05",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-05-05",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0013004806481443972,
+   "balanced_share_rank": 76,
+   "in_top60": false,
+   "months_in_pit_top20": 6
+  },
+  {
+   "symbol": "FTMUSDT",
+   "first_bar": "2019-06-11",
+   "listed_before_period": false,
+   "last_bar": "2025-01-13",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2019-06-11",
+     "2025-01-13"
+    ]
+   ],
+   "balanced_share": 0.0035506717106988757,
+   "balanced_share_rank": 30,
+   "in_top60": true,
+   "months_in_pit_top20": 20
+  },
+  {
+   "symbol": "FTTUSDT",
+   "first_bar": "2019-12-20",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-12-20",
+     "2022-11-15"
+    ],
+    [
+     "2023-09-22",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.001103837430863638,
+   "balanced_share_rank": 84,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "GALAUSDT",
+   "first_bar": "2021-09-13",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-09-13",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0028077056211378237,
+   "balanced_share_rank": 36,
+   "in_top60": true,
+   "months_in_pit_top20": 14
+  },
+  {
+   "symbol": "GASUSDT",
+   "first_bar": "2023-03-17",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-03-17",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0002961331221240816,
+   "balanced_share_rank": 252,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "GMTUSDT",
+   "first_bar": "2022-03-09",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2022-03-09",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0023869903034294815,
+   "balanced_share_rank": 41,
+   "in_top60": true,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "GRTUSDT",
+   "first_bar": "2020-12-17",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-12-17",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0013983183658133876,
+   "balanced_share_rank": 72,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "HBARUSDT",
+   "first_bar": "2019-09-29",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-09-29",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0019244403381827096,
+   "balanced_share_rank": 50,
+   "in_top60": true,
+   "months_in_pit_top20": 6
+  },
+  {
+   "symbol": "HIFIUSDT",
+   "first_bar": "2023-01-12",
+   "listed_before_period": false,
+   "last_bar": "2025-09-17",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2023-01-12",
+     "2025-09-17"
+    ]
+   ],
+   "balanced_share": 0.0003086308842376097,
+   "balanced_share_rank": 241,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "HOOKUSDT",
+   "first_bar": "2022-12-01",
+   "listed_before_period": false,
+   "last_bar": "2026-04-01",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2022-12-01",
+     "2026-04-01"
+    ]
+   ],
+   "balanced_share": 0.0003934257349907876,
+   "balanced_share_rank": 199,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "HOTUSDT",
+   "first_bar": "2019-02-18",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-02-18",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0009334524289775498,
+   "balanced_share_rank": 98,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "HYPEUSDT",
+   "first_bar": "2026-09-24",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2026-09-24",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00021401035036204463,
+   "balanced_share_rank": 330,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "ICPUSDT",
+   "first_bar": "2021-05-11",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-05-11",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.001881054455979599,
+   "balanced_share_rank": 55,
+   "in_top60": true,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "ICXUSDT",
+   "first_bar": "2018-06-13",
+   "listed_before_period": false,
+   "last_bar": "2026-09-03",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2018-06-13",
+     "2026-09-03"
+    ]
+   ],
+   "balanced_share": 0.0015843247929749915,
+   "balanced_share_rank": 61,
+   "in_top60": false,
+   "months_in_pit_top20": 11
+  },
+  {
+   "symbol": "IDUSDT",
+   "first_bar": "2023-03-22",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-03-22",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0005637338899813505,
+   "balanced_share_rank": 146,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "INJUSDT",
+   "first_bar": "2020-10-21",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-10-21",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0015139951456890858,
+   "balanced_share_rank": 65,
+   "in_top60": false,
+   "months_in_pit_top20": 5
+  },
+  {
+   "symbol": "IOSTUSDT",
+   "first_bar": "2019-03-22",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-03-22",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0011269619628724841,
+   "balanced_share_rank": 81,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "IOTAUSDT",
+   "first_bar": "2018-05-31",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-05-31",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0018844030729711283,
+   "balanced_share_rank": 53,
+   "in_top60": true,
+   "months_in_pit_top20": 12
+  },
+  {
+   "symbol": "JASMYUSDT",
+   "first_bar": "2021-11-22",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-11-22",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0010586110742749502,
+   "balanced_share_rank": 88,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "JUPUSDT",
+   "first_bar": "2024-01-31",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-01-31",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0006218365657096247,
+   "balanced_share_rank": 131,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "KAVAUSDT",
+   "first_bar": "2019-10-25",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-10-25",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0010336256406031981,
+   "balanced_share_rank": 89,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "KITEUSDT",
+   "first_bar": "2025-11-03",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-11-03",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0002557599055853252,
+   "balanced_share_rank": 287,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "KSMUSDT",
+   "first_bar": "2020-09-04",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-09-04",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0005447838653857368,
+   "balanced_share_rank": 152,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "LDOUSDT",
+   "first_bar": "2022-05-09",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2022-05-09",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0010718565896451952,
+   "balanced_share_rank": 87,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "LENDUSDT",
+   "first_bar": "2020-05-15",
+   "listed_before_period": false,
+   "last_bar": "2020-10-12",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2020-05-15",
+     "2020-10-12"
+    ]
+   ],
+   "balanced_share": 0.00021834797271291277,
+   "balanced_share_rank": 324,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "LINAUSDT",
+   "first_bar": "2021-03-18",
+   "listed_before_period": false,
+   "last_bar": "2025-03-28",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2021-03-18",
+     "2025-03-28"
+    ]
+   ],
+   "balanced_share": 0.0005763981235247212,
+   "balanced_share_rank": 142,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "LINKUSDT",
+   "first_bar": "2019-01-16",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-01-16",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.011083475062413278,
+   "balanced_share_rank": 11,
+   "in_top60": true,
+   "months_in_pit_top20": 71
+  },
+  {
+   "symbol": "LOOMUSDT",
+   "first_bar": "2023-03-24",
+   "listed_before_period": false,
+   "last_bar": "2024-08-26",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2023-03-24",
+     "2024-08-26"
+    ]
+   ],
+   "balanced_share": 0.0003081997245160742,
+   "balanced_share_rank": 242,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "LRCUSDT",
+   "first_bar": "2020-06-12",
+   "listed_before_period": false,
+   "last_bar": "2026-04-01",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2020-06-12",
+     "2026-04-01"
+    ]
+   ],
+   "balanced_share": 0.0008283428342239457,
+   "balanced_share_rank": 108,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "LTCUSDT",
+   "first_bar": "2018-01-01",
+   "listed_before_period": true,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-01-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.015028551396646784,
+   "balanced_share_rank": 8,
+   "in_top60": true,
+   "months_in_pit_top20": 79
+  },
+  {
+   "symbol": "LUNAUSDT",
+   "first_bar": "2020-08-21",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-08-21",
+     "2022-05-13"
+    ],
+    [
+     "2022-05-31",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.003828280903870625,
+   "balanced_share_rank": 27,
+   "in_top60": true,
+   "months_in_pit_top20": 12
+  },
+  {
+   "symbol": "LUNCUSDT",
+   "first_bar": "2022-09-09",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2022-09-09",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.000915061168176879,
+   "balanced_share_rank": 100,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "MAGICUSDT",
+   "first_bar": "2022-12-12",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2022-12-12",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00048669256251674726,
+   "balanced_share_rank": 161,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "MANAUSDT",
+   "first_bar": "2020-08-06",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-08-06",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0017131568223503213,
+   "balanced_share_rank": 57,
+   "in_top60": true,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "MANTAUSDT",
+   "first_bar": "2024-01-18",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-01-18",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.000410547518525393,
+   "balanced_share_rank": 195,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "MASKUSDT",
+   "first_bar": "2021-05-25",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-05-25",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0008248333507823036,
+   "balanced_share_rank": 109,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "MATICUSDT",
+   "first_bar": "2019-04-26",
+   "listed_before_period": false,
+   "last_bar": "2024-09-10",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2019-04-26",
+     "2024-09-10"
+    ]
+   ],
+   "balanced_share": 0.006363204292070941,
+   "balanced_share_rank": 16,
+   "in_top60": true,
+   "months_in_pit_top20": 47
+  },
+  {
+   "symbol": "MKRUSDT",
+   "first_bar": "2020-07-23",
+   "listed_before_period": false,
+   "last_bar": "2025-09-15",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2020-07-23",
+     "2025-09-15"
+    ]
+   ],
+   "balanced_share": 0.000734284089129013,
+   "balanced_share_rank": 118,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "NEARUSDT",
+   "first_bar": "2020-10-14",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-10-14",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.004641434666651995,
+   "balanced_share_rank": 24,
+   "in_top60": true,
+   "months_in_pit_top20": 33
+  },
+  {
+   "symbol": "NEIROUSDT",
+   "first_bar": "2024-09-16",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-09-16",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.001172893063497357,
+   "balanced_share_rank": 79,
+   "in_top60": false,
+   "months_in_pit_top20": 5
+  },
+  {
+   "symbol": "NEOUSDT",
+   "first_bar": "2018-01-01",
+   "listed_before_period": true,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-01-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.006703162307969303,
+   "balanced_share_rank": 13,
+   "in_top60": true,
+   "months_in_pit_top20": 29
+  },
+  {
+   "symbol": "NOTUSDT",
+   "first_bar": "2024-05-16",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-05-16",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0011344219517282468,
+   "balanced_share_rank": 80,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "NULSUSDT",
+   "first_bar": "2018-07-23",
+   "listed_before_period": false,
+   "last_bar": "2025-04-16",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2018-07-23",
+     "2025-04-16"
+    ]
+   ],
+   "balanced_share": 0.0003123062234885039,
+   "balanced_share_rank": 238,
+   "in_top60": false,
+   "months_in_pit_top20": 6
+  },
+  {
+   "symbol": "OGUSDT",
+   "first_bar": "2020-12-30",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-12-30",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0004887481364613307,
+   "balanced_share_rank": 158,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "OMGUSDT",
+   "first_bar": "2019-04-03",
+   "listed_before_period": false,
+   "last_bar": "2024-06-17",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2019-04-03",
+     "2024-06-17"
+    ]
+   ],
+   "balanced_share": 0.0011008404516877027,
+   "balanced_share_rank": 85,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "OMUSDT",
+   "first_bar": "2021-03-08",
+   "listed_before_period": false,
+   "last_bar": "2026-03-02",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2021-03-08",
+     "2026-03-02"
+    ]
+   ],
+   "balanced_share": 0.0006074614809966006,
+   "balanced_share_rank": 135,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "ONDOUSDT",
+   "first_bar": "2025-04-11",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-04-11",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0004871426786970237,
+   "balanced_share_rank": 160,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "ONEUSDT",
+   "first_bar": "2019-06-01",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-06-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.001235374307769582,
+   "balanced_share_rank": 77,
+   "in_top60": false,
+   "months_in_pit_top20": 5
+  },
+  {
+   "symbol": "ONTUSDT",
+   "first_bar": "2018-06-08",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-06-08",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.003209562057073274,
+   "balanced_share_rank": 32,
+   "in_top60": true,
+   "months_in_pit_top20": 22
+  },
+  {
+   "symbol": "OPUSDT",
+   "first_bar": "2022-06-01",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2022-06-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.002073746094187909,
+   "balanced_share_rank": 46,
+   "in_top60": true,
+   "months_in_pit_top20": 14
+  },
+  {
+   "symbol": "ORDIUSDT",
+   "first_bar": "2023-11-07",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-11-07",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0014913409378991766,
+   "balanced_share_rank": 66,
+   "in_top60": false,
+   "months_in_pit_top20": 8
+  },
+  {
+   "symbol": "PENGUUSDT",
+   "first_bar": "2024-12-17",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-12-17",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0009174132542054139,
+   "balanced_share_rank": 99,
+   "in_top60": false,
+   "months_in_pit_top20": 5
+  },
+  {
+   "symbol": "PEOPLEUSDT",
+   "first_bar": "2021-12-23",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-12-23",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0012252813244394772,
+   "balanced_share_rank": 78,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "PEPEUSDT",
+   "first_bar": "2023-05-05",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-05-05",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00727721363265066,
+   "balanced_share_rank": 12,
+   "in_top60": true,
+   "months_in_pit_top20": 34
+  },
+  {
+   "symbol": "PNUTUSDT",
+   "first_bar": "2024-11-11",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-11-11",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0007704659328327152,
+   "balanced_share_rank": 116,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "PUMPUSDT",
+   "first_bar": "2025-09-11",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-09-11",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0006713139025667503,
+   "balanced_share_rank": 124,
+   "in_top60": false,
+   "months_in_pit_top20": 6
+  },
+  {
+   "symbol": "QNTUSDT",
+   "first_bar": "2021-07-29",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-07-29",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0004963942125596542,
+   "balanced_share_rank": 157,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "QTUMUSDT",
+   "first_bar": "2018-03-19",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-03-19",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0016423344672236307,
+   "balanced_share_rank": 59,
+   "in_top60": true,
+   "months_in_pit_top20": 15
+  },
+  {
+   "symbol": "REUSDT",
+   "first_bar": "2026-06-18",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2026-06-18",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0004006622014517872,
+   "balanced_share_rank": 197,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "RNDRUSDT",
+   "first_bar": "2021-11-27",
+   "listed_before_period": false,
+   "last_bar": "2024-07-22",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2021-11-27",
+     "2024-07-22"
+    ]
+   ],
+   "balanced_share": 0.0009560417968772112,
+   "balanced_share_rank": 97,
+   "in_top60": false,
+   "months_in_pit_top20": 6
+  },
+  {
+   "symbol": "ROSEUSDT",
+   "first_bar": "2020-11-19",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-11-19",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0009115435046208787,
+   "balanced_share_rank": 101,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "RUNEUSDT",
+   "first_bar": "2020-09-04",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-09-04",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0023070585835053376,
+   "balanced_share_rank": 43,
+   "in_top60": true,
+   "months_in_pit_top20": 15
+  },
+  {
+   "symbol": "SANDUSDT",
+   "first_bar": "2020-08-14",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-08-14",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0024957210882209264,
+   "balanced_share_rank": 39,
+   "in_top60": true,
+   "months_in_pit_top20": 10
+  },
+  {
+   "symbol": "SEIUSDT",
+   "first_bar": "2023-08-15",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-08-15",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0014007792594330356,
+   "balanced_share_rank": 71,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "SHIBUSDT",
+   "first_bar": "2021-05-10",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-05-10",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00640449628159187,
+   "balanced_share_rank": 15,
+   "in_top60": true,
+   "months_in_pit_top20": 30
+  },
+  {
+   "symbol": "SLPUSDT",
+   "first_bar": "2021-04-30",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-04-30",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0009961230855414884,
+   "balanced_share_rank": 94,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "SOLUSDT",
+   "first_bar": "2020-08-11",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-08-11",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.028554953113649154,
+   "balanced_share_rank": 5,
+   "in_top60": true,
+   "months_in_pit_top20": 66
+  },
+  {
+   "symbol": "SRMUSDT",
+   "first_bar": "2020-08-11",
+   "listed_before_period": false,
+   "last_bar": "2022-11-28",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2020-08-11",
+     "2022-11-28"
+    ]
+   ],
+   "balanced_share": 0.0005067777718006989,
+   "balanced_share_rank": 156,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "STRKUSDT",
+   "first_bar": "2024-02-20",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-02-20",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0005961688736066829,
+   "balanced_share_rank": 137,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "STXUSDT",
+   "first_bar": "2019-10-25",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-10-25",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0009027122752344299,
+   "balanced_share_rank": 104,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "SUIUSDT",
+   "first_bar": "2023-05-03",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-05-03",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.005164732275336991,
+   "balanced_share_rank": 22,
+   "in_top60": true,
+   "months_in_pit_top20": 33
+  },
+  {
+   "symbol": "SUSDT",
+   "first_bar": "2025-01-16",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-01-16",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0003984176482982387,
+   "balanced_share_rank": 198,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "SUSHIUSDT",
+   "first_bar": "2020-09-01",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-09-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0014146802503770591,
+   "balanced_share_rank": 70,
+   "in_top60": false,
+   "months_in_pit_top20": 5
+  },
+  {
+   "symbol": "SXPUSDT",
+   "first_bar": "2020-07-20",
+   "listed_before_period": false,
+   "last_bar": "2026-04-01",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2020-07-20",
+     "2026-04-01"
+    ]
+   ],
+   "balanced_share": 0.0015612555331800972,
+   "balanced_share_rank": 63,
+   "in_top60": false,
+   "months_in_pit_top20": 9
+  },
+  {
+   "symbol": "TAOUSDT",
+   "first_bar": "2024-04-11",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-04-11",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0016004069010567936,
+   "balanced_share_rank": 60,
+   "in_top60": true,
+   "months_in_pit_top20": 13
+  },
+  {
+   "symbol": "TFUELUSDT",
+   "first_bar": "2019-05-24",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-05-24",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0006486371156798376,
+   "balanced_share_rank": 127,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "THETAUSDT",
+   "first_bar": "2019-04-10",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-04-10",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0016783780498325692,
+   "balanced_share_rank": 58,
+   "in_top60": true,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "TIAUSDT",
+   "first_bar": "2023-10-31",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-10-31",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0011248199083945397,
+   "balanced_share_rank": 82,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "TLMUSDT",
+   "first_bar": "2021-04-13",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-04-13",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0007862910682060949,
+   "balanced_share_rank": 113,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "TONUSDT",
+   "first_bar": "2024-08-08",
+   "listed_before_period": false,
+   "last_bar": "2026-06-30",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2024-08-08",
+     "2026-06-30"
+    ]
+   ],
+   "balanced_share": 0.0007781357817604725,
+   "balanced_share_rank": 115,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "TRBUSDT",
+   "first_bar": "2020-08-29",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-08-29",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0009673017509783739,
+   "balanced_share_rank": 96,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "TRUMPUSDT",
+   "first_bar": "2025-01-19",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-01-19",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.002138992311800104,
+   "balanced_share_rank": 45,
+   "in_top60": true,
+   "months_in_pit_top20": 5
+  },
+  {
+   "symbol": "TRXUSDT",
+   "first_bar": "2018-06-11",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-06-11",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.012286764168945568,
+   "balanced_share_rank": 10,
+   "in_top60": true,
+   "months_in_pit_top20": 76
+  },
+  {
+   "symbol": "TUTUSDT",
+   "first_bar": "2025-03-27",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-03-27",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00021199226402775185,
+   "balanced_share_rank": 331,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "TWTUSDT",
+   "first_bar": "2021-01-27",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-01-27",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.00045158254532928044,
+   "balanced_share_rank": 172,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "UNIUSDT",
+   "first_bar": "2020-09-17",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-09-17",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0035246369685286456,
+   "balanced_share_rank": 31,
+   "in_top60": true,
+   "months_in_pit_top20": 18
+  },
+  {
+   "symbol": "USUALUSDT",
+   "first_bar": "2024-11-19",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-11-19",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.000264122341512951,
+   "balanced_share_rank": 277,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "VETUSDT",
+   "first_bar": "2018-07-25",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-07-25",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0043142729439681,
+   "balanced_share_rank": 25,
+   "in_top60": true,
+   "months_in_pit_top20": 30
+  },
+  {
+   "symbol": "VIRTUALUSDT",
+   "first_bar": "2025-04-11",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-04-11",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0004535755466722233,
+   "balanced_share_rank": 171,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "WAVESUSDT",
+   "first_bar": "2019-01-18",
+   "listed_before_period": false,
+   "last_bar": "2024-06-17",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2019-01-18",
+     "2024-06-17"
+    ]
+   ],
+   "balanced_share": 0.0014310670522341177,
+   "balanced_share_rank": 69,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "WIFUSDT",
+   "first_bar": "2024-03-05",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-03-05",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.002497971770952157,
+   "balanced_share_rank": 38,
+   "in_top60": true,
+   "months_in_pit_top20": 16
+  },
+  {
+   "symbol": "WINUSDT",
+   "first_bar": "2019-08-01",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-08-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.001015116614412947,
+   "balanced_share_rank": 91,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "WLDUSDT",
+   "first_bar": "2023-07-24",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2023-07-24",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0027032141062981047,
+   "balanced_share_rank": 37,
+   "in_top60": true,
+   "months_in_pit_top20": 21
+  },
+  {
+   "symbol": "WLFIUSDT",
+   "first_bar": "2025-09-01",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-09-01",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0005325385853512077,
+   "balanced_share_rank": 154,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "WRXUSDT",
+   "first_bar": "2020-02-05",
+   "listed_before_period": false,
+   "last_bar": "2024-12-25",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2020-02-05",
+     "2024-12-25"
+    ]
+   ],
+   "balanced_share": 0.00048744341479123473,
+   "balanced_share_rank": 159,
+   "in_top60": false,
+   "months_in_pit_top20": 2
+  },
+  {
+   "symbol": "XLMUSDT",
+   "first_bar": "2018-05-31",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-05-31",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.005166091661225597,
+   "balanced_share_rank": 21,
+   "in_top60": true,
+   "months_in_pit_top20": 33
+  },
+  {
+   "symbol": "XMRUSDT",
+   "first_bar": "2019-03-15",
+   "listed_before_period": false,
+   "last_bar": "2024-02-20",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2019-03-15",
+     "2024-02-20"
+    ]
+   ],
+   "balanced_share": 0.0013163372322033521,
+   "balanced_share_rank": 75,
+   "in_top60": false,
+   "months_in_pit_top20": 7
+  },
+  {
+   "symbol": "XPLUSDT",
+   "first_bar": "2025-09-25",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2025-09-25",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0009793050868459928,
+   "balanced_share_rank": 95,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "XRPUSDT",
+   "first_bar": "2018-05-04",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2018-05-04",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.03768666083455148,
+   "balanced_share_rank": 3,
+   "in_top60": true,
+   "months_in_pit_top20": 101
+  },
+  {
+   "symbol": "XTZUSDT",
+   "first_bar": "2019-09-24",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-09-24",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0019738505926182493,
+   "balanced_share_rank": 48,
+   "in_top60": true,
+   "months_in_pit_top20": 9
+  },
+  {
+   "symbol": "YFIIUSDT",
+   "first_bar": "2020-09-01",
+   "listed_before_period": false,
+   "last_bar": "2023-08-22",
+   "status": "delisted",
+   "episodes": [
+    [
+     "2020-09-01",
+     "2023-08-22"
+    ]
+   ],
+   "balanced_share": 0.0007144035230601381,
+   "balanced_share_rank": 120,
+   "in_top60": false,
+   "months_in_pit_top20": 3
+  },
+  {
+   "symbol": "YFIUSDT",
+   "first_bar": "2020-08-10",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-08-10",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0015757973399028605,
+   "balanced_share_rank": 62,
+   "in_top60": false,
+   "months_in_pit_top20": 5
+  },
+  {
+   "symbol": "YGGUSDT",
+   "first_bar": "2021-09-24",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2021-09-24",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0005539211627277185,
+   "balanced_share_rank": 150,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "ZECUSDT",
+   "first_bar": "2019-03-21",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-03-21",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.006153887262514878,
+   "balanced_share_rank": 18,
+   "in_top60": true,
+   "months_in_pit_top20": 23
+  },
+  {
+   "symbol": "ZENUSDT",
+   "first_bar": "2020-07-06",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2020-07-06",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0006084584643102739,
+   "balanced_share_rank": 133,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "ZILUSDT",
+   "first_bar": "2019-02-19",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2019-02-19",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0014604452613455408,
+   "balanced_share_rank": 67,
+   "in_top60": false,
+   "months_in_pit_top20": 4
+  },
+  {
+   "symbol": "ZROUSDT",
+   "first_bar": "2024-06-20",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2024-06-20",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0005438331290119499,
+   "balanced_share_rank": 153,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  },
+  {
+   "symbol": "\u5e01\u5b89\u4eba\u751fUSDT",
+   "first_bar": "2026-01-07",
+   "listed_before_period": false,
+   "last_bar": "2026-11-30",
+   "status": "active",
+   "episodes": [
+    [
+     "2026-01-07",
+     "2026-11-30"
+    ]
+   ],
+   "balanced_share": 0.0003241680674752851,
+   "balanced_share_rank": 231,
+   "in_top60": false,
+   "months_in_pit_top20": 1
+  }
+ ],
+ "pit_top20_by_month": {
+  "2018-02": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "NEOUSDT",
+   "BNBUSDT",
+   "LTCUSDT",
+   "BCCUSDT"
+  ],
+  "2018-03": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "NEOUSDT",
+   "LTCUSDT",
+   "BNBUSDT",
+   "BCCUSDT"
+  ],
+  "2018-04": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "NEOUSDT",
+   "LTCUSDT",
+   "BCCUSDT"
+  ],
+  "2018-05": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "NEOUSDT",
+   "LTCUSDT",
+   "BCCUSDT",
+   "QTUMUSDT"
+  ],
+  "2018-06": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BCCUSDT",
+   "BNBUSDT",
+   "ADAUSDT",
+   "LTCUSDT",
+   "NEOUSDT",
+   "QTUMUSDT"
+  ],
+  "2018-07": [
+   "BTCUSDT",
+   "EOSUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "BCCUSDT",
+   "XRPUSDT",
+   "ADAUSDT",
+   "LTCUSDT",
+   "IOTAUSDT",
+   "NEOUSDT",
+   "XLMUSDT",
+   "QTUMUSDT"
+  ],
+  "2018-08": [
+   "BTCUSDT",
+   "EOSUSDT",
+   "ETHUSDT",
+   "BCCUSDT",
+   "TRXUSDT",
+   "ADAUSDT",
+   "NEOUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "ETCUSDT",
+   "LTCUSDT",
+   "ONTUSDT",
+   "IOTAUSDT",
+   "ICXUSDT",
+   "XLMUSDT",
+   "QTUMUSDT"
+  ],
+  "2018-09": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "EOSUSDT",
+   "BCCUSDT",
+   "ETCUSDT",
+   "TRXUSDT",
+   "ONTUSDT",
+   "XRPUSDT",
+   "ADAUSDT",
+   "BNBUSDT",
+   "NEOUSDT",
+   "LTCUSDT",
+   "VETUSDT",
+   "IOTAUSDT",
+   "XLMUSDT",
+   "ICXUSDT",
+   "QTUMUSDT",
+   "NULSUSDT"
+  ],
+  "2018-10": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "EOSUSDT",
+   "BCCUSDT",
+   "XRPUSDT",
+   "ADAUSDT",
+   "ONTUSDT",
+   "NEOUSDT",
+   "ETCUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "VETUSDT",
+   "XLMUSDT",
+   "IOTAUSDT",
+   "BNBUSDT",
+   "ICXUSDT",
+   "QTUMUSDT",
+   "NULSUSDT"
+  ],
+  "2018-11": [
+   "BTCUSDT",
+   "EOSUSDT",
+   "XRPUSDT",
+   "ETHUSDT",
+   "BCCUSDT",
+   "TRXUSDT",
+   "BNBUSDT",
+   "ADAUSDT",
+   "LTCUSDT",
+   "NEOUSDT",
+   "IOTAUSDT",
+   "XLMUSDT",
+   "ONTUSDT",
+   "ICXUSDT",
+   "ETCUSDT",
+   "VETUSDT",
+   "QTUMUSDT",
+   "NULSUSDT"
+  ],
+  "2018-12": [
+   "BTCUSDT",
+   "XRPUSDT",
+   "ETHUSDT",
+   "EOSUSDT",
+   "XLMUSDT",
+   "TRXUSDT",
+   "BNBUSDT",
+   "ADAUSDT",
+   "LTCUSDT",
+   "NEOUSDT",
+   "ETCUSDT",
+   "ONTUSDT",
+   "IOTAUSDT",
+   "VETUSDT",
+   "ICXUSDT",
+   "QTUMUSDT",
+   "NULSUSDT"
+  ],
+  "2019-01": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "EOSUSDT",
+   "XRPUSDT",
+   "BCHSVUSDT",
+   "BCHABCUSDT",
+   "TRXUSDT",
+   "BNBUSDT",
+   "ADAUSDT",
+   "XLMUSDT",
+   "LTCUSDT",
+   "NEOUSDT",
+   "ETCUSDT",
+   "ONTUSDT",
+   "VETUSDT",
+   "ICXUSDT",
+   "IOTAUSDT",
+   "QTUMUSDT",
+   "NULSUSDT"
+  ],
+  "2019-02": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "TRXUSDT",
+   "XRPUSDT",
+   "EOSUSDT",
+   "BNBUSDT",
+   "BCHABCUSDT",
+   "ADAUSDT",
+   "LTCUSDT",
+   "XLMUSDT",
+   "NEOUSDT",
+   "BCHSVUSDT",
+   "ETCUSDT",
+   "ONTUSDT",
+   "VETUSDT",
+   "ICXUSDT",
+   "IOTAUSDT",
+   "QTUMUSDT",
+   "NULSUSDT"
+  ],
+  "2019-03": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "EOSUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "BCHABCUSDT",
+   "NEOUSDT",
+   "XLMUSDT",
+   "ADAUSDT",
+   "BCHSVUSDT",
+   "ONTUSDT",
+   "ETCUSDT",
+   "ICXUSDT",
+   "VETUSDT",
+   "IOTAUSDT",
+   "WAVESUSDT",
+   "LINKUSDT",
+   "QTUMUSDT"
+  ],
+  "2019-04": [
+   "BTCUSDT",
+   "BNBUSDT",
+   "ETHUSDT",
+   "EOSUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "FETUSDT",
+   "ADAUSDT",
+   "BCHABCUSDT",
+   "BTTUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "ONTUSDT",
+   "NEOUSDT",
+   "ICXUSDT",
+   "BCHSVUSDT",
+   "VETUSDT",
+   "ETCUSDT",
+   "IOTAUSDT",
+   "QTUMUSDT"
+  ],
+  "2019-05": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "BTTUSDT",
+   "BCHABCUSDT",
+   "EOSUSDT",
+   "LTCUSDT",
+   "XRPUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "FETUSDT",
+   "NEOUSDT",
+   "ONTUSDT",
+   "ICXUSDT",
+   "ETCUSDT",
+   "XLMUSDT",
+   "CELRUSDT",
+   "BATUSDT",
+   "VETUSDT",
+   "IOTAUSDT"
+  ],
+  "2019-06": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "BCHABCUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "EOSUSDT",
+   "BTTUSDT",
+   "TRXUSDT",
+   "MATICUSDT",
+   "ADAUSDT",
+   "NEOUSDT",
+   "FETUSDT",
+   "ATOMUSDT",
+   "CELRUSDT",
+   "XLMUSDT",
+   "ONTUSDT",
+   "ETCUSDT",
+   "IOTAUSDT",
+   "LINKUSDT"
+  ],
+  "2019-07": [
+   "BTCUSDT",
+   "BNBUSDT",
+   "ETHUSDT",
+   "LTCUSDT",
+   "XRPUSDT",
+   "EOSUSDT",
+   "BCHABCUSDT",
+   "TRXUSDT",
+   "MATICUSDT",
+   "ADAUSDT",
+   "BTTUSDT",
+   "FETUSDT",
+   "ONEUSDT",
+   "LINKUSDT",
+   "NEOUSDT",
+   "ETCUSDT",
+   "CELRUSDT",
+   "ONTUSDT",
+   "ATOMUSDT",
+   "XLMUSDT"
+  ],
+  "2019-08": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "EOSUSDT",
+   "LTCUSDT",
+   "XRPUSDT",
+   "BCHABCUSDT",
+   "LINKUSDT",
+   "TRXUSDT",
+   "NEOUSDT",
+   "ADAUSDT",
+   "BTTUSDT",
+   "ALGOUSDT",
+   "ETCUSDT",
+   "MATICUSDT",
+   "XLMUSDT",
+   "ONEUSDT",
+   "QTUMUSDT",
+   "ONTUSDT",
+   "VETUSDT"
+  ],
+  "2019-09": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "BCHABCUSDT",
+   "EOSUSDT",
+   "LINKUSDT",
+   "TRXUSDT",
+   "MATICUSDT",
+   "WINUSDT",
+   "ADAUSDT",
+   "ALGOUSDT",
+   "BTTUSDT",
+   "DUSKUSDT",
+   "NEOUSDT",
+   "ETCUSDT",
+   "ONEUSDT",
+   "ONTUSDT",
+   "ERDUSDT"
+  ],
+  "2019-10": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "EOSUSDT",
+   "TRXUSDT",
+   "LTCUSDT",
+   "XRPUSDT",
+   "BCHABCUSDT",
+   "BTTUSDT",
+   "LINKUSDT",
+   "ETCUSDT",
+   "ADAUSDT",
+   "WINUSDT",
+   "ATOMUSDT",
+   "ONTUSDT",
+   "XLMUSDT",
+   "FETUSDT",
+   "ALGOUSDT",
+   "NEOUSDT",
+   "MATICUSDT"
+  ],
+  "2019-11": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LINKUSDT",
+   "EOSUSDT",
+   "BCHABCUSDT",
+   "TRXUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "BTTUSDT",
+   "ETCUSDT",
+   "MATICUSDT",
+   "XLMUSDT",
+   "ONTUSDT",
+   "ATOMUSDT",
+   "XMRUSDT",
+   "FETUSDT",
+   "NEOUSDT",
+   "BATUSDT"
+  ],
+  "2019-12": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "BCHABCUSDT",
+   "EOSUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "VETUSDT",
+   "LINKUSDT",
+   "ADAUSDT",
+   "NEOUSDT",
+   "XLMUSDT",
+   "ONTUSDT",
+   "IOSTUSDT",
+   "ATOMUSDT",
+   "FETUSDT",
+   "ETCUSDT",
+   "QTUMUSDT",
+   "MATICUSDT"
+  ],
+  "2020-01": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "TRXUSDT",
+   "MATICUSDT",
+   "XRPUSDT",
+   "EOSUSDT",
+   "BCHUSDT",
+   "LTCUSDT",
+   "VETUSDT",
+   "LINKUSDT",
+   "BTTUSDT",
+   "ATOMUSDT",
+   "ETCUSDT",
+   "XTZUSDT",
+   "FETUSDT",
+   "WINUSDT",
+   "ADAUSDT",
+   "IOSTUSDT",
+   "XMRUSDT"
+  ],
+  "2020-02": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BCHUSDT",
+   "ETCUSDT",
+   "LTCUSDT",
+   "EOSUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "TRXUSDT",
+   "DASHUSDT",
+   "LINKUSDT",
+   "ADAUSDT",
+   "ZECUSDT",
+   "XLMUSDT",
+   "MATICUSDT",
+   "BTTUSDT",
+   "ATOMUSDT",
+   "XMRUSDT",
+   "VETUSDT",
+   "XTZUSDT"
+  ],
+  "2020-03": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BCHUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "EOSUSDT",
+   "ETCUSDT",
+   "LINKUSDT",
+   "TRXUSDT",
+   "XTZUSDT",
+   "ADAUSDT",
+   "XLMUSDT",
+   "DASHUSDT",
+   "ZECUSDT",
+   "NEOUSDT",
+   "ATOMUSDT",
+   "MATICUSDT",
+   "VETUSDT",
+   "ICXUSDT"
+  ],
+  "2020-04": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "LINKUSDT",
+   "BCHUSDT",
+   "XRPUSDT",
+   "EOSUSDT",
+   "LTCUSDT",
+   "XTZUSDT",
+   "ETCUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "WRXUSDT",
+   "MATICUSDT",
+   "DASHUSDT",
+   "NEOUSDT",
+   "VETUSDT",
+   "XMRUSDT",
+   "ZECUSDT",
+   "ATOMUSDT"
+  ],
+  "2020-05": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "LINKUSDT",
+   "BCHUSDT",
+   "XRPUSDT",
+   "EOSUSDT",
+   "XTZUSDT",
+   "LTCUSDT",
+   "DASHUSDT",
+   "ETCUSDT",
+   "TRXUSDT",
+   "ADAUSDT",
+   "XLMUSDT",
+   "WRXUSDT",
+   "ZECUSDT",
+   "VETUSDT",
+   "MATICUSDT",
+   "XMRUSDT",
+   "NEOUSDT"
+  ],
+  "2020-06": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "BCHUSDT",
+   "XRPUSDT",
+   "LINKUSDT",
+   "EOSUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "XTZUSDT",
+   "ETCUSDT",
+   "MATICUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "VETUSDT",
+   "ONTUSDT",
+   "NEOUSDT",
+   "ZECUSDT",
+   "DASHUSDT",
+   "XMRUSDT"
+  ],
+  "2020-07": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "ADAUSDT",
+   "BCHUSDT",
+   "XRPUSDT",
+   "EOSUSDT",
+   "LINKUSDT",
+   "VETUSDT",
+   "ZILUSDT",
+   "LTCUSDT",
+   "XTZUSDT",
+   "TRXUSDT",
+   "IOSTUSDT",
+   "ONTUSDT",
+   "XLMUSDT",
+   "ZECUSDT",
+   "MATICUSDT",
+   "ETCUSDT",
+   "BATUSDT"
+  ],
+  "2020-08": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "ADAUSDT",
+   "VETUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "XLMUSDT",
+   "XTZUSDT",
+   "BCHUSDT",
+   "EOSUSDT",
+   "ERDUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "ZECUSDT",
+   "ATOMUSDT",
+   "ONTUSDT",
+   "ETCUSDT",
+   "KAVAUSDT",
+   "QTUMUSDT"
+  ],
+  "2020-09": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "XRPUSDT",
+   "SXPUSDT",
+   "BNBUSDT",
+   "BCHUSDT",
+   "EOSUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "XTZUSDT",
+   "VETUSDT",
+   "BANDUSDT",
+   "TRXUSDT",
+   "ZECUSDT",
+   "ALGOUSDT",
+   "ATOMUSDT",
+   "ONTUSDT",
+   "OMGUSDT",
+   "LENDUSDT"
+  ],
+  "2020-10": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "BNBUSDT",
+   "YFIUSDT",
+   "SUSHIUSDT",
+   "YFIIUSDT",
+   "DOTUSDT",
+   "TRXUSDT",
+   "XRPUSDT",
+   "SXPUSDT",
+   "ADAUSDT",
+   "EOSUSDT",
+   "BCHUSDT",
+   "VETUSDT",
+   "NEOUSDT",
+   "LTCUSDT",
+   "ONTUSDT",
+   "CRVUSDT",
+   "SRMUSDT"
+  ],
+  "2020-11": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "BNBUSDT",
+   "YFIUSDT",
+   "XRPUSDT",
+   "BCHUSDT",
+   "UNIUSDT",
+   "ADAUSDT",
+   "LTCUSDT",
+   "DOTUSDT",
+   "TRXUSDT",
+   "YFIIUSDT",
+   "EOSUSDT",
+   "SXPUSDT",
+   "XMRUSDT",
+   "ZECUSDT",
+   "VETUSDT",
+   "NEOUSDT",
+   "ATOMUSDT"
+  ],
+  "2020-12": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "YFIUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "BCHUSDT",
+   "UNIUSDT",
+   "ADAUSDT",
+   "EOSUSDT",
+   "DOTUSDT",
+   "YFIIUSDT",
+   "TRXUSDT",
+   "AAVEUSDT",
+   "SXPUSDT",
+   "SUSHIUSDT",
+   "CRVUSDT",
+   "ZECUSDT",
+   "FILUSDT"
+  ],
+  "2021-01": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "BCHUSDT",
+   "LINKUSDT",
+   "ADAUSDT",
+   "BNBUSDT",
+   "XLMUSDT",
+   "YFIUSDT",
+   "EOSUSDT",
+   "SUSHIUSDT",
+   "DOTUSDT",
+   "TRXUSDT",
+   "VETUSDT",
+   "UNIUSDT",
+   "AAVEUSDT",
+   "ZILUSDT",
+   "FILUSDT",
+   "THETAUSDT"
+  ],
+  "2021-02": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "DOTUSDT",
+   "LTCUSDT",
+   "LINKUSDT",
+   "XRPUSDT",
+   "ADAUSDT",
+   "BCHUSDT",
+   "XLMUSDT",
+   "BNBUSDT",
+   "EOSUSDT",
+   "UNIUSDT",
+   "YFIUSDT",
+   "SUSHIUSDT",
+   "CRVUSDT",
+   "TRXUSDT",
+   "VETUSDT",
+   "GRTUSDT",
+   "AAVEUSDT",
+   "SXPUSDT"
+  ],
+  "2021-03": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "ADAUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "DOTUSDT",
+   "LTCUSDT",
+   "LINKUSDT",
+   "BCHUSDT",
+   "XLMUSDT",
+   "EOSUSDT",
+   "SXPUSDT",
+   "UNIUSDT",
+   "TRXUSDT",
+   "GRTUSDT",
+   "SUSHIUSDT",
+   "AAVEUSDT",
+   "VETUSDT",
+   "ATOMUSDT"
+  ],
+  "2021-04": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "ADAUSDT",
+   "CHZUSDT",
+   "XRPUSDT",
+   "DOTUSDT",
+   "ENJUSDT",
+   "LTCUSDT",
+   "THETAUSDT",
+   "SXPUSDT",
+   "VETUSDT",
+   "FILUSDT",
+   "LINKUSDT",
+   "LUNAUSDT",
+   "ONEUSDT",
+   "UNIUSDT",
+   "BTTUSDT",
+   "HOTUSDT",
+   "EOSUSDT"
+  ],
+  "2021-05": [
+   "BTCUSDT",
+   "XRPUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "WINUSDT",
+   "ADAUSDT",
+   "BTTUSDT",
+   "VETUSDT",
+   "CHZUSDT",
+   "TRXUSDT",
+   "DOTUSDT",
+   "LTCUSDT",
+   "HOTUSDT",
+   "EOSUSDT",
+   "FILUSDT",
+   "SXPUSDT",
+   "LINKUSDT",
+   "DENTUSDT",
+   "CAKEUSDT"
+  ],
+  "2021-06": [
+   "ETHUSDT",
+   "BTCUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "ADAUSDT",
+   "MATICUSDT",
+   "DOTUSDT",
+   "ETCUSDT",
+   "EOSUSDT",
+   "LTCUSDT",
+   "LINKUSDT",
+   "VETUSDT",
+   "BCHUSDT",
+   "TRXUSDT",
+   "XLMUSDT",
+   "SXPUSDT",
+   "CAKEUSDT",
+   "SOLUSDT",
+   "FILUSDT"
+  ],
+  "2021-07": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "MATICUSDT",
+   "DOGEUSDT",
+   "ADAUSDT",
+   "XRPUSDT",
+   "DOTUSDT",
+   "LINKUSDT",
+   "SOLUSDT",
+   "SHIBUSDT",
+   "VETUSDT",
+   "FILUSDT",
+   "THETAUSDT",
+   "TFUELUSDT",
+   "LTCUSDT",
+   "ETCUSDT",
+   "KSMUSDT",
+   "EOSUSDT",
+   "CHZUSDT"
+  ],
+  "2021-08": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "AXSUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "XRPUSDT",
+   "ADAUSDT",
+   "DOTUSDT",
+   "TLMUSDT",
+   "MATICUSDT",
+   "ETCUSDT",
+   "SOLUSDT",
+   "LINKUSDT",
+   "THETAUSDT",
+   "ALICEUSDT",
+   "LUNAUSDT",
+   "ICPUSDT",
+   "EOSUSDT",
+   "SANDUSDT",
+   "LTCUSDT"
+  ],
+  "2021-09": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "ADAUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "DOTUSDT",
+   "SOLUSDT",
+   "AXSUSDT",
+   "MATICUSDT",
+   "LUNAUSDT",
+   "FILUSDT",
+   "ICPUSDT",
+   "LINKUSDT",
+   "AVAXUSDT",
+   "ALICEUSDT",
+   "VETUSDT",
+   "ETCUSDT",
+   "EOSUSDT",
+   "LTCUSDT"
+  ],
+  "2021-10": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "ADAUSDT",
+   "BNBUSDT",
+   "DOTUSDT",
+   "AVAXUSDT",
+   "XRPUSDT",
+   "FTMUSDT",
+   "FILUSDT",
+   "LUNAUSDT",
+   "ATOMUSDT",
+   "DOGEUSDT",
+   "FTTUSDT",
+   "LINKUSDT",
+   "MATICUSDT",
+   "ALGOUSDT",
+   "LTCUSDT",
+   "EOSUSDT",
+   "TRXUSDT"
+  ],
+  "2021-11": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SHIBUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "DOTUSDT",
+   "XRPUSDT",
+   "FTMUSDT",
+   "DOGEUSDT",
+   "ADAUSDT",
+   "FILUSDT",
+   "AXSUSDT",
+   "LUNAUSDT",
+   "TRXUSDT",
+   "AVAXUSDT",
+   "MATICUSDT",
+   "LINKUSDT",
+   "OMGUSDT",
+   "ATOMUSDT",
+   "LTCUSDT"
+  ],
+  "2021-12": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SHIBUSDT",
+   "SANDUSDT",
+   "BNBUSDT",
+   "MANAUSDT",
+   "SOLUSDT",
+   "TRXUSDT",
+   "DOTUSDT",
+   "AVAXUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "GALAUSDT",
+   "ADAUSDT",
+   "LRCUSDT",
+   "FTMUSDT",
+   "FILUSDT",
+   "OMGUSDT",
+   "LTCUSDT",
+   "CHZUSDT"
+  ],
+  "2022-01": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "LUNAUSDT",
+   "BNBUSDT",
+   "MATICUSDT",
+   "SANDUSDT",
+   "SOLUSDT",
+   "SHIBUSDT",
+   "GALAUSDT",
+   "AVAXUSDT",
+   "XRPUSDT",
+   "DOTUSDT",
+   "ADAUSDT",
+   "MANAUSDT",
+   "DOGEUSDT",
+   "FTMUSDT",
+   "NEARUSDT",
+   "TRXUSDT",
+   "FILUSDT",
+   "LINKUSDT"
+  ],
+  "2022-02": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "FTMUSDT",
+   "BNBUSDT",
+   "LUNAUSDT",
+   "ATOMUSDT",
+   "SOLUSDT",
+   "SANDUSDT",
+   "NEARUSDT",
+   "DOTUSDT",
+   "ADAUSDT",
+   "MATICUSDT",
+   "XRPUSDT",
+   "SHIBUSDT",
+   "GALAUSDT",
+   "ROSEUSDT",
+   "LINKUSDT",
+   "AVAXUSDT",
+   "DOGEUSDT",
+   "ONEUSDT"
+  ],
+  "2022-03": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "LUNAUSDT",
+   "SHIBUSDT",
+   "GALAUSDT",
+   "BNBUSDT",
+   "SOLUSDT",
+   "AVAXUSDT",
+   "SANDUSDT",
+   "FTMUSDT",
+   "DOTUSDT",
+   "SLPUSDT",
+   "ADAUSDT",
+   "MANAUSDT",
+   "MATICUSDT",
+   "ATOMUSDT",
+   "TRXUSDT",
+   "DOGEUSDT",
+   "LINKUSDT"
+  ],
+  "2022-04": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "LUNAUSDT",
+   "XRPUSDT",
+   "SOLUSDT",
+   "AVAXUSDT",
+   "BNBUSDT",
+   "FTMUSDT",
+   "SHIBUSDT",
+   "GALAUSDT",
+   "DOTUSDT",
+   "JASMYUSDT",
+   "NEARUSDT",
+   "ADAUSDT",
+   "RUNEUSDT",
+   "ATOMUSDT",
+   "SANDUSDT",
+   "WAVESUSDT",
+   "TRXUSDT",
+   "MATICUSDT"
+  ],
+  "2022-05": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "GMTUSDT",
+   "LUNAUSDT",
+   "BNBUSDT",
+   "NEARUSDT",
+   "SOLUSDT",
+   "APEUSDT",
+   "DOGEUSDT",
+   "XRPUSDT",
+   "SHIBUSDT",
+   "AVAXUSDT",
+   "ZILUSDT",
+   "ADAUSDT",
+   "DOTUSDT",
+   "FTMUSDT",
+   "JASMYUSDT",
+   "GALAUSDT",
+   "TRXUSDT",
+   "FILUSDT"
+  ],
+  "2022-06": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "GMTUSDT",
+   "BNBUSDT",
+   "SOLUSDT",
+   "APEUSDT",
+   "XRPUSDT",
+   "TRXUSDT",
+   "AVAXUSDT",
+   "FTMUSDT",
+   "ADAUSDT",
+   "SHIBUSDT",
+   "NEARUSDT",
+   "DOTUSDT",
+   "DOGEUSDT",
+   "GALAUSDT",
+   "MATICUSDT",
+   "SANDUSDT",
+   "ZILUSDT",
+   "AXSUSDT"
+  ],
+  "2022-07": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "ADAUSDT",
+   "XRPUSDT",
+   "GMTUSDT",
+   "AVAXUSDT",
+   "TRXUSDT",
+   "DOGEUSDT",
+   "APEUSDT",
+   "LINKUSDT",
+   "SHIBUSDT",
+   "NEARUSDT",
+   "MATICUSDT",
+   "DOTUSDT",
+   "GALAUSDT",
+   "WAVESUSDT",
+   "SANDUSDT",
+   "FTMUSDT"
+  ],
+  "2022-08": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "MATICUSDT",
+   "ADAUSDT",
+   "XRPUSDT",
+   "AVAXUSDT",
+   "GMTUSDT",
+   "APEUSDT",
+   "ETCUSDT",
+   "SHIBUSDT",
+   "SANDUSDT",
+   "DOTUSDT",
+   "DOGEUSDT",
+   "ATOMUSDT",
+   "NEARUSDT",
+   "TRXUSDT",
+   "RUNEUSDT",
+   "LINKUSDT"
+  ],
+  "2022-09": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "ETCUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "CHZUSDT",
+   "ADAUSDT",
+   "XRPUSDT",
+   "MATICUSDT",
+   "OPUSDT",
+   "AVAXUSDT",
+   "SHIBUSDT",
+   "NEARUSDT",
+   "DOGEUSDT",
+   "FILUSDT",
+   "APEUSDT",
+   "DOTUSDT",
+   "FTMUSDT",
+   "GALAUSDT",
+   "ATOMUSDT"
+  ],
+  "2022-10": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "ETCUSDT",
+   "ATOMUSDT",
+   "CHZUSDT",
+   "ADAUSDT",
+   "MATICUSDT",
+   "SHIBUSDT",
+   "LUNAUSDT",
+   "LINKUSDT",
+   "NEARUSDT",
+   "DOTUSDT",
+   "APEUSDT",
+   "DOGEUSDT",
+   "AVAXUSDT",
+   "LTCUSDT",
+   "OPUSDT"
+  ],
+  "2022-11": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "MATICUSDT",
+   "ADAUSDT",
+   "CHZUSDT",
+   "LUNCUSDT",
+   "SHIBUSDT",
+   "LINKUSDT",
+   "ATOMUSDT",
+   "ETCUSDT",
+   "DOTUSDT",
+   "TRXUSDT",
+   "AVAXUSDT",
+   "DOGEUSDT",
+   "NEARUSDT",
+   "LUNAUSDT",
+   "LTCUSDT"
+  ],
+  "2022-12": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "CHZUSDT",
+   "MATICUSDT",
+   "LTCUSDT",
+   "SOLUSDT",
+   "LINKUSDT",
+   "MASKUSDT",
+   "SHIBUSDT",
+   "APTUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "APEUSDT",
+   "NEARUSDT",
+   "ALGOUSDT",
+   "DYDXUSDT",
+   "DOTUSDT"
+  ],
+  "2023-01": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "LTCUSDT",
+   "MATICUSDT",
+   "SOLUSDT",
+   "LINKUSDT",
+   "ADAUSDT",
+   "HOOKUSDT",
+   "TWTUSDT",
+   "TRXUSDT",
+   "CHZUSDT",
+   "APTUSDT",
+   "SHIBUSDT",
+   "APEUSDT",
+   "MASKUSDT",
+   "DOTUSDT",
+   "FTMUSDT"
+  ],
+  "2023-02": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "APTUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "GALAUSDT",
+   "MATICUSDT",
+   "LTCUSDT",
+   "SHIBUSDT",
+   "AVAXUSDT",
+   "OPUSDT",
+   "ADAUSDT",
+   "FTMUSDT",
+   "NEARUSDT",
+   "LDOUSDT",
+   "LINKUSDT",
+   "FILUSDT",
+   "SANDUSDT"
+  ],
+  "2023-03": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "APTUSDT",
+   "XRPUSDT",
+   "MATICUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "OPUSDT",
+   "FTMUSDT",
+   "DOGEUSDT",
+   "LDOUSDT",
+   "SHIBUSDT",
+   "LTCUSDT",
+   "HOOKUSDT",
+   "FILUSDT",
+   "MAGICUSDT",
+   "DYDXUSDT",
+   "AVAXUSDT",
+   "FETUSDT",
+   "GALAUSDT"
+  ],
+  "2023-04": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "CFXUSDT",
+   "BNBUSDT",
+   "MATICUSDT",
+   "SOLUSDT",
+   "FTMUSDT",
+   "LTCUSDT",
+   "DOGEUSDT",
+   "APTUSDT",
+   "FILUSDT",
+   "OPUSDT",
+   "MASKUSDT",
+   "LDOUSDT",
+   "AGIXUSDT",
+   "ADAUSDT",
+   "SHIBUSDT",
+   "DYDXUSDT",
+   "STXUSDT"
+  ],
+  "2023-05": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "ARBUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "SOLUSDT",
+   "IDUSDT",
+   "CFXUSDT",
+   "LTCUSDT",
+   "MATICUSDT",
+   "FTMUSDT",
+   "ADAUSDT",
+   "INJUSDT",
+   "APTUSDT",
+   "SHIBUSDT",
+   "FILUSDT",
+   "GALAUSDT",
+   "RNDRUSDT",
+   "OGUSDT"
+  ],
+  "2023-06": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "ARBUSDT",
+   "BNBUSDT",
+   "EDUUSDT",
+   "SOLUSDT",
+   "LTCUSDT",
+   "RNDRUSDT",
+   "MATICUSDT",
+   "CFXUSDT",
+   "DOGEUSDT",
+   "FTMUSDT",
+   "ADAUSDT",
+   "IDUSDT",
+   "TRXUSDT",
+   "APTUSDT",
+   "GALAUSDT",
+   "OPUSDT",
+   "INJUSDT"
+  ],
+  "2023-07": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "ARBUSDT",
+   "SOLUSDT",
+   "MATICUSDT",
+   "LTCUSDT",
+   "PEPEUSDT",
+   "SUIUSDT",
+   "DOGEUSDT",
+   "ADAUSDT",
+   "LINAUSDT",
+   "OPUSDT",
+   "APTUSDT",
+   "RNDRUSDT",
+   "CFXUSDT",
+   "FTMUSDT",
+   "AVAXUSDT",
+   "LINKUSDT"
+  ],
+  "2023-08": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "SOLUSDT",
+   "LTCUSDT",
+   "DOGEUSDT",
+   "ARBUSDT",
+   "BCHUSDT",
+   "MATICUSDT",
+   "ADAUSDT",
+   "COMPUSDT",
+   "LINKUSDT",
+   "OPUSDT",
+   "AVAXUSDT",
+   "PEPEUSDT",
+   "SHIBUSDT",
+   "XLMUSDT",
+   "MKRUSDT",
+   "TRXUSDT"
+  ],
+  "2023-09": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "SOLUSDT",
+   "SHIBUSDT",
+   "DOGEUSDT",
+   "MATICUSDT",
+   "LTCUSDT",
+   "OPUSDT",
+   "ARBUSDT",
+   "LINKUSDT",
+   "BCHUSDT",
+   "RUNEUSDT",
+   "BLZUSDT",
+   "PEPEUSDT",
+   "YGGUSDT",
+   "WLDUSDT",
+   "SUIUSDT",
+   "ADAUSDT"
+  ],
+  "2023-10": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "SOLUSDT",
+   "LTCUSDT",
+   "WLDUSDT",
+   "TRBUSDT",
+   "CYBERUSDT",
+   "DOGEUSDT",
+   "ARBUSDT",
+   "MATICUSDT",
+   "LINKUSDT",
+   "BCHUSDT",
+   "BLZUSDT",
+   "TRXUSDT",
+   "OPUSDT",
+   "HIFIUSDT",
+   "RUNEUSDT",
+   "SUIUSDT"
+  ],
+  "2023-11": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "LOOMUSDT",
+   "LINKUSDT",
+   "MATICUSDT",
+   "ARBUSDT",
+   "RUNEUSDT",
+   "LTCUSDT",
+   "AVAXUSDT",
+   "TRBUSDT",
+   "DOGEUSDT",
+   "TRXUSDT",
+   "BCHUSDT",
+   "OPUSDT",
+   "WLDUSDT",
+   "ADAUSDT",
+   "SUIUSDT"
+  ],
+  "2023-12": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "LINKUSDT",
+   "RUNEUSDT",
+   "TIAUSDT",
+   "MATICUSDT",
+   "AVAXUSDT",
+   "FTTUSDT",
+   "GASUSDT",
+   "ARBUSDT",
+   "DYDXUSDT",
+   "GALAUSDT",
+   "ADAUSDT",
+   "WLDUSDT",
+   "NEARUSDT",
+   "ARKUSDT"
+  ],
+  "2024-01": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "ORDIUSDT",
+   "XRPUSDT",
+   "AVAXUSDT",
+   "BNBUSDT",
+   "ADAUSDT",
+   "DOGEUSDT",
+   "OPUSDT",
+   "TIAUSDT",
+   "MATICUSDT",
+   "ARBUSDT",
+   "LINKUSDT",
+   "INJUSDT",
+   "DOTUSDT",
+   "NEARUSDT",
+   "RUNEUSDT",
+   "SEIUSDT",
+   "LUNCUSDT"
+  ],
+  "2024-02": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "ARBUSDT",
+   "SEIUSDT",
+   "ORDIUSDT",
+   "SUIUSDT",
+   "AVAXUSDT",
+   "TIAUSDT",
+   "LINKUSDT",
+   "OPUSDT",
+   "DOGEUSDT",
+   "INJUSDT",
+   "MATICUSDT",
+   "ADAUSDT",
+   "RUNEUSDT",
+   "1000SATSUSDT",
+   "NEARUSDT"
+  ],
+  "2024-03": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "LINKUSDT",
+   "ARBUSDT",
+   "SUIUSDT",
+   "AVAXUSDT",
+   "SEIUSDT",
+   "ADAUSDT",
+   "ALTUSDT",
+   "MANTAUSDT",
+   "ORDIUSDT",
+   "MATICUSDT",
+   "RNDRUSDT",
+   "JUPUSDT",
+   "INJUSDT",
+   "OPUSDT",
+   "AIUSDT"
+  ],
+  "2024-04": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "PEPEUSDT",
+   "SHIBUSDT",
+   "XRPUSDT",
+   "FLOKIUSDT",
+   "ARBUSDT",
+   "AVAXUSDT",
+   "NEARUSDT",
+   "RUNEUSDT",
+   "WLDUSDT",
+   "FETUSDT",
+   "RNDRUSDT",
+   "FILUSDT",
+   "MATICUSDT",
+   "FTMUSDT",
+   "ORDIUSDT"
+  ],
+  "2024-05": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "PEPEUSDT",
+   "XRPUSDT",
+   "WIFUSDT",
+   "BOMEUSDT",
+   "SHIBUSDT",
+   "NEARUSDT",
+   "ORDIUSDT",
+   "ETHFIUSDT",
+   "RUNEUSDT",
+   "AVAXUSDT",
+   "ARBUSDT",
+   "WLDUSDT",
+   "LTCUSDT",
+   "BCHUSDT",
+   "FETUSDT"
+  ],
+  "2024-06": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "PEPEUSDT",
+   "WIFUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "SHIBUSDT",
+   "BOMEUSDT",
+   "BONKUSDT",
+   "ENAUSDT",
+   "WLDUSDT",
+   "NEARUSDT",
+   "RNDRUSDT",
+   "FLOKIUSDT",
+   "RUNEUSDT",
+   "ARBUSDT",
+   "PEOPLEUSDT",
+   "ETHFIUSDT"
+  ],
+  "2024-07": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "PEPEUSDT",
+   "NOTUSDT",
+   "WIFUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "PEOPLEUSDT",
+   "DOGEUSDT",
+   "FLOKIUSDT",
+   "ORDIUSDT",
+   "BOMEUSDT",
+   "BONKUSDT",
+   "SHIBUSDT",
+   "WLDUSDT",
+   "AVAXUSDT",
+   "ARBUSDT",
+   "NEARUSDT",
+   "ENAUSDT"
+  ],
+  "2024-08": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "PEPEUSDT",
+   "XRPUSDT",
+   "WIFUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "NOTUSDT",
+   "1000SATSUSDT",
+   "BONKUSDT",
+   "FLOKIUSDT",
+   "BOMEUSDT",
+   "WLDUSDT",
+   "AVAXUSDT",
+   "SHIBUSDT",
+   "ZROUSDT",
+   "PEOPLEUSDT",
+   "RUNEUSDT",
+   "NEARUSDT"
+  ],
+  "2024-09": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "PEPEUSDT",
+   "WIFUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "1000SATSUSDT",
+   "DOGEUSDT",
+   "SUIUSDT",
+   "NOTUSDT",
+   "FLOKIUSDT",
+   "TRXUSDT",
+   "BOMEUSDT",
+   "AVAXUSDT",
+   "FETUSDT",
+   "RUNEUSDT",
+   "NEARUSDT",
+   "AAVEUSDT",
+   "ORDIUSDT"
+  ],
+  "2024-10": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "PEPEUSDT",
+   "BNBUSDT",
+   "SUIUSDT",
+   "WIFUSDT",
+   "XRPUSDT",
+   "DOGSUSDT",
+   "FETUSDT",
+   "1000SATSUSDT",
+   "DOGEUSDT",
+   "FTMUSDT",
+   "NEARUSDT",
+   "TRXUSDT",
+   "ORDIUSDT",
+   "AVAXUSDT",
+   "AAVEUSDT",
+   "PEOPLEUSDT",
+   "TONUSDT"
+  ],
+  "2024-11": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "PEPEUSDT",
+   "NEIROUSDT",
+   "SUIUSDT",
+   "DOGEUSDT",
+   "WIFUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "SHIBUSDT",
+   "WLDUSDT",
+   "BOMEUSDT",
+   "TAOUSDT",
+   "APTUSDT",
+   "RUNEUSDT",
+   "SEIUSDT",
+   "FETUSDT",
+   "ENAUSDT",
+   "EIGENUSDT"
+  ],
+  "2024-12": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "DOGEUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "PEPEUSDT",
+   "BNBUSDT",
+   "ADAUSDT",
+   "SUIUSDT",
+   "NEIROUSDT",
+   "SHIBUSDT",
+   "WIFUSDT",
+   "BONKUSDT",
+   "AVAXUSDT",
+   "WLDUSDT",
+   "NEARUSDT",
+   "ARBUSDT",
+   "XLMUSDT",
+   "ENAUSDT",
+   "FLOKIUSDT"
+  ],
+  "2025-01": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "SOLUSDT",
+   "PEPEUSDT",
+   "BNBUSDT",
+   "SUIUSDT",
+   "TRXUSDT",
+   "ADAUSDT",
+   "LINKUSDT",
+   "HBARUSDT",
+   "PNUTUSDT",
+   "ENAUSDT",
+   "AVAXUSDT",
+   "SHIBUSDT",
+   "WIFUSDT",
+   "AAVEUSDT",
+   "NEIROUSDT",
+   "UNIUSDT"
+  ],
+  "2025-02": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "XRPUSDT",
+   "SOLUSDT",
+   "DOGEUSDT",
+   "SUIUSDT",
+   "PEPEUSDT",
+   "ADAUSDT",
+   "BNBUSDT",
+   "ENAUSDT",
+   "TRXUSDT",
+   "LINKUSDT",
+   "HBARUSDT",
+   "WIFUSDT",
+   "WLDUSDT",
+   "PNUTUSDT",
+   "PENGUUSDT",
+   "USUALUSDT",
+   "XLMUSDT",
+   "LTCUSDT"
+  ],
+  "2025-03": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "TRUMPUSDT",
+   "DOGEUSDT",
+   "SUIUSDT",
+   "BNBUSDT",
+   "PEPEUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "ADAUSDT",
+   "ENAUSDT",
+   "LINKUSDT",
+   "WIFUSDT",
+   "RUNEUSDT",
+   "OMUSDT",
+   "HBARUSDT",
+   "TAOUSDT",
+   "SUSDT"
+  ],
+  "2025-04": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "PEPEUSDT",
+   "SUIUSDT",
+   "ADAUSDT",
+   "TRUMPUSDT",
+   "TRXUSDT",
+   "ENAUSDT",
+   "SUSDT",
+   "LTCUSDT",
+   "PNUTUSDT",
+   "LINKUSDT",
+   "AVAXUSDT",
+   "WIFUSDT",
+   "HBARUSDT",
+   "AUCTIONUSDT"
+  ],
+  "2025-05": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "SUIUSDT",
+   "PEPEUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "TRXUSDT",
+   "TRUMPUSDT",
+   "ADAUSDT",
+   "AVAXUSDT",
+   "LINKUSDT",
+   "ENAUSDT",
+   "CRVUSDT",
+   "OMUSDT",
+   "SUSDT",
+   "LTCUSDT",
+   "WIFUSDT",
+   "EOSUSDT"
+  ],
+  "2025-06": [
+   "ETHUSDT",
+   "BTCUSDT",
+   "SOLUSDT",
+   "PEPEUSDT",
+   "XRPUSDT",
+   "SUIUSDT",
+   "DOGEUSDT",
+   "TRUMPUSDT",
+   "BNBUSDT",
+   "TRXUSDT",
+   "ADAUSDT",
+   "ENAUSDT",
+   "WIFUSDT",
+   "NEIROUSDT",
+   "VIRTUALUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "PNUTUSDT",
+   "AVAXUSDT",
+   "WLDUSDT"
+  ],
+  "2025-07": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "PEPEUSDT",
+   "SUIUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "TRXUSDT",
+   "UNIUSDT",
+   "ADAUSDT",
+   "WIFUSDT",
+   "ENAUSDT",
+   "TRUMPUSDT",
+   "VIRTUALUSDT",
+   "AAVEUSDT",
+   "AVAXUSDT",
+   "NEIROUSDT",
+   "LINKUSDT",
+   "TAOUSDT"
+  ],
+  "2025-08": [
+   "ETHUSDT",
+   "BTCUSDT",
+   "XRPUSDT",
+   "SOLUSDT",
+   "DOGEUSDT",
+   "SUIUSDT",
+   "PEPEUSDT",
+   "PENGUUSDT",
+   "BNBUSDT",
+   "BONKUSDT",
+   "TRXUSDT",
+   "ADAUSDT",
+   "ENAUSDT",
+   "UNIUSDT",
+   "HBARUSDT",
+   "WIFUSDT",
+   "LINKUSDT",
+   "AVAXUSDT",
+   "XLMUSDT",
+   "LTCUSDT"
+  ],
+  "2025-09": [
+   "ETHUSDT",
+   "BTCUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "LINKUSDT",
+   "SUIUSDT",
+   "BNBUSDT",
+   "TRXUSDT",
+   "ENAUSDT",
+   "ADAUSDT",
+   "PEPEUSDT",
+   "PENGUUSDT",
+   "LTCUSDT",
+   "ARBUSDT",
+   "AVAXUSDT",
+   "UNIUSDT",
+   "HBARUSDT",
+   "AAVEUSDT",
+   "BONKUSDT"
+  ],
+  "2025-10": [
+   "ETHUSDT",
+   "BTCUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "WLFIUSDT",
+   "AVAXUSDT",
+   "SUIUSDT",
+   "TRXUSDT",
+   "ENAUSDT",
+   "ADAUSDT",
+   "LINKUSDT",
+   "PEPEUSDT",
+   "WLDUSDT",
+   "PENGUUSDT",
+   "LTCUSDT",
+   "ARBUSDT",
+   "UNIUSDT",
+   "BONKUSDT"
+  ],
+  "2025-11": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "BNBUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "ZECUSDT",
+   "XPLUSDT",
+   "SUIUSDT",
+   "ADAUSDT",
+   "TRXUSDT",
+   "ENAUSDT",
+   "LINKUSDT",
+   "PUMPUSDT",
+   "PEPEUSDT",
+   "AVAXUSDT",
+   "TAOUSDT",
+   "LTCUSDT",
+   "CAKEUSDT",
+   "PENGUUSDT"
+  ],
+  "2025-12": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "ZECUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "ASTERUSDT",
+   "DOGEUSDT",
+   "SUIUSDT",
+   "TRXUSDT",
+   "ICPUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "ADAUSDT",
+   "ZENUSDT",
+   "DASHUSDT",
+   "XPLUSDT",
+   "TAOUSDT",
+   "PUMPUSDT",
+   "STRKUSDT"
+  ],
+  "2026-01": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "ZECUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "SUIUSDT",
+   "TRXUSDT",
+   "ADAUSDT",
+   "ASTERUSDT",
+   "LINKUSDT",
+   "AVAXUSDT",
+   "PEPEUSDT",
+   "ATUSDT",
+   "BCHUSDT",
+   "ENAUSDT",
+   "LTCUSDT",
+   "UNIUSDT",
+   "NEARUSDT"
+  ],
+  "2026-02": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "ZECUSDT",
+   "SUIUSDT",
+   "TRXUSDT",
+   "PEPEUSDT",
+   "ADAUSDT",
+   "BCHUSDT",
+   "AVAXUSDT",
+   "ASTERUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "PUMPUSDT",
+   "ENAUSDT",
+   "DASHUSDT",
+   "TAOUSDT"
+  ],
+  "2026-03": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "ZECUSDT",
+   "TRXUSDT",
+   "SUIUSDT",
+   "PEPEUSDT",
+   "ADAUSDT",
+   "AVAXUSDT",
+   "ASTERUSDT",
+   "LINKUSDT",
+   "WLFIUSDT",
+   "LTCUSDT",
+   "NEARUSDT",
+   "BCHUSDT",
+   "TAOUSDT",
+   "UNIUSDT"
+  ],
+  "2026-04": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "TAOUSDT",
+   "ZECUSDT",
+   "TRXUSDT",
+   "ADAUSDT",
+   "PEPEUSDT",
+   "SUIUSDT",
+   "LINKUSDT",
+   "NEARUSDT",
+   "AVAXUSDT",
+   "LTCUSDT",
+   "KITEUSDT",
+   "FETUSDT",
+   "WLDUSDT",
+   "ENAUSDT"
+  ],
+  "2026-05": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "DOGEUSDT",
+   "ZECUSDT",
+   "BNBUSDT",
+   "PEPEUSDT",
+   "TRXUSDT",
+   "\u5e01\u5b89\u4eba\u751fUSDT",
+   "ADAUSDT",
+   "TAOUSDT",
+   "SUIUSDT",
+   "LINKUSDT",
+   "AVAXUSDT",
+   "AAVEUSDT",
+   "LTCUSDT",
+   "NEARUSDT",
+   "ENAUSDT",
+   "TONUSDT"
+  ],
+  "2026-06": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "ZECUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "SUIUSDT",
+   "NEARUSDT",
+   "TRXUSDT",
+   "TONUSDT",
+   "ADAUSDT",
+   "TAOUSDT",
+   "LINKUSDT",
+   "ONDOUSDT",
+   "PEPEUSDT",
+   "AVAXUSDT",
+   "LTCUSDT",
+   "UNIUSDT",
+   "WLDUSDT"
+  ],
+  "2026-07": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "ZECUSDT",
+   "XRPUSDT",
+   "WLDUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "NEARUSDT",
+   "TRXUSDT",
+   "TAOUSDT",
+   "SUIUSDT",
+   "XLMUSDT",
+   "ADAUSDT",
+   "ENAUSDT",
+   "AVAXUSDT",
+   "PEPEUSDT",
+   "XPLUSDT",
+   "LINKUSDT",
+   "TONUSDT"
+  ],
+  "2026-08": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "ZECUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "TRXUSDT",
+   "DEXEUSDT",
+   "NEARUSDT",
+   "ADAUSDT",
+   "WLDUSDT",
+   "SUIUSDT",
+   "PEPEUSDT",
+   "AAVEUSDT",
+   "BANKUSDT",
+   "LTCUSDT",
+   "XLMUSDT",
+   "UNIUSDT",
+   "REUSDT"
+  ],
+  "2026-09": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "ZECUSDT",
+   "TUTUSDT",
+   "TRXUSDT",
+   "DOGEUSDT",
+   "ADAUSDT",
+   "PUMPUSDT",
+   "UNIUSDT",
+   "LINKUSDT",
+   "NEARUSDT",
+   "SUIUSDT",
+   "ENAUSDT",
+   "WLDUSDT",
+   "AVAXUSDT",
+   "PEPEUSDT",
+   "XPLUSDT"
+  ],
+  "2026-10": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "ZECUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "NEARUSDT",
+   "BNBUSDT",
+   "DOGEUSDT",
+   "SUIUSDT",
+   "UNIUSDT",
+   "ENAUSDT",
+   "ADAUSDT",
+   "ARBUSDT",
+   "TAOUSDT",
+   "LINKUSDT",
+   "PUMPUSDT",
+   "AVAXUSDT",
+   "PEPEUSDT",
+   "WLDUSDT",
+   "TRXUSDT"
+  ],
+  "2026-11": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "ZECUSDT",
+   "NEARUSDT",
+   "XRPUSDT",
+   "BNBUSDT",
+   "SUIUSDT",
+   "DOGEUSDT",
+   "UNIUSDT",
+   "ENAUSDT",
+   "WLDUSDT",
+   "PEPEUSDT",
+   "HYPEUSDT",
+   "TRXUSDT",
+   "PUMPUSDT",
+   "TAOUSDT",
+   "AVAXUSDT",
+   "ADAUSDT",
+   "QNTUSDT"
+  ]
+ },
+ "candidates_first_last_status": {
+  "0GUSDT": [
+   "2025-09-22",
+   "2026-11-30",
+   "active"
+  ],
+  "1000CATUSDT": [
+   "2024-12-17",
+   "2026-11-30",
+   "active"
+  ],
+  "1000CHEEMSUSDT": [
+   "2025-02-09",
+   "2026-11-30",
+   "active"
+  ],
+  "1000SATSUSDT": [
+   "2023-12-12",
+   "2026-11-30",
+   "active"
+  ],
+  "1INCHUSDT": [
+   "2020-12-25",
+   "2026-11-30",
+   "active"
+  ],
+  "1MBABYDOGEUSDT": [
+   "2024-09-16",
+   "2026-11-30",
+   "active"
+  ],
+  "2ZUSDT": [
+   "2025-10-02",
+   "2026-11-30",
+   "active"
+  ],
+  "A2ZUSDT": [
+   "2025-07-30",
+   "2026-04-01",
+   "delisted"
+  ],
+  "AAVEUSDT": [
+   "2020-10-15",
+   "2026-11-30",
+   "active"
+  ],
+  "ACAUSDT": [
+   "2022-01-25",
+   "2026-02-13",
+   "delisted"
+  ],
+  "ACEUSDT": [
+   "2023-12-18",
+   "2026-11-30",
+   "active"
+  ],
+  "ACHUSDT": [
+   "2022-01-10",
+   "2026-11-30",
+   "active"
+  ],
+  "ACMUSDT": [
+   "2021-02-24",
+   "2026-11-30",
+   "active"
+  ],
+  "ACTUSDT": [
+   "2024-11-11",
+   "2026-11-30",
+   "active"
+  ],
+  "ACXUSDT": [
+   "2024-12-06",
+   "2026-08-17",
+   "delisted"
+  ],
+  "ADAUSDT": [
+   "2018-04-17",
+   "2026-11-30",
+   "active"
+  ],
+  "ADXUSDT": [
+   "2021-10-29",
+   "2026-11-30",
+   "active"
+  ],
+  "AERGOUSDT": [
+   "2023-05-05",
+   "2025-03-28",
+   "delisted"
+  ],
+  "AEROUSDT": [
+   "2026-07-17",
+   "2026-11-30",
+   "active"
+  ],
+  "AEVOUSDT": [
+   "2024-03-13",
+   "2026-11-30",
+   "active"
+  ],
+  "AGIXUSDT": [
+   "2023-02-17",
+   "2024-07-01",
+   "delisted"
+  ],
+  "AGLDUSDT": [
+   "2021-10-05",
+   "2026-11-30",
+   "active"
+  ],
+  "AIGENSYNUSDT": [
+   "2026-05-14",
+   "2026-11-30",
+   "active"
+  ],
+  "AIONUSDT": [
+   "2020-02-19",
+   "2023-02-27",
+   "delisted"
+  ],
+  "AIUSDT": [
+   "2024-01-04",
+   "2026-11-30",
+   "active"
+  ],
+  "AIXBTUSDT": [
+   "2025-01-10",
+   "2026-11-30",
+   "active"
+  ],
+  "AKROUSDT": [
+   "2020-11-02",
+   "2024-12-25",
+   "delisted"
+  ],
+  "ALCXUSDT": [
+   "2021-11-30",
+   "2026-07-10",
+   "delisted"
+  ],
+  "ALGOUSDT": [
+   "2019-06-22",
+   "2026-11-30",
+   "active"
+  ],
+  "ALICEUSDT": [
+   "2021-03-15",
+   "2026-11-30",
+   "active"
+  ],
+  "ALLOUSDT": [
+   "2025-11-11",
+   "2026-11-30",
+   "active"
+  ],
+  "ALPACAUSDT": [
+   "2021-08-11",
+   "2025-05-02",
+   "delisted"
+  ],
+  "ALPHAUSDT": [
+   "2020-10-10",
+   "2025-07-04",
+   "delisted"
+  ],
+  "ALPINEUSDT": [
+   "2022-02-21",
+   "2026-11-30",
+   "active"
+  ],
+  "ALTUSDT": [
+   "2024-01-25",
+   "2026-11-30",
+   "active"
+  ],
+  "AMBUSDT": [
+   "2023-03-03",
+   "2025-02-24",
+   "delisted"
+  ],
+  "AMPUSDT": [
+   "2021-11-23",
+   "2026-11-30",
+   "active"
+  ],
+  "ANCUSDT": [
+   "2022-01-25",
+   "2022-12-27",
+   "delisted"
+  ],
+  "ANIMEUSDT": [
+   "2025-01-23",
+   "2026-11-30",
+   "active"
+  ],
+  "ANKRUSDT": [
+   "2019-07-23",
+   "2026-11-30",
+   "active"
+  ],
+  "ANTUSDT": [
+   "2020-08-13",
+   "2024-02-20",
+   "delisted"
+  ],
+  "ANYUSDT": [
+   "2021-12-04",
+   "2022-03-30",
+   "delisted"
+  ],
+  "APEUSDT": [
+   "2022-03-17",
+   "2026-11-30",
+   "active"
+  ],
+  "API3USDT": [
+   "2022-01-21",
+   "2026-11-30",
+   "active"
+  ],
+  "APTUSDT": [
+   "2022-10-19",
+   "2026-11-30",
+   "active"
+  ],
+  "ARBUSDT": [
+   "2023-03-23",
+   "2026-11-30",
+   "active"
+  ],
+  "ARDRUSDT": [
+   "2020-05-15",
+   "2026-07-10",
+   "delisted"
+  ],
+  "ARKMUSDT": [
+   "2023-07-18",
+   "2026-11-30",
+   "active"
+  ],
+  "ARKUSDT": [
+   "2023-09-22",
+   "2026-11-30",
+   "active"
+  ],
+  "ARPAUSDT": [
+   "2019-11-06",
+   "2026-11-30",
+   "active"
+  ],
+  "ARUSDT": [
+   "2021-05-14",
+   "2026-11-30",
+   "active"
+  ],
+  "ASRUSDT": [
+   "2020-12-30",
+   "2026-11-30",
+   "active"
+  ],
+  "ASTERUSDT": [
+   "2025-10-06",
+   "2026-11-30",
+   "active"
+  ],
+  "ASTRUSDT": [
+   "2022-02-28",
+   "2026-11-30",
+   "active"
+  ],
+  "ASTUSDT": [
+   "2023-05-19",
+   "2025-03-28",
+   "delisted"
+  ],
+  "ATAUSDT": [
+   "2021-06-07",
+   "2026-05-27",
+   "delisted"
+  ],
+  "ATMUSDT": [
+   "2020-12-30",
+   "2026-11-30",
+   "active"
+  ],
+  "ATOMUSDT": [
+   "2019-04-29",
+   "2026-11-30",
+   "active"
+  ],
+  "ATUSDT": [
+   "2025-11-27",
+   "2026-11-30",
+   "active"
+  ],
+  "AUCTIONUSDT": [
+   "2021-10-29",
+   "2026-11-30",
+   "active"
+  ],
+  "AUDIOUSDT": [
+   "2020-10-23",
+   "2026-11-30",
+   "active"
+  ],
+  "AUSDT": [
+   "2025-05-28",
+   "2026-11-30",
+   "active"
+  ],
+  "AUTOUSDT": [
+   "2021-04-02",
+   "2023-04-18",
+   "delisted"
+  ],
+  "AVAUSDT": [
+   "2020-11-24",
+   "2026-11-30",
+   "active"
+  ],
+  "AVAXUSDT": [
+   "2020-09-22",
+   "2026-11-30",
+   "active"
+  ],
+  "AVNTUSDT": [
+   "2025-09-15",
+   "2026-11-30",
+   "active"
+  ],
+  "AWEUSDT": [
+   "2025-05-21",
+   "2026-11-30",
+   "active"
+  ],
+  "AXLUSDT": [
+   "2024-03-01",
+   "2026-11-30",
+   "active"
+  ],
+  "AXSUSDT": [
+   "2020-11-04",
+   "2026-11-30",
+   "active"
+  ],
+  "BABYUSDT": [
+   "2025-04-10",
+   "2026-11-30",
+   "active"
+  ],
+  "BADGERUSDT": [
+   "2021-03-02",
+   "2025-04-16",
+   "delisted"
+  ],
+  "BAKEUSDT": [
+   "2021-04-30",
+   "2025-09-17",
+   "delisted"
+  ],
+  "BALUSDT": [
+   "2020-08-11",
+   "2025-04-16",
+   "delisted"
+  ],
+  "BANANAS31USDT": [
+   "2025-03-27",
+   "2026-11-30",
+   "active"
+  ],
+  "BANANAUSDT": [
+   "2024-07-20",
+   "2026-11-30",
+   "active"
+  ],
+  "BANDUSDT": [
+   "2019-09-18",
+   "2026-11-30",
+   "active"
+  ],
+  "BANKUSDT": [
+   "2025-11-13",
+   "2026-11-30",
+   "active"
+  ],
+  "BARDUSDT": [
+   "2025-09-18",
+   "2026-11-30",
+   "active"
+  ],
+  "BARUSDT": [
+   "2021-04-21",
+   "2026-11-30",
+   "active"
+  ],
+  "BATUSDT": [
+   "2019-03-04",
+   "2026-11-30",
+   "active"
+  ],
+  "BBUSDT": [
+   "2024-05-13",
+   "2026-11-30",
+   "active"
+  ],
+  "BCCUSDT": [
+   "2018-01-01",
+   "2018-11-20",
+   "delisted"
+  ],
+  "BCHABCUSDT": [
+   "2018-11-16",
+   "2019-11-28",
+   "delisted"
+  ],
+  "BCHSVUSDT": [
+   "2018-11-16",
+   "2019-04-22",
+   "delisted"
+  ],
+  "BCHUSDT": [
+   "2019-11-28",
+   "2026-11-30",
+   "active"
+  ],
+  "BEAMUSDT": [
+   "2019-09-21",
+   "2023-01-26",
+   "delisted"
+  ],
+  "BEAMXUSDT": [
+   "2023-11-14",
+   "2026-11-30",
+   "active"
+  ],
+  "BELUSDT": [
+   "2020-09-15",
+   "2026-11-30",
+   "active"
+  ],
+  "BERAUSDT": [
+   "2025-02-06",
+   "2026-11-30",
+   "active"
+  ],
+  "BETAUSDT": [
+   "2021-10-08",
+   "2025-04-16",
+   "delisted"
+  ],
+  "BETHUSDT": [
+   "2023-03-03",
+   "2023-10-11",
+   "delisted"
+  ],
+  "BICOUSDT": [
+   "2021-12-09",
+   "2026-11-30",
+   "active"
+  ],
+  "BIFIUSDT": [
+   "2022-04-01",
+   "2026-04-23",
+   "delisted"
+  ],
+  "BIGTIMEUSDT": [
+   "2025-04-11",
+   "2026-11-30",
+   "active"
+  ],
+  "BIOUSDT": [
+   "2025-01-03",
+   "2026-11-30",
+   "active"
+  ],
+  "BLURUSDT": [
+   "2023-11-24",
+   "2026-11-30",
+   "active"
+  ],
+  "BLZUSDT": [
+   "2020-08-11",
+   "2024-12-25",
+   "delisted"
+  ],
+  "BMTUSDT": [
+   "2025-03-18",
+   "2026-11-30",
+   "active"
+  ],
+  "BNBUSDT": [
+   "2018-01-01",
+   "2026-11-30",
+   "active"
+  ],
+  "BNSOLUSDT": [
+   "2024-10-17",
+   "2026-11-30",
+   "active"
+  ],
+  "BNTUSDT": [
+   "2020-02-06",
+   "2026-11-30",
+   "active"
+  ],
+  "BNXUSDT": [
+   "2021-11-04",
+   "2025-03-18",
+   "delisted"
+  ],
+  "BOMEUSDT": [
+   "2024-03-16",
+   "2026-11-30",
+   "active"
+  ],
+  "BONDUSDT": [
+   "2021-07-05",
+   "2024-07-22",
+   "delisted"
+  ],
+  "BONKUSDT": [
+   "2023-12-15",
+   "2026-11-30",
+   "active"
+  ],
+  "BREVUSDT": [
+   "2026-01-06",
+   "2026-11-30",
+   "active"
+  ],
+  "BROCCOLI714USDT": [
+   "2025-03-27",
+   "2026-11-30",
+   "active"
+  ],
+  "BSWUSDT": [
+   "2022-03-21",
+   "2025-07-04",
+   "delisted"
+  ],
+  "BTCSTUSDT": [
+   "2021-01-13",
+   "2022-11-28",
+   "delisted"
+  ],
+  "BTCUSDT": [
+   "2018-01-01",
+   "2026-11-30",
+   "active"
+  ],
+  "BTGUSDT": [
+   "2021-04-16",
+   "2022-10-24",
+   "delisted"
+  ],
+  "BTSUSDT": [
+   "2020-02-06",
+   "2023-12-07",
+   "delisted"
+  ],
+  "BTTCUSDT": [
+   "2022-01-25",
+   "2026-11-30",
+   "active"
+  ],
+  "BTTUSDT": [
+   "2019-01-31",
+   "2022-01-17",
+   "delisted"
+  ],
+  "BURGERUSDT": [
+   "2021-04-30",
+   "2025-03-28",
+   "delisted"
+  ],
+  "BZRXUSDT": [
+   "2020-08-31",
+   "2021-12-20",
+   "delisted"
+  ],
+  "C98USDT": [
+   "2021-07-23",
+   "2026-11-30",
+   "active"
+  ],
+  "CAKEUSDT": [
+   "2021-02-19",
+   "2026-11-30",
+   "active"
+  ],
+  "CATIUSDT": [
+   "2024-09-20",
+   "2026-11-30",
+   "active"
+  ],
+  "CELOUSDT": [
+   "2021-01-05",
+   "2026-11-30",
+   "active"
+  ],
+  "CELRUSDT": [
+   "2019-03-25",
+   "2026-11-30",
+   "active"
+  ],
+  "CETUSUSDT": [
+   "2024-11-06",
+   "2026-11-30",
+   "active"
+  ],
+  "CFGUSDT": [
+   "2026-03-16",
+   "2026-11-30",
+   "active"
+  ],
+  "CFXUSDT": [
+   "2021-03-29",
+   "2026-11-30",
+   "active"
+  ],
+  "CGPTUSDT": [
+   "2025-01-10",
+   "2026-11-30",
+   "active"
+  ],
+  "CHESSUSDT": [
+   "2021-10-22",
+   "2026-02-13",
+   "delisted"
+  ],
+  "CHIPUSDT": [
+   "2026-04-21",
+   "2026-11-30",
+   "active"
+  ],
+  "CHRUSDT": [
+   "2020-05-07",
+   "2026-11-30",
+   "active"
+  ],
+  "CHZUSDT": [
+   "2019-09-06",
+   "2026-11-30",
+   "active"
+  ],
+  "CITYUSDT": [
+   "2021-11-10",
+   "2026-11-30",
+   "active"
+  ],
+  "CKBUSDT": [
+   "2021-01-26",
+   "2026-11-30",
+   "active"
+  ],
+  "CLVUSDT": [
+   "2021-07-29",
+   "2025-02-24",
+   "delisted"
+  ],
+  "COCOSUSDT": [
+   "2019-08-21",
+   "2023-05-29",
+   "delisted"
+  ],
+  "COMBOUSDT": [
+   "2023-06-02",
+   "2025-03-28",
+   "delisted"
+  ],
+  "COMPUSDT": [
+   "2020-06-25",
+   "2026-11-30",
+   "active"
+  ],
+  "COOKIEUSDT": [
+   "2025-01-10",
+   "2026-11-30",
+   "active"
+  ],
+  "COSUSDT": [
+   "2019-08-03",
+   "2026-06-19",
+   "delisted"
+  ],
+  "COTIUSDT": [
+   "2020-02-26",
+   "2026-11-30",
+   "active"
+  ],
+  "COWUSDT": [
+   "2024-11-06",
+   "2026-11-30",
+   "active"
+  ],
+  "CREAMUSDT": [
+   "2023-09-22",
+   "2025-04-16",
+   "delisted"
+  ],
+  "CRVUSDT": [
+   "2020-08-15",
+   "2026-11-30",
+   "active"
+  ],
+  "CTKUSDT": [
+   "2020-10-27",
+   "2026-11-30",
+   "active"
+  ],
+  "CTSIUSDT": [
+   "2020-04-23",
+   "2026-11-30",
+   "active"
+  ],
+  "CTXCUSDT": [
+   "2019-11-22",
+   "2025-04-16",
+   "delisted"
+  ],
+  "CUSDT": [
+   "2025-07-18",
+   "2026-11-30",
+   "active"
+  ],
+  "CVCUSDT": [
+   "2019-08-27",
+   "2026-11-30",
+   "active"
+  ],
+  "CVPUSDT": [
+   "2021-10-04",
+   "2024-08-26",
+   "delisted"
+  ],
+  "CVXUSDT": [
+   "2021-12-23",
+   "2026-11-30",
+   "active"
+  ],
+  "CYBERUSDT": [
+   "2023-08-15",
+   "2026-11-30",
+   "active"
+  ],
+  "DARUSDT": [
+   "2021-11-04",
+   "2025-01-06",
+   "delisted"
+  ],
+  "DASHUSDT": [
+   "2019-03-28",
+   "2026-11-30",
+   "active"
+  ],
+  "DATAUSDT": [
+   "2020-04-07",
+   "2026-02-13",
+   "delisted"
+  ],
+  "DCRUSDT": [
+   "2020-07-30",
+   "2026-11-30",
+   "active"
+  ],
+  "DEGOUSDT": [
+   "2021-03-10",
+   "2026-04-28",
+   "delisted"
+  ],
+  "DENTUSDT": [
+   "2019-08-27",
+   "2026-04-28",
+   "delisted"
+  ],
+  "DEXEUSDT": [
+   "2021-07-23",
+   "2026-11-30",
+   "active"
+  ],
+  "DFUSDT": [
+   "2021-09-24",
+   "2026-02-13",
+   "delisted"
+  ],
+  "DGBUSDT": [
+   "2020-07-20",
+   "2026-11-30",
+   "active"
+  ],
+  "DIAUSDT": [
+   "2020-09-04",
+   "2026-11-30",
+   "active"
+  ],
+  "DNTUSDT": [
+   "2020-11-10",
+   "2022-10-24",
+   "delisted"
+  ],
+  "DOCKUSDT": [
+   "2019-08-27",
+   "2024-07-22",
+   "delisted"
+  ],
+  "DODOUSDT": [
+   "2021-02-19",
+   "2026-11-30",
+   "active"
+  ],
+  "DOGEUSDT": [
+   "2019-07-05",
+   "2026-11-30",
+   "active"
+  ],
+  "DOGSUSDT": [
+   "2024-08-26",
+   "2026-11-30",
+   "active"
+  ],
+  "DOLOUSDT": [
+   "2025-08-27",
+   "2026-11-30",
+   "active"
+  ],
+  "DOTUSDT": [
+   "2020-08-18",
+   "2026-11-30",
+   "active"
+  ],
+  "DREPUSDT": [
+   "2020-01-16",
+   "2024-04-03",
+   "delisted"
+  ],
+  "DUSDT": [
+   "2025-01-09",
+   "2026-06-19",
+   "delisted"
+  ],
+  "DUSKUSDT": [
+   "2019-07-22",
+   "2026-11-30",
+   "active"
+  ],
+  "DYDXUSDT": [
+   "2021-09-09",
+   "2026-11-30",
+   "active"
+  ],
+  "DYMUSDT": [
+   "2024-02-06",
+   "2026-11-30",
+   "active"
+  ],
+  "EDENUSDT": [
+   "2025-09-30",
+   "2026-11-30",
+   "active"
+  ],
+  "EDUUSDT": [
+   "2023-04-28",
+   "2026-11-30",
+   "active"
+  ],
+  "EGLDUSDT": [
+   "2020-09-03",
+   "2026-11-30",
+   "active"
+  ],
+  "EIGENUSDT": [
+   "2024-10-01",
+   "2026-11-30",
+   "active"
+  ],
+  "ELFUSDT": [
+   "2021-09-08",
+   "2025-04-16",
+   "delisted"
+  ],
+  "ENAUSDT": [
+   "2024-04-02",
+   "2026-11-30",
+   "active"
+  ],
+  "ENJUSDT": [
+   "2019-04-18",
+   "2026-11-30",
+   "active"
+  ],
+  "ENSOUSDT": [
+   "2025-10-14",
+   "2026-11-30",
+   "active"
+  ],
+  "ENSUSDT": [
+   "2021-11-10",
+   "2026-11-30",
+   "active"
+  ],
+  "EOSUSDT": [
+   "2018-05-28",
+   "2025-05-26",
+   "delisted"
+  ],
+  "EPICUSDT": [
+   "2025-03-13",
+   "2026-10-28",
+   "delisted"
+  ],
+  "EPSUSDT": [
+   "2021-04-02",
+   "2022-05-09",
+   "delisted"
+  ],
+  "EPXUSDT": [
+   "2022-05-23",
+   "2024-08-26",
+   "delisted"
+  ],
+  "ERAUSDT": [
+   "2025-07-17",
+   "2026-11-30",
+   "active"
+  ],
+  "ERDUSDT": [
+   "2019-07-04",
+   "2020-08-31",
+   "delisted"
+  ],
+  "ERNUSDT": [
+   "2021-06-22",
+   "2025-03-10",
+   "delisted"
+  ],
+  "ESPUSDT": [
+   "2026-02-12",
+   "2026-11-30",
+   "active"
+  ],
+  "ETCUSDT": [
+   "2018-06-12",
+   "2026-11-30",
+   "active"
+  ],
+  "ETHFIUSDT": [
+   "2024-03-18",
+   "2026-11-30",
+   "active"
+  ],
+  "ETHUSDT": [
+   "2018-01-01",
+   "2026-11-30",
+   "active"
+  ],
+  "EULUSDT": [
+   "2025-10-13",
+   "2026-11-30",
+   "active"
+  ],
+  "FARMUSDT": [
+   "2021-08-11",
+   "2026-05-27",
+   "delisted"
+  ],
+  "FETUSDT": [
+   "2019-02-28",
+   "2026-11-30",
+   "active"
+  ],
+  "FFUSDT": [
+   "2025-09-29",
+   "2026-11-30",
+   "active"
+  ],
+  "FIDAUSDT": [
+   "2021-09-30",
+   "2026-11-30",
+   "active"
+  ],
+  "FILUSDT": [
+   "2020-10-15",
+   "2026-11-30",
+   "active"
+  ],
+  "FIOUSDT": [
+   "2020-09-04",
+   "2026-04-23",
+   "delisted"
+  ],
+  "FIROUSDT": [
+   "2021-01-29",
+   "2025-04-16",
+   "delisted"
+  ],
+  "FISUSDT": [
+   "2021-03-03",
+   "2025-12-17",
+   "delisted"
+  ],
+  "FLMUSDT": [
+   "2020-09-28",
+   "2025-11-12",
+   "delisted"
+  ],
+  "FLOKIUSDT": [
+   "2023-05-05",
+   "2026-11-30",
+   "active"
+  ],
+  "FLOWUSDT": [
+   "2021-07-30",
+   "2026-11-30",
+   "active"
+  ],
+  "FLUXUSDT": [
+   "2021-12-10",
+   "2026-11-30",
+   "active"
+  ],
+  "FOGOUSDT": [
+   "2026-01-15",
+   "2026-11-30",
+   "active"
+  ],
+  "FORMUSDT": [
+   "2025-03-19",
+   "2026-11-30",
+   "active"
+  ],
+  "FORTHUSDT": [
+   "2021-04-23",
+   "2026-04-01",
+   "delisted"
+  ],
+  "FORUSDT": [
+   "2021-08-20",
+   "2024-08-26",
+   "delisted"
+  ],
+  "FRAXUSDT": [
+   "2026-01-15",
+   "2026-11-30",
+   "active"
+  ],
+  "FRONTUSDT": [
+   "2021-10-04",
+   "2024-08-27",
+   "delisted"
+  ],
+  "FTMUSDT": [
+   "2019-06-11",
+   "2025-01-13",
+   "delisted"
+  ],
+  "FTTUSDT": [
+   "2019-12-20",
+   "2026-11-30",
+   "active"
+  ],
+  "FUNUSDT": [
+   "2019-08-27",
+   "2026-04-23",
+   "delisted"
+  ],
+  "FUSDT": [
+   "2025-10-25",
+   "2026-11-30",
+   "active"
+  ],
+  "FXSUSDT": [
+   "2021-12-10",
+   "2026-01-13",
+   "delisted"
+  ],
+  "GALAUSDT": [
+   "2021-09-13",
+   "2026-11-30",
+   "active"
+  ],
+  "GALUSDT": [
+   "2022-05-05",
+   "2024-07-15",
+   "delisted"
+  ],
+  "GASUSDT": [
+   "2023-03-17",
+   "2026-11-30",
+   "active"
+  ],
+  "GENIUSUSDT": [
+   "2026-05-22",
+   "2026-11-30",
+   "active"
+  ],
+  "GFTUSDT": [
+   "2023-09-22",
+   "2024-12-03",
+   "delisted"
+  ],
+  "GHSTUSDT": [
+   "2021-08-20",
+   "2026-02-13",
+   "delisted"
+  ],
+  "GIGGLEUSDT": [
+   "2025-10-25",
+   "2026-11-30",
+   "active"
+  ],
+  "GLMRUSDT": [
+   "2022-01-11",
+   "2026-11-30",
+   "active"
+  ],
+  "GLMUSDT": [
+   "2023-03-17",
+   "2026-11-30",
+   "active"
+  ],
+  "GMTUSDT": [
+   "2022-03-09",
+   "2026-11-30",
+   "active"
+  ],
+  "GMXUSDT": [
+   "2022-10-05",
+   "2026-11-30",
+   "active"
+  ],
+  "GNOUSDT": [
+   "2021-08-30",
+   "2026-11-30",
+   "active"
+  ],
+  "GNSUSDT": [
+   "2023-02-17",
+   "2026-11-30",
+   "active"
+  ],
+  "GPSUSDT": [
+   "2025-03-04",
+   "2026-11-30",
+   "active"
+  ],
+  "GRAMUSDT": [
+   "2026-07-02",
+   "2026-11-30",
+   "active"
+  ],
+  "GRTUSDT": [
+   "2020-12-17",
+   "2026-11-30",
+   "active"
+  ],
+  "GTCUSDT": [
+   "2021-06-10",
+   "2026-11-30",
+   "active"
+  ],
+  "GTOUSDT": [
+   "2019-07-01",
+   "2022-11-28",
+   "delisted"
+  ],
+  "GUNUSDT": [
+   "2025-03-31",
+   "2026-11-30",
+   "active"
+  ],
+  "GUSDT": [
+   "2024-07-19",
+   "2026-11-30",
+   "active"
+  ],
+  "GXSUSDT": [
+   "2020-05-13",
+   "2022-04-25",
+   "delisted"
+  ],
+  "HAEDALUSDT": [
+   "2025-05-21",
+   "2026-11-30",
+   "active"
+  ],
+  "HARDUSDT": [
+   "2020-11-06",
+   "2025-04-16",
+   "delisted"
+  ],
+  "HBARUSDT": [
+   "2019-09-29",
+   "2026-11-30",
+   "active"
+  ],
+  "HCUSDT": [
+   "2019-09-25",
+   "2020-11-10",
+   "delisted"
+  ],
+  "HEIUSDT": [
+   "2025-02-13",
+   "2026-11-30",
+   "active"
+  ],
+  "HEMIUSDT": [
+   "2025-09-23",
+   "2026-11-30",
+   "active"
+  ],
+  "HFTUSDT": [
+   "2022-11-07",
+   "2026-08-17",
+   "delisted"
+  ],
+  "HIFIUSDT": [
+   "2023-01-12",
+   "2025-09-17",
+   "delisted"
+  ],
+  "HIGHUSDT": [
+   "2021-12-17",
+   "2026-06-19",
+   "delisted"
+  ],
+  "HIVEUSDT": [
+   "2020-04-27",
+   "2026-11-30",
+   "active"
+  ],
+  "HMSTRUSDT": [
+   "2024-09-26",
+   "2026-11-30",
+   "active"
+  ],
+  "HNTUSDT": [
+   "2020-09-24",
+   "2022-10-14",
+   "delisted"
+  ],
+  "HOLOUSDT": [
+   "2025-09-11",
+   "2026-11-30",
+   "active"
+  ],
+  "HOMEUSDT": [
+   "2025-06-12",
+   "2026-11-30",
+   "active"
+  ],
+  "HOOKUSDT": [
+   "2022-12-01",
+   "2026-04-01",
+   "delisted"
+  ],
+  "HOTUSDT": [
+   "2019-02-18",
+   "2026-11-30",
+   "active"
+  ],
+  "HUMAUSDT": [
+   "2025-05-26",
+   "2026-11-30",
+   "active"
+  ],
+  "HYPERUSDT": [
+   "2025-04-22",
+   "2026-11-30",
+   "active"
+  ],
+  "HYPEUSDT": [
+   "2026-09-24",
+   "2026-11-30",
+   "active"
+  ],
+  "ICPUSDT": [
+   "2021-05-11",
+   "2026-11-30",
+   "active"
+  ],
+  "ICXUSDT": [
+   "2018-06-13",
+   "2026-09-03",
+   "delisted"
+  ],
+  "IDEXUSDT": [
+   "2021-09-09",
+   "2026-04-01",
+   "delisted"
+  ],
+  "IDUSDT": [
+   "2023-03-22",
+   "2026-11-30",
+   "active"
+  ],
+  "ILVUSDT": [
+   "2021-09-22",
+   "2026-11-30",
+   "active"
+  ],
+  "IMXUSDT": [
+   "2022-01-10",
+   "2026-11-30",
+   "active"
+  ],
+  "INITUSDT": [
+   "2025-04-24",
+   "2026-11-30",
+   "active"
+  ],
+  "INJUSDT": [
+   "2020-10-21",
+   "2026-11-30",
+   "active"
+  ],
+  "IOSTUSDT": [
+   "2019-03-22",
+   "2026-11-30",
+   "active"
+  ],
+  "IOTAUSDT": [
+   "2018-05-31",
+   "2026-11-30",
+   "active"
+  ],
+  "IOTXUSDT": [
+   "2019-11-14",
+   "2026-11-30",
+   "active"
+  ],
+  "IOUSDT": [
+   "2024-06-11",
+   "2026-11-30",
+   "active"
+  ],
+  "IQUSDT": [
+   "2023-09-22",
+   "2026-11-30",
+   "active"
+  ],
+  "IRISUSDT": [
+   "2020-08-11",
+   "2024-12-10",
+   "delisted"
+  ],
+  "JASMYUSDT": [
+   "2021-11-22",
+   "2026-11-30",
+   "active"
+  ],
+  "JOEUSDT": [
+   "2021-12-28",
+   "2026-11-30",
+   "active"
+  ],
+  "JSTUSDT": [
+   "2020-08-11",
+   "2026-11-30",
+   "active"
+  ],
+  "JTOUSDT": [
+   "2023-12-07",
+   "2026-11-30",
+   "active"
+  ],
+  "JUPUSDT": [
+   "2024-01-31",
+   "2026-11-30",
+   "active"
+  ],
+  "JUVUSDT": [
+   "2020-12-21",
+   "2026-11-30",
+   "active"
+  ],
+  "KAIAUSDT": [
+   "2024-10-31",
+   "2026-11-30",
+   "active"
+  ],
+  "KAITOUSDT": [
+   "2025-02-20",
+   "2026-11-30",
+   "active"
+  ],
+  "KATUSDT": [
+   "2026-03-18",
+   "2026-11-30",
+   "active"
+  ],
+  "KAVAUSDT": [
+   "2019-10-25",
+   "2026-11-30",
+   "active"
+  ],
+  "KDAUSDT": [
+   "2022-03-11",
+   "2025-11-12",
+   "delisted"
+  ],
+  "KEEPUSDT": [
+   "2021-06-17",
+   "2022-02-16",
+   "delisted"
+  ],
+  "KERNELUSDT": [
+   "2025-04-14",
+   "2026-11-30",
+   "active"
+  ],
+  "KEYUSDT": [
+   "2019-08-27",
+   "2024-12-10",
+   "delisted"
+  ],
+  "KITEUSDT": [
+   "2025-11-03",
+   "2026-11-30",
+   "active"
+  ],
+  "KLAYUSDT": [
+   "2021-06-24",
+   "2024-10-30",
+   "delisted"
+  ],
+  "KMDUSDT": [
+   "2020-08-11",
+   "2025-07-04",
+   "delisted"
+  ],
+  "KMNOUSDT": [
+   "2025-05-06",
+   "2026-11-30",
+   "active"
+  ],
+  "KNCUSDT": [
+   "2020-06-12",
+   "2026-11-30",
+   "active"
+  ],
+  "KP3RUSDT": [
+   "2021-11-12",
+   "2024-11-06",
+   "delisted"
+  ],
+  "KSMUSDT": [
+   "2020-09-04",
+   "2026-11-30",
+   "active"
+  ],
+  "LAUSDT": [
+   "2025-07-09",
+   "2026-11-30",
+   "active"
+  ],
+  "LAYERUSDT": [
+   "2025-02-11",
+   "2026-11-30",
+   "active"
+  ],
+  "LAZIOUSDT": [
+   "2021-10-21",
+   "2026-11-30",
+   "active"
+  ],
+  "LDOUSDT": [
+   "2022-05-09",
+   "2026-11-30",
+   "active"
+  ],
+  "LENDUSDT": [
+   "2020-05-15",
+   "2020-10-12",
+   "delisted"
+  ],
+  "LEVERUSDT": [
+   "2022-07-13",
+   "2025-07-04",
+   "delisted"
+  ],
+  "LINAUSDT": [
+   "2021-03-18",
+   "2025-03-28",
+   "delisted"
+  ],
+  "LINEAUSDT": [
+   "2025-09-10",
+   "2026-11-30",
+   "active"
+  ],
+  "LINKUSDT": [
+   "2019-01-16",
+   "2026-11-30",
+   "active"
+  ],
+  "LISTAUSDT": [
+   "2024-06-20",
+   "2026-11-30",
+   "active"
+  ],
+  "LITUSDT": [
+   "2021-02-04",
+   "2025-02-10",
+   "delisted"
+  ],
+  "LOKAUSDT": [
+   "2022-01-20",
+   "2025-07-28",
+   "delisted"
+  ],
+  "LOOMUSDT": [
+   "2023-03-24",
+   "2024-08-26",
+   "delisted"
+  ],
+  "LPTUSDT": [
+   "2021-05-28",
+   "2026-11-30",
+   "active"
+  ],
+  "LQTYUSDT": [
+   "2023-02-28",
+   "2026-11-30",
+   "active"
+  ],
+  "LRCUSDT": [
+   "2020-06-12",
+   "2026-04-01",
+   "delisted"
+  ],
+  "LSKUSDT": [
+   "2020-02-06",
+   "2026-11-30",
+   "active"
+  ],
+  "LTCUSDT": [
+   "2018-01-01",
+   "2026-11-30",
+   "active"
+  ],
+  "LTOUSDT": [
+   "2020-02-07",
+   "2025-07-04",
+   "delisted"
+  ],
+  "LUMIAUSDT": [
+   "2024-10-18",
+   "2026-11-30",
+   "active"
+  ],
+  "LUNAUSDT": [
+   "2020-08-21",
+   "2026-11-30",
+   "active"
+  ],
+  "LUNCUSDT": [
+   "2022-09-09",
+   "2026-11-30",
+   "active"
+  ],
+  "MAGICUSDT": [
+   "2022-12-12",
+   "2026-11-30",
+   "active"
+  ],
+  "MANAUSDT": [
+   "2020-08-06",
+   "2026-11-30",
+   "active"
+  ],
+  "MANTAUSDT": [
+   "2024-01-18",
+   "2026-11-30",
+   "active"
+  ],
+  "MANTRAUSDT": [
+   "2026-03-04",
+   "2026-11-30",
+   "active"
+  ],
+  "MARSCOINUSDT": [
+   "2026-09-04",
+   "2026-11-30",
+   "active"
+  ],
+  "MASKUSDT": [
+   "2021-05-25",
+   "2026-11-30",
+   "active"
+  ],
+  "MATICUSDT": [
+   "2019-04-26",
+   "2024-09-10",
+   "delisted"
+  ],
+  "MAVUSDT": [
+   "2023-06-28",
+   "2026-11-30",
+   "active"
+  ],
+  "MBLUSDT": [
+   "2020-02-21",
+   "2026-11-30",
+   "active"
+  ],
+  "MBOXUSDT": [
+   "2021-08-19",
+   "2026-06-19",
+   "delisted"
+  ],
+  "MCOUSDT": [
+   "2019-11-19",
+   "2020-10-23",
+   "delisted"
+  ],
+  "MCUSDT": [
+   "2021-12-02",
+   "2023-11-07",
+   "delisted"
+  ],
+  "MDTUSDT": [
+   "2020-06-05",
+   "2026-04-23",
+   "delisted"
+  ],
+  "MDXUSDT": [
+   "2021-05-24",
+   "2024-07-22",
+   "delisted"
+  ],
+  "MEGAUSDT": [
+   "2026-04-30",
+   "2026-11-30",
+   "active"
+  ],
+  "MEMEUSDT": [
+   "2023-11-03",
+   "2026-11-30",
+   "active"
+  ],
+  "METISUSDT": [
+   "2024-03-11",
+   "2026-11-30",
+   "active"
+  ],
+  "METUSDT": [
+   "2025-11-13",
+   "2026-11-30",
+   "active"
+  ],
+  "MEUSDT": [
+   "2024-12-10",
+   "2026-11-30",
+   "active"
+  ],
+  "MFTUSDT": [
+   "2019-08-27",
+   "2023-01-03",
+   "delisted"
+  ],
+  "MINAUSDT": [
+   "2021-08-10",
+   "2026-11-30",
+   "active"
+  ],
+  "MIRAUSDT": [
+   "2025-09-26",
+   "2026-11-30",
+   "active"
+  ],
+  "MIRUSDT": [
+   "2021-04-19",
+   "2022-12-27",
+   "delisted"
+  ],
+  "MITHUSDT": [
+   "2019-04-19",
+   "2022-12-22",
+   "delisted"
+  ],
+  "MITOUSDT": [
+   "2025-08-29",
+   "2026-11-30",
+   "active"
+  ],
+  "MKRUSDT": [
+   "2020-07-23",
+   "2025-09-15",
+   "delisted"
+  ],
+  "MLNUSDT": [
+   "2021-07-05",
+   "2026-05-27",
+   "delisted"
+  ],
+  "MMTUSDT": [
+   "2025-11-04",
+   "2026-11-30",
+   "active"
+  ],
+  "MOBUSDT": [
+   "2022-04-29",
+   "2024-04-03",
+   "delisted"
+  ],
+  "MORPHOUSDT": [
+   "2025-10-03",
+   "2026-11-30",
+   "active"
+  ],
+  "MOVEUSDT": [
+   "2024-12-09",
+   "2026-11-30",
+   "active"
+  ],
+  "MOVRUSDT": [
+   "2021-11-08",
+   "2026-11-30",
+   "active"
+  ],
+  "MTLUSDT": [
+   "2019-08-23",
+   "2026-11-30",
+   "active"
+  ],
+  "MUBARAKUSDT": [
+   "2025-03-27",
+   "2026-11-30",
+   "active"
+  ],
+  "MULTIUSDT": [
+   "2022-04-06",
+   "2024-02-20",
+   "delisted"
+  ],
+  "NANOUSDT": [
+   "2019-04-03",
+   "2022-01-24",
+   "delisted"
+  ],
+  "NBSUSDT": [
+   "2020-09-21",
+   "2022-10-24",
+   "delisted"
+  ],
+  "NBTUSDT": [
+   "2022-03-11",
+   "2023-02-28",
+   "delisted"
+  ],
+  "NEARUSDT": [
+   "2020-10-14",
+   "2026-11-30",
+   "active"
+  ],
+  "NEBLUSDT": [
+   "2022-10-14",
+   "2023-04-18",
+   "delisted"
+  ],
+  "NEIROUSDT": [
+   "2024-09-16",
+   "2026-11-30",
+   "active"
+  ],
+  "NEOUSDT": [
+   "2018-01-01",
+   "2026-11-30",
+   "active"
+  ],
+  "NEWTUSDT": [
+   "2025-06-24",
+   "2026-11-30",
+   "active"
+  ],
+  "NEXOUSDT": [
+   "2022-04-29",
+   "2026-11-30",
+   "active"
+  ],
+  "NFPUSDT": [
+   "2023-12-27",
+   "2026-07-10",
+   "delisted"
+  ],
+  "NIGHTUSDT": [
+   "2026-03-11",
+   "2026-11-30",
+   "active"
+  ],
+  "NILUSDT": [
+   "2025-03-24",
+   "2026-11-30",
+   "active"
+  ],
+  "NKNUSDT": [
+   "2019-10-11",
+   "2026-02-13",
+   "delisted"
+  ],
+  "NMRUSDT": [
+   "2020-08-19",
+   "2026-11-30",
+   "active"
+  ],
+  "NOMUSDT": [
+   "2025-10-01",
+   "2026-11-30",
+   "active"
+  ],
+  "NOTUSDT": [
+   "2024-05-16",
+   "2026-11-30",
+   "active"
+  ],
+  "NPXSUSDT": [
+   "2019-08-13",
+   "2021-04-05",
+   "delisted"
+  ],
+  "NTRNUSDT": [
+   "2023-10-10",
+   "2026-04-01",
+   "delisted"
+  ],
+  "NULSUSDT": [
+   "2018-07-23",
+   "2025-04-16",
+   "delisted"
+  ],
+  "NUUSDT": [
+   "2021-06-04",
+   "2022-02-16",
+   "delisted"
+  ],
+  "NXPCUSDT": [
+   "2025-05-15",
+   "2026-11-30",
+   "active"
+  ],
+  "OAXUSDT": [
+   "2023-03-24",
+   "2024-12-10",
+   "delisted"
+  ],
+  "OCEANUSDT": [
+   "2020-08-19",
+   "2024-07-01",
+   "delisted"
+  ],
+  "OGNUSDT": [
+   "2020-01-09",
+   "2026-11-30",
+   "active"
+  ],
+  "OGUSDT": [
+   "2020-12-30",
+   "2026-11-30",
+   "active"
+  ],
+  "OMGUSDT": [
+   "2019-04-03",
+   "2024-06-17",
+   "delisted"
+  ],
+  "OMNIUSDT": [
+   "2024-04-17",
+   "2025-09-29",
+   "delisted"
+  ],
+  "OMUSDT": [
+   "2021-03-08",
+   "2026-03-02",
+   "delisted"
+  ],
+  "ONDOUSDT": [
+   "2025-04-11",
+   "2026-11-30",
+   "active"
+  ],
+  "ONEUSDT": [
+   "2019-06-01",
+   "2026-11-30",
+   "active"
+  ],
+  "ONGUSDT": [
+   "2019-02-16",
+   "2026-11-30",
+   "active"
+  ],
+  "ONTUSDT": [
+   "2018-06-08",
+   "2026-11-30",
+   "active"
+  ],
+  "OOKIUSDT": [
+   "2021-12-24",
+   "2024-11-06",
+   "delisted"
+  ],
+  "OPENUSDT": [
+   "2025-09-08",
+   "2026-11-30",
+   "active"
+  ],
+  "OPGUSDT": [
+   "2026-05-22",
+   "2026-11-30",
+   "active"
+  ],
+  "OPNUSDT": [
+   "2026-03-05",
+   "2026-11-30",
+   "active"
+  ],
+  "OPUSDT": [
+   "2022-06-01",
+   "2026-11-30",
+   "active"
+  ],
+  "ORCAUSDT": [
+   "2024-12-06",
+   "2026-11-30",
+   "active"
+  ],
+  "ORDIUSDT": [
+   "2023-11-07",
+   "2026-11-30",
+   "active"
+  ],
+  "ORNUSDT": [
+   "2020-09-30",
+   "2024-10-15",
+   "delisted"
+  ],
+  "OSMOUSDT": [
+   "2022-10-28",
+   "2026-11-30",
+   "active"
+  ],
+  "OXTUSDT": [
+   "2020-09-21",
+   "2026-04-23",
+   "delisted"
+  ],
+  "PARTIUSDT": [
+   "2025-03-25",
+   "2026-11-30",
+   "active"
+  ],
+  "PDAUSDT": [
+   "2024-03-01",
+   "2025-05-02",
+   "delisted"
+  ],
+  "PENDLEUSDT": [
+   "2023-07-03",
+   "2026-11-30",
+   "active"
+  ],
+  "PENGUUSDT": [
+   "2024-12-17",
+   "2026-11-30",
+   "active"
+  ],
+  "PEOPLEUSDT": [
+   "2021-12-23",
+   "2026-11-30",
+   "active"
+  ],
+  "PEPEUSDT": [
+   "2023-05-05",
+   "2026-11-30",
+   "active"
+  ],
+  "PERLUSDT": [
+   "2019-08-26",
+   "2023-12-07",
+   "delisted"
+  ],
+  "PERPUSDT": [
+   "2021-03-19",
+   "2025-11-12",
+   "delisted"
+  ],
+  "PHAUSDT": [
+   "2021-06-25",
+   "2026-11-30",
+   "active"
+  ],
+  "PHBUSDT": [
+   "2022-11-18",
+   "2026-05-27",
+   "delisted"
+  ],
+  "PIVXUSDT": [
+   "2023-11-16",
+   "2026-08-17",
+   "delisted"
+  ],
+  "PIXELUSDT": [
+   "2024-02-19",
+   "2026-11-30",
+   "active"
+  ],
+  "PLAUSDT": [
+   "2021-11-23",
+   "2024-02-26",
+   "delisted"
+  ],
+  "PLUMEUSDT": [
+   "2025-08-18",
+   "2026-11-30",
+   "active"
+  ],
+  "PNTUSDT": [
+   "2020-06-22",
+   "2024-04-03",
+   "delisted"
+  ],
+  "PNUTUSDT": [
+   "2024-11-11",
+   "2026-11-30",
+   "active"
+  ],
+  "POLSUSDT": [
+   "2021-05-19",
+   "2024-07-22",
+   "delisted"
+  ],
+  "POLUSDT": [
+   "2024-09-13",
+   "2026-11-30",
+   "active"
+  ],
+  "POLYUSDT": [
+   "2021-09-09",
+   "2022-10-10",
+   "delisted"
+  ],
+  "POLYXUSDT": [
+   "2022-10-17",
+   "2026-11-30",
+   "active"
+  ],
+  "PONDUSDT": [
+   "2021-03-09",
+   "2026-07-10",
+   "delisted"
+  ],
+  "PORTALUSDT": [
+   "2024-02-29",
+   "2026-11-30",
+   "active"
+  ],
+  "PORTOUSDT": [
+   "2021-11-16",
+   "2026-11-30",
+   "active"
+  ],
+  "POWRUSDT": [
+   "2021-11-17",
+   "2026-11-30",
+   "active"
+  ],
+  "PROMUSDT": [
+   "2023-03-17",
+   "2026-11-30",
+   "active"
+  ],
+  "PROSUSDT": [
+   "2023-01-27",
+   "2025-04-16",
+   "delisted"
+  ],
+  "PROVEUSDT": [
+   "2025-08-05",
+   "2026-11-30",
+   "active"
+  ],
+  "PSGUSDT": [
+   "2020-12-21",
+   "2026-11-30",
+   "active"
+  ],
+  "PUMPUSDT": [
+   "2025-09-11",
+   "2026-11-30",
+   "active"
+  ],
+  "PUNDIXUSDT": [
+   "2021-04-09",
+   "2026-11-30",
+   "active"
+  ],
+  "PYRUSDT": [
+   "2021-11-26",
+   "2026-08-17",
+   "delisted"
+  ],
+  "PYTHUSDT": [
+   "2024-02-02",
+   "2026-11-30",
+   "active"
+  ],
+  "QIUSDT": [
+   "2021-11-15",
+   "2026-11-30",
+   "active"
+  ],
+  "QKCUSDT": [
+   "2023-03-17",
+   "2026-11-30",
+   "active"
+  ],
+  "QNTUSDT": [
+   "2021-07-29",
+   "2026-11-30",
+   "active"
+  ],
+  "QTUMUSDT": [
+   "2018-03-19",
+   "2026-11-30",
+   "active"
+  ],
+  "QUICKUSDT": [
+   "2021-08-13",
+   "2026-10-28",
+   "delisted"
+  ],
+  "RADUSDT": [
+   "2021-10-07",
+   "2026-11-30",
+   "active"
+  ],
+  "RAMPUSDT": [
+   "2021-03-22",
+   "2022-07-04",
+   "delisted"
+  ],
+  "RAREUSDT": [
+   "2021-10-11",
+   "2026-11-30",
+   "active"
+  ],
+  "RAYUSDT": [
+   "2021-08-10",
+   "2026-11-30",
+   "active"
+  ],
+  "RDNTUSDT": [
+   "2023-03-30",
+   "2026-04-01",
+   "delisted"
+  ],
+  "REDUSDT": [
+   "2025-02-28",
+   "2026-11-30",
+   "active"
+  ],
+  "REEFUSDT": [
+   "2020-12-29",
+   "2024-08-26",
+   "delisted"
+  ],
+  "REIUSDT": [
+   "2022-05-04",
+   "2025-12-17",
+   "delisted"
+  ],
+  "RENDERUSDT": [
+   "2024-07-26",
+   "2026-11-30",
+   "active"
+  ],
+  "RENUSDT": [
+   "2019-09-25",
+   "2024-12-10",
+   "delisted"
+  ],
+  "REPUSDT": [
+   "2020-06-12",
+   "2022-12-22",
+   "delisted"
+  ],
+  "REQUSDT": [
+   "2021-08-20",
+   "2026-11-30",
+   "active"
+  ],
+  "RESOLVUSDT": [
+   "2025-06-11",
+   "2026-11-30",
+   "active"
+  ],
+  "REUSDT": [
+   "2026-06-18",
+   "2026-11-30",
+   "active"
+  ],
+  "REZUSDT": [
+   "2024-04-30",
+   "2026-11-30",
+   "active"
+  ],
+  "RGTUSDT": [
+   "2021-11-05",
+   "2022-03-14",
+   "delisted"
+  ],
+  "RIFUSDT": [
+   "2021-01-07",
+   "2026-11-30",
+   "active"
+  ],
+  "RLCUSDT": [
+   "2019-11-14",
+   "2026-11-30",
+   "active"
+  ],
+  "RNDRUSDT": [
+   "2021-11-27",
+   "2024-07-22",
+   "delisted"
+  ],
+  "ROBOUSDT": [
+   "2026-03-04",
+   "2026-11-30",
+   "active"
+  ],
+  "RONINUSDT": [
+   "2024-02-05",
+   "2026-11-30",
+   "active"
+  ],
+  "ROSEUSDT": [
+   "2020-11-19",
+   "2026-11-30",
+   "active"
+  ],
+  "RPLUSDT": [
+   "2023-01-18",
+   "2026-11-30",
+   "active"
+  ],
+  "RSRUSDT": [
+   "2020-08-27",
+   "2026-11-30",
+   "active"
+  ],
+  "RUNEUSDT": [
+   "2020-09-04",
+   "2026-11-30",
+   "active"
+  ],
+  "RVNUSDT": [
+   "2019-09-25",
+   "2026-11-30",
+   "active"
+  ],
+  "SAGAUSDT": [
+   "2024-04-09",
+   "2026-11-30",
+   "active"
+  ],
+  "SAHARAUSDT": [
+   "2025-06-26",
+   "2026-11-30",
+   "active"
+  ],
+  "SANDUSDT": [
+   "2020-08-14",
+   "2026-11-30",
+   "active"
+  ],
+  "SANTOSUSDT": [
+   "2021-12-01",
+   "2026-11-30",
+   "active"
+  ],
+  "SAPIENUSDT": [
+   "2025-11-06",
+   "2026-11-30",
+   "active"
+  ],
+  "SCRTUSDT": [
+   "2022-01-21",
+   "2026-09-03",
+   "delisted"
+  ],
+  "SCRUSDT": [
+   "2024-10-11",
+   "2026-11-30",
+   "active"
+  ],
+  "SCUSDT": [
+   "2020-07-06",
+   "2026-11-30",
+   "active"
+  ],
+  "SEIUSDT": [
+   "2023-08-15",
+   "2026-11-30",
+   "active"
+  ],
+  "SENTUSDT": [
+   "2026-01-22",
+   "2026-11-30",
+   "active"
+  ],
+  "SFPUSDT": [
+   "2021-02-08",
+   "2026-11-30",
+   "active"
+  ],
+  "SHELLUSDT": [
+   "2025-02-27",
+   "2026-11-30",
+   "active"
+  ],
+  "SHIBUSDT": [
+   "2021-05-10",
+   "2026-11-30",
+   "active"
+  ],
+  "SIGNUSDT": [
+   "2025-04-28",
+   "2026-11-30",
+   "active"
+  ],
+  "SKLUSDT": [
+   "2020-12-01",
+   "2026-11-30",
+   "active"
+  ],
+  "SKYUSDT": [
+   "2025-09-17",
+   "2026-11-30",
+   "active"
+  ],
+  "SLFUSDT": [
+   "2024-08-30",
+   "2025-09-17",
+   "delisted"
+  ],
+  "SLPUSDT": [
+   "2021-04-30",
+   "2026-11-30",
+   "active"
+  ],
+  "SNTUSDT": [
+   "2023-05-19",
+   "2025-04-16",
+   "delisted"
+  ],
+  "SNXUSDT": [
+   "2020-07-09",
+   "2026-11-30",
+   "active"
+  ],
+  "SOLUSDT": [
+   "2020-08-11",
+   "2026-11-30",
+   "active"
+  ],
+  "SOLVUSDT": [
+   "2025-01-17",
+   "2026-11-30",
+   "active"
+  ],
+  "SOMIUSDT": [
+   "2025-09-02",
+   "2026-11-30",
+   "active"
+  ],
+  "SOPHUSDT": [
+   "2025-05-28",
+   "2026-11-30",
+   "active"
+  ],
+  "SPELLUSDT": [
+   "2021-12-24",
+   "2026-11-30",
+   "active"
+  ],
+  "SPKUSDT": [
+   "2025-06-17",
+   "2026-11-30",
+   "active"
+  ],
+  "SRMUSDT": [
+   "2020-08-11",
+   "2022-11-28",
+   "delisted"
+  ],
+  "SSVUSDT": [
+   "2023-02-24",
+   "2026-11-30",
+   "active"
+  ],
+  "STEEMUSDT": [
+   "2022-04-22",
+   "2026-11-30",
+   "active"
+  ],
+  "STGUSDT": [
+   "2022-08-19",
+   "2026-10-06",
+   "delisted"
+  ],
+  "STMXUSDT": [
+   "2020-06-11",
+   "2025-02-24",
+   "delisted"
+  ],
+  "STORJUSDT": [
+   "2020-07-30",
+   "2026-09-03",
+   "delisted"
+  ],
+  "STORMUSDT": [
+   "2019-08-27",
+   "2020-06-08",
+   "delisted"
+  ],
+  "STOUSDT": [
+   "2025-05-02",
+   "2026-11-30",
+   "active"
+  ],
+  "STPTUSDT": [
+   "2020-03-25",
+   "2025-05-19",
+   "delisted"
+  ],
+  "STRATUSDT": [
+   "2020-02-19",
+   "2020-11-12",
+   "delisted"
+  ],
+  "STRAXUSDT": [
+   "2020-11-18",
+   "2026-11-30",
+   "active"
+  ],
+  "STRKUSDT": [
+   "2024-02-20",
+   "2026-11-30",
+   "active"
+  ],
+  "STXUSDT": [
+   "2019-10-25",
+   "2026-11-30",
+   "active"
+  ],
+  "SUIUSDT": [
+   "2023-05-03",
+   "2026-11-30",
+   "active"
+  ],
+  "SUNUSDT": [
+   "2020-09-21",
+   "2026-11-30",
+   "active"
+  ],
+  "SUPERUSDT": [
+   "2021-03-25",
+   "2026-11-30",
+   "active"
+  ],
+  "SUSDT": [
+   "2025-01-16",
+   "2026-11-30",
+   "active"
+  ],
+  "SUSHIUSDT": [
+   "2020-09-01",
+   "2026-11-30",
+   "active"
+  ],
+  "SXPUSDT": [
+   "2020-07-20",
+   "2026-04-01",
+   "delisted"
+  ],
+  "SXTUSDT": [
+   "2025-05-08",
+   "2026-11-30",
+   "active"
+  ],
+  "SYNUSDT": [
+   "2023-02-22",
+   "2026-11-30",
+   "active"
+  ],
+  "SYRUPUSDT": [
+   "2025-05-06",
+   "2026-11-30",
+   "active"
+  ],
+  "SYSUSDT": [
+   "2021-09-24",
+   "2026-05-27",
+   "delisted"
+  ],
+  "TAOUSDT": [
+   "2024-04-11",
+   "2026-11-30",
+   "active"
+  ],
+  "TCTUSDT": [
+   "2020-01-21",
+   "2022-10-24",
+   "delisted"
+  ],
+  "TFUELUSDT": [
+   "2019-05-24",
+   "2026-11-30",
+   "active"
+  ],
+  "THETAUSDT": [
+   "2019-04-10",
+   "2026-11-30",
+   "active"
+  ],
+  "THEUSDT": [
+   "2024-11-27",
+   "2026-11-30",
+   "active"
+  ],
+  "TIAUSDT": [
+   "2023-10-31",
+   "2026-11-30",
+   "active"
+  ],
+  "TKOUSDT": [
+   "2021-04-07",
+   "2026-11-30",
+   "active"
+  ],
+  "TLMUSDT": [
+   "2021-04-13",
+   "2026-11-30",
+   "active"
+  ],
+  "TNSRUSDT": [
+   "2024-04-08",
+   "2026-11-30",
+   "active"
+  ],
+  "TOMOUSDT": [
+   "2019-08-24",
+   "2023-11-20",
+   "delisted"
+  ],
+  "TONUSDT": [
+   "2024-08-08",
+   "2026-06-30",
+   "delisted"
+  ],
+  "TORNUSDT": [
+   "2021-06-11",
+   "2022-12-27",
+   "delisted"
+  ],
+  "TOWNSUSDT": [
+   "2025-08-05",
+   "2026-11-30",
+   "active"
+  ],
+  "TRBUSDT": [
+   "2020-08-29",
+   "2026-11-30",
+   "active"
+  ],
+  "TREEUSDT": [
+   "2025-07-29",
+   "2026-11-30",
+   "active"
+  ],
+  "TRIBEUSDT": [
+   "2021-08-24",
+   "2022-11-28",
+   "delisted"
+  ],
+  "TROYUSDT": [
+   "2019-12-05",
+   "2025-04-16",
+   "delisted"
+  ],
+  "TRUMPUSDT": [
+   "2025-01-19",
+   "2026-11-30",
+   "active"
+  ],
+  "TRUUSDT": [
+   "2021-01-19",
+   "2026-04-28",
+   "delisted"
+  ],
+  "TRXUSDT": [
+   "2018-06-11",
+   "2026-11-30",
+   "active"
+  ],
+  "TSTUSDT": [
+   "2025-02-09",
+   "2026-11-30",
+   "active"
+  ],
+  "TURBOUSDT": [
+   "2024-09-16",
+   "2026-11-30",
+   "active"
+  ],
+  "TURTLEUSDT": [
+   "2025-10-22",
+   "2026-11-30",
+   "active"
+  ],
+  "TUSDT": [
+   "2022-02-25",
+   "2026-11-30",
+   "active"
+  ],
+  "TUTUSDT": [
+   "2025-03-27",
+   "2026-11-30",
+   "active"
+  ],
+  "TVKUSDT": [
+   "2021-08-06",
+   "2023-11-27",
+   "delisted"
+  ],
+  "TWTUSDT": [
+   "2021-01-27",
+   "2026-11-30",
+   "active"
+  ],
+  "UFTUSDT": [
+   "2023-03-17",
+   "2025-04-16",
+   "delisted"
+  ],
+  "UMAUSDT": [
+   "2020-09-09",
+   "2026-11-30",
+   "active"
+  ],
+  "UNFIUSDT": [
+   "2020-11-19",
+   "2024-11-06",
+   "delisted"
+  ],
+  "UNIUSDT": [
+   "2020-09-17",
+   "2026-11-30",
+   "active"
+  ],
+  "USUALUSDT": [
+   "2024-11-19",
+   "2026-11-30",
+   "active"
+  ],
+  "UTKUSDT": [
+   "2020-10-02",
+   "2026-04-14",
+   "delisted"
+  ],
+  "VANAUSDT": [
+   "2024-12-16",
+   "2026-11-30",
+   "active"
+  ],
+  "VANRYUSDT": [
+   "2023-12-01",
+   "2026-08-17",
+   "delisted"
+  ],
+  "VELODROMEUSDT": [
+   "2024-12-13",
+   "2026-11-03",
+   "delisted"
+  ],
+  "VENUSDT": [
+   "2018-06-22",
+   "2018-10-19",
+   "delisted"
+  ],
+  "VETUSDT": [
+   "2018-07-25",
+   "2026-11-30",
+   "active"
+  ],
+  "VGXUSDT": [
+   "2021-11-22",
+   "2024-08-26",
+   "delisted"
+  ],
+  "VIBUSDT": [
+   "2023-02-24",
+   "2025-05-02",
+   "delisted"
+  ],
+  "VICUSDT": [
+   "2023-11-24",
+   "2026-08-17",
+   "delisted"
+  ],
+  "VIDTUSDT": [
+   "2021-09-09",
+   "2025-04-16",
+   "delisted"
+  ],
+  "VIRTUALUSDT": [
+   "2025-04-11",
+   "2026-11-30",
+   "active"
+  ],
+  "VITEUSDT": [
+   "2019-12-13",
+   "2025-02-24",
+   "delisted"
+  ],
+  "VOXELUSDT": [
+   "2021-12-14",
+   "2025-12-17",
+   "delisted"
+  ],
+  "VTHOUSDT": [
+   "2020-07-17",
+   "2026-11-30",
+   "active"
+  ],
+  "WALUSDT": [
+   "2025-10-10",
+   "2026-11-30",
+   "active"
+  ],
+  "WANUSDT": [
+   "2019-08-27",
+   "2026-04-23",
+   "delisted"
+  ],
+  "WAVESUSDT": [
+   "2019-01-18",
+   "2024-06-17",
+   "delisted"
+  ],
+  "WAXPUSDT": [
+   "2021-08-23",
+   "2026-11-30",
+   "active"
+  ],
+  "WBETHUSDT": [
+   "2023-07-19",
+   "2026-11-30",
+   "active"
+  ],
+  "WBTCUSDT": [
+   "2023-04-28",
+   "2026-11-30",
+   "active"
+  ],
+  "WCTUSDT": [
+   "2025-04-15",
+   "2026-11-30",
+   "active"
+  ],
+  "WIFUSDT": [
+   "2024-03-05",
+   "2026-11-30",
+   "active"
+  ],
+  "WINGUSDT": [
+   "2020-09-16",
+   "2025-05-02",
+   "delisted"
+  ],
+  "WINUSDT": [
+   "2019-08-01",
+   "2026-11-30",
+   "active"
+  ],
+  "WLDUSDT": [
+   "2023-07-24",
+   "2026-11-30",
+   "active"
+  ],
+  "WLFIUSDT": [
+   "2025-09-01",
+   "2026-11-30",
+   "active"
+  ],
+  "WNXMUSDT": [
+   "2020-08-28",
+   "2024-06-17",
+   "delisted"
+  ],
+  "WOOUSDT": [
+   "2022-02-08",
+   "2026-11-30",
+   "active"
+  ],
+  "WRXUSDT": [
+   "2020-02-05",
+   "2024-12-25",
+   "delisted"
+  ],
+  "WTCUSDT": [
+   "2020-04-07",
+   "2023-12-07",
+   "delisted"
+  ],
+  "WUSDT": [
+   "2024-04-03",
+   "2026-11-30",
+   "active"
+  ],
+  "XAIUSDT": [
+   "2024-01-09",
+   "2026-11-30",
+   "active"
+  ],
+  "XECUSDT": [
+   "2021-09-03",
+   "2026-11-30",
+   "active"
+  ],
+  "XEMUSDT": [
+   "2020-11-24",
+   "2024-06-17",
+   "delisted"
+  ],
+  "XLMUSDT": [
+   "2018-05-31",
+   "2026-11-30",
+   "active"
+  ],
+  "XMRUSDT": [
+   "2019-03-15",
+   "2024-02-20",
+   "delisted"
+  ],
+  "XNOUSDT": [
+   "2022-01-28",
+   "2026-11-30",
+   "active"
+  ],
+  "XPLUSDT": [
+   "2025-09-25",
+   "2026-11-30",
+   "active"
+  ],
+  "XRPUSDT": [
+   "2018-05-04",
+   "2026-11-30",
+   "active"
+  ],
+  "XTZUSDT": [
+   "2019-09-24",
+   "2026-11-30",
+   "active"
+  ],
+  "XVGUSDT": [
+   "2021-06-06",
+   "2026-11-30",
+   "active"
+  ],
+  "XVSUSDT": [
+   "2020-10-06",
+   "2026-11-30",
+   "active"
+  ],
+  "XZCUSDT": [
+   "2020-04-07",
+   "2021-01-25",
+   "delisted"
+  ],
+  "YBUSDT": [
+   "2025-10-15",
+   "2026-11-30",
+   "active"
+  ],
+  "YFIIUSDT": [
+   "2020-09-01",
+   "2023-08-22",
+   "delisted"
+  ],
+  "YFIUSDT": [
+   "2020-08-10",
+   "2026-11-30",
+   "active"
+  ],
+  "YGGUSDT": [
+   "2021-09-24",
+   "2026-11-30",
+   "active"
+  ],
+  "ZAMAUSDT": [
+   "2026-02-02",
+   "2026-11-30",
+   "active"
+  ],
+  "ZBTUSDT": [
+   "2025-10-17",
+   "2026-11-30",
+   "active"
+  ],
+  "ZECUSDT": [
+   "2019-03-21",
+   "2026-11-30",
+   "active"
+  ],
+  "ZENUSDT": [
+   "2020-07-06",
+   "2026-11-30",
+   "active"
+  ],
+  "ZILUSDT": [
+   "2019-02-19",
+   "2026-11-30",
+   "active"
+  ],
+  "ZKCUSDT": [
+   "2025-09-15",
+   "2026-11-30",
+   "active"
+  ],
+  "ZKPUSDT": [
+   "2026-01-07",
+   "2026-11-30",
+   "active"
+  ],
+  "ZKUSDT": [
+   "2024-06-17",
+   "2026-11-30",
+   "active"
+  ],
+  "ZROUSDT": [
+   "2024-06-20",
+   "2026-11-30",
+   "active"
+  ],
+  "ZRXUSDT": [
+   "2019-02-28",
+   "2026-11-30",
+   "active"
+  ],
+  "\u5e01\u5b89\u4eba\u751fUSDT": [
+   "2026-01-07",
+   "2026-11-30",
+   "active"
+  ],
+  "\u725b\u6765USDT": [
+   "2026-09-09",
+   "2026-11-30",
+   "active"
+  ]
+ }
+}

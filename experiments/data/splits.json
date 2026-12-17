@@ -1,0 +1,168 @@
+{
+ "status": "proposal for the protocol freeze (review plan step 3); dated amendments only",
+ "source": "docs/b-evaluation-plan.md, section 'Split and walk-forward'",
+ "convention": "UTC, half-open [start, end); an episode or sample (inputs, fills and labels) must lie entirely inside one segment; feature look-back may cross a boundary",
+ "embargo_days": 30,
+ "embargo_reason": "at least label horizon + longest holding period (item B); 30 days covers labels up to 7 days and holding periods up to 23 days. Episodes are confined to their segment by the environment, so no episode spans it.",
+ "segments": {
+  "warmup": [
+   "2018-01-01",
+   "2019-01-01"
+  ],
+  "development": [
+   "2019-01-01",
+   "2026-07-01"
+  ],
+  "unused": [
+   "2026-07-01",
+   "2027-01-01"
+  ],
+  "final_test": [
+   "2027-01-01",
+   "2028-01-01"
+  ]
+ },
+ "segment_use": {
+  "warmup": "feature look-back only; no training samples, no labels",
+  "development": "walk-forward folds; all tuning and model selection",
+  "unused": "never sampled: may already have been seen by AlphaPulse scripts (item B)",
+  "final_test": "frozen; not downloaded or built before the final run (fetch.py refuses)"
+ },
+ "folds": [
+  {
+   "fold": 0,
+   "train": [
+    "2019-01-01",
+    "2021-05-02"
+   ],
+   "validation": [
+    "2021-06-01",
+    "2021-12-02"
+   ],
+   "test": [
+    "2022-01-01",
+    "2022-07-01"
+   ]
+  },
+  {
+   "fold": 1,
+   "train": [
+    "2019-01-01",
+    "2021-11-02"
+   ],
+   "validation": [
+    "2021-12-02",
+    "2022-06-01"
+   ],
+   "test": [
+    "2022-07-01",
+    "2023-01-01"
+   ]
+  },
+  {
+   "fold": 2,
+   "train": [
+    "2019-01-01",
+    "2022-05-02"
+   ],
+   "validation": [
+    "2022-06-01",
+    "2022-12-02"
+   ],
+   "test": [
+    "2023-01-01",
+    "2023-07-01"
+   ]
+  },
+  {
+   "fold": 3,
+   "train": [
+    "2019-01-01",
+    "2022-11-02"
+   ],
+   "validation": [
+    "2022-12-02",
+    "2023-06-01"
+   ],
+   "test": [
+    "2023-07-01",
+    "2024-01-01"
+   ]
+  },
+  {
+   "fold": 4,
+   "train": [
+    "2019-01-01",
+    "2023-05-02"
+   ],
+   "validation": [
+    "2023-06-01",
+    "2023-12-02"
+   ],
+   "test": [
+    "2024-01-01",
+    "2024-07-01"
+   ]
+  },
+  {
+   "fold": 5,
+   "train": [
+    "2019-01-01",
+    "2023-11-02"
+   ],
+   "validation": [
+    "2023-12-02",
+    "2024-06-01"
+   ],
+   "test": [
+    "2024-07-01",
+    "2025-01-01"
+   ]
+  },
+  {
+   "fold": 6,
+   "train": [
+    "2019-01-01",
+    "2024-05-02"
+   ],
+   "validation": [
+    "2024-06-01",
+    "2024-12-02"
+   ],
+   "test": [
+    "2025-01-01",
+    "2025-07-01"
+   ]
+  },
+  {
+   "fold": 7,
+   "train": [
+    "2019-01-01",
+    "2024-11-02"
+   ],
+   "validation": [
+    "2024-12-02",
+    "2025-06-01"
+   ],
+   "test": [
+    "2025-07-01",
+    "2026-01-01"
+   ]
+  },
+  {
+   "fold": 8,
+   "train": [
+    "2019-01-01",
+    "2025-05-02"
+   ],
+   "validation": [
+    "2025-06-01",
+    "2025-12-02"
+   ],
+   "test": [
+    "2026-01-01",
+    "2026-07-01"
+   ]
+  }
+ ]
+}

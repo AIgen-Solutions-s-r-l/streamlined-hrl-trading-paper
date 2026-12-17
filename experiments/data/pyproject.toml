@@ -1,0 +1,20 @@
+[project]
+name = "hrl-paper-real-data"
+version = "0.1.0"
+description = "Binance spot real-data pipeline and JAX replay environment for the v2 experiments (items B, M1)"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=2.1",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "jax>=0.4.35",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "../envs_real/tests"]
