@@ -379,6 +379,60 @@ analysis. Results: `docs/m1-results.md`.
 Outcomes seen before this amendment: all test outcomes of the three campaigns. That is why the
 amendment is limited to records and changes nothing that could depend on an outcome.
 
+**A7, 2026-12-18: correction of A6 items 2 and 6 (records and reruns); no change to any frozen
+element.** A6 is left as written. Two of its statements were wrong, and this amendment replaces them.
+
+1. *The records exist.* A6 item 6 said the merge outputs, `config.json`, the launch logs and the
+   campaign record were never committed and that the selection and merge outputs were recomputed.
+   The campaigns had written them; `results/.gitignore` kept them out of the first commit. They are
+   on branch `data/m1-campaign` (commit `90d88e8`) and in `results/m1/` of v2:
+   `m1-campaign-2026-12-18{,-cost0.5,-cost2}/` (without `raw/`, which is in the release),
+   `results/m1/campaign-launch-logs/` and `results/m1/CAMPAIGN-2026-12-18.md`. Compared with the
+   recomputation of A6, `analysis.json`, `per_seed.json`, `selection.json` and `throughput.json` are
+   byte-identical; `accounting.json` differs only in the latency fields, and `summary.md` only in
+   the `commit` and `devices` lines and the latency column (`docs/m1-results.md`, Provenance).
+   `checks/m1_results.py` is kept as an independent recomputation and no longer writes over them.
+2. *The exact reruns* (A6 item 2 said the numbers were not known). The launcher logs show them.
+   - Phase A: **7 pods, 9 seeds**. Primary seeds 4, 6, 7, 8, 10, 11 (6 pods) and cost 0.5x seeds
+     15, 16, 17 (one pod, three seeds packed). Each first attempt wrote no result and the second
+     did. The record gives `timeout` (exit 124) as the end of each, after 50 minutes (primary) and
+     100 minutes (0.5x). The cost 2x campaign had no phase-A rerun.
+   - Phase B: **7 pods**. Primary seeds 1, 3, 5, 6; cost 2x seeds 0, 2; cost 0.5x seed 3. None of
+     the first attempts wrote a test result (`timeout` after 30 minutes for primary seeds 1, 3, 5
+     and cost 2x seeds 0, 2; for primary seed 6 no SSH after 600 s, so the command never ran; for
+     cost 0.5x seed 3 `scp` failed and no file came back). The record says the test may have been
+     partly evaluated in memory on the timed-out pods; nothing was written or seen.
+   - The first primary attempt (20 pods requested, 16 allowed) completed phase A for seed 0 only;
+     that is the phase-A result of seed 0 in the campaign. It had no test evaluation.
+   - The counts are confirmed by the launcher logs; the causes (exit 124, ssh, scp) are in the record
+     and not in any log kept.
+3. *Cause: CUDA fell back to the CPU.* Where a record exists (cost 0.5x seeds 15-17), `cuInit(0)`
+   failed with `CUDA_ERROR_UNKNOWN` and JAX ran on the CPU, so the job could not finish within its
+   timeout. For the other timeouts no program output was kept, so the same cause is likely but not
+   shown. `tools/runpod_run.py` now checks on each pod, before the command, that `cuInit(0)` returns
+   0, and terminates and replaces a pod where it does not (at most 3 pods per shard,
+   `--cuda-attempts`). This is a launcher change, outside the frozen code, and does not affect the
+   results already obtained.
+4. *Section 12, stated plainly.* It is met in part.
+   - Met: every rerun was of a job that wrote no result (or, for phase A of 0.5x seeds 15-17, did
+     not finish); none was rerun because of its outcome. No outcome of a failed attempt was seen;
+     no failed attempt wrote a test result, and in phase A the test split is not evaluated. The
+     launcher logs keep every attempt and its outcome (`no-output`, then `ok`). Exactly one set of
+     training outputs and one test output per seed exist.
+   - Not met to the letter: (a) the failed attempts' own logs and outputs were not kept, so "the log
+     keeps both attempts" holds for the launcher's record of them only; (b) in 0.5x seeds 15-17 the
+     first attempt was **not without output**: the ELTRA encoders had been written before the
+     timeout, and only the policies were missing. They were discarded and the seeds rerun from the
+     start, ELTRA included. This is a rerun of a job that "did not finish", which Section 12
+     allows, but not of one that "produced no output". The record says the encoders were discarded;
+     whether anyone looked at them is not recorded, and the discarded files are not kept, so the
+     claim that the rerun did not depend on an outcome rests on the record alone.
+   - Each phase-A rerun is a fresh training draw (A3). Nine of 60 phase-A seed-campaigns (20
+     seeds x 3 campaigns) are such draws.
+
+Outcomes seen before this amendment: all test outcomes of the three campaigns. This amendment
+changes records and a launcher only.
+
 ## 15. Reproduction
 
 ```bash

@@ -1,0 +1,55 @@
+== [m1-campaign-2026-12-18-cost0.5] phase A, seeds to run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19  (max 4 pods)
+   seed 6 phase A attempt 1 (pod group 6-7-8): ok
+   seed 7 phase A attempt 1 (pod group 6-7-8): ok
+   seed 8 phase A attempt 1 (pod group 6-7-8): ok
+   seed 9 phase A attempt 1 (pod group 9-10-11): ok
+   seed 10 phase A attempt 1 (pod group 9-10-11): ok
+   seed 11 phase A attempt 1 (pod group 9-10-11): ok
+   seed 3 phase A attempt 1 (pod group 3-4-5): ok
+   seed 4 phase A attempt 1 (pod group 3-4-5): ok
+   seed 5 phase A attempt 1 (pod group 3-4-5): ok
+   seed 0 phase A attempt 1 (pod group 0-1-2): ok
+   seed 1 phase A attempt 1 (pod group 0-1-2): ok
+   seed 2 phase A attempt 1 (pod group 0-1-2): ok
+   seed 18 phase A attempt 1 (pod group 18-19): ok
+   seed 19 phase A attempt 1 (pod group 18-19): ok
+   seed 12 phase A attempt 1 (pod group 12-13-14): ok
+   seed 13 phase A attempt 1 (pod group 12-13-14): ok
+   seed 14 phase A attempt 1 (pod group 12-13-14): ok
+   seed 15 phase A attempt 1 (pod group 15-16-17): no-output
+   seed 16 phase A attempt 1 (pod group 15-16-17): no-output
+   seed 17 phase A attempt 1 (pod group 15-16-17): no-output
+   seed 15 phase A attempt 2 (pod group 15-16-17): ok
+   seed 16 phase A attempt 2 (pod group 15-16-17): ok
+   seed 17 phase A attempt 2 (pod group 15-16-17): ok
+== [m1-campaign-2026-12-18-cost0.5] phase A complete seeds: 20
+== [m1-campaign-2026-12-18-cost0.5] selection on validation (local CPU)
+[2026-12-18T05:29:42] selection: {"hrl2": 0.001, "hrl3": 0.001, "flat": 0.0001, "hrl2_no_eltra": 0.0001, "hrl2_no_skb": 0.001}
+== [m1-campaign-2026-12-18-cost0.5] phase B (test, once) on up to 4 pods
+   seed 2 phase B attempt 1: ok
+   seed 1 phase B attempt 1: ok
+   seed 0 phase B attempt 1: ok
+   seed 6 phase B attempt 1: ok
+   seed 5 phase B attempt 1: ok
+   seed 7 phase B attempt 1: ok
+   seed 8 phase B attempt 1: ok
+   seed 4 phase B attempt 1: ok
+   seed 10 phase B attempt 1: ok
+   seed 9 phase B attempt 1: ok
+   seed 12 phase B attempt 1: ok
+   seed 14 phase B attempt 1: ok
+   seed 13 phase B attempt 1: ok
+   seed 3 phase B attempt 1: no-output
+   seed 15 phase B attempt 1: ok
+   seed 16 phase B attempt 1: ok
+   seed 11 phase B attempt 1: ok
+   seed 3 phase B attempt 2: ok
+   seed 17 phase B attempt 1: ok
+   seed 18 phase B attempt 1: ok
+   seed 19 phase B attempt 1: ok
+== [m1-campaign-2026-12-18-cost0.5] phase B complete seeds: 20
+== [m1-campaign-2026-12-18-cost0.5] merge on one GPU
+deployed {'id': 'hxq8gusdnnf2u1', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+shard 0: exit 0 in 3.0 min
+terminated 1 pods; pods left: 0; spent $0.00; balance $197.68
+== [m1-campaign-2026-12-18-cost0.5] DONE -> results/m1/m1-campaign-2026-12-18-cost0.5/summary.md

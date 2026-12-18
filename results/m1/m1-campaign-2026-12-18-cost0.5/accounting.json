@@ -15,19 +15,21 @@
       "env_steps_per_s": 116578.81630899078,
       "latency": {
         "spa": {
-          "p50_us": NaN,
-          "p95_us": NaN,
-          "p99_us": NaN,
-          "not_measured": true,
+          "p50_us": 81.78618736565113,
+          "p95_us": 92.88848377764225,
+          "p99_us": 150.45773237943595,
+          "reps": 200,
+          "batch": 1,
           "flops": 59776,
           "params": 30405,
           "interval_hours": 24
         },
         "eoa": {
-          "p50_us": NaN,
-          "p95_us": NaN,
-          "p99_us": NaN,
-          "not_measured": true,
+          "p50_us": 106.91117495298386,
+          "p95_us": 153.07802241295576,
+          "p99_us": 166.46870411932466,
+          "reps": 200,
+          "batch": 1,
           "flops": 59648,
           "params": 30339,
           "interval_hours": 1
@@ -50,28 +52,31 @@
       "env_steps_per_s": 95364.48378186022,
       "latency": {
         "spa": {
-          "p50_us": NaN,
-          "p95_us": NaN,
-          "p99_us": NaN,
-          "not_measured": true,
+          "p50_us": 91.36088192462921,
+          "p95_us": 101.4928799122572,
+          "p99_us": 120.25362346321327,
+          "reps": 200,
+          "batch": 1,
           "flops": 59776,
           "params": 30405,
           "interval_hours": 24
         },
         "taa": {
-          "p50_us": NaN,
-          "p95_us": NaN,
-          "p99_us": NaN,
-          "not_measured": true,
+          "p50_us": 90.78602306544781,
+          "p95_us": 109.08283293247221,
+          "p99_us": 117.21516028046517,
+          "reps": 200,
+          "batch": 1,
           "flops": 60160,
           "params": 30597,
           "interval_hours": 4
         },
         "eoa": {
-          "p50_us": NaN,
-          "p95_us": NaN,
-          "p99_us": NaN,
-          "not_measured": true,
+          "p50_us": 96.82076051831245,
+          "p95_us": 108.09702798724174,
+          "p99_us": 113.45081962645035,
+          "reps": 200,
+          "batch": 1,
           "flops": 59648,
           "params": 30339,
           "interval_hours": 1
@@ -94,10 +99,11 @@
       "env_steps_per_s": 137969.4181630204,
       "latency": {
         "flat": {
-          "p50_us": NaN,
-          "p95_us": NaN,
-          "p99_us": NaN,
-          "not_measured": true,
+          "p50_us": 89.16622027754784,
+          "p95_us": 99.05723854899405,
+          "p99_us": 107.930628582835,
+          "reps": 200,
+          "batch": 1,
           "flops": 64768,
           "params": 32899,
           "interval_hours": 1
@@ -120,19 +126,21 @@
       "env_steps_per_s": 134071.140469734,
       "latency": {
         "spa": {
-          "p50_us": NaN,
-          "p95_us": NaN,
-          "p99_us": NaN,
-          "not_measured": true,
+          "p50_us": 127.21586972475052,
+          "p95_us": 154.18464317917824,
+          "p99_us": 340.1674469932914,
+          "reps": 200,
+          "batch": 1,
           "flops": 65152,
           "params": 33093,
           "interval_hours": 24
         },
         "eoa": {
-          "p50_us": NaN,
-          "p95_us": NaN,
-          "p99_us": NaN,
-          "not_measured": true,
+          "p50_us": 101.72580368816853,
+          "p95_us": 120.5331645905971,
+          "p99_us": 271.46869339048834,
+          "reps": 200,
+          "batch": 1,
           "flops": 65024,
           "params": 33027,
           "interval_hours": 1
@@ -155,19 +163,21 @@
       "env_steps_per_s": 123799.39096429116,
       "latency": {
         "spa": {
-          "p50_us": NaN,
-          "p95_us": NaN,
-          "p99_us": NaN,
-          "not_measured": true,
+          "p50_us": 90.55598638951778,
+          "p95_us": 102.70280763506888,
+          "p99_us": 123.18076565861698,
+          "reps": 200,
+          "batch": 1,
           "flops": 59776,
           "params": 30405,
           "interval_hours": 24
         },
         "eoa": {
-          "p50_us": NaN,
-          "p95_us": NaN,
-          "p99_us": NaN,
-          "not_measured": true,
+          "p50_us": 89.96040560305119,
+          "p95_us": 101.28086432814598,
+          "p99_us": 112.79919184744352,
+          "reps": 200,
+          "batch": 1,
           "flops": 58624,
           "params": 29827,
           "interval_hours": 1
@@ -178,10 +188,11 @@
   },
   "eltra": {
     "latency": {
-      "p50_us": NaN,
-      "p95_us": NaN,
-      "p99_us": NaN,
-      "not_measured": true,
+      "p50_us": 408.85363705456257,
+      "p95_us": 459.03462450951326,
+      "p99_us": 543.5987841337916,
+      "reps": 200,
+      "batch": 1,
       "flops": 3390464,
       "params": 80136
     },

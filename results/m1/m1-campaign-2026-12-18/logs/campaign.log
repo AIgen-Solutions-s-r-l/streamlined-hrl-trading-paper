@@ -1,0 +1,2 @@
+[2026-12-18T03:11:48] selection: {"hrl2": 0.001, "hrl3": 0.001, "flat": 0.0001, "hrl2_no_eltra": 0.0003, "hrl2_no_skb": 0.001}
+[2026-12-18T04:06:30] merged 20 shards -> /root/repo/results/m1/m1-campaign-2026-12-18/summary.md

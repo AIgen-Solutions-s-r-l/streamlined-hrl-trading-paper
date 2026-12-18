@@ -1,7 +1,7 @@
 # M1 campaign summary (full)
 
-- run: `m1-campaign-2026-12-18`, commit `a171847b091bae8992c8cf44ba2a50a27477443d (recomputed, see PROVENANCE.md)` (dirty: False)
-- devices: ['n/a: merge recomputed on CPU'] x 0
+- run: `m1-campaign-2026-12-18`, commit `325a846873436654323217dad064479450b53c50` (dirty: False)
+- devices: ['NVIDIA GeForce RTX 4090'] x 1
 - seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]; test episodes per seed: 5120
 - horizon 720 h; env-steps per run 20,000,000; tuning configs per learned arm: 3
 
@@ -39,8 +39,8 @@ Mean weight and turnover (mean over seeds) are reported next to every comparison
 
 | method | env-steps/s (training, excl. compile) | train FLOPs/run (analytic) | latency p50 per level (us, batch 1) |
 |---|---|---|---|
-| hrl2 | 323,506 | 8.4e+13 | spa nan, eoa nan |
-| hrl3 | 262,923 | 8.79e+13 | spa nan, taa nan, eoa nan |
-| flat | 367,318 | 1.68e+13 | flat nan |
-| hrl2_no_eltra | 353,540 | 1.76e+13 | spa nan, eoa nan |
-| hrl2_no_skb | 324,704 | 8.37e+13 | spa nan, eoa nan |
+| hrl2 | 323,506 | 8.4e+13 | spa 186, eoa 189 |
+| hrl3 | 262,923 | 8.79e+13 | spa 167, taa 169, eoa 177 |
+| flat | 367,318 | 1.68e+13 | flat 144 |
+| hrl2_no_eltra | 353,540 | 1.76e+13 | spa 161, eoa 147 |
+| hrl2_no_skb | 324,704 | 8.37e+13 | spa 128, eoa 186 |

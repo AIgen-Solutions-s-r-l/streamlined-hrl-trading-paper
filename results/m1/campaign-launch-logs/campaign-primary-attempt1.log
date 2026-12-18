@@ -1,0 +1,59 @@
+== [m1-campaign-2026-12-18] phase A on 20 pods
+deployed {'id': '10gzyb91ylfb1u', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': 'tv9w88lkw5so42', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': 'kde6tzdm53s983', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': 'va6x70ajolbc8f', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': '6fcrm0593g8qy4', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': '8smhu90oow0rzb', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': 'f28xy18tjpfemw', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': 'ziqx89ehepsxot', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': 'o1vax3e4qh1l4i', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': 'nhmfh2fa613j88', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': 'to9m8sw106psex', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': 'v7xa9lznmzn6at', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+m1-12: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+deployed {'id': '8ldj0hy9098zil', 'costPerHr': 0.34, 'cloud': 'COMMUNITY'}
+deployed {'id': 'f6v4j96i27h9pp', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': 'r2hisjcucq0sp8', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+deployed {'id': '7zr9y3c4dniem8', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+terminated 16 pods; pods left: 0; spent $0.00; balance $121.13
+Traceback (most recent call last):
+  File "/home/ubuntu/.claude/jobs/fa5ec34f/tmp/frozen/tools/runpod_run.py", line 147, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/ubuntu/.claude/jobs/fa5ec34f/tmp/frozen/tools/runpod_run.py", line 130, in main
+    pods.append(deploy(f"m1-{i}", a.gpu_type, a.cloud, pub)); print("deployed", pods[-1], flush=True)
+                ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.claude/jobs/fa5ec34f/tmp/frozen/tools/runpod_run.py", line 34, in deploy
+    return _deploy(name, gpu_type, c, pub) | {"cloud": c}
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.claude/jobs/fa5ec34f/tmp/frozen/tools/runpod_run.py", line 49, in _deploy
+    return gql(q, {"i": i})["podFindAndDeployOnDemand"]
+           ~~~^^^^^^^^^^^^^
+  File "/home/ubuntu/.claude/jobs/fa5ec34f/tmp/frozen/tools/runpod_run.py", line 23, in gql
+    raise RuntimeError(d["errors"])
+RuntimeError: [{'message': "This account's plan allows 16 concurrent GPUs across Pods and Serverless; 16 are in use. Upgrade the plan or free capacity to deploy more.", 'path': ['podFindAndDeployOnDemand'], 'extensions': {'code': 'GPU_CONCURRENCY_EXCEEDED', 'current': 16, 'max': 16, 'requested': 1, 'tier': 'PRO', 'remainingCapacity': 0}}]
+== [m1-campaign-2026-12-18] phase A rerun (attempt 1) for seeds: 0
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+deployed {'id': 'xn9pobyf0c67nd', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+shard 0: exit 0 in 20.2 min
+terminated 1 pods; pods left: 0; spent $0.30; balance $120.84
+deployed {'id': 'hs17ztc21qccak', 'costPerHr': 0.89, 'cloud': 'SECURE'}

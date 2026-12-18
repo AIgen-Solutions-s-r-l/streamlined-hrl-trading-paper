@@ -1,0 +1,6 @@
+[2026-12-18T02:19:53] ELTRA: 12800000 samples in 175.9s (72,759/s), compile 20.4s, banks 8.5s
+[2026-12-18T02:29:32] hrl2: 59,996,160 env-steps in 524.0s (114,505/s), compile 24.1s
+[2026-12-18T02:40:46] hrl3: 59,996,160 env-steps in 643.6s (93,216/s), compile 21.9s
+[2026-12-18T02:48:41] flat: 59,996,160 env-steps in 454.3s (132,067/s), compile 11.9s
+[2026-12-18T02:57:00] hrl2_no_eltra: 59,996,160 env-steps in 474.9s (126,344/s), compile 18.1s
+[2026-12-18T03:06:01] hrl2_no_skb: 59,996,160 env-steps in 515.4s (116,416/s), compile 18.3s

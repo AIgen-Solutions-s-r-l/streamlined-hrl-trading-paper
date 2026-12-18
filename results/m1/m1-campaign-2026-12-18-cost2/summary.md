@@ -2,8 +2,8 @@
 
 **Cost sensitivity: every cost component x 2. Secondary analysis, outside the Holm family of the primary campaign (docs/protocol-m1.md Sec. 8); its p-values are descriptive.**
 
-- run: `m1-campaign-2026-12-18-cost2`, commit `a171847b091bae8992c8cf44ba2a50a27477443d (recomputed, see PROVENANCE.md)` (dirty: False)
-- devices: ['n/a: merge recomputed on CPU'] x 0
+- run: `m1-campaign-2026-12-18-cost2`, commit `325a846873436654323217dad064479450b53c50` (dirty: False)
+- devices: ['NVIDIA GeForce RTX 4090'] x 1
 - seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]; test episodes per seed: 5120
 - horizon 720 h; env-steps per run 20,000,000; tuning configs per learned arm: 3
 
@@ -41,8 +41,8 @@ Mean weight and turnover (mean over seeds) are reported next to every comparison
 
 | method | env-steps/s (training, excl. compile) | train FLOPs/run (analytic) | latency p50 per level (us, batch 1) |
 |---|---|---|---|
-| hrl2 | 113,466 | 8.4e+13 | spa nan, eoa nan |
-| hrl3 | 93,142 | 8.79e+13 | spa nan, taa nan, eoa nan |
-| flat | 135,743 | 1.68e+13 | flat nan |
-| hrl2_no_eltra | 131,768 | 1.76e+13 | spa nan, eoa nan |
-| hrl2_no_skb | 118,571 | 8.37e+13 | spa nan, eoa nan |
+| hrl2 | 113,466 | 8.4e+13 | spa 162, eoa 184 |
+| hrl3 | 93,142 | 8.79e+13 | spa 161, taa 166, eoa 159 |
+| flat | 135,743 | 1.68e+13 | flat 162 |
+| hrl2_no_eltra | 131,768 | 1.76e+13 | spa 205, eoa 165 |
+| hrl2_no_skb | 118,571 | 8.37e+13 | spa 153, eoa 158 |

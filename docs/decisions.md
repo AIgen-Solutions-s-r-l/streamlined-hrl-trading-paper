@@ -122,6 +122,20 @@ The paper now presents the work as an architectural proposal with a preliminary,
 in v1's synthetic setting. This covers the title, abstract, scope, design justification, a new
 results section, limitations and conclusions (`docs/errata.md`).
 
-The merge outputs were recomputed from the release's raw files because the originals were never
-committed. The incidents are protocol amendment A6. Details: `docs/decisions/M1.md`, "Campaign
-results".
+The campaigns' own merge outputs, configs and logs are in `results/m1/`. A first version of this
+entry said they were lost and recomputed; that was wrong (they had been left out by
+`results/.gitignore`; see the correction below). The incidents are protocol amendments A6 and A7.
+Details: `docs/decisions/M1.md`, "Campaign results".
+
+## 2026-12-18: M1, the original campaign records are restored (issue #1)
+
+The statement that the campaigns' summary files, configs and logs were lost was wrong. They were on
+branch `data/m1-campaign` (commit `90d88e8`) and are now in `results/m1/` in place of the
+recomputed copies, with the launcher logs and the incident record. `analysis.json`, `per_seed.json`
+and `selection.json` are identical to the recomputation; `accounting.json` differs only in the
+latency fields, so no number of the paper changes, and latency per level (batch-1 policy forward pass)
+is now reported. `checks/m1_results.py` stays as an independent check and no longer writes over the
+originals. Protocol A6 is left as written; A7 corrects it with the exact reruns (phase A: 7 pods,
+9 seeds; phase B: 7 pods), the CUDA fallback to the CPU, and a plain statement that Section 12 is met
+only in part. `tools/runpod_run.py` now checks `cuInit` before running the command. Details:
+`docs/decisions/M1.md`, "the original campaign records are restored".

@@ -4,20 +4,32 @@
 usage: tools/runpod_run.py --gpus N --ref <git ref> --cmd '<shell command run in the repo>' --fetch <remote dir> --out <local dir>
        [--gpu-type "NVIDIA GeForce RTX 4090"] [--cloud SECURE] [--max-minutes 60] [--upload <local dir>]
 Each pod gets env SHARD=i NSHARDS=N SOURCE_COMMIT=<sha of --ref>. The key is read from ~/.config/runpod/env.
+Before the command runs, the launcher checks on the pod that CUDA initializes (`cuInit(0)` returns 0).
+A pod where it does not is terminated and another is deployed, up to --cuda-attempts pods per shard
+(default 3); if none works the shard fails without running the command. On 2026-12-18 some pods fell
+back to the CPU (`cuInit` -> CUDA_ERROR_UNKNOWN) and the command ran until its timeout (protocol
+amendment A7).
 --upload copies a local directory to <repo>/<fetch> on every pod before the command (e.g. the
 merged phase-A outputs and selection.json for phase B of the M1 campaign; docs/m1-sizing.md).
 """
 import argparse, json, os, signal, subprocess, sys, time, urllib.request, concurrent.futures as cf
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # run the finally block (terminate pods) on SIGTERM too
 
-KEY = dict(l.strip().split("=", 1) for l in open(os.path.expanduser("~/.config/runpod/env")) if "=" in l)["RUNPOD_API_KEY"]
+
+def api_key():  # read lazily, so that the module can be imported (and tested) without a key
+    return dict(l.strip().split("=", 1) for l in open(os.path.expanduser("~/.config/runpod/env")) if "=" in l)["RUNPOD_API_KEY"]
+
+
+# Exit status = the return code of cuInit(0) (0 = CUDA_SUCCESS); 1 if libcuda cannot even be loaded.
+CUDA_CHECK = ("python3 -c \"import ctypes, sys; "
+              "sys.exit(ctypes.CDLL('libcuda.so.1').cuInit(0))\"")
 REPO = "https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper.git"
 SSH = ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR", "-o", "ServerAliveInterval=30"]
 
 
 def gql(query, variables=None):
     req = urllib.request.Request("https://api.runpod.io/graphql", json.dumps({"query": query, "variables": variables or {}}).encode(),
-                                 {"Authorization": f"Bearer {KEY}", "content-type": "application/json"})
+                                 {"Authorization": f"Bearer {api_key()}", "content-type": "application/json"})
     d = json.load(urllib.request.urlopen(req, timeout=60))
     if d.get("errors"):
         raise RuntimeError(d["errors"])
@@ -78,15 +90,49 @@ def terminate(pid):
             print("terminate retry", pid, e, flush=True); time.sleep(5)
 
 
-def run_shard(i, n, pod, a, token):
+def wait_ssh(pod):
+    """Wait for the pod's ssh endpoint and for sshd to answer; return (ssh command, ip, port)."""
     ip, port = endpoint(pod["id"])
     ssh = ["ssh", *SSH, "-o", "ConnectTimeout=10", "-p", str(port), f"root@{ip}"]
     for _ in range(36):  # the port is exposed before sshd accepts connections: wait up to 6 minutes
         if subprocess.run(ssh + ["true"], capture_output=True).returncode == 0:
-            break
+            return ssh, ip, port
         time.sleep(10)
-    else:
-        raise TimeoutError(f"pod {pod['id']}: ssh never answered")
+    raise TimeoutError(f"pod {pod['id']}: ssh never answered")
+
+
+def cuda_ok(ssh):
+    """True if `cuInit(0)` returns 0 on the pod behind `ssh`."""
+    try:
+        return subprocess.run(ssh + [CUDA_CHECK], capture_output=True, timeout=120).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
+def acquire_cuda_pod(name, pod, max_attempts, deploy_fn, wait_fn, check_fn, terminate_fn, log=print):
+    """Return (pod, ssh, ip, port) for a pod on which CUDA initializes. A pod that fails the check
+    is terminated at once and another deployed, at most `max_attempts` pods in all; if none passes,
+    raise RuntimeError. Every rejected pod is terminated here; the last one, rejected for good, is left
+    to the caller's final cleanup. The functions are injected so that this needs no pod."""
+    for attempt in range(1, max_attempts + 1):
+        ssh, ip, port = wait_fn(pod)
+        if check_fn(ssh):
+            return pod, ssh, ip, port
+        log(f"{name}: CUDA does not initialize on pod {pod['id']} (attempt {attempt} of {max_attempts})")
+        if attempt == max_attempts:
+            raise RuntimeError(f"{name}: CUDA did not initialize on {max_attempts} pods; the command was not run")
+        terminate_fn(pod["id"])
+        pod = deploy_fn(); log(f"{name}: deployed replacement pod {pod['id']}")
+    raise AssertionError("unreachable")
+
+
+def run_shard(i, n, pod, a, token, pub=None, pods=None):
+    def redeploy():
+        new = deploy(f"m1-{i}", a.gpu_type, a.cloud, pub)
+        if pods is not None:
+            pods[i] = new  # the final cleanup terminates the pod that is in use, not the rejected one
+        return new
+    pod, ssh, ip, port = acquire_cuda_pod(f"shard {i}", pod, a.cuda_attempts, redeploy, wait_ssh, cuda_ok, terminate)
     subprocess.run(["scp", *SSH, "-P", str(port), a.tarball, f"root@{ip}:/root/repo.tar"], check=True, capture_output=True)
     unpack = ""
     if a.upload_tar:
@@ -119,6 +165,7 @@ def main():
     ap.add_argument("--fetch", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--gpu-type", default="NVIDIA GeForce RTX 4090"); ap.add_argument("--cloud", default="SECURE")
     ap.add_argument("--max-minutes", type=int, default=60)
+    ap.add_argument("--cuda-attempts", type=int, default=3, help="pods tried per shard until cuInit(0) returns 0")
     ap.add_argument("--upload", default=None, help="local directory copied to <repo>/<fetch> on every pod")
     a = ap.parse_args(); a.out = os.path.abspath(a.out)
     # The pod never gets a GitHub credential: it receives a tarball of the commit.
@@ -139,7 +186,7 @@ def main():
         for i in range(a.gpus):
             pods.append(deploy(f"m1-{i}", a.gpu_type, a.cloud, pub)); print("deployed", pods[-1], flush=True)
         with cf.ThreadPoolExecutor(a.gpus) as ex:
-            futs = {ex.submit(run_shard, i, a.gpus, pods[i], a, token): i for i in range(a.gpus)}
+            futs = {ex.submit(run_shard, i, a.gpus, pods[i], a, token, pub, pods): i for i in range(a.gpus)}
             for f in cf.as_completed(futs):
                 try:
                     i, rc, dt = f.result(); print(f"shard {i}: exit {rc} in {dt/60:.1f} min", flush=True)
