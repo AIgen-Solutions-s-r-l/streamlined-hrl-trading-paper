@@ -12,16 +12,24 @@ m1/smoke-*/*
 !m1/smoke-*/throughput.json
 !m1/smoke-*/accounting.json
 !m1/smoke-*/selection.json
-# M1 campaigns (docs/m1-results.md): small result files only; raw/ is in the GitHub release.
+# M1 campaigns (docs/m1-results.md): the campaigns' original result files, configs, logs and the
+# incident record are committed (they were first left out by this file, by mistake). Only raw/ is
+# not committed: it is in the GitHub release (checksums in m1-campaign-raw-SHA256SUMS).
 !m1/m1-campaign-*/
 m1/m1-campaign-*/*
 !m1/m1-campaign-*/PROVENANCE.md
 !m1/m1-campaign-*/summary.md
+!m1/m1-campaign-*/config.json
 !m1/m1-campaign-*/selection.json
 !m1/m1-campaign-*/per_seed.json
 !m1/m1-campaign-*/analysis.json
 !m1/m1-campaign-*/accounting.json
 !m1/m1-campaign-*/throughput.json
+!m1/m1-campaign-*/logs/
+m1/m1-campaign-*/raw/
+!m1/CAMPAIGN-2026-12-18.md
+!m1/campaign-launch-logs/
+!m1/m1-campaign-raw-SHA256SUMS
 # Edge batch E1 (docs/protocol-real-e1.md): the ledger (gzip, 6 MB), run record and logs.
 !edge/
 edge/*

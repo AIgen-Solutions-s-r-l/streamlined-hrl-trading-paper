@@ -1,0 +1,8 @@
+E1218 01:59:35.381190    1749 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[2026-12-18T02:02:49] ELTRA: 12800000 samples in 187.1s (68,421/s), compile 33.6s, banks 6.7s
+E1218 02:03:17.481130    1724 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[2026-12-18T02:12:48] hrl2: 59,996,160 env-steps in 546.1s (109,863/s), compile 35.6s
+[2026-12-18T02:24:28] hrl3: 59,996,160 env-steps in 672.8s (89,177/s), compile 18.0s
+[2026-12-18T02:32:27] flat: 59,996,160 env-steps in 462.1s (129,840/s), compile 9.8s
+[2026-12-18T02:40:41] hrl2_no_eltra: 59,996,160 env-steps in 475.0s (126,303/s), compile 13.3s
+[2026-12-18T02:49:42] hrl2_no_skb: 59,996,160 env-steps in 521.9s (114,960/s), compile 13.2s

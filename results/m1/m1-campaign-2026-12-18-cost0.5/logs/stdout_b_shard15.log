@@ -1,0 +1,9 @@
+NVIDIA GeForce RTX 4090, 24564 MiB
+[2026-12-18T05:49:45] test hrl2: done
+[2026-12-18T05:49:51] test hrl3: done
+[2026-12-18T05:49:56] test flat: done
+[2026-12-18T05:50:01] test hrl2_no_eltra: done
+[2026-12-18T05:50:06] test hrl2_no_skb: done
+[2026-12-18T05:50:23] test baselines: done
+
+--- stderr ---
