@@ -1,0 +1,4 @@
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+deployed {'id': 'n6cclbzmwuettq', 'costPerHr': 0.34, 'cloud': 'COMMUNITY'}
+shard 0: FAILED CalledProcessError: Command '['scp', '-o', 'StrictHostKeyChecking=no', '-o', 'UserKnownHostsFile=/dev/null', '-o', 'LogLevel=ERROR', '-o', 'ServerAliveInterval=30', '-P', '56466', '/home/ubuntu/.claude/jobs/fa5ec34f/tmp/frozen/runs/m1-campaign-2026-12-18-cost0.5-b-s3-r1/upload.tar', 'root@211.72.37.229:/root/upload.tar']' returned non-zero exit status 1.
+terminated 1 pods; pods left: 3; spent $0.77; balance $198.18
