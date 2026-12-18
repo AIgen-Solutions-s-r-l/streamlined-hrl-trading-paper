@@ -1,0 +1,27 @@
+data id 598b5e34f65bcb30 (4s)
+envs_real panel (74472, 165, 16) loaded in 12s
+  T09 sleeve {"cost_scale": 2.0, "initial_value": 500000.0}: done
+  T09 sleeve {"initial_value": 1000000.0}: done
+  T09 sleeve {"initial_value": 250000.0}: done
+  T09 sleeve {"initial_value": 500000.0}: done
+DIAGNOSTIC mark_fill: 17458 perp mark hours filled from the trade close
+carry panel (74472, 158, 32) loaded (212s)
+  fold 0 base: 5s
+  fold 1 base: 4s
+  fold 2 base: 4s
+  fold 3 base: 4s
+  fold 4 base: 4s
+  fold 5 base: 4s
+  fold 6 base: 4s
+  fold 7 base: 4s
+  fold 8 base: 4s
+  fold 0 cost_x2: 5s
+  fold 1 cost_x2: 5s
+  fold 2 cost_x2: 4s
+  fold 3 cost_x2: 5s
+  fold 4 cost_x2: 5s
+  fold 5 cost_x2: 5s
+  fold 6 cost_x2: 4s
+  fold 7 cost_x2: 5s
+  fold 8 cost_x2: 4s
+wrote ../../results/edge/e4/diag_markfill/ledger.jsonl.gz (1.7 MB), 225 rows, 296s

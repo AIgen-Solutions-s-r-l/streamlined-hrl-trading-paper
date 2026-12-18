@@ -1,0 +1,122 @@
+{
+  "batch": "E4",
+  "status": "preregistered; frozen at the commit that adds this file. Any change after that commit is a dated amendment in docs/protocol-real-e4.md that states which outcomes had been seen.",
+  "protocol": "docs/protocol-real-e4.md",
+  "issues": [1, 8],
+  "cumulative_trials": {"E1": 10, "E4": 6, "K": 16, "reason": "K accumulates across batches of the edge search (protocol-real-e1.md section 8); E1's ten trials plus these six"},
+  "data": {
+    "panel": "experiments/data spot build (dense/) and perpetual build (perp/dense/), HRL_DATA_DIR, outside git",
+    "loader": "envs_carry.data.load_host(assets='pit20_union', eligibility='pit20', pit_k=20)",
+    "assets": "pit20_union restricted to spot pairs with a joined perpetual segment (envs_carry select_columns): 158 columns",
+    "eligibility": "pit20: spot leg eligible only in months the pair is in the point-in-time top 20 (as E1); perp leg eligible only on hours of a joined spot/perp segment with a known mark and perp ADV (envs_carry p_ok)",
+    "pit_k": 20,
+    "splits": "experiments/data/splits.json, nine folds exactly as written (same as E1)",
+    "segments_used": {
+      "fit": "none: no E4 trial or control fits anything",
+      "evaluate": "test of each fold (2022-01-01 .. 2026-07-01, 1642 days)",
+      "validation": "not used (nothing to tune)",
+      "forbidden": ["unused (2026-07-01 .. 2027-01-01)", "final_test (2027)"]
+    },
+    "host_arrays_truncated_at": "2026-07-01T00:00:00Z: every hourly host array is cut at hour_index(2026-07-01) before anything else, so no later row is in memory (T09 sleeve: E1's own truncation, same instant)"
+  },
+  "execution": {
+    "env": "experiments/envs_carry (Config, step), one environment per (book, asset); the only change to envs_carry is a hold flag (target = current units, ineligible legs closed) added before any backtest, default off",
+    "initial_value_usdt": 1000000.0,
+    "spot_fee_bps": 10.0,
+    "perp_fee_bps": 5.0,
+    "perp_fee_reason": "primary = taker (Binance USD-M VIP 0 taker 0.05%, docs/decisions/DATA.md); maker 2 bps is a stress cell only",
+    "half_spread": "2 bps BTCUSDT/ETHUSDT, 10 bps others, both legs (envs_carry, from envs_real)",
+    "participation": 0.01,
+    "impact_coef": 1.0,
+    "impact_exp": 0.5,
+    "impact_cap": 0.10,
+    "cost_scale": 1.0,
+    "perp_leverage": 1.0,
+    "perp_leverage_reason": "wallet margin = perp notional: no liquidation below a ~+98% move at 1% maintenance even before top-ups; 'margin buffer halved' (leverage 2) is a stress cell",
+    "maint_margin": 0.01,
+    "delist_haircut": 1.0,
+    "delist_haircut_reason": "full write-off of a spot holding at a listing-episode end, as E1 (conservative); a perp segment end settles at its last mark (envs_carry)",
+    "couple_legs": true,
+    "min_value_frac": 0.01,
+    "fills": "each leg at its own market's hourly VWAP of the hour after the decision, at most 1% of that hour's quote volume, no fill without trades (envs_carry)"
+  },
+  "portfolio": {
+    "accounts": "one shared spot USDT pool per book; per asset one envs_carry sub-account (spot units, isolated futures wallet). Before each hour the wrapper moves pool cash into sub-accounts; after the hour all sub-account spot cash is swept back to the pool (Binance spot cash is one account; transfers are free)",
+    "deployable_fraction": 0.95,
+    "deployable_reason": "5% of NAV is kept as a cash reserve in the pool for hourly margin top-ups",
+    "notional_hedged": "n_a = 0.95 x NAV x w_a / (1 + 1/perp_leverage): spot notional n_a, perp short of the same number of units (unit hedge, w_p = -w_s x M/S), wallet = perp notional / leverage",
+    "notional_unhedged": "n_a = 0.95 x NAV x w_a, spot only (controls X_spot_ew, X_btc)",
+    "nav_for_targets": "pool + sum over assets of (spot units x spot mark + wallet) at the decision hour's close",
+    "decision_clock": "00:00 UTC of a calendar day = close of hourly bar 23:00-24:00 of the previous day (decision hour h = hour_index(day) - 1), as E1",
+    "working_window_hours": 4,
+    "working_window_reason": "the decision's notional targets are re-issued at the decision hour and the next three hourly decisions so that cash freed by reductions (available from the next hour, envs_carry sequencing) can fund increases; afterwards hold",
+    "no_trade_band": 0.10,
+    "no_trade_band_rule": "a name held before and after a decision is re-targeted only if |target notional - current spot notional| > 0.10 x target notional, or its wallet is below 0.8 x perp notional / leverage (margin trigger); otherwise it is held",
+    "margin_trigger": 0.8,
+    "hourly_margin_topup": "every hour, a held name whose wallet is below |perp units| x mark / leverage receives the deficit from the pool (pro rata if the pool is short); the env deposits it at the decision and releases any excess after the hour",
+    "cash_for_increases": "at a re-targeted name: wallet deficit max(0, max(target, current perp notional)/leverage - wallet) + spot purchase notional x (1 + cost_scale x (fee + half spread + 1.5 x impact_cap)) (the env's spot budget rule); allocated pro rata if the pool is short",
+    "compulsory_exit": "every hour, a held name whose spot leg or perp leg is not eligible at the decision hour gets target 0 on both legs (hedge is never left open on one leg by choice)",
+    "last_day": "every hourly decision of the block's last day targets 0 on every name",
+    "terminal_residual": "anything still held after the last hour is valued at mark minus 10% (impact_cap) of each leg's notional; the charge is recorded as terminal_residual_loss",
+    "block": "each test block starts in cash at initial_value, wealth carries within the block, every block restarts"
+  },
+  "signals": {
+    "row": "feature row h of the decision hour (experiments/data/FEATURES.md, perp section); a funding rate settled at the close of hour k enters row k+1 (60 s publication lag)",
+    "f7_ann": "funding_sum_7d x 365 / 7 (annualized fraction of notional; NaN until the 7-day window lies inside the joined segment)",
+    "f24": "funding_sum_24h",
+    "basis": "basis_mean_24h (mean of log(perp close / spot close) over 24 bars)",
+    "perp_adv": "perp_adv_30d (USDT per day)",
+    "candidate": "s_ok[h] and p_ok[h] and known[h] and every signal the rule needs is finite at row h",
+    "rank": "f7_ann descending; ties by perp_adv_30d descending, then symbol ascending"
+  },
+  "trials": [
+    {"id": "C1", "name": "btc_eth_hedged_always", "rule": "BTCUSDT and ETHUSDT hedged, w = 0.5 each if a candidate (no signal needed), else that half in cash; decisions on block days 0, 7, 14, ...; no-trade band", "reason": "the simplest carry: majors only, always on, no selection"},
+    {"id": "C2", "name": "xs_carry_weekly", "rule": "candidates with f7_ann > 0.10; top N = 10 by rank; w = 0.10 each, unused slots in cash; decisions on block days 0, 7, 14, ...; names not selected are exited; no-trade band for names kept", "reason": "0.10/yr sits just below Binance's default funding of 0.01% per 8 h (10.95%/yr), so it drops names whose funding has compressed or turned negative; N = 10 is half the point-in-time top 20"},
+    {"id": "C3", "name": "xs_carry_daily_hysteresis", "rule": "daily decisions; a held name stays while f7_ann >= 0.05 and it is a candidate; a new name needs f7_ann > 0.15; held names keep their slots, free slots (up to N = 10) go to new names by rank; w = 0.10 each; no-trade band", "reason": "entry 0.15 and exit 0.05 bracket C2's 0.10 symmetrically; the band cuts turnover against the ~0.7% round-trip cost of a hedged alt position"},
+    {"id": "C4", "name": "xs_carry_daily_basis_filter", "rule": "C3, and a new name additionally needs 0 <= basis <= 0.01 at row h (held names are not tested)", "reason": "a perp at a discount (basis < 0) is shorted cheap and loses on convergence; a 24 h mean premium above 1% (several round-trip costs) marks a crowded squeeze"},
+    {"id": "C5", "name": "xs_carry_daily_funding_exit_liquidity", "rule": "C3 with (a) candidates also need perp_adv >= 25,000,000 USDT/day and f24 >= 0; (b) each name's notional capped at 0.005 x perp_adv; (c) at every hourly decision, a held name with finite f24 < 0 is exited on both legs and may re-enter only at a later daily decision", "reason": "exit when the last 24 h of funding were paid by shorts; 25M/day and 0.5% of ADV keep each leg's daily trade small against perp liquidity"},
+    {"id": "C6", "name": "combo_c3_t09", "rule": "two sleeves with 50% of initial_value each at every block start, not rebalanced within a block: C3 on envs_carry (as above, sleeve value 0.5 x initial_value) and E1's T09 (volatility-managed BTC/ETH trend-to-cash, experiments/edge/grid_e1.json, E1's execution on envs_real, sleeve value 0.5 x initial_value); daily NAV = sum of the sleeves", "reason": "carry and trend are expected to pay in different regimes; one predeclared 50/50 mix, no weight search"}
+  ],
+  "controls": {
+    "selectable": false,
+    "list": [
+      {"id": "X_cash", "rule": "target 0 always"},
+      {"id": "X_spot_ew", "rule": "unhedged equal-weight spot over all candidates (no signal needed), decisions on block days 0, 7, 14, ..., no-trade band"},
+      {"id": "X_btc", "rule": "unhedged BTCUSDT spot, w = 1 (n = 0.95 NAV) at block day 0, then held; last day exit"},
+      {"id": "X_hedged_ew", "rule": "hedged equal weight over all candidates (no funding filter), decisions on block days 0, 7, 14, ..., no-trade band"}
+    ]
+  },
+  "stress": [
+    {"id": "base", "carry": {}, "t09": {}, "reason": "primary"},
+    {"id": "cost_x2", "carry": {"cost_scale": 2.0}, "t09": {"cost_scale": 2.0}, "reason": "fees, spreads and impact doubled on every leg and sleeve"},
+    {"id": "maker", "carry": {"perp_fee_bps": 2.0}, "t09": {}, "reason": "perp maker fee 0.02% instead of taker; spot fee unchanged (VIP 0 maker = taker)"},
+    {"id": "funding_delay", "carry": {"funding": "next_interval"}, "t09": {}, "reason": "each settled rate is paid at the next funding time of the same joined segment, on the position held then; the last rate of a segment is never paid; signals unchanged"},
+    {"id": "margin_half", "carry": {"perp_leverage": 2.0}, "t09": {}, "reason": "wallet = perp notional / 2 (margin buffer halved), notionals sized with leverage 2"},
+    {"id": "size_half", "carry": {"initial_value": 500000.0}, "t09": {"initial_value": 250000.0}, "reason": "capacity 0.5x book"},
+    {"id": "size_double", "carry": {"initial_value": 2000000.0}, "t09": {"initial_value": 1000000.0}, "reason": "capacity 2x book"}
+  ],
+  "statistics": {
+    "returns": "UTC daily simple returns of NAV (idle USDT at zero yield, cash days included), nine test blocks concatenated (1642 days); terminal residual charge on the last day of each block",
+    "sharpe": "sqrt(365) x mean / SD (ddof 1), net and gross (gross adds back the day's spot and perp fees, spreads and impact)",
+    "ci": "Lo (2002) delta method with Newey-West (Bartlett, 21 daily lags) long-run covariance, 95% two-sided (E1's code)",
+    "cvar": "losses L = -r daily, beta 0.95, Rockafellar-Uryasev empirical (E1's code)",
+    "breakdown": "per year as a fraction of NAV: funding received, spot price P&L, perp price P&L, basis P&L (their sum), spot costs, perp costs, liquidation losses, write-offs, terminal residual; turnover (traded notional of both legs / NAV); margin top-ups, hours under target margin, liquidations; max |net delta| / NAV",
+    "per_fold_and_regime": "per test block; BTCUSDT regime_trend at each day's start (bull +1, sideways 0, bear -1); aggregate funding at each day's start = mean f24 over carry candidates, positive (> 0) vs non-positive; 2022 vs 2023-2026H1",
+    "dsr": "Bailey and Lopez de Prado (2014), K = 16, V = variance (ddof 1) of the sixteen trials' daily net Sharpe ratios (E1's ten from results/edge/e1/ledger.jsonl.gz, base cell, plus these six), own skew and raw kurtosis, T = 1642; K = 20, 50, 100 as sensitivity",
+    "pbo": "CSCV over the nine test blocks within this batch (six trials): every 4/5 split both ways (252), in-sample best by net Sharpe, omega = OOS midrank / 7, PBO = share with logit <= 0. Sensitivity: 18 calendar quarters, C(18, 9) = 48620 splits",
+    "threshold": "SR* = 1.5 + Phi^-1(1 - 0.05/K) x sqrt((1 + 1.5^2/730) / Y), K = 16, Y = 1642/365 (as E1)",
+    "threshold_value": 2.7912
+  },
+  "decision_rule": {
+    "promising_if_all": [
+      "net Sharpe (base, concatenated nine test blocks) >= 2.7912",
+      "DSR (K = 16) >= 0.95",
+      "PBO (nine-block CSCV, six E4 trials) < 0.2",
+      "net Sharpe at cost_x2 >= 1.0",
+      "no liquidation in any base-cell run of the trial (all folds, every sleeve)"
+    ],
+    "undefined": "a series with zero variance, a failed run or a missing fold is not promising",
+    "otherwise": "the batch is reported as negative",
+    "multiplicity": "K = 16 after E4; a further batch of k trials is judged at K = 16 + k"
+  }
+}
