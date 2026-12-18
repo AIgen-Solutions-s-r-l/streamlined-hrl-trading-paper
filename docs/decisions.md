@@ -162,3 +162,15 @@ back to the CPU in 9 of the 12 timeouts, no error for the other 3 (cause unknown
 failed `scp` of cost 0.5x seed 3 was the upload, before any test ran. Protocol amendment A8 records
 this; A6 and A7 are left as written. No M1 number changes. Details: `docs/decisions/M1.md`, "the
 failed attempts' logs are brought to v2".
+
+## 2026-12-18: Edge E5 run, D1 fails (K = 17)
+
+E5 was run as preregistered (merge commit `b89bc9f`; runner `d9f1183`, clean tree; amendment A1
+fixed the readings of the text before any return; A2 records the deviations). D1 is E4's C1 on
+corrected marks. In excess of the 3-month T-bill, its net Sharpe is −4.42 [−6.71, −2.13]. Its mean
+excess return is −1.67% a year: 2.41% earned against 4.08% for the bill. Against zero, its Sharpe
+is 6.27. D1 fails conditions 1, 2, 3a, 3b, 4, 6 and 7, and passes only condition 5 (no
+liquidation). Every stress cell is fragile, and the ADL stress as specified favoured D1 (hindsight
+dates at troughs). The batch is negative, and K = 17 in `results/edge/trials.json`. These are
+development data, so no paper text changes. Details: `docs/e5-results.md`, `docs/decisions/EDGE.md`
+("Batch E5 run").

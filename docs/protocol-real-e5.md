@@ -394,3 +394,40 @@ where the text leaves a choice; where there was a choice, the reading harder for
     - rf_D = rate / 100 / 365 on every calendar day, as preregistered. The review notes that
       Treasury quotes on a 365- or 366-day basis. A 366-day year (2024) would lower rf by
       0.3%, which favours no one materially; it is not changed.
+
+**A2, 2026-12-18: deviations of the run. Written after the results had been seen.** The outcomes
+were seen before this amendment: D1 fails (`docs/e5-results.md`). A2 changes no trial, rule,
+cost, data rule, rate, stress or threshold, and it changes no number. It records four points
+where the run did not follow this text literally.
+
+1. *Rerun after a code failure.* §9 and the programme ask for infrastructure failures to be
+   rerun identically. Attempt 1 (runner `4e38615`, clean tree) failed on a bug in the ledger code
+   (D0 passed twice in the `exchange_loss` record). It wrote no ledger and printed no return; its
+   log shows timings, the data id and D0. The fix is commit `d9f1183`: the record is built by
+   `run_e5.stress_params()`, with a test. Attempt 2 ran that runner from a clean tree. Both logs are
+   in `results/edge/e5/`.
+2. *Panels "as E4".* The run machine had no perp panel. It was rebuilt from the committed manifest
+   (period 2019-09 to 2026-11, as E4's build).
+   - Every file matches `manifest_perp.json`, except the daily open-interest files of 2026-08
+     and 2026-09, which the source republished after E4's download.
+   - Every array E4 hashed is byte-identical to E4's, except `p_features.npy`, whose 2026-H2
+     open-interest rows changed.
+   - Its earlier rows are causal; they were not compared by hash. D1 uses no open-interest
+     feature.
+   - The build and the hash comparison read bytes of 2026-H2 (data layer only). No E5 code read
+     them.
+3. *§10, "E4's tests pass with `trade_fill`".* E4's real-panel tests read the panel past
+   2026-06 (`e4.load_panel` reads every row, then cuts), so they were not run; §2's forbidden
+   period takes precedence. The same applies to the loader-equality test of `test_e5_prereg.py`
+   and to `envs_carry/tests/test_carry_real_panel.py`. E4's look-ahead, accounting, hedge,
+   liquidation, delisting and band tests were run on the E5 path on synthetic panels with marks
+   built by `fill_mark("trade_fill")`, and data-only tests were run on the real E5 loader
+   (`tests/test_e5.py`). This was done before the runner commit.
+4. *One slip, disclosed.* The first full run of the test suite came before the perp panel was
+   built and before the runner commit. In it, E1's two existing real-panel tests ran
+   (`test_e1.py::test_real_*`), because the spot panel was present.
+   - `e1.load_panel` reads every row of the spot panel and only then cuts at 2026-07-01, so spot
+     rows of 2026-H2 were read into memory and discarded.
+   - The tests assert the cut and LUNA's write-off. They print nothing, and they compute no E5
+     return.
+   - All later test runs excluded every test that reads past 2026-06.

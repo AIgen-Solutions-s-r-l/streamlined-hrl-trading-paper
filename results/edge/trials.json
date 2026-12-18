@@ -1,6 +1,6 @@
 {
  "description": "Index of every selectable trial of the edge search whose return has been computed (docs/autoresearch.md). K counts them; it only grows. Values are copied from the batch statistics outputs and checked against the ledgers by experiments/edge/tests/test_trials_index.py.",
- "K": 16,
+ "K": 17,
  "K_cap": 24,
  "thresholds": {
   "E1": {
@@ -10,6 +10,10 @@
   "E4": {
    "K": 16,
    "sr_star": 2.7912
+  },
+  "E5": {
+   "K": 17,
+   "sr_star": 2.8006
   }
  },
  "trials": [
@@ -258,6 +262,40 @@
    "decision": "not promising",
    "results": "docs/e4-results.md",
    "liquidations_base": 0
+  },
+  {
+   "batch": "E5",
+   "trial": "D1",
+   "name": "c1_corrected_marks_excess_rf",
+   "prereg_commit_in_ledger": "b89bc9f5b01964023cb54cfc23dde55b7834ab21",
+   "prereg_commit_on_v2": "b89bc9f",
+   "cell": "base",
+   "metric": "annualized daily net Sharpe in excess of the 3-month T-bill (as known on each day), all committed capital (idle USDT earns nothing), nine test blocks concatenated, 1642 days",
+   "ledger_series": "excess",
+   "net_sharpe": -4.42,
+   "net_sharpe_cost_x2": -4.25,
+   "net_sharpe_vs_zero": 6.27,
+   "dsr_k17": 0.0,
+   "pbo_batch": null,
+   "pbo_replacement": {
+    "positive_blocks": 2,
+    "positive_blocks_min": 7,
+    "min_leave_one_block_out_sr": -6.03,
+    "min_leave_one_block_out_sr_min": 1.5
+   },
+   "mean_excess_per_year": -0.0167,
+   "fragile_cells": [
+    "usdt_depeg_recover",
+    "usdt_depeg_loss",
+    "outage",
+    "adl",
+    "exchange_loss",
+    "funding_2022"
+   ],
+   "liquidations_base": 0,
+   "decision": "fails",
+   "decision_detail": "fails conditions 1, 2, 3a, 3b, 4 (and 6, 7); batch negative",
+   "results": "docs/e5-results.md"
   }
  ],
  "diagnostics_not_counted": [
@@ -270,17 +308,6 @@
    "ledger": "results/edge/e4/diag_markfill/ledger.jsonl.gz",
    "counted_in_K": false,
    "reason": "outside the rule; cannot promote or demote; it is the same rule as E4 C1, so it adds no selectable trial. Disclosed next to the 16 trials."
-  }
- ],
- "preregistered_not_run": [
-  {
-   "batch": "E5",
-   "trial": "D1",
-   "name": "c1_corrected_marks_excess_rf",
-   "protocol": "docs/protocol-real-e5.md",
-   "grid": "experiments/edge/grid_e5.json",
-   "K_when_run": 17,
-   "prereg_commit": "the merge commit of the pull request that adds the protocol (to be recorded by the run task)"
   }
  ]
 }
