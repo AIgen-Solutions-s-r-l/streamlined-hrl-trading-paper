@@ -175,4 +175,22 @@ There is no third outcome: missing evidence is not evidence of a premium.
 
 ## Amendments
 
-None.
+**A1, 2026-12-18, made after the first report run had been seen** (every quantity of sections 3-7
+and its verdict: REJECT, all nine conditions failed). It concerns the reading of "the expiry time
+the archive shows" in section 2. It changes no threshold, cost, window, statistic or condition.
+
+- *What was found.* The archive pads most expired contracts' hourly trade klines with zero-trade
+  bars after delivery (up to 261 of them). For six contracts it holds a few isolated prints
+  (1 to 10 trades) in the 08:00-09:00 bar. The first run read the expiry as the end of the last
+  bar. 16 of 18 completed contracts were therefore read as expiring at 09:00 or 10:00 UTC, the
+  post-expiry entries were placed there, and condition D failed on that reading. (Two contracts
+  with long padding fell back to the date in their symbol name, at 08:00.)
+- *Reading adopted.* The expiry is **08:00 UTC on the contract's last trading day in the
+  archive**. It counts as established from the archive when that day's tick data (daily
+  `aggTrades`, checksummed like every other file) show regular trading up to 08:00; the prints
+  at or after 08:00 are listed in the report. Post-expiry entry windows start at 08:00 as
+  section 2 already states.
+- *Why this cannot loosen the verdict.* The first run's script and output are kept as committed
+  (`2109916`, `checks/basis_audit.py` and `checks/basis_audit.out` at that commit). The report
+  computes every condition under both readings, and the verdict is **WORTH ONE TRIAL only if
+  both readings give it**. Otherwise it is REJECT.

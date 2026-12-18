@@ -1,7 +1,7 @@
 {
  "purpose": "docs/basis-audit-protocol.md: files read by checks/basis_audit.py",
  "source": "https://data.binance.vision",
- "accessed_utc": "2026-12-18T13:39:22+00:00",
+ "accessed_utc": "2026-12-18T13:50:04+00:00",
  "rule": "no key dated 2026-07 or later is requested; listings are filtered to keys before 2026-07",
  "checksum": "sha256_published = the archive's .CHECKSUM; sha256 = our download (must be equal)",
  "listing": {
@@ -1196,6 +1196,114 @@
   ]
  },
  "files": {
+  "data/futures/cm/daily/aggTrades/BTCUSD_220325/BTCUSD_220325-aggTrades-2022-03-25.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_220325/BTCUSD_220325-aggTrades-2022-03-25.zip",
+   "sha256_published": "e05ab66e94ec49277616fe6f8d0e9f2d47440eb75f0234f0b728eeb7dabcaad3",
+   "sha256": "e05ab66e94ec49277616fe6f8d0e9f2d47440eb75f0234f0b728eeb7dabcaad3",
+   "bytes": 195036
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_220624/BTCUSD_220624-aggTrades-2022-06-24.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_220624/BTCUSD_220624-aggTrades-2022-06-24.zip",
+   "sha256_published": "1852920c52c0a462c27de51a72abb6602a0d502d1d2c529059f04d378d17ba68",
+   "sha256": "1852920c52c0a462c27de51a72abb6602a0d502d1d2c529059f04d378d17ba68",
+   "bytes": 94287
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_220930/BTCUSD_220930-aggTrades-2022-09-30.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_220930/BTCUSD_220930-aggTrades-2022-09-30.zip",
+   "sha256_published": "1128b195e04963cbe0d65f0e163eb719e474dff7b897d5e4499ccf4f6e080c06",
+   "sha256": "1128b195e04963cbe0d65f0e163eb719e474dff7b897d5e4499ccf4f6e080c06",
+   "bytes": 72856
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_221230/BTCUSD_221230-aggTrades-2022-12-30.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_221230/BTCUSD_221230-aggTrades-2022-12-30.zip",
+   "sha256_published": "cce2c9326c9425ae2bb5dc034573b6ada2c31e52f419fae395199a8899e58248",
+   "sha256": "cce2c9326c9425ae2bb5dc034573b6ada2c31e52f419fae395199a8899e58248",
+   "bytes": 28945
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_230331/BTCUSD_230331-aggTrades-2023-03-31.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_230331/BTCUSD_230331-aggTrades-2023-03-31.zip",
+   "sha256_published": "c0776db24e285e726cf48ec295cacc01fc1fdde2951574aa8ce86c36c3b0aa9f",
+   "sha256": "c0776db24e285e726cf48ec295cacc01fc1fdde2951574aa8ce86c36c3b0aa9f",
+   "bytes": 55118
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_230630/BTCUSD_230630-aggTrades-2023-06-30.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_230630/BTCUSD_230630-aggTrades-2023-06-30.zip",
+   "sha256_published": "d119a132a2e83a73eb3a1741648731bf394bfc024da96053e2a6edcebba9abb5",
+   "sha256": "d119a132a2e83a73eb3a1741648731bf394bfc024da96053e2a6edcebba9abb5",
+   "bytes": 112921
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_230929/BTCUSD_230929-aggTrades-2023-09-29.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_230929/BTCUSD_230929-aggTrades-2023-09-29.zip",
+   "sha256_published": "ab1ab9a690ebcb53e91bb1c48c746db2f0d1f7e96efeaeaabe94f4e21b67b2ee",
+   "sha256": "ab1ab9a690ebcb53e91bb1c48c746db2f0d1f7e96efeaeaabe94f4e21b67b2ee",
+   "bytes": 63508
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_231229/BTCUSD_231229-aggTrades-2023-12-29.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_231229/BTCUSD_231229-aggTrades-2023-12-29.zip",
+   "sha256_published": "11a5ee48a1f8f5b93d06d10257482accc050c8dbeda59f6f9344d321c4239d93",
+   "sha256": "11a5ee48a1f8f5b93d06d10257482accc050c8dbeda59f6f9344d321c4239d93",
+   "bytes": 68895
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_240329/BTCUSD_240329-aggTrades-2024-03-29.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_240329/BTCUSD_240329-aggTrades-2024-03-29.zip",
+   "sha256_published": "453808f9079fbdc946678582d71747b6f4e7fcd44562f2b56a8718f17865f6f9",
+   "sha256": "453808f9079fbdc946678582d71747b6f4e7fcd44562f2b56a8718f17865f6f9",
+   "bytes": 112694
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_240628/BTCUSD_240628-aggTrades-2024-06-28.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_240628/BTCUSD_240628-aggTrades-2024-06-28.zip",
+   "sha256_published": "13158e23b41ee6ff0955b41de69a6c9e42b79a923f0a44a82ac77f078297c0b4",
+   "sha256": "13158e23b41ee6ff0955b41de69a6c9e42b79a923f0a44a82ac77f078297c0b4",
+   "bytes": 273081
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_240927/BTCUSD_240927-aggTrades-2024-09-27.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_240927/BTCUSD_240927-aggTrades-2024-09-27.zip",
+   "sha256_published": "edc0351f8bd6a6d3a9634d91793385a075a42a8b1629ad03d8c613e4cb6d06b6",
+   "sha256": "edc0351f8bd6a6d3a9634d91793385a075a42a8b1629ad03d8c613e4cb6d06b6",
+   "bytes": 95663
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_241227/BTCUSD_241227-aggTrades-2024-12-27.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_241227/BTCUSD_241227-aggTrades-2024-12-27.zip",
+   "sha256_published": "517148ec568b27074fe18df97e2ab7bf7aed438c3dc3dc610be3512cab303472",
+   "sha256": "517148ec568b27074fe18df97e2ab7bf7aed438c3dc3dc610be3512cab303472",
+   "bytes": 130964
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_250328/BTCUSD_250328-aggTrades-2025-03-28.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_250328/BTCUSD_250328-aggTrades-2025-03-28.zip",
+   "sha256_published": "bcf42ab386dfac17239ceba58db7cc0942661271437e49324c5284781fcec786",
+   "sha256": "bcf42ab386dfac17239ceba58db7cc0942661271437e49324c5284781fcec786",
+   "bytes": 91582
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_250627/BTCUSD_250627-aggTrades-2025-06-27.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_250627/BTCUSD_250627-aggTrades-2025-06-27.zip",
+   "sha256_published": "24142a223c61a2b436dcb82c9e4a6edfc3d2058f3cb3b863cf3616fb9839fa59",
+   "sha256": "24142a223c61a2b436dcb82c9e4a6edfc3d2058f3cb3b863cf3616fb9839fa59",
+   "bytes": 95942
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_250926/BTCUSD_250926-aggTrades-2025-09-26.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_250926/BTCUSD_250926-aggTrades-2025-09-26.zip",
+   "sha256_published": "b526fbd6ee3ae28c85e7deb252e92537a5b8a1a9cfb7fd976aa4728a622d0724",
+   "sha256": "b526fbd6ee3ae28c85e7deb252e92537a5b8a1a9cfb7fd976aa4728a622d0724",
+   "bytes": 78943
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_251226/BTCUSD_251226-aggTrades-2025-12-26.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_251226/BTCUSD_251226-aggTrades-2025-12-26.zip",
+   "sha256_published": "323081c140705e106fc5fe9b12f5a5c6e3ea0e68ecbb93f88ba77bfc5a7c2fc3",
+   "sha256": "323081c140705e106fc5fe9b12f5a5c6e3ea0e68ecbb93f88ba77bfc5a7c2fc3",
+   "bytes": 64102
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_260327/BTCUSD_260327-aggTrades-2026-03-27.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_260327/BTCUSD_260327-aggTrades-2026-03-27.zip",
+   "sha256_published": "1403e5c2b8a1d7da37a470e84f18e5def7a8fac1d99a365831ead36e24fdca7d",
+   "sha256": "1403e5c2b8a1d7da37a470e84f18e5def7a8fac1d99a365831ead36e24fdca7d",
+   "bytes": 56596
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_260626/BTCUSD_260626-aggTrades-2026-06-26.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_260626/BTCUSD_260626-aggTrades-2026-06-26.zip",
+   "sha256_published": "a3c7255eee334ed3088525dbe6d06e9d59aeb2e342ef323c09a02a6276c4cfa0",
+   "sha256": "a3c7255eee334ed3088525dbe6d06e9d59aeb2e342ef323c09a02a6276c4cfa0",
+   "bytes": 34449
+  },
   "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2021-12.zip": {
    "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2021-12.zip",
    "sha256_published": "6934f891a155591983f1947bda95c6db8fba7f1f5f19ccb7db966dd14bc9a275",

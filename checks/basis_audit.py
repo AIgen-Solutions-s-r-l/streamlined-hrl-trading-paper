@@ -21,6 +21,7 @@ import re
 import statistics
 import sys
 import urllib.parse
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -200,6 +201,10 @@ def cmd_fetch() -> None:
         want.append(f"{CM}/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-{m}.zip")
     for m in sorted({m for _, m in win_months}):
         want.append(f"{SPOT}/BTCUSDT/1h/BTCUSDT-1h-{m}.zip")
+    for s in used:   # tick data of each last trading day before 2026-07 (amendment A1)
+        d = expiry_from_symbol(s)
+        if d < END:
+            want.append(f"{CM}/daily/aggTrades/{s}/{s}-aggTrades-{d:%Y-%m-%d}.zip")
     want = sorted(set(want))
     files = {}
     for rel in want:
@@ -243,64 +248,59 @@ def wmean(rows, key, w="h") -> float:
     return sum(r[key] * r[w] for r in rows) / sum(r[w] for r in rows)
 
 
-def cmd_report() -> None:
-    man = json.loads(MANIFEST.read_text())
-    for rel, e in man["files"].items():
-        guard(rel)
-        got = C.sha256_file(raw_dir() / rel)
-        if got != e["sha256"] or got != e["sha256_published"]:
-            raise SystemExit(f"{rel}: sha256 mismatch")
-    files = list(man["files"])
-    used = man["listing"]["contracts_used"]
+def read_aggtrades(rel: str) -> list[tuple[int, float, float]]:
+    """(transact time ms, price, quantity in contracts) of a daily aggTrades zip."""
+    guard(rel)
+    with zipfile.ZipFile(raw_dir() / rel) as z:
+        text = z.read(z.namelist()[0]).decode()
+    out = []
+    for ln in text.splitlines():
+        if not ln[:1].isdigit():
+            continue
+        f = ln.split(",")
+        t = int(f[5])
+        out.append((t // 1000 if t > 10**15 else t, float(f[1]), float(f[2])))
+    return sorted(out)
 
-    emit("BTC inverse quarterly basis: data audit (docs/basis-audit-protocol.md). No strategy")
-    emit("return, P&L or Sharpe ratio is computed. Figures marked [quote arithmetic] are arithmetic")
-    emit("on quoted prices at the rule's entry points, not returns of a simulated book.")
-    emit(f"{len(files)} archive files, every SHA-256 equal to the published .CHECKSUM "
-         f"(manifest accessed {man['accessed_utc']}). Nothing of 2026-07 or later was requested.")
-    emit()
 
-    # 1. Contract facts from the archive.
-    emit("1. Contracts (trade klines 1h, all months before 2026-07 on the archive)")
-    emit("   contract        first bar (UTC)    last bar end (UTC)  expiry used        "
-         "last-Fri 08:00  months  VWAP check")
-    trades: dict[str, dict[int, list[float]]] = {}
-    expiry: dict[str, dt.datetime] = {}
-    facts_ok = True
-    for s in used:
-        rels = [f for f in files if f"/klines/{s}/1h/" in f]
-        trades[s] = load_rows(rels)
-        ot = sorted(trades[s])
-        first, last_end = from_ms(ot[0]), from_ms(trades[s][ot[-1]][6] + 1)
-        sym_exp = expiry_from_symbol(s)
-        lf = last_friday_0800(sym_exp.year, sym_exp.month)
-        if last_end <= END - HOUR and last_end < sym_exp + dt.timedelta(days=1):
-            exp, src = last_end, "archive"
-        else:
-            exp, src = sym_exp, "symbol*"
-        if src == "archive" and exp != sym_exp:
-            facts_ok = False
-        expiry[s] = exp
-        # VWAP from contracts x 100 USD / BTC volume vs close: tests the 100 USD multiplier.
-        rat = [r[5] * CONTRACT_USD / r[7] / r[4] for r in trades[s].values() if r[7] > 0 and r[8] > 0]
-        emit(f"   {s:14s}  {first:%Y-%m-%d %H:%M}   {last_end:%Y-%m-%d %H:%M}    "
-             f"{exp:%Y-%m-%d %H:%M} {src:8s} {'yes' if exp == lf else 'NO ':3s}         "
-             f"{len(rels):3d}    {statistics.median(rat):.4f}")
-    emit("   * BTCUSD_260925 trades past 2026-06; its last bar was not requested. Its expiry is the")
-    emit("     date in the archive's symbol name at 08:00 UTC, the delivery time every completed")
-    emit("     contract above shows. VWAP check: median over traded hours of")
-    emit("     (contracts x 100 USD / BTC volume) / close; 1.0000 confirms the 100 USD contract size.")
-    emit(f"   Archive expiries equal symbol date 08:00 UTC: {'all' if facts_ok else 'NOT ALL'}")
-    emit()
+def expiries(trades, files) -> tuple[dict, dict, list[str], bool]:
+    """Both readings of the expiry (protocol s.2 and amendment A1), the A1 evidence lines, and
+    whether every completed contract's expiry is established by the A1 reading."""
+    first_run, a1, lines, ok = {}, {}, [], True
+    for s, rows in trades.items():
+        ot = sorted(rows)
+        sym = expiry_from_symbol(s)
+        # First run (2109916), as run: end of the last bar, unless it lies past 2026-06 or more
+        # than a day after the symbol date, then the symbol date at 08:00.
+        last_end = from_ms(rows[ot[-1]][6] + 1)
+        first_run[s] = last_end if (last_end <= END - HOUR and last_end < sym + dt.timedelta(days=1)) else sym
+        if sym >= END:   # trades past 2026-06: last day not requested
+            a1[s] = sym
+            lines.append(f"   {s:14s}  last trading day after 2026-06 (not requested): symbol date 08:00")
+            continue
+        traded = [o for o in ot if rows[o][8] > 0]
+        last_day = from_ms(traded[-1]).date()
+        x = dt.datetime(last_day.year, last_day.month, last_day.day, 8, tzinfo=UTC)
+        ticks = read_aggtrades(next(f for f in files if f"/aggTrades/{s}/" in f))
+        before = [t for t in ticks if t[0] < ms(x)]
+        after = [t for t in ticks if t[0] >= ms(x)]
+        gap = (ms(x) - before[-1][0]) / 1000 if before else float("inf")
+        n_last_h = sum(1 for t in before if t[0] >= ms(x - HOUR))
+        good = last_day == sym.date() and gap < 600 and n_last_h >= 50
+        ok &= good
+        a1[s] = x
+        aft = (f"{len(after)} prints at/after 08:00, {sum(t[2] for t in after):.0f} contracts, "
+               f"last {from_ms(after[-1][0]):%H:%M:%S}") if after else "no print at/after 08:00"
+        lines.append(f"   {s:14s}  {x:%Y-%m-%d %H:%M}  last pre-08:00 trade {gap:6.1f} s before, "
+                     f"{n_last_h:5d} aggTrades in 07:00-08:00; {aft}  {'ok' if good else 'NOT ESTABLISHED'}")
+        padded = sum(1 for o in ot if o > traded[-1])
+        lines[-1] += f"; {padded} zero-trade bars after the last traded bar"
+    return first_run, a1, lines, ok
 
-    index = load_rows([f for f in files if "/indexPriceKlines/" in f])
-    spot = load_rows([f for f in files if f"{SPOT}/" in f])
-    mark = {s: load_rows([f for f in files if f"/markPriceKlines/{s}/" in f]) for s in used}
-    rates = R.load()
 
+def compute(expiry, trades, index, mark, spot, rates, facts_ok) -> dict:
     sched = entry_schedule(expiry)
     rows = []
-    missing = []
     for blk, t, s, x, stub, e in sched:
         hb, hm, hs, fi, vol_f, vol_s, traded, idx_ok = [], [], [], [], 0.0, 0.0, 0, True
         for k in range(WINDOW_H):
@@ -312,133 +312,72 @@ def cmd_report() -> None:
             if ix is None:
                 idx_ok = False
                 continue
-            if tr is not None:
-                if tr[8] > 0:
-                    traded += 1
-                    hb.append((tr[4] / ix[4] - 1) * 365 / tau)
-                    fi.append(tr[4] / ix[4])
-                    if sp is not None:
-                        hs.append((tr[4] / sp[4] - 1) * 365 / tau)
+            if tr is not None and tr[8] > 0:
+                traded += 1
+                hb.append((tr[4] / ix[4] - 1) * 365 / tau)
+                fi.append(tr[4] / ix[4])
+                if sp is not None:
+                    hs.append((tr[4] / sp[4] - 1) * 365 / tau)
             if mk is not None:
                 hm.append((mk[4] / ix[4] - 1) * 365 / tau)
         ok = idx_ok and traded >= 3
         h = (min(x, e) - t).total_seconds() / 86400
         tau0 = (x - t).total_seconds() / 86400
         r, rdate = R.rate_known(t.date(), rates)
-        row = {"block": blk, "t": t, "sym": s, "x": x, "stub": stub, "h": h, "tau": tau0,
-               "ok": ok, "traded": traded, "vol_f": vol_f, "vol_s": vol_s, "rf": r / 100,
-               "rdate": rdate}
+        row = {"block": blk, "t": t, "sym": s, "x": x, "stub": stub, "h": h, "tau": tau0, "ok": ok,
+               "traded": traded, "vol_f": vol_f, "vol_s": vol_s, "rf": r / 100, "rdate": rdate,
+               "need_f": LONG_FRAC * NAV / PARTICIPATION}
         if ok:
             b = sum(hb) / len(hb)
-            face = LONG_FRAC * NAV * (sum(fi) / len(fi))
             row.update(b=b, bm=sum(hm) / len(hm) if hm else float("nan"),
                        bs=sum(hs) / len(hs) if hs else float("nan"),
-                       face=face, need_f=face / PARTICIPATION, need_s=LONG_FRAC * NAV / PARTICIPATION,
+                       need_f=LONG_FRAC * NAV * (sum(fi) / len(fi)) / PARTICIPATION,
                        e=LONG_FRAC * (b - COST_RT * 365 / h) - r / 100,
-                       e_flat=LONG_FRAC * b - FLAT_COST_NAV - r / 100,
-                       locked=b * tau0 / 365)
-        else:
-            missing.append(row)
+                       e_flat=LONG_FRAC * b - FLAT_COST_NAV - r / 100, locked=b * tau0 / 365)
         rows.append(row)
 
-    # Block-end exit windows (liquidity only).
-    exits = []
-    for blk, s0, e in blocks():
+    windows = [{"label": f"entry {r['t']:%Y-%m-%d %H:%M}", "block": r["block"], "sym": r["sym"],
+                "vol_f": r["vol_f"], "need_f": r["need_f"], "vol_s": r["vol_s"]} for r in rows]
+    for blk, _, e in blocks():   # block-end exit window, contract held at e
         held = [r for r in rows if r["block"] == blk][-1]["sym"]
-        vf = vs = 0.0
-        for k in range(WINDOW_H, 0, -1):
-            o = ms(e - k * HOUR)
-            tr, sp = trades[held].get(o), spot.get(o)
-            vf += tr[5] * CONTRACT_USD if tr else 0.0
-            vs += sp[7] if sp else 0.0
-        exits.append({"block": blk, "sym": held, "vol_f": vf, "vol_s": vs,
-                      "need_f": LONG_FRAC * NAV / PARTICIPATION,
-                      "need_s": LONG_FRAC * NAV / PARTICIPATION})
-
-    emit("2. Entry points (protocol s.2-4). b = mean over the 4-hour window of the annualized")
-    emit("   trade/index basis; tau = days to expiry, h = days held in the block; rf = 3-month bill")
-    emit("   known on the entry date (rate date); e = 0.90 (b - 0.38% x 365/h) - rf [quote arithmetic].")
-    emit("   mark = mark/index basis, spot = trade/BTCUSDT basis (secondary, not in the verdict).")
-    emit("   block   entry (UTC)       contract       tau     h   stub  b        mark     spot     "
-         "locked   rf (date)          e         flat e")
-    for r in rows:
-        head = (f"   {r['block']}  {r['t']:%Y-%m-%d %H:%M}  {r['sym']}  {r['tau']:6.1f} {r['h']:6.1f}  "
-                f"{'stub' if r['stub'] else '    '}")
-        if not r["ok"]:
-            emit(head + f"  MISSING (traded hours {r['traded']})")
-            continue
-        emit(head + f"  {pct(r['b']):>7s}  {pct(r['bm']):>7s}  {pct(r['bs']):>7s}  {pct(r['locked']):>7s}  "
-             f"{pct(r['rf']):>6s} ({r['rdate']})  {pct(r['e']):>8s}  {pct(r['e_flat']):>7s}")
-    emit("   locked = F/I - 1 at entry, the yield on notional to expiry (stubs do not reach expiry).")
-    emit("   flat e = the review's version, 0.90 b - 1.37% - rf (four round trips a year).")
-    emit()
+        vf = sum(trades[held][ms(e - k * HOUR)][5] * CONTRACT_USD
+                 for k in range(1, WINDOW_H + 1) if ms(e - k * HOUR) in trades[held])
+        vs = sum(spot[ms(e - k * HOUR)][7] for k in range(1, WINDOW_H + 1) if ms(e - k * HOUR) in spot)
+        windows.append({"label": f"exit  {blk} end", "block": blk, "sym": held, "vol_f": vf,
+                        "need_f": LONG_FRAC * NAV / PARTICIPATION, "vol_s": vs})
+    for w in windows:
+        w["need_s"] = LONG_FRAC * NAV / PARTICIPATION
+        w["rf_"], w["rs_"] = w["vol_f"] / w["need_f"], w["vol_s"] / w["need_s"]
+        w["pass"] = w["rf_"] >= 1 and w["rs_"] >= 1
 
     good = [r for r in rows if r["ok"]]
 
-    def summary(label: str, rs: list[dict]) -> dict:
+    def summ(rs):
         if not rs:
-            emit(f"   {label:14s} no measured entry")
-            return {}
+            return None
         bs = [r["b"] for r in rs]
-        out = {"n": len(rs), "B": wmean(rs, "b"), "E": wmean(rs, "e"), "Ef": wmean(rs, "e_flat"),
-               "rf": wmean(rs, "rf"), "med": statistics.median(bs), "min": min(bs), "max": max(bs),
-               "days": sum(r["h"] for r in rs),
-               "B_nostub": wmean([r for r in rs if not r["stub"]], "b")
-               if any(not r["stub"] for r in rs) else float("nan")}
-        emit(f"   {label:14s} {out['n']:3d} {out['days']:7.1f}  {pct(out['B']):>7s}  {pct(out['med']):>7s}  "
-             f"{pct(out['min']):>7s}  {pct(out['max']):>7s}  {pct(out['B_nostub']):>7s}  "
-             f"{pct(out['rf']):>6s}  {pct(out['E']):>8s}  {pct(out['Ef']):>8s}  "
-             f"{'>= 8.28' if out['B'] >= FALSIFIER else '< 8.28'}")
-        return out
+        ns = [r for r in rs if not r["stub"]]
+        return {"n": len(rs), "days": sum(r["h"] for r in rs), "B": wmean(rs, "b"),
+                "med": statistics.median(bs), "min": min(bs), "max": max(bs),
+                "B_nostub": wmean(ns, "b") if ns else float("nan"), "rf": wmean(rs, "rf"),
+                "E": wmean(rs, "e"), "Ef": wmean(rs, "e_flat")}
 
-    head = ("   set              n    days   B        median   min      max      B no stub  rf      "
-            "E         flat E    falsifier")
-    emit("3. Distribution [quote arithmetic]. B, E, rf: holding-weighted (weights h).")
-    emit(head)
-    full = summary("all", good)
-    emit("   by calendar year of entry")
+    sets = {"all": summ(good)}
     for y in range(2022, 2027):
-        summary(str(y), [r for r in good if r["t"].year == y])
-    emit("   by test block")
-    by_block = {}
+        sets[str(y)] = summ([r for r in good if r["t"].year == y])
     for name, _, _ in blocks():
-        by_block[name] = summary(name, [r for r in good if r["block"] == name])
-    emit("   periods")
-    summary("2022-2024", [r for r in good if r["t"].year <= 2024])
-    recent = summary("recent 25H1-26H1", [r for r in good if r["block"] in RECENT])
-    emit()
+        sets[name] = summ([r for r in good if r["block"] == name])
+    sets["2022-2024"] = summ([r for r in good if r["t"].year <= 2024])
+    sets["recent"] = summ([r for r in good if r["block"] in RECENT])
 
-    emit("4. Liquidity at 1M USDT, 1% participation: window volume / (100 x order)")
-    emit("   window              contract         futures traded (USD)  needed      ratio   "
-         "spot traded (USDT)  needed      ratio")
-    windows = []
-    for r in rows:
-        need_f = r.get("need_f", LONG_FRAC * NAV / PARTICIPATION)
-        need_s = LONG_FRAC * NAV / PARTICIPATION
-        windows.append({"label": f"entry {r['t']:%Y-%m-%d %H:%M}", "block": r["block"], "sym": r["sym"],
-                        "vol_f": r["vol_f"], "need_f": need_f, "vol_s": r["vol_s"], "need_s": need_s})
-    for x in exits:
-        windows.append({"label": f"exit  {x['block']} end", **x})
-    for w in windows:
-        w["rf_"] = w["vol_f"] / w["need_f"]
-        w["rs_"] = w["vol_s"] / w["need_s"]
-        w["pass"] = w["rf_"] >= 1 and w["rs_"] >= 1
-        emit(f"   {w['label']:20s} {w['sym']:14s}  {w['vol_f']:18,.0f}  {w['need_f']:10,.0f}  "
-             f"{w['rf_']:6.2f}  {w['vol_s']:18,.0f}  {w['need_s']:10,.0f}  {w['rs_']:6.1f}")
-    n_pass = sum(w["pass"] for w in windows)
+    full, recent = sets["all"], sets["recent"]
+    n_blk = sum(1 for name, _, _ in blocks() if sets[name] and sets[name]["B"] >= FALSIFIER)
+    n_rec = sum(1 for b in RECENT if sets[b] and sets[b]["B"] >= FALSIFIER)
     rec_w = [w for w in windows if w["block"] in RECENT]
-    fr = sorted(w["rf_"] for w in windows)
-    emit(f"   windows with both legs >= 100 x order: {n_pass} of {len(windows)}; recent period: "
-         f"{sum(w['pass'] for w in rec_w)} of {len(rec_w)}")
-    emit(f"   futures ratio: median {statistics.median(fr):.2f}, min {fr[0]:.2f}, max {fr[-1]:.2f}")
-    emit()
-
-    # 5. Verdict (protocol s.7).
-    n_blk = sum(1 for v in by_block.values() if v and v["B"] >= FALSIFIER)
-    n_rec = sum(1 for b in RECENT if by_block.get(b) and by_block[b]["B"] >= FALSIFIER)
+    n_pass = sum(w["pass"] for w in windows)
     conds = [
-        ("D", "27 entry points measured; listing and expiry from the archive",
-         f"{len(good)} of {len(rows)} measured; expiries {'all' if facts_ok else 'NOT all'} as expected",
+        ("D", "27 entries measured; listing, expiry from archive",
+         f"{len(good)}/{len(rows)}; expiries {'established' if facts_ok else 'NOT established'}",
          len(good) == 27 and len(rows) == 27 and facts_ok),
         ("S1", "full-period B >= 8.28%", pct(full["B"]), full["B"] >= FALSIFIER),
         ("S2", "median entry b >= 8.28%", pct(full["med"]), full["med"] >= FALSIFIER),
@@ -452,17 +391,127 @@ def cmd_report() -> None:
         ("L2", ">= 90% of all 36 windows >= 100 x order (both legs)",
          f"{n_pass} of {len(windows)}", len(windows) == 36 and n_pass >= 0.9 * 36),
     ]
-    emit("5. Verdict (protocol s.7)")
-    for c, d, v, ok in conds:
-        emit(f"   {c:3s} {d:52s} {v:38s} {'pass' if ok else 'FAIL'}")
-    verdict = "WORTH ONE TRIAL" if all(c[3] for c in conds) else "REJECT"
-    emit(f"   Verdict: {verdict}  (failed: {', '.join(c[0] for c in conds if not c[3]) or 'none'})")
+    return {"rows": rows, "windows": windows, "sets": sets, "conds": conds,
+            "verdict": "WORTH ONE TRIAL" if all(c[3] for c in conds) else "REJECT"}
+
+
+def cmd_report() -> None:
+    man = json.loads(MANIFEST.read_text())
+    for rel, e in man["files"].items():
+        guard(rel)
+        got = C.sha256_file(raw_dir() / rel)
+        if got != e["sha256"] or got != e["sha256_published"]:
+            raise SystemExit(f"{rel}: sha256 mismatch")
+    files = list(man["files"])
+    used = man["listing"]["contracts_used"]
+
+    emit("BTC inverse quarterly basis: data audit (docs/basis-audit-protocol.md, amendment A1). No")
+    emit("strategy return, P&L or Sharpe ratio is computed. Figures marked [quote arithmetic] are")
+    emit("arithmetic on quoted prices at the rule's entry points, not returns of a simulated book.")
+    emit(f"{len(files)} archive files, every SHA-256 equal to the published .CHECKSUM "
+         f"(manifest accessed {man['accessed_utc']}). Nothing of 2026-07 or later was requested.")
+    emit()
+
+    trades = {s: load_rows([f for f in files if f"/klines/{s}/1h/" in f]) for s in used}
+    index = load_rows([f for f in files if "/indexPriceKlines/" in f])
+    spot = load_rows([f for f in files if f"{SPOT}/" in f])
+    mark = {s: load_rows([f for f in files if f"/markPriceKlines/{s}/" in f]) for s in used}
+    rates = R.load()
+    exp_run1, exp_a1, ev, a1_ok = expiries(trades, files)
+
+    emit("1. Contracts (trade klines 1h, all months before 2026-07 on the archive)")
+    emit("   contract        first traded bar   expiry (A1)        last Friday  first run reads  "
+         "months  VWAP check")
+    for s in used:
+        ot = sorted(o for o, r in trades[s].items() if r[8] > 0)
+        lf = last_friday_0800(expiry_from_symbol(s).year, expiry_from_symbol(s).month)
+        rat = [r[5] * CONTRACT_USD / r[7] / r[4] for r in trades[s].values() if r[7] > 0 and r[8] > 0]
+        nm = sum(1 for f in files if f"/klines/{s}/1h/" in f)
+        emit(f"   {s:14s}  {from_ms(ot[0]):%Y-%m-%d %H:%M}   {exp_a1[s]:%Y-%m-%d %H:%M}   "
+             f"{'yes' if exp_a1[s] == lf else 'NO ':3s}          {exp_run1[s]:%m-%d %H:%M}      "
+             f"{nm:3d}    {statistics.median(rat):.4f}")
+    emit("   VWAP check: median over traded hours of (contracts x 100 USD / BTC volume) / close;")
+    emit("   1.0000 confirms the 100 USD contract size. First traded bar = first bar with trades.")
+    emit("   Expiry evidence (amendment A1; daily aggTrades of the last trading day):")
+    for x in ev:
+        emit(x)
+    emit(f"   Every completed contract's 08:00 expiry established from the archive: "
+         f"{'yes' if a1_ok else 'NO'}")
+    emit()
+
+    res = compute(exp_a1, trades, index, mark, spot, rates, a1_ok)
+    res1 = compute(exp_run1, trades, index, mark, spot, rates,
+                   all(exp_run1[s] == exp_a1[s] for s in used))
+
+    emit("2. Entry points (protocol s.2-4, A1). b = mean over the 4-hour window of the annualized")
+    emit("   trade/index basis; tau = days to expiry, h = days held in the block; rf = 3-month bill")
+    emit("   known on the entry date (rate date); e = 0.90 (b - 0.38% x 365/h) - rf [quote arithmetic].")
+    emit("   mark = mark/index basis, spot = trade/BTCUSDT basis (secondary, not in the verdict).")
+    emit("   block   entry (UTC)       contract       tau     h   stub  b        mark     spot     "
+         "locked   rf (date)          e         flat e")
+    for r in res["rows"]:
+        head = (f"   {r['block']}  {r['t']:%Y-%m-%d %H:%M}  {r['sym']}  {r['tau']:6.1f} {r['h']:6.1f}  "
+                f"{'stub' if r['stub'] else '    '}")
+        if not r["ok"]:
+            emit(head + f"  MISSING (traded hours {r['traded']})")
+            continue
+        emit(head + f"  {pct(r['b']):>7s}  {pct(r['bm']):>7s}  {pct(r['bs']):>7s}  {pct(r['locked']):>7s}  "
+             f"{pct(r['rf']):>6s} ({r['rdate']})  {pct(r['e']):>8s}  {pct(r['e_flat']):>7s}")
+    emit("   locked = F/I - 1 at entry, the yield on notional to expiry (stubs do not reach expiry).")
+    emit("   flat e = the review's version, 0.90 b - 1.37% - rf (four round trips a year).")
+    emit()
+
+    emit("3. Distribution [quote arithmetic]. B, E, rf: holding-weighted (weights h).")
+    emit("   set              n    days   B        median   min      max      B no stub  rf      "
+         "E         flat E    falsifier")
+    labels = (["all", "by calendar year of entry"] + [str(y) for y in range(2022, 2027)]
+              + ["by test block"] + [b[0] for b in blocks()] + ["periods", "2022-2024", "recent"])
+    for k in labels:
+        if k not in res["sets"]:
+            emit(f"   {k}")
+            continue
+        v = res["sets"][k]
+        name = "recent 25H1-26H1" if k == "recent" else k
+        emit(f"   {name:16s} {v['n']:3d} {v['days']:7.1f}  {pct(v['B']):>7s}  {pct(v['med']):>7s}  "
+             f"{pct(v['min']):>7s}  {pct(v['max']):>7s}  {pct(v['B_nostub']):>7s}  "
+             f"{pct(v['rf']):>6s}  {pct(v['E']):>8s}  {pct(v['Ef']):>8s}  "
+             f"{'>= 8.28' if v['B'] >= FALSIFIER else '< 8.28'}")
+    emit()
+
+    emit("4. Liquidity at 1M USDT, 1% participation: window volume against 100 x order")
+    emit("   window                 contract        futures traded (USD)  needed      ratio   "
+         "spot traded (USDT)  needed      ratio")
+    for w in res["windows"]:
+        emit(f"   {w['label']:22s} {w['sym']:14s}  {w['vol_f']:18,.0f}  {w['need_f']:10,.0f}  "
+             f"{w['rf_']:6.2f}  {w['vol_s']:18,.0f}  {w['need_s']:10,.0f}  {w['rs_']:6.1f}")
+    ws = res["windows"]
+    rec_w = [w for w in ws if w["block"] in RECENT]
+    fr = sorted(w["rf_"] for w in ws)
+    emit(f"   windows with both legs >= 100 x order: {sum(w['pass'] for w in ws)} of {len(ws)}; "
+         f"recent period: {sum(w['pass'] for w in rec_w)} of {len(rec_w)}")
+    emit(f"   futures ratio: median {statistics.median(fr):.2f}, min {fr[0]:.2f}, max {fr[-1]:.2f}; "
+         f"futures alone >= 1 in {sum(w['rf_'] >= 1 for w in ws)} of {len(ws)}, "
+         f"spot alone >= 1 in {sum(w['rs_'] >= 1 for w in ws)} of {len(ws)}")
+    emit()
+
+    emit("5. Verdict (protocol s.7; A1: WORTH ONE TRIAL only if both expiry readings give it)")
+    emit("   cond  condition                                            A1 reading"
+         "                               first run's reading")
+    for c, c1 in zip(res["conds"], res1["conds"]):
+        emit(f"   {c[0]:4s}  {c[1]:52s} {c[2]:30s} {'pass' if c[3] else 'FAIL'}    "
+             f"{c1[2]:30s} {'pass' if c1[3] else 'FAIL'}")
+    both = ("WORTH ONE TRIAL" if res["verdict"] == res1["verdict"] == "WORTH ONE TRIAL" else "REJECT")
+    emit(f"   A1 reading: {res['verdict']} (failed: "
+         f"{', '.join(c[0] for c in res['conds'] if not c[3]) or 'none'})")
+    emit(f"   first run's reading: {res1['verdict']} (failed: "
+         f"{', '.join(c[0] for c in res1['conds'] if not c[3]) or 'none'})")
+    emit(f"   Verdict: {both}")
     emit()
     emit("6. Not in the archive (not substituted): delivery/settlement prices; historical fee")
-    emit("   schedules; collateral, margin and leverage tiers; order-book depth before the archive's")
-    emit("   bookDepth start (see the manifest listing); liquidation and ADL history before the")
-    emit("   liquidationSnapshot coverage; contract specifications (size taken from Binance docs,")
-    emit("   checked by the VWAP ratio in section 1).")
+    emit("   schedules; collateral, margin and leverage tiers; contract specifications (size from")
+    emit("   Binance docs, checked by the VWAP ratio). Depth (bookDepth), top of book (bookTicker) and")
+    emit("   liquidations (liquidationSnapshot) cover only part of the period: see")
+    emit("   checks/basis_audit_manifest.json, 'listing'. None of them was read.")
     OUT.write_text("\n".join(LINES) + "\n")
 
 
