@@ -1,6 +1,7 @@
 # Autoresearch: the research programme of the edge search (issues #1, #8)
 
-Status: **adopted 2026-12-18** with the E5 preregistration. Changes are dated amendments at the end
+Status: **adopted 2026-12-18** with the E5 preregistration. **Closed 2026-12-18** under stop rule 3
+(section 3), with **K = 17 of 24**: see the last amendment. Changes are dated amendments at the end
 of this file. An amendment may tighten a rule, but it may never relax one after a result has been
 seen.
 
@@ -71,6 +72,13 @@ against zero (`docs/e4-results.md` §8). It is the same rule on the same folds, 
 selectable variant and is not counted in K. It cannot promote or demote C1. It does mean that the
 corrected C1 has already been seen, and E5 says so (section 6).
 
+**Disclosed next to them: the BTC quarterly basis audit (`docs/basis-audit.md`).** It read the
+quoted basis, contract facts and volumes of the Binance BTCUSD quarterlies at the 27 entry points
+of a proposed rule, on development data (2022-01-01 to 2026-07-01). It computed no return of any
+rule, so it is not counted in K. It is a look at development data: any later trial on BTC
+quarterly basis would not be independent of it. It is listed in `results/edge/trials.json` under
+`diagnostics_not_counted`.
+
 ## 3. Budget and stopping
 
 - **Hard cap: K = 24 in total.** After E5, K = 17 and at most seven trials remain. A batch that
@@ -121,7 +129,7 @@ survive review.
 |---|---|---|---|
 | D1 | E4's C1 (BTC/ETH hedged carry, always on), corrected marks, Sharpe in excess of T-bills | Longs pay a premium for leveraged exposure, and the hedged short collects it. | **E5, run: fails** (`docs/e5-results.md`). The excess SR is −4.42; the return is 2.41% a year against the bill's 4.08%. It was not independent evidence (section 2). |
 | — | Capital-efficient carry: the spot leg used as collateral for the perp short (portfolio or cross margin) | C1 holds only 0.475 × NAV of notional, because half the capital sits as perp margin. A better use of the capital raises the return per unit of capital. It does not raise the Sharpe per unit of notional. | Needs a margin model of Binance's portfolio margin (not in the archive). Not ready. |
-| — | Dated-futures (quarterly) basis instead of perpetual funding | The basis is locked at entry and converges at expiry, so no funding path risk. | Needs quarterly futures data (not fetched). Not ready. |
+| — | Dated-futures (quarterly) basis instead of perpetual funding | The basis is locked at entry and converges at expiry, so no funding path risk. | **Audited, rejected without a trial** (`docs/basis-audit.md`). The BTC inverse quarterly basis averaged 7.52% a year at the rule's entry points, below the review's falsifier of 8.28%; 6.29% in 2025H1-2026H1; capacity at 1M failed in 35 of 36 windows. |
 
 E4 showed that cross-sectional funding selection lost to costs (C2-C5). It is **not** in the queue:
 re-trying it with other thresholds would be a parameter search on seen results.
@@ -132,3 +140,45 @@ re-trying it with other thresholds would be a parameter search on seen results.
 K = 17, so at most seven trials remain under the cap. Sections 2 and 6 are updated with the
 result. The adversarial review (`docs/autoresearch-review-1.md`) recommends stopping after E5.
 Whether to stop is not decided here.
+
+**2026-12-18, record and closure (no rule changed): BTC quarterly basis audit; the loop stops.**
+
+- *The audit.* The review's only lead, BTC inverse quarterly basis with BTC posted as collateral,
+  was audited without a trial. The protocol (`docs/basis-audit-protocol.md`) was committed before
+  any price was downloaded. The audit computed no return, P&L or Sharpe ratio. Result
+  (`docs/basis-audit.md`): **REJECT**.
+  - The holding-weighted quoted basis at the rule's 27 entry points was 7.52% a year, against the
+    falsifier of 8.28%. The median entry was 5.14%.
+  - Only 3 of 9 blocks reached 8.28%, all in 2024-2025H1.
+  - The recent period (2025H1-2026H1) gave 6.29%. The last block's entry quotes (2.3-4.7%) were
+    below the bill.
+  - Excess over the bill after the review's costs, as arithmetic on quotes: 0.79% a year on NAV
+    over the full period, −0.43% recently. The floor is 2.0%.
+  - At 1M USDT, the futures volume reached 100 × the order in 1 of 36 trading windows.
+  - This was a look at development data and is disclosed in section 2.
+- *Final status.* **Closed under stop rule 3** (section 3): no remaining hypothesis has a stated
+  economic reason that survives review.
+  - Every batch run was negative: E1, E4 and E5.
+  - The three shortlisted hypotheses of `docs/autoresearch-review-1.md` are all rejected. Hypothesis
+    1 is rejected by this audit. Hypotheses 2 (C1 with spot pledged as margin) and 3 (stETH sleeve)
+    were rejected by the review's own arithmetic: at most 0.76% and −0.95% a year in excess of the
+    bill, below the 2.0% floor before any extra friction.
+  - The queue in section 6 holds nothing else. Cross-sectional funding selection is excluded by
+    E4, and re-trying it would be a parameter search on seen results.
+- *Budget.* **17 of 24 trials used** (E1 10, E4 6, E5 1); `results/edge/trials.json` is final at
+  K = 17.
+- *Why the remaining seven stay unused.*
+  1. Spending a trial needs a hypothesis with an economic reason (section 1, step 1). None is
+     left: those that have a reason fail it on their own quoted inputs before costs of execution.
+  2. A trial run only because budget remains would be a search, not a test. Each extra trial also
+     raises the bar for every other: SR* goes from 2.8006 at K = 17 to 2.8530 at K = 24.
+  3. The review estimates about 1% that any shortlisted idea would clear a development rule and
+     then a prospective year. It recommends leaving the seven slots unused unless independent
+     contract and liquidity evidence changes that. This audit supplies the contract and liquidity
+     evidence for hypothesis 1, and it points the other way.
+- *What this result is.* As section 3 says, ending without a pass is a result. It is evidence that
+  this search, under these costs and data, found no credible net excess Sharpe of 1.5. It is not
+  evidence that no edge exists.
+- *Reopening.* The loop may be reopened only by the author, with a new hypothesis that has a stated
+  economic reason, and with K continuing from 17 under the same cap. 2026-H2 and 2027 remain
+  unopened (section 4).
