@@ -179,7 +179,7 @@ development data, so no paper text changes. Details: `docs/e5-results.md`, `docs
 
 The adversarial review's only open lead was BTC inverse quarterly basis with BTC posted as
 collateral. It was audited without a trial. The protocol, falsifier included, was committed before
-any price was downloaded (`docs/basis-audit-protocol.md`, `6269567`). The data came from the
+any price was downloaded (`docs/basis-audit-protocol.md`, `f5ac560`). The data came from the
 checksummed Binance archive, nothing of 2026-07 or later.
 
 - At the rule's 27 entry points, the holding-weighted quoted basis was 7.52% a year, against the

@@ -5,9 +5,10 @@ buy BTC with 90% of NAV, post it as collateral, short the nearest Binance BTCUSD
 enter at each block start and after each expiry. The audit is run as fixed in
 [`docs/basis-audit-protocol.md`](basis-audit-protocol.md).
 
-- **Protocol commit: `6269567`** (2026-12-18 13:36:56 UTC). It was committed before any price was
-  downloaded: the first fetch started at 13:39:22 UTC (`accessed_utc` of the manifest at
-  `2109916`). The second fetch (A1's tick files) started at 13:50:04 UTC.
+- **Protocol commit: `f5ac560`**, author date 2026-12-18 13:36:56 UTC. The rebase onto `v2` reset
+  the committer dates. It was committed before any price was downloaded.
+  - The first fetch started at 13:39:22 UTC (`accessed_utc` of the manifest at `35cc7a3`).
+  - The second fetch (A1's tick files) started at 13:50:04 UTC.
 - **Amendment A1** (after the first report run had been seen) changes how the expiry time is read
   from the archive. Both readings are reported; the verdict could pass only if both passed (§6).
 - Script [`checks/basis_audit.py`](../checks/basis_audit.py), output
@@ -209,7 +210,7 @@ window must trade about 90M to 96M USD of the contract, and 90M USDT of BTCUSDT 
 
 ## 6. Amendment A1 and the first run
 
-The first report run (`2109916`, script and output kept at that commit) read each expiry as the
+The first report run (`35cc7a3`, script and output kept at that commit) read each expiry as the
 end of the contract's last hourly bar. The archive pads expired contracts with zero-trade bars,
 and for six contracts it has isolated prints in the 08:00 bar. So 16 of 18 expiries were read as
 09:00 or 10:00 UTC, and the post-expiry entries were placed there.

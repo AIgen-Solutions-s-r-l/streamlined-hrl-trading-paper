@@ -313,7 +313,7 @@
    "batch": "basis audit (hypothesis 1 of docs/autoresearch-review-1.md)",
    "trial": null,
    "kind": "zero-trial data audit: quoted BTCUSD COIN-M quarterly basis at the 27 entry points of the proposed rule, contract facts and window volumes, 2022-01-01 to 2026-07-01 (development data); no rule simulated (no path, fills, P&L or Sharpe); the excess figure is the review's screen arithmetic on quotes, fixed before any price was downloaded",
-   "protocol": "docs/basis-audit-protocol.md (commit 6269567, before any price was downloaded)",
+   "protocol": "docs/basis-audit-protocol.md (commit f5ac560 after the rebase onto v2, before any price was downloaded)",
    "output": "checks/basis_audit.out",
    "decision": "REJECT (all nine conditions fail under both expiry readings): holding-weighted basis 7.52% a year (falsifier 8.28%), median entry 5.14%, 3 of 9 blocks at or above 8.28%, recent period (2025H1-2026H1) 6.29%; excess over the bill after the review's costs 0.79% a year on NAV (recent -0.43%); 1 of 36 trading windows had 100 x the 1M order in futures volume",
    "counted_in_K": false,

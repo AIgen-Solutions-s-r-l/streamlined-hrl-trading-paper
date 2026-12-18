@@ -270,7 +270,7 @@ def expiries(trades, files) -> tuple[dict, dict, list[str], bool]:
     for s, rows in trades.items():
         ot = sorted(rows)
         sym = expiry_from_symbol(s)
-        # First run (2109916), as run: end of the last bar, unless it lies past 2026-06 or more
+        # First run (35cc7a3), as run: end of the last bar, unless it lies past 2026-06 or more
         # than a day after the symbol date, then the symbol date at 08:00.
         last_end = from_ms(rows[ot[-1]][6] + 1)
         first_run[s] = last_end if (last_end <= END - HOUR and last_end < sym + dt.timedelta(days=1)) else sym

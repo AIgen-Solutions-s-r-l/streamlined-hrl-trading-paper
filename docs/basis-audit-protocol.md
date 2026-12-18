@@ -191,7 +191,7 @@ the archive shows" in section 2. It changes no threshold, cost, window, statisti
   at or after 08:00 are listed in the report. Post-expiry entry windows start at 08:00 as
   section 2 already states.
 - *Why this cannot loosen the verdict.* The first run's script and output are kept as committed
-  (`2109916`, `checks/basis_audit.py` and `checks/basis_audit.out` at that commit). The report
+  (`35cc7a3`, `checks/basis_audit.py` and `checks/basis_audit.out` at that commit). The report
   computes every condition under both readings, and the verdict is **WORTH ONE TRIAL only if
   both readings give it**. Otherwise it is REJECT.
 
