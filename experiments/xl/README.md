@@ -15,7 +15,7 @@ refuses it; only the walk-forward folds' development test blocks are replayed). 
 cd experiments/xl
 uv sync                      # CPU
 uv sync --extra cuda         # CUDA 12
-uv run pytest                # 69 tests, CPU, about 15 minutes (tests/test_real.py needs the panel)
+uv run pytest                # 70 tests, CPU, about 15 minutes (tests/test_real.py needs the panel)
 uv run python run_xl.py --experiment all --scale smoke --out ../../results/xl/smoke-<date>/
 uv run python tools/xl_sizing.py --cpu <xl0 run on CPU>   # docs/xl-sizing.md
 ```
@@ -96,5 +96,5 @@ summary is labelled NOT A RESULT.
 | `test_agents.py` | trajectory and observation shapes of every arm and cadence; item C feasibility (w >= 0, sum w <= L_max, ineligible = 0, long-only positions, gross <= cap) under wide exploration; positions change only by fills and fills never exceed or reverse the parent, also for a partially executed rebalance above the cap and for holdings above the cap (review findings); `feasible_target` properties; directives complete at the deadline without caps (M1's invariant, with a no-fill mutation control); slot changes cancel only older directives; 5-minute completion decided inside the hour; unexecutable parents masked; ruin absorbing; no look-ahead from five-minute bars or future market arrays into SPA/TAA decisions or earlier EOA actions; EOA weight sharing and state by asset identity; `gru_step_pre` = M1's `gru_step`; the recurrent EOA's and the flat 5-minute agent's PPO re-evaluation reproduce the rollout; EOA PPO subset; capacity control; a training step |
 | `test_learning.py` | PPO beats the untrained policy on an easy multi-asset market (hrl2 and flat; M1's criterion) |
 | `test_eltra_xl.py` | metrics on known cases, switch delay, the filter (normalised, causal, informative), volume features removed, early stopping keeps the best epoch |
-| `test_campaign.py` | path sets deterministic and disjoint, conditions share paths, cache round trip (float16), cache namespace by content and shape check, divergence counted as failure, run manifests and dependency checks, sharding helpers |
+| `test_campaign.py` | path sets deterministic and disjoint, conditions share paths, cache round trip (float16), cache namespace by content and shape check, divergence counted as failure, run manifests and dependency checks, the budget admission gate and resume, sharding helpers |
 | `test_real.py` | (panel needed) episode starts only in the folds' test blocks, never the final test; the source is cut before `unused`/`final_test` and starts are validated; slots = point-in-time ranks; a month boundary (no purchase of entering assets, rank swaps keep holdings); baselines and a policy on the replay (cash constant, feasible allocations); positions change by fills |
