@@ -1,0 +1,170 @@
+{
+ "batch": "E5",
+ "status": "preregistered; frozen when the pull request that adds this file is merged on v2. The merge commit is the preregistration commit and must precede the runner and results commits. Any later change is a dated amendment in docs/protocol-real-e5.md that states which outcomes had been seen.",
+ "protocol": "docs/protocol-real-e5.md",
+ "programme": "docs/autoresearch.md",
+ "issues": [
+  1,
+  8
+ ],
+ "cumulative_trials": {
+  "E1": 10,
+  "E4": 6,
+  "E5": 1,
+  "K": 17,
+  "K_cap": 24,
+  "reason": "K counts every selectable trial whose return has been computed (results/edge/trials.json); E4's post-hoc mark diagnostic is disclosed but adds no selectable rule"
+ },
+ "independence": "NOT independent evidence. The same rule on the same folds with the same corrected marks was computed post hoc in E4 amendment A1 (net SR 6.27 against zero, docs/e4-results.md section 8). New information: the excess return over the T-bill, the rule at K = 17 and the risk stresses.",
+ "data": {
+  "panel": "as E4 (grid_e4.json data.panel)",
+  "loader": "envs_carry.data.load_host(assets='pit20_union', eligibility='pit20', pit_k=20, mark_rule='trade_fill', end_hour=hour_index('2026-07-01'))",
+  "mark_rule": "trade_fill: an hour of a joined segment without a mark-price kline uses that hour's perp trade close as mark close and the trade high/low as mark high/low when the perp traded; otherwise the last mark of the segment is carried (flag p_mark_src). Same values as E4's --diag-mark-fill for BTCUSDT and ETHUSDT (docs/decisions/DATA.md 2026-12-18)",
+  "other_gaps": "as published, flagged (experiments/data/gap_audit.json): spot bar missing -> spot leg valued at its last close, no spot fill that hour; perp bar missing -> no perp fill that hour; premium missing -> not used by D1; funding event missing -> not paid (none for BTCUSDT/ETHUSDT in the test blocks)",
+  "end_hour": "rows at or after 2026-07-01 00:00 UTC are never read from disk (load_host end_hour); 2026-H2 and 2027 are never loaded",
+  "splits": "experiments/data/splits.json, nine folds, test blocks only (2022-01-01 .. 2026-07-01, 1642 days), as E4",
+  "risk_free": {
+   "source": "U.S. Department of the Treasury, Daily Treasury Bill Rates, 13 WEEKS COUPON EQUIVALENT (experiments/data/riskfree.py, files and SHA-256 in experiments/data/riskfree/manifest.json)",
+   "as_known": "rate for UTC day D = last published rate dated D - 2 or earlier",
+   "daily_return": "rf_D = rate / 100 / 365, every calendar day",
+   "cash_yield_in_strategy": "none: pool USDT, wallets and spot earn nothing besides the strategy's own P&L (Binance pays no interest on futures wallets or idle spot USDT unless moved to a separate product, which the strategy does not do)",
+   "usdt_usd": "1 in every cell except the depeg stresses"
+  }
+ },
+ "execution": {
+  "env": "experiments/envs_carry (Config, step), one environment per (book, asset); the only change to envs_carry is a hold flag (target = current units, ineligible legs closed) added before any backtest, default off",
+  "initial_value_usdt": 1000000.0,
+  "spot_fee_bps": 10.0,
+  "perp_fee_bps": 5.0,
+  "perp_fee_reason": "primary = taker (Binance USD-M VIP 0 taker 0.05%, docs/decisions/DATA.md); maker 2 bps is a stress cell only",
+  "half_spread": "2 bps BTCUSDT/ETHUSDT, 10 bps others, both legs (envs_carry, from envs_real)",
+  "participation": 0.01,
+  "impact_coef": 1.0,
+  "impact_exp": 0.5,
+  "impact_cap": 0.1,
+  "cost_scale": 1.0,
+  "perp_leverage": 1.0,
+  "perp_leverage_reason": "wallet margin = perp notional: no liquidation below a ~+98% move at 1% maintenance even before top-ups; 'margin buffer halved' (leverage 2) is a stress cell",
+  "maint_margin": 0.01,
+  "delist_haircut": 1.0,
+  "delist_haircut_reason": "full write-off of a spot holding at a listing-episode end, as E1 (conservative); a perp segment end settles at its last mark (envs_carry)",
+  "couple_legs": true,
+  "min_value_frac": 0.01,
+  "fills": "each leg at its own market's hourly VWAP of the hour after the decision, at most 1% of that hour's quote volume, no fill without trades (envs_carry)"
+ },
+ "portfolio": {
+  "accounts": "one shared spot USDT pool per book; per asset one envs_carry sub-account (spot units, isolated futures wallet). Before each hour the wrapper moves pool cash into sub-accounts; after the hour all sub-account spot cash is swept back to the pool (Binance spot cash is one account; transfers are free)",
+  "deployable_fraction": 0.95,
+  "deployable_reason": "5% of NAV is kept as a cash reserve in the pool for hourly margin top-ups",
+  "notional_hedged": "n_a = 0.95 x NAV x w_a / (1 + 1/perp_leverage): spot notional n_a, perp short of the same number of units (unit hedge, w_p = -w_s x M/S), wallet = perp notional / leverage",
+  "notional_unhedged": "n_a = 0.95 x NAV x w_a, spot only (controls X_spot_ew, X_btc)",
+  "nav_for_targets": "pool + sum over assets of (spot units x spot mark + wallet) at the decision hour's close",
+  "decision_clock": "00:00 UTC of a calendar day = close of hourly bar 23:00-24:00 of the previous day (decision hour h = hour_index(day) - 1), as E1",
+  "working_window_hours": 4,
+  "working_window_reason": "the decision's notional targets are re-issued at the decision hour and the next three hourly decisions so that cash freed by reductions (available from the next hour, envs_carry sequencing) can fund increases; afterwards hold",
+  "no_trade_band": 0.1,
+  "no_trade_band_rule": "a name held before and after a decision is re-targeted only if |target notional - current spot notional| > 0.10 x target notional, or its wallet is below 0.8 x perp notional / leverage (margin trigger); otherwise it is held",
+  "margin_trigger": 0.8,
+  "hourly_margin_topup": "every hour, a held name whose wallet is below |perp units| x mark / leverage receives the deficit from the pool (pro rata if the pool is short); the env deposits it at the decision and releases any excess after the hour",
+  "cash_for_increases": "at a re-targeted name: wallet deficit max(0, max(target, current perp notional)/leverage - wallet) + spot purchase notional x (1 + cost_scale x (fee + half spread + 1.5 x impact_cap)) (the env's spot budget rule); allocated pro rata if the pool is short",
+  "compulsory_exit": "every hour, a held name whose spot leg or perp leg is not eligible at the decision hour gets target 0 on both legs (hedge is never left open on one leg by choice)",
+  "last_day": "every hourly decision of the block's last day targets 0 on every name",
+  "terminal_residual": "anything still held after the last hour is valued at mark minus 10% (impact_cap) of each leg's notional; the charge is recorded as terminal_residual_loss",
+  "block": "each test block starts in cash at initial_value, wealth carries within the block, every block restarts"
+ },
+ "signals": "none: D1 needs no signal; a name is a candidate if s_ok, p_ok and known at the decision hour (grid_e4.json signals.candidate without signals)",
+ "trials": [
+  {
+   "id": "D1",
+   "name": "c1_corrected_marks",
+   "rule": "BTCUSDT and ETHUSDT hedged, w = 0.5 each if a candidate (no signal needed), else that half in cash; decisions on block days 0, 7, 14, ...; no-trade band",
+   "same_as": "grid_e4.json C1, every parameter unchanged",
+   "reason": "the only E4 rule near the target; E4's verdict on it was weakened by the mark defect (amendment A1)"
+  }
+ ],
+ "controls": {
+  "selectable": false,
+  "list": [
+   {
+    "id": "X_cash",
+    "rule": "target 0 always (its excess return is -rf)"
+   },
+   {
+    "id": "X_btc",
+    "rule": "as grid_e4.json X_btc"
+   }
+  ]
+ },
+ "stress": [
+  {
+   "id": "base",
+   "reason": "primary"
+  },
+  {
+   "id": "cost_x2",
+   "carry": {
+    "cost_scale": 2.0
+   },
+   "reason": "rule condition 4"
+  },
+  {
+   "id": "usdt_depeg_recover",
+   "usdt_usd": "0.90 on days D0 .. D0+6, 1.00 otherwise",
+   "D0": "the UTC day of the largest one-day fall of the BTCUSDT spot close (close of the last hourly bar of the day) between 2022-01-01 and 2026-06-30",
+   "returns": "USD NAV = USDT NAV x usdt_usd of the day; excess return on USD NAV; positions unchanged (the book holds through)",
+   "fragile_if": "excess net SR < 1.0 or cumulative excess return <= 0"
+  },
+  {
+   "id": "usdt_depeg_loss",
+   "usdt_usd": "0.95 from D0 to the end of D0's test block, 1.00 before D0 and in the other blocks",
+   "D0": "as usdt_depeg_recover",
+   "returns": "as usdt_depeg_recover (half the 0.90 depeg is never recovered within the block)",
+   "fragile_if": "excess net SR < 1.0 or cumulative excess return <= 0"
+  },
+  {
+   "id": "outage",
+   "rule": "in every test block, H* = the hour of the largest absolute hourly change of the BTCUSDT perp mark close (trade_fill marks) inside the block, excluding the block's first and last day. From the close of hour H* - 1 for 24 hours: no fill, no decision, no margin top-up, no transfer or sweep. Funding accrues and liquidation is checked as usual. In each outage hour the mark high of every name is max(published or filled mark high, 1.25 x the name's last mark close before the outage) and the mark low is min(mark low, 0.75 x that close). Decisions due in the outage are skipped; the next decision is the first scheduled one after it",
+   "fragile_if": "any liquidation, or excess net SR < 1.0, or cumulative excess return <= 0"
+  },
+  {
+   "id": "adl",
+   "rule": "in every test block, H_adl = the hour of the largest fall of the BTCUSDT perp mark close over 24 hours (close at h against close at h - 24) inside the block, excluding the block's first and last two days. At the close of H_adl the perp short of every held name is closed by auto-deleveraging at that hour's mark close with no fee, no spread and no impact; the wallet equity stays in the wallet and is released by the usual rule; spot legs are kept, unhedged. For 24 hours no perp short may be opened (spot is not traded either). At the first hourly decision after those 24 hours each name is re-targeted to its hedge by the normal rule (working window, costs)",
+   "fragile_if": "excess net SR < 1.0 or cumulative excess return <= 0"
+  },
+  {
+   "id": "exchange_loss",
+   "rule": "at 00:00 UTC of D0 (as usdt_depeg_recover) 20% of every balance at the exchange is lost: pool cash, spot units and wallets are multiplied by 0.8 (positions stay hedged, scaled); the book continues by its rule. Also reported: L* = the loss fraction at D0 that makes the base cell's cumulative excess return zero",
+   "fragile_if": "cumulative excess return <= 0 (equivalently L* < 0.20) or excess net SR < 1.0"
+  },
+  {
+   "id": "funding_2022",
+   "rule": "every funding event of BTCUSDT and ETHUSDT in the test blocks pays the rate of the same contract at the same UTC hour of the same day of year in 2022 (29 February uses 28 February 2022); an event with no 2022 counterpart pays 0. Prices, marks, fills and eligibility are unchanged",
+   "fragile_if": "excess net SR < 1.0 or cumulative excess return <= 0"
+  }
+ ],
+ "statistics": {
+  "returns": "UTC daily simple returns of NAV over all committed capital (pool cash, spot, wallets; idle cash at zero yield), nine test blocks concatenated (1642 days), terminal residual charge on the last day of each block (as E4)",
+  "excess": "e_D = r_D - rf_D (rf: data.risk_free)",
+  "primary": "annualized excess net Sharpe sqrt(365) x mean(e) / SD(e), ddof 1",
+  "secondary": "net Sharpe against zero (as E4); gross Sharpe, return, volatility, max drawdown, CVaR 0.95, funding / basis / cost breakdown, margin events, per block and per regime as E4",
+  "ci": "Lo (2002) delta method, Newey-West Bartlett 21 lags, 95% two-sided (checks/e1_stats.py hac_sr_se_d, unchanged)",
+  "dsr": "Bailey and Lopez de Prado (2014), K = 17, V = variance (ddof 1) of 17 daily Sharpe ratios: the 16 published trials against zero (base cell, from their ledgers) and D1's daily excess Sharpe; D1's own skew and raw kurtosis, T = 1642 (checks/e1_stats.py dsr, unchanged). Sensitivity: V with D1 against zero; K = 20, 24, 50, 100",
+  "pbo": "undefined for one trial (no selection inside the batch). Replaced by condition 3 of the rule (block consistency); not dropped",
+  "threshold": "SR* = 1.5 + Phi^-1(1 - 0.05/K) x sqrt((1 + 1.5^2/730) / Y), K = 17, Y = 1642/365 (checks/e5_prereg.out)",
+  "threshold_value": 2.8006
+ },
+ "decision_rule": {
+  "statistical_pass_if_all": [
+   "1. excess net Sharpe (base, concatenated nine test blocks) >= 2.8006",
+   "2. DSR (K = 17) of the excess series >= 0.95",
+   "3. block consistency: mean daily excess return > 0 in at least 7 of the 9 test blocks, and each of the nine leave-one-block-out excess net Sharpe ratios >= 1.5",
+   "4. excess net Sharpe at cost_x2 >= 1.0",
+   "5. no liquidation in any base-cell run"
+  ],
+  "economic_relevance": "6. mean excess return >= 2.0% a year on committed capital; below it a statistical pass is reported as 'passes, not useful'",
+  "robustness": "7. no stress cell is fragile by its fragile_if; otherwise a statistical pass is reported as 'passes, fragile under <cells>'",
+  "full_rule": "D1 passes its full rule only if 1-7 all hold; only then is it frozen for the prospective test (docs/autoresearch.md)",
+  "undefined": "a zero-variance series, a failed run or a missing fold fails",
+  "multiplicity": "K = 17 after E5; a later batch of k trials is judged at K = 17 + k, never above the cap of 24"
+ }
+}

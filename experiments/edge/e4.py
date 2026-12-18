@@ -67,7 +67,7 @@ def hour_index(day: str | dt.date) -> int:
 # ---------------------------------------------------------------------------------------------
 TIME_KEYS = ("feat", "s_mark", "s_vwap", "s_qv", "s_exit", "s_ok", "s_adv", "sigma", "p_mark",
              "p_mark_high", "p_mark_low", "p_vwap", "p_qv", "p_adv", "p_funding", "p_exit",
-             "p_ok", "known", "p_event", "p_seg")
+             "p_ok", "known", "p_event", "p_seg", "p_mark_src", "s_mark_src", "p_funding_missing")
 
 
 def truncate(host: dict, t_hours: int) -> dict:
@@ -87,7 +87,10 @@ def load_panel(mark_fill: bool = False) -> tuple[dict, dict]:
     traded, use that hour's perp trade close (and trade high/low for the liquidation path)
     instead of the forward-filled mark."""
     g = load_grid()["data"]
-    host, meta = CD.load_host(assets="pit20_union", eligibility="pit20", pit_k=g["pit_k"])
+    # mark_rule="ffill": the rule of the preregistered run (envs_carry's default became
+    # "trade_fill" on 2026-12-18, docs/decisions/DATA.md); E4 stays reproducible as published.
+    host, meta = CD.load_host(assets="pit20_union", eligibility="pit20", pit_k=g["pit_k"],
+                              mark_rule="ffill")
     t_cut = hour_index(CUTOFF)
     pd_ = RD.data_dir() / "panel" / "perp" / "dense"
     allsyms = json.loads((pd_ / "meta.json").read_text())["symbols"]

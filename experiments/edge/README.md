@@ -45,3 +45,21 @@ cd ../.. && uv run --with numpy --with scipy python checks/e4_stats.py   # -> ch
   panel), accounting identity with costs, funding, liquidations and exits, hedge neutrality,
   liquidation at leverage 5 but not 1, dead contracts and write-offs, the funding-delay transform,
   rules, and grid constants.
+
+## Programme and batch E5 (preregistered, not run)
+
+Programme `docs/autoresearch.md`; protocol `docs/protocol-real-e5.md`; grid `grid_e5.json` (frozen
+at the merge of its pull request on `v2`). Trial index `results/edge/trials.json` (K = 16).
+
+```sh
+cd experiments/data
+uv run --with scipy pytest ../edge/tests/test_trials_index.py ../edge/tests/test_e5_prereg.py -q
+uv run --with scipy python ../../checks/e5_prereg.py         # -> checks/e5_prereg.out
+```
+
+- `tests/test_trials_index.py`: the index against the E1 and E4 ledgers (trial sets, commits,
+  Sharpe ratios, decisions).
+- `tests/test_e5_prereg.py`: D1 is E4's C1 unchanged; SR* at K = 17; every stress states when it
+  is fragile; for BTC and ETH, the `trade_fill` loader equals E4's `--diag-mark-fill` arrays.
+- The runner (`e5.py`, `run_e5.py`, `tests/test_e5.py`) is written by the run task, after the
+  merge.

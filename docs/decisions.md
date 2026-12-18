@@ -139,3 +139,15 @@ originals. Protocol A6 is left as written; A7 corrects it with the exact reruns 
 9 seeds; phase B: 7 pods), the CUDA fallback to the CPU, and a plain statement that Section 12 is met
 only in part. `tools/runpod_run.py` now checks `cuInit` before running the command. Details:
 `docs/decisions/M1.md`, "the original campaign records are restored".
+
+## 2026-12-18: Edge search, autoresearch programme and E5 preregistration (no results)
+
+The edge search is now a capped loop (`docs/autoresearch.md`). Each iteration runs: hypothesis
+with an economic reason, preregistration merged on `v2`, run in a separate task, results with
+negatives, independent review. K = 16 so far, with a hard cap of 24; reaching the cap without a
+pass is a result. The missing perp marks behind E4's amendment A1 are fixed in the shared data
+layer by a causal, flagged rule (`docs/decisions/DATA.md`); E1 and E4 stay reproducible as
+published. Batch E5 is preregistered (`docs/protocol-real-e5.md`) as one trial: E4's C1 on
+corrected marks, judged by its Sharpe in excess of the 3-month T-bill at K = 17, under fixed
+stresses. No strategy return was computed. These are development data, so no paper text changes.
+Details: `docs/decisions/EDGE.md`, "Programme and batch E5".

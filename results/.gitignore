@@ -49,3 +49,5 @@ edge/e4/diag_markfill/*
 !edge/e4/diag_markfill/ledger.jsonl.gz
 !edge/e4/diag_markfill/run.json
 !edge/e4/diag_markfill/run.log
+# Edge search trial index (docs/autoresearch.md), checked against the ledgers by a test.
+!edge/trials.json
