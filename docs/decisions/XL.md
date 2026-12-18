@@ -438,3 +438,14 @@ Second cycle (Codex, xhigh, on the revised code after the rebase): of the 19 BLO
 Kept as designed (cycle 2, PARTIAL): the SPA's execution feedback covers its own directive's
 parents; the replay's compulsory exits of assets outside the slots enter the hour's
 implementation shortfall but not that feedback.
+
+### Final adjudication (AGY, Gemini 4 Carbon high), 2026-12-17
+
+Given the brief, both Codex outputs and the code, the adjudicator found every cycle-2 PARTIAL,
+NOT_FIXED and NEW finding resolved except one MAJOR introduced by the cycle-2 gate: a negative
+admission decision (taken at full scale without `--budget`, i.e. the stop after XL-0) was stored
+and blocked the approved restart with `--budget` in the same directory. Verdict FIX, no BLOCKER.
+Fixed: admission files are keyed by the invocation's settings (scale, budget, limit), and an
+experiment already started in the directory is admitted again on resume without charging its
+estimate twice (`run_xl.admission`, tested). As the review protocol allows two cycles, no further
+external review was run.

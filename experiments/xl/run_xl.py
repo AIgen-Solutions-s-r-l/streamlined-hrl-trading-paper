@@ -1037,6 +1037,35 @@ def check_deps(exp: str, sc, deps: dict) -> None:
             raise SystemExit(f"--deps {d}: shards {missing} did not finish")
 
 
+def admission(out: Path, exp: str, shard: int, args, budget: dict | None, sub: Path) -> Path:
+    """One admission decision per experiment and invocation settings, written by shard 0 and read
+    by every shard. The file is keyed by the settings (scale, budget, limit), so a decision taken
+    without a budget never blocks the approved restart; an experiment already started in this
+    directory is admitted again (a resume) without charging its estimate twice."""
+    import hashlib  # noqa: PLC0415
+    key = json.dumps([args.scale, budget, args.max_gpu_hours], sort_keys=True)
+    adm_f = out / f"admission_{exp}_{hashlib.sha256(key.encode()).hexdigest()[:12]}.json"
+    spend_f = out / "spend.json"
+    if shard == 0 and not adm_f.exists():
+        spent = json.loads(spend_f.read_text())["device_hours"] if spend_f.exists() else 0.0
+        if (sub / "manifest.json").exists():
+            adm = dict(admit=True, reason="already started in this directory (resume)",
+                       spent_device_hours=spent)
+        elif args.scale == "full" and exp != "xl0" and budget is None:
+            adm = dict(admit=False, reason="the protocol's budget gate: rerun the sizing with "
+                       "XL-0's measured rates, apply the cut rules, record an amendment, then "
+                       "pass the approved per-experiment estimates with --budget")
+        else:
+            est = 0.0 if (args.scale != "full" or exp == "xl0") else float(budget.get(exp, float("inf")))
+            adm = dict(admit=spent + est <= args.max_gpu_hours, spent_device_hours=spent,
+                       estimate_gpu_hours=est, limit=args.max_gpu_hours)
+        tmp = out / f"{adm_f.name}.tmp"
+        tmp.write_text(json.dumps(adm, indent=1))
+        os.replace(tmp, adm_f)
+    _wait([adm_f], 24 * 3600, f"admission of {exp}")
+    return adm_f
+
+
 def run_one(exp: str, args, out: Path, deps: dict, cache: Path | None) -> None:
     """Run this shard; shard 0 then waits for every shard's marker and merges. The other shards
     wait for the merge marker, so `--experiment all` can chain experiments across shards."""
@@ -1124,22 +1153,7 @@ def main():
     for exp in EXPERIMENTS:
         sub = out / exp
         sub.mkdir(parents=True, exist_ok=True)
-        adm_f = out / f"admission_{exp}.json"
-        if shard == 0 and not adm_f.exists():
-            # one admission decision for all shards, from the spending persisted across restarts
-            spent = json.loads(spend_f.read_text())["device_hours"] if spend_f.exists() else 0.0
-            if args.scale == "full" and exp != "xl0" and budget is None:
-                adm = dict(admit=False, reason="the protocol's budget gate: rerun the sizing with "
-                           "XL-0's measured rates, apply the cut rules, record an amendment, then "
-                           "pass the approved per-experiment estimates with --budget")
-            else:
-                est = 0.0 if (args.scale != "full" or exp == "xl0") else float(budget.get(exp, float("inf")))
-                adm = dict(admit=spent + est <= args.max_gpu_hours, spent_device_hours=spent,
-                           estimate_gpu_hours=est, limit=args.max_gpu_hours)
-            tmp = out / f"{adm_f.name}.tmp"
-            tmp.write_text(json.dumps(adm, indent=1))
-            os.replace(tmp, adm_f)
-        _wait([adm_f], 24 * 3600, f"admission of {exp}")
+        adm_f = admission(out, exp, shard, args, budget, sub)
         adm = json.loads(adm_f.read_text())
         if not adm["admit"]:
             print(f"Not starting {exp}: {adm}")

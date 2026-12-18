@@ -120,6 +120,31 @@ def test_run_manifest_and_dependency_checks(tmp_path):
         R.check_deps("xl2", SCALES["full"], {"xl1": dep})
 
 
+def test_budget_admission_and_resume(tmp_path):
+    """Final adjudication finding: a decision taken without a budget (stop after XL-0) must not
+    block the approved restart with --budget; a started experiment is admitted again on resume;
+    the spend limit binds."""
+    import argparse  # noqa: PLC0415
+    import json  # noqa: PLC0415
+    import run_xl as R  # noqa: PLC0415
+    sub = tmp_path / "xl1"
+    sub.mkdir()
+    a = argparse.Namespace(scale="full", max_gpu_hours=40.0)
+    f = R.admission(tmp_path, "xl1", 0, a, None, sub)
+    assert json.loads(f.read_text())["admit"] is False  # no budget: stop after the pilot
+    f = R.admission(tmp_path, "xl1", 0, a, {"xl1": 15.8}, sub)
+    assert json.loads(f.read_text())["admit"] is True  # approved restart, same directory
+    (tmp_path / "spend.json").write_text(json.dumps({"device_hours": 30.0}))
+    sub2 = tmp_path / "xl2"
+    sub2.mkdir()
+    f = R.admission(tmp_path, "xl2", 0, a, {"xl1": 15.8, "xl2": 12.0}, sub2)
+    assert json.loads(f.read_text())["admit"] is False  # 30 + 12 > 40
+    (sub2 / "manifest.json").write_text("{}")
+    a2 = argparse.Namespace(scale="full", max_gpu_hours=41.0)
+    f = R.admission(tmp_path, "xl2", 0, a2, {"xl1": 15.8, "xl2": 12.0}, sub2)
+    assert json.loads(f.read_text())["admit"] is True  # started: a resume is admitted
+
+
 def test_sharding_and_checkpoints():
     sc = SCALES["full"]
     ctx = C.Ctx.__new__(C.Ctx)
