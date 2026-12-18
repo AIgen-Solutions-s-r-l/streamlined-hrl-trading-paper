@@ -1,9 +1,9 @@
 # M1 results: the three campaigns of the frozen protocol (2026-12-18)
 
 Review item M1 (issue #1). Protocol: `docs/protocol-m1.md`, frozen on 2026-12-18 (tag
-`m1-protocol-frozen`, commit `a171847`), 20 seeds (amendment A5). Incidents: amendment A6.
-Every number below is in `checks/m1_results.out` or in the files under `results/m1/<run>/`
-(Provenance, below). pp = percentage points of 30-day net return.
+`m1-protocol-frozen`, commit `a171847`), 20 seeds (amendment A5). Incidents: amendments A6 and A7.
+Every number below is in `checks/m1_results.out` (an independent recomputation) or in the original
+files under `results/m1/<run>/` (Provenance, below). pp = percentage points of 30-day net return.
 
 ## Summary
 
@@ -29,33 +29,38 @@ Every number below is in `checks/m1_results.out` or in the files under `results/
 
 ## Provenance (read this first)
 
-**The original merge outputs are not available.** These are `selection.json`, `per_seed.json`,
-`analysis.json`, `accounting.json`, `summary.md`, `config.json`, the launch logs and
-`results/m1/CAMPAIGN-2026-12-18.md`. Branch `data/m1-campaign` (commit `badeef6`, tag
-`m1-campaign-2026-12-18`) contains only the launcher and the two campaign scripts. The GitHub
-release `m1-campaign-2026-12-18` contains only `raw/` (per-shard training, validation and test
-pickles, ELTRA states, throughput). The campaign machine's working directory no longer exists. A likely cause is that
-`results/.gitignore` ignored all of `results/m1/` except the smoke runs; it now admits these files.
+**The files under `results/m1/<run>/` are the campaigns' own originals.** They are `selection.json`,
+`per_seed.json`, `analysis.json`, `accounting.json`, `throughput.json`, `summary.md`, `config.json`
+and `logs/`, plus the launcher logs `results/m1/campaign-launch-logs/` and the campaign record
+`results/m1/CAMPAIGN-2026-12-18.md` (the full incident list). A first version of this write-up said
+they had been lost and recomputed them. That was wrong. The campaigns had written them, and
+`results/.gitignore` kept them out of the first commit; they are on branch `data/m1-campaign`
+(commit `90d88e8`) and are restored here. The raw per-episode outputs (`raw/`) are in the GitHub
+release `m1-campaign-2026-12-18` and are not committed (checksums: `results/m1/m1-campaign-raw-SHA256SUMS`).
 
-**What was done instead.** `checks/m1_results.py` does the following:
+**What the recomputation was, and how it compares.** `checks/m1_results.py` recomputes the
+selection with the frozen `run_campaign.select_configs` (validation rows only) and the merge with
+`run_campaign.merge_and_summarize` on the test outputs already stored in `test_shard*.pkl`. It trains
+and evaluates nothing, and its statistics are deterministic (fixed bootstrap seed 0). It is kept as
+an independent check and now writes to a separate directory, never over the originals. Compared
+with the originals, for each of the three campaigns:
 
-1. It checks the three release tarballs against the release's `SHA256SUMS`.
-2. It recomputes the configuration selection with the frozen `run_campaign.select_configs`. That
-   function reads only the validation rows of `train_<arm>_shard*.pkl`.
-3. It runs the frozen `run_campaign.merge_and_summarize` on the test outputs already stored in
-   `test_shard*.pkl`.
+| file | recomputation vs original |
+|---|---|
+| `analysis.json`, `per_seed.json`, `selection.json`, `throughput.json` | byte-identical |
+| `accounting.json` | the same except the decision-latency fields (`p50_us`, `p95_us`, `p99_us`, `reps`, `batch`): the recomputation has NaN and `not_measured`, because the latency microbenchmark needs the campaign GPU |
+| `summary.md` | the same except the `commit` and `devices` lines (the original records the tag object `325a846`, which resolves to commit `a171847`, and one RTX 4090; the recomputation says "recomputed" and CPU) and the latency column of the compute table (NaN) |
 
-Nothing is trained and no policy or rule is evaluated: neither step generates a test episode. The
-merge's statistics are deterministic (the crossed bootstrap has a fixed seed, 0), so they are the
-numbers the campaign's own merge would have produced from the same raw files. There is one
-exception: decision latency per level (protocol §7, §9) is a microbenchmark on the campaign GPU. It
-cannot be reproduced on another device, so it is **not reported** (NaN in `accounting.json` and
-`summary.md`). No `config.json` is written, because the original recorded the campaign's devices
-and start and end times, which are not recoverable.
+Every number in this document and in the paper (statistics, selection, throughput, exposure,
+turnover, training cost) comes from the files that are byte-identical, so none of them changes.
+Only the latency per level depends on the part that differs, and it is now taken from the original
+(Compute, below). `config.json` and the logs exist only in the originals.
 
-The brief for this write-up said not to rerun any phase. Running phase C's code on the archived
-test outputs is the only way to report the campaign without inventing numbers, and it does not
-evaluate the test split. This deviation from the brief is recorded in `docs/decisions/M1.md`.
+**Verification of the incident record.** The launcher logs agree with `CAMPAIGN-2026-12-18.md` on
+the counts of reruns (Infrastructure incidents, below). They do not contain the causes (exit 124,
+`cuInit` failure, ssh and scp errors) or the timings of the failed attempts: those are in the
+record only, written by the person who ran the campaigns, and are not independently confirmed by
+any file kept. The per-seed logs of the failed attempts were not kept.
 
 | run | cost scale | role | seeds | test episodes per seed | raw (release asset) |
 |---|---|---|---|---|---|
@@ -153,7 +158,13 @@ ELTRA training took a median of 57 s per seed in the primary campaign. Training 
 arm (sum over the 20 workers) were 3,267-4,564 s in the primary campaign. In the two cost campaigns,
 three seeds shared one GPU (A6, incident 3), so their wall-clock and device-second figures (about 3
 times the primary's) do not measure per-run cost and are not comparable. **Decision latency per
-level is not available** (Provenance).
+level** is in `accounting.json` of each campaign (p50, p95, p99; batch 1, 200 repetitions, one RTX
+4090). In the primary campaign the median is 128-189 us per decision of one level's policy network
+(hrl2: spa 186, eoa 189; hrl3: spa 167, taa 169, eoa 177; flat 144; hrl2_no_eltra: spa 161, eoa 147;
+hrl2_no_skb: spa 128, eoa 186). It is a forward pass of the policy only, not ELTRA, the environment or
+an end-to-end decision. The same benchmark gives 82-127 us in the 0.5x campaign and 153-205 us in the
+2x campaign, so differences of tens of microseconds between arms are within what varies between
+runs of this benchmark and are not interpreted.
 
 ## Cost sensitivity (secondary, outside the Holm family, §8)
 
@@ -273,36 +284,53 @@ Only H2 and H5 are supported. H1 is not, and is discussed here only to describe 
 
 ## Infrastructure incidents
 
-These are recorded as protocol amendment A6. None changes a frozen element (code, constants,
-seeds, splits, hypotheses, margins, selection rule, analysis).
+The record is `results/m1/CAMPAIGN-2026-12-18.md`; protocol amendments A6 (first version) and A7
+(correction). None changes a frozen element (code, constants, seeds, splits, hypotheses, margins,
+selection rule, analysis). Counts below are confirmed by the launcher logs
+(`results/m1/campaign-launch-logs/`); causes are from the record.
 
 1. **RunPod's 16-GPU account cap.** Pod deployment fails with `GPU_CONCURRENCY_EXCEEDED` when the
-   cap is reached. The campaign scripts default to at most 15 concurrent pods, and the launcher was
-   changed to wait for a free slot.
-2. **Reruns after attempts with no output.**
-   - Under §12, a seed whose phase-B (test) job produced no output was relaunched, up to three
-     attempts.
-   - The scripts also retry phase A (training) up to three times for a seed with missing outputs.
-     A phase-A rerun is a fresh training draw (A3).
-   - How many seeds needed reruns in either phase is not known, because the logs were not kept.
-     One test output per seed is retained.
-3. **Packed seeds in the cost campaigns.** Phase A ran three seeds per GPU, with the last pod
+   cap is reached. In the first primary attempt 20 pods were requested; the launcher terminated all of
+   them (log: `terminated 16 pods`). Seed 0's phase A completed alone (log: 20.2 min), seed 1's was
+   stopped by hand, and the script was restarted for seeds 1-19 with at most 15 pods; seed 0's
+   phase A from the first attempt is the one kept. No test evaluation happened in the first attempt.
+   The launcher was changed to wait for a free slot.
+2. **Reruns, exactly** (log: `no-output` followed by an `ok` attempt):
+   - Phase A: 7 pods, 9 seeds. Primary seeds 4, 6, 7, 8, 10, 11 (one pod each) and cost 0.5x seeds
+     15, 16, 17 (one pod). The record says all ended by `timeout` (exit 124), after 50 minutes
+     (primary) and 100 minutes (0.5x) without writing a result, except that for 0.5x seeds 15-17 the
+     ELTRA encoders had been written and no policy; they were discarded and the seeds rerun from the
+     start. A phase-A rerun is a fresh training draw (A3).
+   - Phase B (test): 7 pods, none of which wrote a test result. Primary seeds 1, 3, 5 and cost 2x
+     seeds 0, 2: `timeout` after 30 minutes (the test may have been partly evaluated in memory;
+     nothing was written or seen). Primary seed 6: no SSH after 600 s, the command never ran. Cost
+     0.5x seed 3: `scp` failed, no file came back.
+   - The cost 2x campaign had no phase-A rerun.
+3. **Cause of the slow pods, partly shown.** The record says that on the 0.5x pod of seeds 15-17
+   `cuInit(0)` failed with `CUDA_ERROR_UNKNOWN` and JAX fell back to the CPU, and that the other
+   timeouts left no program output, so the same cause is likely but not shown. The kept logs of
+   seeds 15-17 are those of the successful second attempt (115,496 env-steps/s for hrl2, a GPU
+   rate) and say nothing about the first. The launcher now checks `cuInit` on each pod before the
+   command and replaces pods that fail (`tools/runpod_run.py`, A7).
+4. **Packed seeds in the cost campaigns.** Phase A ran three seeds per GPU, with the last pod
    running seeds 18 and 19. The throughput files confirm this: the per-seed training wall-clock is
-   about 3 times the primary's, and about 2 times for seeds 18-19.
-4. **Launcher change outside the frozen code.** `tools/runpod_run.py` was changed. It is not part
-   of the frozen `experiments/m1/` and only launches pods from the frozen tag.
-5. **Tag object id recorded as the commit in `config.json`.** The launcher resolved the annotated
-   tag `m1-protocol-frozen` to the tag object `325a846`, not to commit `a171847`. The code is the
-   same, but the field did not hold a commit id.
-6. **Records not preserved.** The merge outputs, `config.json`, the launch logs and the campaign
-   record were not committed, and §12's "the log keeps both attempts" is not met. Latency is lost
-   with them.
+   about 3 times the primary's, and about 2 times for seeds 18-19 (hrl2 about 115k against 323k
+   env-steps/s), so packing added parallelism under the cap, not throughput.
+5. **Launcher change outside the frozen code.** `tools/runpod_run.py` was changed to wait for a free
+   slot. It is not part of the frozen `experiments/m1/` and only launches pods from the frozen tag.
+6. **Tag object id recorded as the commit in `config.json`.** The launcher resolved the annotated
+   tag `m1-protocol-frozen` to the tag object `325a846`, not to commit `a171847` (it does resolve to
+   it: `git rev-parse 325a846^{commit}`). The code is the same, but the field did not hold a commit id.
+7. **Records.** Nothing is lost except the program logs of the failed attempts and the discarded
+   outputs of the failed attempts. Section 12's "the log keeps both attempts" is met at the level
+   of the launcher logs (every attempt and its outcome), and not for the failed attempts' own logs
+   and outputs. Section 12 is assessed in amendment A7.
 
 ## Not done or not available
 
-- Decision latency per level on the campaign hardware (§7, §9). It is lost, and it was not
-  re-measured, to avoid presenting CPU numbers as campaign numbers.
-- Launch logs, per-attempt history and `config.json` of the three campaigns.
+- The program logs and partial outputs of the failed attempts (9 phase-A and 7 phase-B jobs). The
+  launcher logs record each attempt and its outcome; the causes rest on the record alone.
+- The per-attempt timings of the failed jobs.
 - ELTRA diagnostics (exploratory under §1) are in the release's `eltra_shard*.pkl` and are not
   reported here.
 - Real-data evaluation: outside this protocol (item B, issue #8).
