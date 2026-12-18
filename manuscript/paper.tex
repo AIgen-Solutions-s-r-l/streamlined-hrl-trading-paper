@@ -286,7 +286,6 @@ where normalized losses prevent scale domination:
 \begin{itemize}
 \item   \textbf{Price/Volatility Forecasting Head:} Uses normalized MSE with separate scaling:
 \end{itemize}
-   \1
 
 \begin{equation}
     \tilde{L}_{forecast} = \frac{1}{T} \sum_{t=1}^{T} \left[\frac{(y_t^{\text{price}} - \hat{y}_t^{price})^2}{\sigma_{\text{price}}^2} + \frac{(y_t^{\text{vol}} - \hat{y}_t^{vol})^2}{\sigma_{\text{vol}}^2}\right]
@@ -297,7 +296,6 @@ where normalized losses prevent scale domination:
 \begin{itemize}
 \item   \textbf{Market Regime Classification Head:} Standard cross-entropy (naturally normalized):
 \end{itemize}
-   \1
 
 \begin{equation}
     \tilde{L}_{regime} = -\frac{1}{T} \sum_{t=1}^{T} \sum_{r \in R} \mathbb{1}[r_t = r] \log(\hat{P}_t(r))
@@ -329,7 +327,8 @@ The simplified system operates with a two-level HRL architecture in which both a
 \end{itemize}
 \begin{equation}
     R_{SPA} = r_P - \lambda_{risk}\,\text{CVaR}_{\beta}[L_P] - \lambda_{drawdown}\,\text{DD}_t - \sum_j \mu_j\,\mathbb{1}[\text{constraint}_j\ \text{violated}]
-    
+\end{equation}
+
     where $r_P$ is portfolio return (unitless), $\text{CVaR}_{\beta}[L_P]$ is the Conditional Value at Risk of portfolio losses $L_P = -r_P$ at confidence level $\beta$, e.g.\ $\beta=0.95$ (unitless, as it represents expected tail loss as fraction of portfolio value; the loss/level convention is stated once in Section~\ref{sec:risk-portfolio-conventions}), $\text{DD}_t$ is current drawdown (unitless), and $\mu_j$ are penalty coefficients (unitless).
 
 \textbf{Execution Optimization Agent (EOA) - HRL Level 2:}
@@ -343,25 +342,24 @@ The simplified system operates with a two-level HRL architecture in which both a
 \end{itemize}
 \begin{equation}
     R_{EOA} = -\operatorname{IS}_t - \lambda_{fees}c_{fees} - \lambda_{impact}\text{Impact}(|q_t|) + \lambda_{speed}\text{FillRate}_t
-    
+\end{equation}
+
     where $\operatorname{IS}_t$ is implementation shortfall, $c_{fees}$ are transaction costs, and $\text{FillRate}_t$ rewards execution speed.
 
 \textbf{Hierarchical Coordination Mechanism:}
 The SPA generates strategic directives $\mathbf{d}_t = [\mathbf{w}^{target}, \rho_{limits}, \text{urgency}]$ that serve as binding constraints for EOA. True hierarchical enforcement is achieved through:
 
-\end{equation}
 
-\1ath
-\pi_{EOA}(a\_{EOA}|\mathbf{s}_{EOA}, \mathbf{d}\_t) \quad \text{subject to} \quad 
+\begin{equation}
+\pi_{EOA}(a_{EOA}|\mathbf{s}_{EOA}, \mathbf{d}_t) \quad \text{subject to} \quad 
 \begin{cases}
-\|\mathbf{w}_{executed} - \mathbf{w}^{target}\|\_2 \leq \epsilon \& \text{(tracking constraint)} \\
-\mathbf{w}_{executed} \in \mathcal{W}_{LO} \& \text{(long-only feasible set)} \\
-w\_i \geq w\_i^{min} \quad \forall i \& \text{(minimum weights)} \\
-\sum_{i=1}^n w\_i + c = 1 \& \text{(budget constraint, signed cash } c\text{)}
+\|\mathbf{w}_{executed} - \mathbf{w}^{target}\|_2 \leq \epsilon & \text{(tracking constraint)} \\
+\mathbf{w}_{executed} \in \mathcal{W}_{LO} & \text{(long-only feasible set)} \\
+w_i \geq w_i^{min} \quad \forall i & \text{(minimum weights)} \\
+\sum_{i=1}^n w_i + c = 1 & \text{(budget constraint, signed cash } c\text{)}
 \end{cases}
 \end{equation}
 
-\end{equation}
 
 where $\mathcal{W}_{LO}$ is the long-only feasible set defined in Section~\ref{sec:risk-portfolio-conventions} (net weights $w_i\ge0$, signed cash $c$, budget $\sum_i w_i + c = 1$, gross exposure $\sum_i w_i \le L_{\max}$), and $w_i^{min} \geq 0$ are minimum position constraints. The probability simplex $\{\mathbf{w}\in\mathbb{R}^n: w_i\ge0,\ \sum_i w_i=1\}$ is the special case $c=0$ (fully invested, unlevered); v1 required it here, which contradicted the leverage component of the SPA action space (Section~\ref{sec:empirical-validation}, Formal MDP Specification).
 
@@ -371,7 +369,7 @@ where $\mathcal{W}_{LO}$ is the long-only feasible set defined in Section~\ref{s
 
 \textbf{Learning Objective with Mathematical Rigor:}
 
-\textbf{Probability Space:} $(\Omega, \mathcal{F}, P)$ where $\Omega$ is the space of all possible market scenarios, $\mathcal{F}$ is the \sigma-algebra of measurable events, and $P$ is the probability measure.
+\textbf{Probability Space:} $(\Omega, \mathcal{F}, P)$ where $\Omega$ is the space of all possible market scenarios, $\mathcal{F}$ is the $\sigma$-algebra of measurable events, and $P$ is the probability measure.
 
 \textbf{Filtration:} $\{\mathcal{F}_t\}_{t \geq 0}$ represents the information available at time $t$, where $\mathcal{F}_t$ includes market prices, regime states, and portfolio positions.
 
@@ -436,7 +434,6 @@ subject to budget, leverage, and exposure limits in $\mathcal{W}$.
 \min_{w,\,\alpha}\ \alpha + \frac{1}{1-\beta}\,\mathbb{E}\big[(L_P(w)-\alpha)_+\big]
 \end{equation}
 
-\end{equation}
 
 where $L_P: \Omega \times \mathcal{W} \to \mathbb{R}$ is the portfolio loss function (signed: a negative loss is a gain), $\beta\in(0,1)$ the confidence level.
 
@@ -651,13 +648,13 @@ $P$ is a stochastic matrix (non-negative entries, rows summing to one) for one s
 \subsection{Statistical Power Analysis and Sample Size Justification}
 
 \textbf{Power Analysis for Alpha Detection:}
-To detect economically significant alpha of $\alpha = 2\\%$ annually with statistical confidence, we require:
+To detect economically significant alpha of $\alpha = 2\%$ annually with statistical confidence, we require:
 
 \begin{equation}
 n_{\text{required}} = 2 \times \left(\frac{z_{\alpha/2} + z_{\beta}}{\alpha/\sigma}\right)^2
 \end{equation}
 
-For $\alpha = 0.05$ (Type I error), $\beta = 0.20$ (Type II error), annual volatility $\sigma = 20\\%$:
+For $\alpha = 0.05$ (Type I error), $\beta = 0.20$ (Type II error), annual volatility $\sigma = 20\%$:
 \begin{equation}
 n_{\text{required}} = 2 \times \left(\frac{1.96 + 0.84}{0.02/0.20}\right)^2 = 1,568 \text{ observations}
 \end{equation}
@@ -665,7 +662,7 @@ n_{\text{required}} = 2 \times \left(\frac{1.96 + 0.84}{0.02/0.20}\right)^2 = 1,
 \textbf{Current Sample Size Assessment:}
 \begin{itemize}
 \item Synthetic dataset: 30 days $\times$ 24 hours = 720 observations
-\item \textbf{Gap identified:} Current sample provides only $720/1568 = 46\\%$ of required statistical power
+\item \textbf{Gap identified:} Current sample provides only $720/1568 = 46\%$ of required statistical power
 \item \textbf{Recommendation:} Extend validation to 65+ days for adequate power
 
 \end{itemize}
@@ -695,7 +692,6 @@ Typical crypto spreads: BTC (0.01-0.05\%), ETH (0.02-0.08\%), alts (0.05-0.50\%)
 \textbf{Market Impact Component:}
 \begin{equation}
 C_{\text{impact}} = \lambda \times \left(\frac{|q|}{V}\right)^{\gamma} \times \sigma \times P\,|q|
-\end{equation}
 \end{equation}
 
 where $\lambda \approx 0.1$, $\gamma \approx 0.6$, $V$ is average daily volume (same units as $q$), $\sigma$ is the return volatility over the same daily horizon and $P$ is the price; the factor $P\,|q|$ turns the fractional impact into a currency cost, comparable with $C_{\text{spread}}$.
@@ -810,7 +806,6 @@ C_{\text{adverse}} = P(\text{informed}) \times E[\text{Loss} | \text{informed}]
 \begin{equation}
 \text{Fill Rate}(t) = \text{Fill Rate}(0) \times e^{-\lambda t}
 \end{equation}
-\end{equation}
 
 where $\lambda \approx 0.1$ per trading day for predictive strategies.
 
@@ -842,15 +837,15 @@ Tail event analysis using historical crypto crashes (\textbf{unverified:} no dat
 \textbf{Detailed Power Analysis:}
 \begin{itemize}
 \item 8 RTX 4090 GPUs: 450W each = 3,600W
-\item Dual Xeon servers: 2 1,000W = 2,000W  
-\item Cooling (2 heat load): 5,600W
+\item Dual Xeon servers: 2 $\times$ 1,000W = 2,000W  
+\item Cooling (2$\times$ heat load): 5,600W
 \item Networking equipment: 500W
-\item \textbf{Total: 11,700W  $3,500/month electricity}
+\item \textbf{Total: 11,700W $\approx$ \$3,500/month electricity}
 
 \end{itemize}
 \textbf{Network Bandwidth Requirements:}
 \begin{itemize}
-\item Market data feeds: 10 exchanges  100 symbols  10Hz = 65 Mbps
+\item Market data feeds: 10 exchanges $\times$ 100 symbols $\times$ 10Hz = 65 Mbps
 \item Order routing: 20 Mbps
 \item Backup feeds: 85 Mbps  
 \item \textbf{Total: 170 Mbps dedicated bandwidth}
@@ -858,10 +853,10 @@ Tail event analysis using historical crypto crashes (\textbf{unverified:} no dat
 \end{itemize}
 \textbf{Co-location Costs:}
 \begin{itemize}
-\item Primary exchange co-location: $15,000-25,000/month
-\item Backup facilities: $10,000-15,000/month
-\item Cross-connect fees: $2,000-5,000/month
-\item \textbf{Total infrastructure: $27,000-45,000/month}
+\item Primary exchange co-location: \$15,000-25,000/month
+\item Backup facilities: \$10,000-15,000/month
+\item Cross-connect fees: \$2,000-5,000/month
+\item \textbf{Total infrastructure: \$27,000-45,000/month}
 
 \end{itemize}
 \textbf{Break-Even Analysis (illustrative, not a measurement):}
@@ -897,7 +892,7 @@ The cryptocurrency trading environment faces rapidly evolving regulatory require
 \item Potential mark-to-market taxation on crypto holdings
 \item Enhanced KYC/AML requirements for algorithmic trading
 \item SEC registration requirements for systematic strategies
-\item \textbf{Additional compliance burden: $500K-1M annually}
+\item \textbf{Additional compliance burden: \$500K-1M annually}
 
 \end{itemize}
 \subsection{Model Risk and Adaptation Challenges}
@@ -909,7 +904,6 @@ Financial time series exhibit non-stationary behavior requiring continuous model
 D_{\text{drift}} = \text{KL}(P_t \| P_{t-\tau})
 \end{equation}
 
-\end{equation}
 
 where $P_t$ and $P_{t-\tau}$ are distributions at current and historical periods.
 
@@ -934,8 +928,8 @@ Successful algorithmic strategies are expected to lose part of their excess retu
 \textbf{Defensive Strategies:}
 \begin{itemize}
 \item Continuous research and development: 15-20\% of gross returns
-\item Alternative data acquisition: $100K-500K annually
-\item Talent retention and acquisition: $200K-1M annually per quant
+\item Alternative data acquisition: \$100K-500K annually
+\item Talent retention and acquisition: \$200K-1M annually per quant
 
 \end{itemize}
 \section{Potential Challenges and Future Research Directions}
@@ -1090,7 +1084,7 @@ To validate the proposed hierarchical reinforcement learning trading system, we 
 \item \textbf{3 Time Horizons:} Short-term (7 days), Medium-term (30 days), Long-term (90 days)
 \item \textbf{4 Market Conditions:} Bull market, Bear market, Sideways market, High volatility
 \item \textbf{12 Test Scenarios:} All combinations of time horizons and market conditions
-\item \textbf{Initial Capital:} $100,000 for statistical significance
+\item \textbf{Initial Capital:} \$100,000 for statistical significance
 
 \end{itemize}
 \textbf{Baseline Strategies (6 implementations):}
@@ -1193,7 +1187,7 @@ where $\theta_k$ are $K$ dropout samples. v1 omitted the inverse model precision
 \label{sec:hrl-mdp}
 The underlying controlled process is described by the tuple $(\mathcal{S}, \mathcal{A}, \mathcal{P}, \mathcal{R}, \gamma)$. The regime component of the state is latent (ELTRA only estimates it), so the agents face a POMDP over this process, and the SPA level a PO-SMDP (Section~\ref{sec:decision-conventions}, ``Decision Model and Conventions (v2)''). The value functions and Bellman equations below are written for a Markov state $s$: the belief state, or the recurrent state under the unverified assumption that it is a sufficient statistic of the history. The components are:
 
-\textbf{State Space:} $\mathcal{S} = \mathcal{S}_{\text{market}} \times \mathcal{S}\_{\text{portfolio}} \times \mathcal{S}\_{\text{regime}}$
+\textbf{State Space:} $\mathcal{S} = \mathcal{S}_{\text{market}} \times \mathcal{S}_{\text{portfolio}} \times \mathcal{S}_{\text{regime}}$
 \begin{itemize}
 \item $\mathcal{S}_{\text{market}} \subset \mathbb{R}^{T \times d}$: Market observations (prices, volumes, indicators)
 \item $\mathcal{S}_{\text{portfolio}} \subset \mathbb{R}^n$: Current portfolio weights
@@ -1202,11 +1196,10 @@ The underlying controlled process is described by the tuple $(\mathcal{S}, \math
 \end{itemize}
 \textbf{Hierarchical Action Space:}
 \begin{itemize}
-\item \textbf{Strategic Agent:} $\mathcal{A}_{\text{SPA}} = \Delta^{n-1} \times [0, L\_{\max}]$ (target weights + leverage): the action $(s,\ell)$ gives net weights $w=\ell s\in\mathcal{W}_{LO}$ and signed cash $c=1-\ell$, so that $\mathbf{1}^\top w + c = 1$ and the gross exposure is $\|w\|_1=\ell\le L_{\max}$ (long-only; Section~\ref{sec:risk-portfolio-conventions})
+\item \textbf{Strategic Agent:} $\mathcal{A}_{\text{SPA}} = \Delta^{n-1} \times [0, L_{\max}]$ (target weights + leverage): the action $(s,\ell)$ gives net weights $w=\ell s\in\mathcal{W}_{LO}$ and signed cash $c=1-\ell$, so that $\mathbf{1}^\top w + c = 1$ and the gross exposure is $\|w\|_1=\ell\le L_{\max}$ (long-only; Section~\ref{sec:risk-portfolio-conventions})
 \item \textbf{Execution Agent:} $\mathcal{A}_{\text{EOA}} = \mathbb{R}^n \times \mathcal{T}$ (order quantities + timing)
 
 \end{itemize}
-\end{equation}
 
 where $\Delta^{n-1} = \{w \in \mathbb{R}^n: w \geq 0, \sum w_i = 1\}$ is the probability simplex.
 
@@ -1310,19 +1303,17 @@ Neither result gives convergence of $(\theta_t, w_t)$ to a point, to a locally o
 \begin{equation}
 \Pi_{\mathcal{W}}(w) = \arg\min_{w' \in \mathcal{W}} \|w - w'\|_2^2
 \end{equation}
-\end{equation}
 
 where $\mathcal{W}$ is the long-only set $\mathcal{W}_{LO}$ of the action space (budget $\mathbf{1}^\top w + c = 1$, $w\ge0$, gross exposure $\mathbf{1}^\top w\le L_{\max}$) intersected with:
 \begin{itemize}
 \item Position limits: $|w_j| \leq 0.8$ for all $j$
-\item Sector concentration: $\sum_{j \in \text{sector}} |w\_j| \leq 0.3$
-\item Liquidity constraints: $|q_j| \leq 0.1 \times \text{ADV}\_j$, where $q_j=\Delta w_j\,V_t/P_{j,t}$ is the traded quantity in units of asset $j$ (portfolio value $V_t$, price $P_{j,t}$, $\mathrm{ADV}_j$ in units per day); a weight change is a fraction of $V_t$ and cannot be compared with ADV directly
+\item Sector concentration: $\sum_{j \in \text{sector}} |w_j| \leq 0.3$
+\item Liquidity constraints: $|q_j| \leq 0.1 \times \text{ADV}_j$, where $q_j=\Delta w_j\,V_t/P_{j,t}$ is the traded quantity in units of asset $j$ (portfolio value $V_t$, price $P_{j,t}$, $\mathrm{ADV}_j$ in units per day); a weight change is a fraction of $V_t$ and cannot be compared with ADV directly
 
 \end{itemize}
 \textbf{Soft Constraints (Penalty Methods):}
 \begin{equation}
 \mathcal{L}_{\text{penalty}} = \mathcal{L}_{\text{base}} + \sum_{k} \lambda_k \max(0, g_k(w))^2
-\end{equation}
 \end{equation}
 
 where $g_k(w)$ represent constraint violations.
@@ -1388,7 +1379,7 @@ Results come from a single run (seed 42) per scenario; the statement in v1 that 
 \item Random ranked 3rd by mean return ($-0.92\%$), with a positive total return in 66.7\% of runs
 
 \end{itemize}
-\textbf{Statistical Testing Note:} With 6 strategies tested across 12 scenarios (72 pairwise comparisons), formal statistical testing requires multiple comparison correction (e.g., Bonferroni adjustment: \alpha = 0.05/72  0.0007). With one run per scenario there is no run-to-run consistency to report, and definitive statistical significance claims await formal hypothesis testing implementation.
+\textbf{Statistical Testing Note:} With 6 strategies tested across 12 scenarios (72 pairwise comparisons), formal statistical testing requires multiple comparison correction (e.g., Bonferroni adjustment: $\alpha = 0.05/72 \approx 0.0007$). With one run per scenario there is no run-to-run consistency to report, and definitive statistical significance claims await formal hypothesis testing implementation.
 
 \subsection{Analysis and Discussion}
 
@@ -1522,7 +1513,7 @@ To facilitate replication and extension of this research, we provide comprehensi
 
 \textbf{Market Simulator Configuration:}
 \begin{itemize}
-\item Initial price: $50,000
+\item Initial price: \$50,000
 \item Time step: 1/365/24 (hourly)
 \item Monte Carlo runs: one per scenario (seed 42). The 10 independent seeds per scenario listed in v1 (420-429, 520-529, ..., 1520-1529) are \textbf{unverified}
 \item \textbf{Regime-Switching Jump Diffusion Model:} eq.~(\ref{eq:rs-jump-sde}) of Section~\ref{sec:regime-process} (log-price; equivalently eq.~(\ref{eq:rs-jump-sde-price})), with $R_t$ the five-state regime chain of eq.~(\ref{eq:regime-chain}), $W_t$ a Brownian motion and $J_t$ an uncompensated compound Poisson process with Gaussian log-jumps of support $\mathbb{R}$. v1 stated here (v1 eq.~(63)) a different jump term ($\int_{\mathbb{R}} z\,\tilde N(dt,dz)$, compensated, all jump sizes) from the one in v1 eq.~(19) ($\int_{|z|\le1}$, compensated, small jumps only); neither matched the code, and v2 uses eq.~(\ref{eq:rs-jump-sde}) in both places.
@@ -1565,7 +1556,7 @@ low-vol & 0.08 & 0.20 & 0.20 & 2 & 0.010 & 0.005 \\
 \end{itemize}
 \textbf{Baseline Strategy Parameters:}
 \begin{itemize}
-\item Initial capital: $100,000 for all strategies
+\item Initial capital: \$100,000 for all strategies
 \item MA Crossover: (5,20) and (10,50) period combinations
 \item Mean Reversion: 20-period window, z-score threshold 2.0
 \item Momentum: 12-hour lookback, 2\% threshold
@@ -1574,7 +1565,7 @@ low-vol & 0.08 & 0.20 & 0.20 & 2 & 0.010 & 0.005 \\
 \end{itemize}
 \textbf{Experimental Design:}
 \begin{itemize}
-\item Test scenarios: 3 time horizons  4 market conditions = 12 total scenarios
+\item Test scenarios: 3 time horizons $\times$ 4 market conditions = 12 total scenarios
 \item Time horizons: Short (7 days), Medium (30 days), Long (90 days)
 \item Market conditions: Bull (+2\% trend, 15\% vol), Bear (-1.5\% trend, 25\% vol), Sideways (0.1\% trend, 12\% vol), High-vol (0.5\% trend, 35\% vol)
 \item Performance metrics: Total return, Sharpe ratio, maximum drawdown, win rate, volatility
@@ -1869,7 +1860,7 @@ The RockafellarUryasev objective admits the sample approximation
 
 \subsection{A.2 MeanVariance with Transaction Costs}
 
-Let $w$ be target weights and $w^{\text{prev}}$ previous weights. With return vector $r$, covariance $\Sigma$, and linear cost $\lambda_T\|w-w^{\text{prev}}\|\_1$:
+Let $w$ be target weights and $w^{\text{prev}}$ previous weights. With return vector $r$, covariance $\Sigma$, and linear cost $\lambda_T\|w-w^{\text{prev}}\|_1$:
 
 \begin{equation}
 \max_{w\in\mathcal{W}}\ \mathbb{E}[w^\top r] - \lambda_U\, w^\top\Sigma w - \lambda_T\,\|w-w^{\text{prev}}\|_1.\quad\text{(mean--variance term: [22])}
@@ -1889,9 +1880,9 @@ Define the economically consistent feasible set $\mathcal{W}$ as:
 \textbf{Budget and Leverage Constraints:}
 \begin{equation}
 \begin{aligned}
-\&\mathbf{1}^\top w + c = \mathbf{1}^\top w^+ - \mathbf{1}^\top w^- + c = 1, \quad \text{(budget, signed cash)}\\
-\&\|w\|_1 \le \mathbf{1}^\top w^+ + \mathbf{1}^\top w^- \leq L_{\max}, \quad \text{(gross exposure)}\\
-\&w^+, w^- \geq 0, \quad w = w^+ - w^-, \quad \text{(long-short decomposition)}
+&\mathbf{1}^\top w + c = \mathbf{1}^\top w^+ - \mathbf{1}^\top w^- + c = 1, \quad \text{(budget, signed cash)}\\
+&\|w\|_1 \le \mathbf{1}^\top w^+ + \mathbf{1}^\top w^- \leq L_{\max}, \quad \text{(gross exposure)}\\
+&w^+, w^- \geq 0, \quad w = w^+ - w^-, \quad \text{(long-short decomposition)}
 \end{aligned}
 \end{equation}
 where:
@@ -1913,14 +1904,14 @@ where:
 \textbf{Risk and Operational Constraints:}
 \begin{equation}
 \begin{aligned}
-\&w_{j,\min} \leq w_j \leq w_{j,\max}, \quad j = 1,\ldots,n\quad \text{(position limits)}\\
-\&A_{\text{sector}} w \leq b_{\text{sector}}, \quad \text{(sector concentration)}\\
-\&|q_j| = \frac{|w_j - w_j^{\text{prev}}|\,V_t}{P_{j,t}} \leq \theta_j \times \text{ADV}_j, \quad \text{(liquidity, traded units)}\\
-\&\text{CVaR}_{\beta}[L_P(w)] \leq \text{CVaR}_{\max}, \quad \text{(tail risk limit)}
+&w_{j,\min} \leq w_j \leq w_{j,\max}, \quad j = 1,\ldots,n\quad \text{(position limits)}\\
+&A_{\text{sector}} w \leq b_{\text{sector}}, \quad \text{(sector concentration)}\\
+&|q_j| = \frac{|w_j - w_j^{\text{prev}}|\,V_t}{P_{j,t}} \leq \theta_j \times \text{ADV}_j, \quad \text{(liquidity, traded units)}\\
+&\text{CVaR}_{\beta}[L_P(w)] \leq \text{CVaR}_{\max}, \quad \text{(tail risk limit)}
 \end{aligned}
 \end{equation}
 
-Turnover constraints can be imposed as $\|w-w^{\text{prev}}\|_1 \le \tau\_{\max}$. These constraints are enforced by the L1 risk layer and propagated as directives and penalties to L2/L3 agents.
+Turnover constraints can be imposed as $\|w-w^{\text{prev}}\|_1 \le \tau_{\max}$. These constraints are enforced by the L1 risk layer and propagated as directives and penalties to L2/L3 agents.
 
 \subsection{A.4 Numerical Example: Empirical VaR and CVaR}
 
@@ -1958,9 +1949,9 @@ The group matrix and limit vector are
 
 \begin{equation}
 A_{group} = \begin{bmatrix}
-1 \& 1 \& 0 \& 0 \& 0\\
-0 \& 0 \& 1 \& 0 \& 0\\
-0 \& 0 \& 0 \& 1 \& 1
+1 & 1 & 0 & 0 & 0\\
+0 & 0 & 1 & 0 & 0\\
+0 & 0 & 0 & 1 & 1
 \end{bmatrix},\quad b_{group} = \begin{bmatrix}0.40\\0.30\\0.50\end{bmatrix}.
 \end{equation}
 
@@ -1968,7 +1959,7 @@ This is an instance of the long-short set $\mathcal{W}_{LS}$ (A.3; it allows $w_
 
 \#\# Appendix B: Execution Benchmarks and Metrics
 
-Consider an order of size $Q$ executed in fills $(p_k, q\_k)$ at times $t_k$ with arrival price $P_{arr}$.
+Consider an order of size $Q$ executed in fills $(p_k, q_k)$ at times $t_k$ with arrival price $P_{arr}$.
 
 \begin{equation}
 \mathrm{VWAP}_{exec} = \frac{\sum_k p_k\,q_k}{\sum_k q_k},\quad \mathrm{TWAP}_{[t_0,t_1]} = \frac{1}{t_1-t_0}\int_{t_0}^{t_1} P_t\,dt.
@@ -1980,11 +1971,11 @@ Implementation Shortfall (Perold, 1988) in return terms, for a completely filled
 \mathrm{IS} = \operatorname{sgn}(Q)\,\frac{\mathrm{VWAP}_{exec}-P_{arr}}{P_{arr}}.
 \end{equation}
 
-Additional metrics: slippage $= \mathrm{VWAP}_{exec}-\mathrm{VWAP}\_{mkt}$ (price units per share, sign as for a buy order), fill rate $= \sum_k q\_k/|Q|$, price improvement vs. midpoint, queue-jump penalties, and cancel/replace counts. These feed L3 rewards and TCA.
+Additional metrics: slippage $= \mathrm{VWAP}_{exec}-\mathrm{VWAP}_{mkt}$ (price units per share, sign as for a buy order), fill rate $= \sum_k q_k/|Q|$, price improvement vs. midpoint, queue-jump penalties, and cancel/replace counts. These feed L3 rewards and TCA.
 
 \subsection{B.1 Numerical Example: Implementation Shortfall and Slippage}
 
-Assume a buy order with $Q=10,000$ shares, arrival price $P_{arr}=100$. Executions in three fills: $(p_1=100.10, q\_1=3,000)$, $(p_2=100.20, q\_2=4,000)$, $(p_3=100.05, q\_3=3,000)$.
+Assume a buy order with $Q=10,000$ shares, arrival price $P_{arr}=100$. Executions in three fills: $(p_1=100.10, q_1=3,000)$, $(p_2=100.20, q_2=4,000)$, $(p_3=100.05, q_3=3,000)$.
 
 \begin{equation}
 \mathrm{VWAP}_{exec} = \frac{100.10\cdot 3000 + 100.20\cdot 4000 + 100.05\cdot 3000}{10,000} = 100.125.
@@ -2002,14 +1993,14 @@ If the market VWAP over the window is $\mathrm{VWAP}_{mkt}=100.09$, the slippage
 
 | Metric | Definition | Notes |
 |---|---|---|
-| Implementation Shortfall | $\text{sgn}(Q) \cdot \left(\frac{\text{VWAP}_{exec} - P\_{arr}(1+r\_f \Delta t)}{P\_{arr}}\right)$ | Per trade/window [18] |
-| Slippage vs VWAP | VWAP_exec  VWAP_mkt | In currency or bps |
-| Fill Rate |  q_k / |Q| | Per order and aggregated |
+| Implementation Shortfall | $\text{sgn}(Q) \cdot \left(\frac{\text{VWAP}_{exec} - P_{arr}(1+r_f \Delta t)}{P_{arr}}\right)$ | Per trade/window [18] |
+| Slippage vs VWAP | $\mathrm{VWAP}_{exec} - \mathrm{VWAP}_{mkt}$ | In currency or bps |
+| Fill Rate | $\sum_k q_k/|Q|$ | Per order and aggregated |
 | Price Improvement | Exec price vs midpoint | Positive if better than mid |
 | Queue-Jump Penalty | Model-specific cost | For aggressive cancels/reposts |
 | Cancel/Replace Count | Number of C/R | Proxy for book churn |
-| Participation Rate | |Q| / Volume_window | Liquidity usage |
-| Turnover |  |w| | Portfolio-level cost proxy |
+| Participation Rate | $|Q|/\mathrm{Volume}_{window}$ | Liquidity usage |
+| Turnover | $\sum |\Delta w|$ | Portfolio-level cost proxy |
 | Cost per Share | Total cost / shares | Includes fees and taxes |
  
 \#\# Appendix C: Almgren--Chriss Execution Model (L3)
