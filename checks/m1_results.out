@@ -1,0 +1,197 @@
+# M1 results recomputed from release m1-campaign-2026-12-18 (frozen code)
+release SHA256 verified: ['m1-campaign-2026-12-18-cost0.5-raw.tar.gz', 'm1-campaign-2026-12-18-cost2-raw.tar.gz', 'm1-campaign-2026-12-18-raw.tar.gz']
+
+## m1-campaign-2026-12-18  (cost x 1; confirmatory)
+test shards: 20; imputed non-finite episodes: 0
+
+selection (validation only): arm lr | validation mean primary per lr (pp)
+  hrl2           1e-03 | cfg0: -0.017  cfg1: +0.001  cfg2: +0.007
+  hrl3           1e-03 | cfg0: -0.006  cfg1: +0.001  cfg2: +0.001
+  flat           1e-04 | cfg0: -0.040  cfg1: -0.053  cfg2: -0.177
+  hrl2_no_eltra  3e-04 | cfg0: -0.093  cfg1: -0.014  cfg2: -0.074
+  hrl2_no_skb    1e-03 | cfg0: -0.017  cfg1: +0.001  cfg2: +0.004
+
+validation sanity (Sec. 11), selected config, per-seed mean over validation episodes; cash = 0 by construction
+  arm            mean pp   95% t-CI over seeds     mean weight  turnover  seeds>0
+  hrl2             +0.007  [-0.003, +0.016]   0.065        0.206     13/20
+  hrl3             +0.001  [-0.007, +0.009]   0.140        0.417     11/20
+  flat             -0.040  [-0.050, -0.029]   0.349        0.430     0/20
+  hrl2_no_eltra    -0.014  [-0.028, +0.001]   0.020        0.213     1/20
+  hrl2_no_skb      +0.004  [-0.003, +0.011]   0.060        0.179     12/20
+
+test, all scenarios: mean over seeds (sd) of the per-seed mean
+  method              net pp            weight          turnover   max DD %   IS bps
+  buy_and_hold         -0.206 (0.000)  1.004 [1.004,1.004]     1.01    10.17     40.70
+  cash                 +0.000 (0.000)  0.000 [0.000,0.000]     0.00     0.00      0.00
+  flat                 -0.074 (0.072)  0.349 [0.000,0.997]     0.43     3.55     14.41
+  hrl2                 -0.033 (0.036)  0.065 [0.005,0.402]     0.21     0.81      4.09
+  hrl2_no_eltra        -0.040 (0.039)  0.020 [0.005,0.138]     0.21     0.38      4.77
+  hrl2_no_skb          -0.028 (0.031)  0.060 [0.009,0.369]     0.18     0.73      3.48
+  hrl3                 -0.070 (0.059)  0.140 [0.025,0.411]     0.42     1.67      8.03
+  ma_10_50            -12.116 (0.000)  0.225 [0.225,0.225]    42.12    12.90   1219.36
+  ma_5_20             -23.368 (0.000)  0.229 [0.229,0.229]    86.70    23.64   2346.77
+  mean_reversion_z2    -3.777 (0.000)  0.195 [0.195,0.195]    12.47     4.98    377.47
+  momentum_12h         -3.423 (0.000)  0.159 [0.159,0.159]     9.09     4.92    352.40
+  random               -0.674 (0.012)  0.333 [0.332,0.334]     3.15     3.99     73.41
+
+declared comparisons (H1-H5), diff in pp of 30-day net return
+  hrl2 vs flat             superiority     mean +0.041 t-CI [+0.008, +0.074] boot [-0.034, +0.132] sd 0.0704 p 0.0176 p_holm 0.0528 | weight 0.065 / 0.349 | turnover 0.21 / 0.43
+  hrl2 vs hrl3             noninferiority  mean +0.037 t-CI [+0.006, +0.068] boot [+0.005, +0.080] sd 0.0664 p 2.93e-14 p_holm 1.17e-13 lower95(1-sided) +0.011 | weight 0.065 / 0.140 | turnover 0.21 / 0.42
+  hrl2 vs hrl2_no_eltra    superiority     mean +0.007 t-CI [-0.018, +0.031] boot [-0.023, +0.032] sd 0.0525 p 0.565 p_holm 0.565 | weight 0.065 / 0.020 | turnover 0.21 / 0.21
+  hrl2 vs hrl2_no_skb      superiority     mean -0.006 t-CI [-0.011, -0.000] boot [-0.013, -0.000] sd 0.0113 p 0.0405 p_holm 0.0811 | weight 0.065 / 0.060 | turnover 0.21 / 0.18
+  hrl2 vs buy_and_hold     superiority     mean +0.172 t-CI [+0.156, +0.189] boot [-0.082, +0.410] sd 0.0362 p 1.01e-14 p_holm 5.04e-14 | weight 0.065 / 1.004 | turnover 0.21 / 1.01
+
+EXPLORATORY, not in the protocol's family: each learned arm minus cash on test (cash = 0), same statistics as the declared comparisons, no adjustment
+  hrl2           mean -0.033 t-CI [-0.050, -0.016] boot [-0.061, -0.009] p 0.000622 seeds>0 0/20
+  hrl3           mean -0.070 t-CI [-0.098, -0.043] boot [-0.122, -0.023] p 3.62e-05 seeds>0 0/20
+  flat           mean -0.074 t-CI [-0.108, -0.040] boot [-0.181, +0.019] p 0.000204 seeds>0 0/20
+  hrl2_no_eltra  mean -0.040 t-CI [-0.058, -0.022] boot [-0.064, -0.022] p 0.00019 seeds>0 0/20
+  hrl2_no_skb    mean -0.028 t-CI [-0.042, -0.013] boot [-0.054, -0.007] p 0.000777 seeds>0 0/20
+
+EXPLORATORY: per-seed paired difference vs per-seed difference in mean weight (A minus B), Pearson r over seeds and OLS slope (pp per unit of weight)
+  hrl2 vs flat             r -0.93  slope -0.143 pp  intercept +0.000 pp  (weight diff range [-0.978, +0.089])
+  hrl2 vs hrl3             r -0.95  slope -0.425 pp  intercept +0.005 pp  (weight diff range [-0.346, +0.366])
+  hrl2 vs hrl2_no_eltra    r -0.87  slope -0.500 pp  intercept +0.030 pp  (weight diff range [-0.074, +0.393])
+  hrl2 vs hrl2_no_skb      r -0.90  slope -0.838 pp  intercept -0.001 pp  (weight diff range [-0.019, +0.034])
+  hrl2 vs buy_and_hold     r -0.92  slope -0.388 pp  intercept -0.192 pp  (weight diff range [-0.999, -0.602])
+
+EXPLORATORY: per-scenario test net return (pp), mean over seeds
+  method                 base      bull      bear  sideways  high_vol
+  hrl2                 -0.083    -0.003    -0.051    -0.013    -0.016
+  hrl3                 -0.139    -0.010    -0.124    -0.030    -0.047
+  flat                 -0.135    +0.032    -0.238    -0.046    +0.017
+  hrl2_no_eltra        -0.102    -0.012    -0.025    -0.012    -0.049
+  hrl2_no_skb          -0.065    -0.003    -0.046    -0.012    -0.012
+  buy_and_hold         -0.400    +0.110    -0.677    -0.108    +0.048
+  mean_reversion_z2    -5.180    -2.883    -3.796    -2.737    -4.290
+  random               -0.866    -0.501    -0.824    -0.550    -0.629
+
+## m1-campaign-2026-12-18-cost0.5  (cost x 0.5; secondary, descriptive p-values)
+test shards: 20; imputed non-finite episodes: 0
+
+selection (validation only): arm lr | validation mean primary per lr (pp)
+  hrl2           1e-03 | cfg0: -0.010  cfg1: +0.001  cfg2: +0.021
+  hrl3           1e-03 | cfg0: -0.010  cfg1: +0.001  cfg2: +0.021
+  flat           1e-04 | cfg0: +0.048  cfg1: +0.027  cfg2: -0.121
+  hrl2_no_eltra  1e-04 | cfg0: +0.004  cfg1: -0.021  cfg2: -0.020
+  hrl2_no_skb    1e-03 | cfg0: -0.010  cfg1: +0.001  cfg2: +0.025
+
+validation sanity (Sec. 11), selected config, per-seed mean over validation episodes; cash = 0 by construction
+  arm            mean pp   95% t-CI over seeds     mean weight  turnover  seeds>0
+  hrl2             +0.021  [+0.007, +0.036]   0.062        0.204     20/20
+  hrl3             +0.021  [+0.008, +0.034]   0.066        0.255     20/20
+  flat             +0.048  [+0.014, +0.082]   0.497        0.625     10/20
+  hrl2_no_eltra    +0.004  [-0.011, +0.019]   0.367        0.779     10/20
+  hrl2_no_skb      +0.025  [+0.012, +0.038]   0.063        0.212     18/20
+
+test, all scenarios: mean over seeds (sd) of the per-seed mean
+  method              net pp            weight          turnover   max DD %   IS bps
+  buy_and_hold         -0.002 (0.000)  1.002 [1.002,1.002]     1.00    10.13     20.34
+  cash                 +0.000 (0.000)  0.000 [0.000,0.000]     0.00     0.00      0.00
+  flat                 -0.001 (0.022)  0.497 [0.000,0.995]     0.62     5.04     10.14
+  hrl2                 -0.013 (0.016)  0.062 [0.006,0.387]     0.20     0.75      2.05
+  hrl2_no_eltra        -0.008 (0.014)  0.367 [0.147,0.441]     0.78     3.66      8.65
+  hrl2_no_skb          -0.013 (0.015)  0.063 [0.004,0.403]     0.21     0.77      2.16
+  hrl3                 -0.021 (0.027)  0.066 [0.003,0.511]     0.26     0.83      2.51
+  ma_10_50             -6.265 (0.000)  0.225 [0.225,0.225]    41.93     7.68    634.48
+  ma_5_20             -12.642 (0.000)  0.229 [0.229,0.229]    86.35    13.28   1274.48
+  mean_reversion_z2    -1.913 (0.000)  0.195 [0.195,0.195]    12.45     3.81    190.93
+  momentum_12h         -1.699 (0.000)  0.159 [0.159,0.159]     9.06     3.70    180.03
+  random               -0.308 (0.012)  0.333 [0.332,0.334]     3.14     3.85     36.79
+
+declared comparisons (H1-H5), diff in pp of 30-day net return
+  hrl2 vs flat             superiority     mean -0.012 t-CI [-0.026, +0.003] boot [-0.132, +0.103] sd 0.0311 p 0.106 p_holm 0.318 | weight 0.062 / 0.497 | turnover 0.20 / 0.62
+  hrl2 vs hrl3             noninferiority  mean +0.007 t-CI [-0.007, +0.022] boot [-0.008, +0.027] sd 0.0306 p 1.33e-19 p_holm 6.66e-19 lower95(1-sided) -0.004 | weight 0.062 / 0.066 | turnover 0.20 / 0.26
+  hrl2 vs hrl2_no_eltra    superiority     mean -0.006 t-CI [-0.015, +0.004] boot [-0.080, +0.068] sd 0.0197 p 0.213 p_holm 0.425 | weight 0.062 / 0.367 | turnover 0.20 / 0.78
+  hrl2 vs hrl2_no_skb      superiority     mean +0.000 t-CI [-0.004, +0.004] boot [-0.005, +0.005] sd 0.0080 p 0.93 p_holm 0.93 | weight 0.062 / 0.063 | turnover 0.20 / 0.21
+  hrl2 vs buy_and_hold     superiority     mean -0.011 t-CI [-0.019, -0.004] boot [-0.266, +0.224] sd 0.0160 p 0.00541 p_holm 0.0217 | weight 0.062 / 1.002 | turnover 0.20 / 1.00
+
+EXPLORATORY, not in the protocol's family: each learned arm minus cash on test (cash = 0), same statistics as the declared comparisons, no adjustment
+  hrl2           mean -0.013 t-CI [-0.021, -0.006] boot [-0.036, +0.007] p 0.00153 seeds>0 0/20
+  hrl3           mean -0.021 t-CI [-0.033, -0.008] boot [-0.048, +0.001] p 0.00271 seeds>0 0/20
+  flat           mean -0.001 t-CI [-0.012, +0.009] boot [-0.133, +0.138] p 0.776 seeds>0 10/20
+  hrl2_no_eltra  mean -0.008 t-CI [-0.014, -0.001] boot [-0.093, +0.084] p 0.0259 seeds>0 4/20
+  hrl2_no_skb    mean -0.013 t-CI [-0.021, -0.006] boot [-0.036, +0.008] p 0.000948 seeds>0 0/20
+
+EXPLORATORY: per-seed paired difference vs per-seed difference in mean weight (A minus B), Pearson r over seeds and OLS slope (pp per unit of weight)
+  hrl2 vs flat             r +0.78  slope +0.050 pp  intercept +0.010 pp  (weight diff range [-0.976, +0.065])
+  hrl2 vs hrl3             r -0.91  slope -0.188 pp  intercept +0.007 pp  (weight diff range [-0.494, +0.374])
+  hrl2 vs hrl2_no_eltra    r -0.07  slope -0.012 pp  intercept -0.009 pp  (weight diff range [-0.401, +0.003])
+  hrl2 vs hrl2_no_skb      r -0.97  slope -0.300 pp  intercept -0.000 pp  (weight diff range [-0.040, +0.095])
+  hrl2 vs buy_and_hold     r -0.96  slope -0.180 pp  intercept -0.181 pp  (weight diff range [-0.996, -0.615])
+
+EXPLORATORY: per-scenario test net return (pp), mean over seeds
+  method                 base      bull      bear  sideways  high_vol
+  hrl2                 -0.035    +0.006    -0.036    -0.003    +0.002
+  hrl3                 -0.056    +0.007    -0.043    -0.004    -0.008
+  flat                 -0.042    +0.123    -0.240    +0.006    +0.145
+  hrl2_no_eltra        -0.015    +0.091    -0.194    +0.001    +0.078
+  hrl2_no_skb          -0.037    +0.007    -0.036    -0.003    +0.002
+  buy_and_hold         -0.101    +0.259    -0.480    +0.026    +0.286
+  mean_reversion_z2    -2.633    -1.410    -1.982    -1.371    -2.166
+  random               -0.404    -0.189    -0.467    -0.253    -0.227
+
+## m1-campaign-2026-12-18-cost2  (cost x 2; secondary, descriptive p-values)
+test shards: 20; imputed non-finite episodes: 0
+
+selection (validation only): arm lr | validation mean primary per lr (pp)
+  hrl2           3e-04 | cfg0: -0.012  cfg1: -0.000  cfg2: -0.024
+  hrl3           3e-04 | cfg0: -0.026  cfg1: -0.025  cfg2: -0.126
+  flat           1e-04 | cfg0: -0.174  cfg1: -0.385  cfg2: -0.374
+  hrl2_no_eltra  3e-04 | cfg0: -0.038  cfg1: -0.008  cfg2: -0.195
+  hrl2_no_skb    3e-04 | cfg0: -0.013  cfg1: -0.000  cfg2: -0.027
+
+validation sanity (Sec. 11), selected config, per-seed mean over validation episodes; cash = 0 by construction
+  arm            mean pp   95% t-CI over seeds     mean weight  turnover  seeds>0
+  hrl2             -0.000  [-0.001, +0.000]   0.001        0.005     6/20
+  hrl3             -0.025  [-0.054, +0.004]   0.103        0.154     5/20
+  flat             -0.174  [-0.274, -0.075]   0.349        0.390     0/20
+  hrl2_no_eltra    -0.008  [-0.012, -0.003]   0.004        0.038     0/20
+  hrl2_no_skb      -0.000  [-0.001, +0.000]   0.001        0.004     6/20
+
+test, all scenarios: mean over seeds (sd) of the per-seed mean
+  method              net pp            weight          turnover   max DD %   IS bps
+  buy_and_hold         -0.613 (0.000)  1.008 [1.008,1.008]     1.01    10.26     81.47
+  cash                 +0.000 (0.000)  0.000 [0.000,0.000]     0.00     0.00      0.00
+  flat                 -0.209 (0.263)  0.349 [0.000,0.999]     0.39     3.57     27.91
+  hrl2                 -0.001 (0.002)  0.001 [0.000,0.005]     0.00     0.02      0.17
+  hrl2_no_eltra        -0.013 (0.018)  0.004 [0.001,0.019]     0.04     0.08      1.42
+  hrl2_no_skb          -0.001 (0.002)  0.001 [0.000,0.004]     0.00     0.02      0.14
+  hrl3                 -0.051 (0.125)  0.103 [0.000,0.874]     0.15     1.09      6.51
+  ma_10_50            -22.520 (0.000)  0.225 [0.225,0.225]    42.52    22.91   2259.35
+  ma_5_20             -40.260 (0.000)  0.229 [0.229,0.229]    87.41    40.38   4035.30
+  mean_reversion_z2    -7.380 (0.000)  0.195 [0.195,0.195]    12.51     7.98    737.89
+  momentum_12h         -6.661 (0.000)  0.159 [0.159,0.159]     9.14     7.61    675.97
+  random               -1.402 (0.012)  0.333 [0.332,0.334]     3.15     4.31    146.19
+
+declared comparisons (H1-H5), diff in pp of 30-day net return
+  hrl2 vs flat             superiority     mean +0.208 t-CI [+0.085, +0.330] boot [+0.078, +0.369] sd 0.2621 p 0.00218 p_holm 0.00653 | weight 0.001 / 0.349 | turnover 0.00 / 0.39
+  hrl2 vs hrl3             noninferiority  mean +0.050 t-CI [-0.008, +0.108] boot [+0.000, +0.123] sd 0.1237 p 7.05e-10 p_holm 2.82e-09 lower95(1-sided) +0.002 | weight 0.001 / 0.103 | turnover 0.00 / 0.15
+  hrl2 vs hrl2_no_eltra    superiority     mean +0.012 t-CI [+0.003, +0.020] boot [+0.005, +0.021] sd 0.0182 p 0.00943 p_holm 0.0189 | weight 0.001 / 0.004 | turnover 0.00 / 0.04
+  hrl2 vs hrl2_no_skb      superiority     mean -0.000 t-CI [-0.000, -0.000] boot [-0.001, -0.000] sd 0.0005 p 0.0429 p_holm 0.0429 | weight 0.001 / 0.001 | turnover 0.00 / 0.00
+  hrl2 vs buy_and_hold     superiority     mean +0.612 t-CI [+0.611, +0.613] boot [+0.339, +0.869] sd 0.0025 p 3.67e-47 p_holm 1.84e-46 | weight 0.001 / 1.008 | turnover 0.00 / 1.01
+
+EXPLORATORY, not in the protocol's family: each learned arm minus cash on test (cash = 0), same statistics as the declared comparisons, no adjustment
+  hrl2           mean -0.001 t-CI [-0.003, -0.000] boot [-0.003, -0.000] p 0.0148 seeds>0 0/20
+  hrl3           mean -0.051 t-CI [-0.110, +0.007] boot [-0.126, -0.001] p 0.0816 seeds>0 0/20
+  flat           mean -0.209 t-CI [-0.332, -0.086] boot [-0.371, -0.079] p 0.00212 seeds>0 0/20
+  hrl2_no_eltra  mean -0.013 t-CI [-0.022, -0.005] boot [-0.022, -0.007] p 0.0036 seeds>0 0/20
+  hrl2_no_skb    mean -0.001 t-CI [-0.002, -0.000] boot [-0.002, -0.000] p 0.0117 seeds>0 0/20
+
+EXPLORATORY: per-seed paired difference vs per-seed difference in mean weight (A minus B), Pearson r over seeds and OLS slope (pp per unit of weight)
+  hrl2 vs flat             r -1.00  slope -0.537 pp  intercept +0.021 pp  (weight diff range [-0.997, +0.002])
+  hrl2 vs hrl3             r -0.93  slope -0.447 pp  intercept +0.004 pp  (weight diff range [-0.869, +0.003])
+  hrl2 vs hrl2_no_eltra    r -0.96  slope -4.058 pp  intercept +0.000 pp  (weight diff range [-0.019, +0.003])
+  hrl2 vs hrl2_no_skb      r -0.70  slope -1.465 pp  intercept -0.000 pp  (weight diff range [-0.000, +0.001])
+  hrl2 vs buy_and_hold     r -0.91  slope -1.692 pp  intercept -1.092 pp  (weight diff range [-1.008, -1.003])
+
+EXPLORATORY: per-scenario test net return (pp), mean over seeds
+  method                 base      bull      bear  sideways  high_vol
+  hrl2                 -0.004    -0.000    -0.001    -0.000    -0.001
+  hrl3                 -0.076    -0.015    -0.097    -0.037    -0.032
+  flat                 -0.331    -0.068    -0.369    -0.135    -0.142
+  hrl2_no_eltra        -0.037    -0.004    -0.008    -0.003    -0.014
+  hrl2_no_skb          -0.003    -0.000    -0.001    -0.000    -0.001
+  buy_and_hold         -0.997    -0.190    -1.072    -0.377    -0.430
+  mean_reversion_z2   -10.041    -5.759    -7.311    -5.411    -8.380
+  random               -1.784    -1.121    -1.536    -1.141    -1.427

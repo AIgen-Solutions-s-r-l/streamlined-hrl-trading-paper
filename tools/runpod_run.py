@@ -25,17 +25,27 @@ def gql(query, variables=None):
 
 
 def deploy(name, gpu_type, cloud, pub):
-    """Try the requested cloud, then the other one, for up to 10 minutes: capacity comes and goes."""
+    """Try the requested cloud, then the other one, for up to 10 minutes: capacity comes and goes.
+    If the account-wide GPU cap is reached, wait for a free slot (up to 90 minutes)."""
     clouds = [cloud] + [c for c in ("SECURE", "COMMUNITY") if c != cloud]
-    t0 = time.time()
+    t0 = time.time(); tcap = None
     while True:
+        capped = False
         for c in clouds:
             try:
                 return _deploy(name, gpu_type, c, pub) | {"cloud": c}
             except RuntimeError as e:
+                if "GPU_CONCURRENCY_EXCEEDED" in str(e):
+                    capped = True; break
                 if "resources" not in str(e) and "available" not in str(e):
                     raise
                 print(f"{name}: no {gpu_type} on {c}, retrying", flush=True)
+        if capped:
+            tcap = tcap or time.time()
+            if time.time() - tcap > 5400:
+                raise RuntimeError(f"{name}: account GPU cap still reached after 90 minutes")
+            print(f"{name}: account GPU cap reached, waiting for a free slot", flush=True)
+            t0 = time.time(); time.sleep(45); continue
         if time.time() - t0 > 600:
             raise RuntimeError(f"{name}: no capacity for {gpu_type} after 10 minutes")
         time.sleep(20)

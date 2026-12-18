@@ -8,7 +8,7 @@
 \usepackage{geometry}
 \geometry{margin=1in}
 
-\title{Streamlined Hierarchical Reinforcement Learning for Algorithmic Trading: Architecture Simplification and Empirical Validation}
+\title{Streamlined Hierarchical Reinforcement Learning for Algorithmic Trading: An Architectural Proposal and a Preliminary Synthetic Study}
 
 \author{Alessio Rocchi\\
 AlphaPulse Research\\
@@ -21,7 +21,7 @@ AlphaPulse Research\\
 \maketitle
 
 \begin{abstract}
-This paper presents a streamlined hierarchical reinforcement learning framework for algorithmic trading that addresses the complexity of multi-scale financial decision making through systematic architectural design and comprehensive empirical validation. The system integrates an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA) with a two-level hierarchical RL framework, representing a significant advancement in the application of parsimony principles to trading system design. ELTRA employs a multi-task architecture combining price forecasting, volatility prediction, and market regime n through a shared encoder with specialized heads. The hierarchical framework consists of a Strategic Portfolio Agent (SPA) for portfolio-wide allocation decisions and risk management, coordinated with an Execution Optimization Agent (EOA) for optimal trade execution and market impact minimization. Through comprehensive empirical validation across 12 scenarios encompassing multiple market conditions and time horizons (11,904 simulated hourly observations), we provide evidence supporting the effectiveness of simplified architectural approaches. Our baseline analysis finds that a mean reversion strategy has the highest return in each simulated market condition when returns are averaged over the three horizons, though not in the 7-day scenarios (2.03\% unweighted mean of 12 single-run gross total returns over 7-, 30- and 90-day scenarios, not annualized and with no benchmark subtracted; 1.67 mean annualized per-run Sharpe ratio), providing insights for HRL system design. The HRL configurations return 0 in every run of these experiments, so the results characterize the baselines and do not validate the hierarchical architecture.
+This paper proposes a streamlined hierarchical reinforcement learning architecture for algorithmic trading and reports a preliminary, negative empirical study of it on synthetic data. The design combines an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA), a multi-task network that forecasts price and volatility and estimates regime probabilities through a shared encoder with specialized heads, with two decision levels. A Strategic Portfolio Agent (SPA) sets allocation and risk limits, and an Execution Optimization Agent (EOA) executes the SPA's directives, with no tactical level between them. The paper does not show that this design performs better than, or as well as, the alternatives in any market. In a preregistered comparison on the regime-switching simulator used by the first version of this paper, the architectures were trained with 20 paired seeds under a protocol frozen before evaluation. The arms were the two-level hierarchy, a three-level variant with a tactical agent, a flat recurrent agent, ablations without ELTRA and without the execution agent's access to the shared knowledge base, and six rule baselines. No learned agent beat holding cash. The hierarchical agents converged to low exposure (mean portfolio weight 0.02--0.14), and every learned agent lost 0.03--0.07 percentage points per 30 days after costs on the frozen test set. Of five confirmatory hypotheses (Holm-adjusted), the two-level hierarchy did not differ significantly from the flat agent. It was non-inferior to the three-level variant within a margin of 0.25 points, a comparison between near-cash policies. It beat buy-and-hold by 0.17 points, which is less than the prespecified relevant effect and reflects buy-and-hold's transaction costs. Neither ablation showed a significant difference. The baseline study of the first version is kept and labelled as such: under its own setup, without costs, a mean-reversion rule had the highest return (2.03\% unweighted mean of 12 single-run gross total returns over 7-, 30- and 90-day scenarios, not annualized and with no benchmark subtracted), whereas in the comparison above, with costs, every rule lost money. The results describe one synthetic simulator in which the edge left after costs appears to be negligible, and they say nothing about real markets.
 \end{abstract}
 
 \textbf{Keywords:} Hierarchical Reinforcement Learning, Algorithmic Trading, Market Regime Detection, LSTM, Architecture Simplification, Empirical Validation, Mean Reversion, Financial Machine Learning
@@ -98,7 +98,7 @@ TradeR, Suri et al.\ [34] & Bid policy: buy, sell or hold & Order policy: order 
 EarnHFT, Qin et al.\ [24] & Minute-level router choosing an agent & Second-level trading agents & Crypto, simulator \\
 \hline
 \multicolumn{4}{l}{\emph{This paper}} \\
-SPA + EOA (proposed) & SPA: allocation and risk limits, daily to weekly & EOA: order execution, minutes to hours & None: HRL agents not evaluated \\
+SPA + EOA (proposed) & SPA: allocation and risk limits, daily to weekly & EOA: order execution, minutes to hours & Synthetic simulator only (Section~\ref{sec:m1-results}); no learned agent beat cash \\
 \hline
 \end{tabular}
 \caption{Hierarchical RL for allocation, selection, execution and trading.}
@@ -112,10 +112,11 @@ Separating trading into hierarchical levels, and in particular placing portfolio
 \begin{enumerate}
 \item a design specification in which one multi-task LSTM (ELTRA: price and volatility forecasts, regime probabilities) feeds both a strategic agent (SPA) and an execution agent (EOA) through a shared knowledge base, with risk limits passed directly from SPA to EOA;
 \item a high-level formulation of this design, including CVaR-based risk control and implementation shortfall;
-\item a preliminary study of non-hierarchical baseline strategies on synthetic regime-switching data.
+\item a preliminary study of non-hierarchical baseline strategies on synthetic regime-switching data;
+\item a preregistered, controlled comparison of the trained two-level hierarchy with a three-level variant, a flat agent, two ablations and the baselines on the same simulator (Section~\ref{sec:m1-results}). Its result is negative: no learned agent beat holding cash.
 \end{enumerate}
 
-The HRL system has not been implemented and evaluated, so the paper provides no evidence that this design performs better than, or as well as, the approaches in Table~\ref{tab:hrl-comparison}.
+The paper therefore provides no evidence that this design performs better than, or as well as, the approaches in Table~\ref{tab:hrl-comparison}, in real markets or in the simulator.
 
 \section{Proposed System Architecture}
 
@@ -137,7 +138,7 @@ The core analytical component consolidates multiple intelligence functions into 
 
 \subsection{Streamlined Hierarchical Reinforcement Learning (HRL) Framework}
 
-Based on empirical validation results, we implement a focused two-level HRL architecture that eliminates unnecessary complexity while maintaining effective decision-making capabilities:
+We propose a two-level HRL architecture without a tactical level, to reduce the number of interacting agents. Whether this keeps decision quality is a hypothesis. The comparison in Section~\ref{sec:m1-results} tests it in one synthetic setting, where the two-level variant was non-inferior to a three-level one only between policies that barely trade, and no learned agent beat cash:
 
 \begin{itemize}
 \item   \textbf{HRL-L1: Strategic Portfolio Agent (SPA)}
@@ -157,7 +158,7 @@ Based on empirical validation results, we implement a focused two-level HRL arch
     *   \textbf{Actions:} Order sizing and timing, execution strategy selection (market, limit, TWAP, VWAP), order splitting for large positions, real-time execution adjustments.
     *   \textbf{Output Signals:} Executed trades, execution quality metrics, market impact reports. Operates on short-term horizon (minutes to hours).
     *   \textbf{Reward Function:} Implementation shortfall minimization, incorporating slippage penalties, market impact costs, and execution speed rewards.
-    *   \textbf{Justification:} Empirical results demonstrate that direct StrategicExecution coordination (bypassing tactical layer) maintains performance while significantly reducing system complexity and credit assignment challenges.
+    *   \textbf{Rationale (hypothesis, not a result):} direct strategic--execution coordination without a tactical layer is meant to reduce system complexity and credit-assignment difficulty without losing performance. In the comparison of Section~\ref{sec:m1-results}, the two-level hierarchy was non-inferior to a three-level variant within 0.25 percentage points of 30-day net return. Both policies stayed close to cash and both lost money, so this does not show that performance is maintained where trading pays. Complexity and credit assignment were not measured beyond parameter counts and compute.
 
 \subsection{Streamlined Communication and Coordination}
 
@@ -303,7 +304,7 @@ where normalized losses prevent scale domination:
 \label{eq:eltra-regime-loss}
 \end{equation}
 
-    where $R = \{\text{bull}, \text{bear}, \text{sideways}, \text{high-vol}, \text{low-vol}\}$ is the set of five mutually exclusive regime labels of the simulator (Section~\ref{sec:regime-process}), the same labels as ELTRA's output signals above and as $\mathcal{S}_{\text{regime}}$. The label $r_t$ is the simulator regime $R_t$, so the head is trained on the latent simulator state, the only regime label the synthetic data provides. (v1 defined $R$ here as six trend$\times$volatility classes; the simulator states are not a product of trend and volatility, so no one-to-one mapping between the two sets exists, and v2 uses one set throughout.) ELTRA, including this head, is not implemented in the code used for the v1 experiments: this is a design, not a trained model.
+    where $R = \{\text{bull}, \text{bear}, \text{sideways}, \text{high-vol}, \text{low-vol}\}$ is the set of five mutually exclusive regime labels of the simulator (Section~\ref{sec:regime-process}), the same labels as ELTRA's output signals above and as $\mathcal{S}_{\text{regime}}$. The label $r_t$ is the simulator regime $R_t$, so the head is trained on the latent simulator state, the only regime label the synthetic data provides. (v1 defined $R$ here as six trend$\times$volatility classes; the simulator states are not a product of trend and volatility, so no one-to-one mapping between the two sets exists, and v2 uses one set throughout.) ELTRA, including this head, is not implemented in the code used for the v1 experiments: there it is a design, not a trained model. It is implemented and trained (five-class head, 80,136 parameters) in the comparison of Section~\ref{sec:m1-results}, where no benefit of its outputs to the hierarchy was detected (hypothesis H3 not supported).
 
 \begin{itemize}
 \item   \textbf{Confidence Estimation Head:} Normalized uncertainty prediction:
@@ -1075,7 +1076,7 @@ The v1 totals (800 KB per sequence, 3.2 GB for training, 100 MB of workspace, 4 
 
 To validate the proposed hierarchical reinforcement learning trading system, we conducted comprehensive empirical experiments across multiple market scenarios and time horizons. The validation framework consists of:
 
-\textbf{Scope of the evidence.} All results in this section come from synthetic data; no real market data were used. There is one simulated instrument (initial price \$50,000, hourly bars); its calendar dates are labels, not a historical period. No train/validation/test split, frozen test set, walk-forward or out-of-sample evaluation exists, and no transaction cost or slippage is charged. The four market conditions of a horizon are linear rescalings of one seeded price path (their hourly returns have correlation $1.000000$), so the 12 runs rest on three paths, one per horizon, and are not independent. ELTRA was not trained or used; the HRL variants received mock signals built from the simulator's true regime label and all 36 returned exactly zero. The results therefore describe how six fixed rules behaved in this simulator. They are not evidence about real markets or about the proposed architecture. The components listed below are the intended design.
+\textbf{Scope of the evidence.} All results in this section come from synthetic data; no real market data were used. There is one simulated instrument (initial price \$50,000, hourly bars); its calendar dates are labels, not a historical period. No train/validation/test split, frozen test set, walk-forward or out-of-sample evaluation exists, and no transaction cost or slippage is charged. The four market conditions of a horizon are linear rescalings of one seeded price path (their hourly returns have correlation $1.000000$), so the 12 runs rest on three paths, one per horizon, and are not independent. ELTRA was not trained or used; the HRL variants received mock signals built from the simulator's true regime label and all 36 returned exactly zero. The results therefore describe how six fixed rules behaved in this simulator. They are not evidence about real markets or about the proposed architecture. The trained architectures are compared, with costs and a frozen test set, in Section~\ref{sec:m1-results}. The components listed below are the intended design.
 
 \textbf{System Architecture (design; not exercised by the results):}
 \begin{itemize}
@@ -1196,7 +1197,7 @@ The underlying controlled process is described by the tuple $(\mathcal{S}, \math
 \begin{itemize}
 \item $\mathcal{S}_{\text{market}} \subset \mathbb{R}^{T \times d}$: Market observations (prices, volumes, indicators)
 \item $\mathcal{S}_{\text{portfolio}} \subset \mathbb{R}^n$: Current portfolio weights
-\item $\mathcal{S}_{\text{regime}} = \{1,2,3,4,5\}$: Market regime states, the five simulator regimes (bull, bear, sideways, high-vol, low-vol) of Section~\ref{sec:regime-process}. In deployment the agent would observe ELTRA's predicted probabilities over these states, not $R_t$ itself; ELTRA is not implemented (see the note after eq.~(\ref{eq:eltra-regime-loss}))
+\item $\mathcal{S}_{\text{regime}} = \{1,2,3,4,5\}$: Market regime states, the five simulator regimes (bull, bear, sideways, high-vol, low-vol) of Section~\ref{sec:regime-process}. In deployment the agent would observe ELTRA's predicted probabilities over these states, not $R_t$ itself; ELTRA is not part of the v1 experiments (see the note after eq.~(\ref{eq:eltra-regime-loss})), and in the comparison of Section~\ref{sec:m1-results} the agents observe ELTRA's outputs, not $R_t$
 
 \end{itemize}
 \textbf{Hierarchical Action Space:}
@@ -1424,7 +1425,7 @@ Results come from a single run (seed 42) per scenario; the statement in v1 that 
 \textbf{Statistical Testing Note:} While formal significance tests (t-tests, ANOVA) were not implemented in this baseline validation, the 12 runs rest on three price paths and do not establish that the differences between strategies are more than chance. Future work should implement formal hypothesis testing frameworks for definitive statistical validation.
 
 \textbf{Implications for HRL System Design:}
-While the HRL system prototype was not fully operational in these tests, the baseline comparison suggests hypotheses to test (it is not evidence for them):
+The HRL system prototype was not operational in these v1 tests (its trained comparison is in Section~\ref{sec:m1-results}). The baseline comparison suggests hypotheses to test, but it is not evidence for them:
 \begin{itemize}
 \item \textbf{Regime Detection Importance:} Whether regime-aware strategies help is untested: no strategy here used regime information
 \item \textbf{Risk Management Priority:} Consistency across conditions is a design goal that these runs cannot measure
@@ -1472,7 +1473,7 @@ This research presents several important limitations that warrant careful consid
 \begin{itemize}
 \item The core HRL system (ELTRA + SPA + EOA) was not fully operational during validation, limiting conclusions about hierarchical coordination benefits
 \item Results primarily reflect baseline strategy comparison rather than validating the proposed HRL architecture
-\item Agent learning and adaptation mechanisms remain theoretical without empirical validation
+\item Agent learning and adaptation mechanisms remain theoretical without empirical validation in these v1 runs; Section~\ref{sec:m1-results} trains the agents on the same simulator, and none of them learned to beat cash
 
 \end{itemize}
 \textbf{3. Transaction Cost and Market Impact Assumptions:}
@@ -1499,7 +1500,7 @@ This research presents several important limitations that warrant careful consid
 \end{itemize}
 \textbf{Future Work Requirements:}
 \begin{itemize}
-\item Implementation and validation of complete HRL system with trained agents
+\item Evaluation of the trained HRL system on real market data (the synthetic comparison of Section~\ref{sec:m1-results} is negative)
 \item Extensive testing on historical market data across multiple asset nd time periods
 \item Integration of realistic transaction cost models and market microstructure effects
 \item Formal statistical validation framework with appropriate hypothesis testing
@@ -1585,37 +1586,151 @@ Synthetic market data and baseline strategy implementations are generated using 
 \textbf{Computational Requirements:}
 Experiments executed on standard hardware (Python 3.11+, pandas, numpy, matplotlib). The total runtime of the 12-scenario validation was not logged and the hardware is not recorded; v1's figure of 5--10 minutes is an unverified estimate.
 
-\section{Conclusion}
+\section{Controlled Comparison of the Architectures on Synthetic Data}
+\label{sec:m1-results}
 
-This paper has presented a comprehensive hierarchical reinforcement learning framework for algorithmic trading, addressing the complexity of multi-scale financial decision making through systematic architectural design and empirical validation. Starting from an initial complex multi-agent system, we refined the approach to a streamlined yet powerful architecture centered on the Enhanced LSTM-based Time-Series and Regime Agent (ELTRA) coordinating with a two-level hierarchical RL framework.
+This section is new in v2. It trains the proposed architecture and its alternatives and compares them under a protocol that was frozen before any test outcome was seen (repository: \texttt{docs/protocol-m1.md}, tag \texttt{m1-protocol-frozen}). It reports the comparison as the protocol defines it. Every number is in \texttt{checks/m1\_results.out} and in \texttt{results/m1/}, and the full write-up is \texttt{docs/m1-results.md}. The comparison is confined to the simulator of Section~\ref{sec:regime-process} and is not evidence about real markets.
 
-\textbf{Architecture Evolution and Theoretical Framework:}
-This work proposes a streamlined architectural approach motivated by complexity reduction principles. While the simplified design reduces coordination overhead in theory, empirical validation of the complete HRL system remains for future work. The baseline strategy comparison provides insights into algorithmic trading strategy performance that inform future HRL system design, rather than directly validating hierarchical architecture benefits.
+\subsection{Design}
 
-\textbf{Comprehensive Empirical Contributions:}
-The extensive validation framework encompassing 12 scenarios across 4 market conditions and 3 time horizons provides unprecedented insight into systematic trading strategy performance. Key empirical findings include:
+\textbf{Environment.} The environment is a JAX port of the simulator of Section~\ref{sec:regime-process}. It keeps v1's dynamics on purpose (five latent regimes, uncompensated jumps, mean reversion of the log price towards its initial level), so that the comparison is made in v1's setting. The mean-reversion term favours mean-reversion rules. There are five equally weighted scenarios: the untransformed model and v1's bull, bear, sideways and high-volatility rescalings. An episode is 720 hourly decisions (30 days), starting in cash with capital $10^6$, long only, with weight $w\in[0,1]$. Costs are a half spread of 5 bps, a fee of 10 bps and impact $\sigma_t\sqrt{\text{participation}}$. A full round trip costs 0.35--0.48 percentage points when each leg is split over 24 hours and 0.54--1.19 points when it is executed at once.
+
+\textbf{Arms.} All learned policies are recurrent actor-critics (GRU, 64 units) trained with PPO.
+\begin{itemize}
+\item \texttt{hrl2}, the proposal: ELTRA, an SPA every 24 hours and an EOA every hour, both reading ELTRA's outputs.
+\item \texttt{hrl3}: the same with a tactical agent every 4 hours, which sets the position inside a band chosen by the SPA and issues the parent order.
+\item \texttt{flat}: one hourly policy on 50 raw features.
+\item \texttt{hrl2\_no\_eltra}: \texttt{hrl2} with raw features in place of ELTRA's outputs.
+\item \texttt{hrl2\_no\_skb}: \texttt{hrl2} without the EOA's access to the shared knowledge base.
+\item The six rules of Section~\ref{sec:empirical-validation} with v1's parameters, and \texttt{cash}, which never trades.
+\end{itemize}
+
+\textbf{Training and selection.} Every learned arm gets $2\times10^7$ hourly environment steps per run and the same tuning grid: learning rate $\in\{10^{-4},3\cdot10^{-4},10^{-3}\}$, with no other tuning and no early stopping. The configuration with the best mean validation return over seeds is selected. There are 20 seeds, paired across arms (same ELTRA, market stream and initialization). The test set is frozen: 5,120 episodes (1,024 per scenario), identical for all methods and seeds, and evaluated once for the selected configurations.
+
+\textbf{Analysis.} The primary endpoint is the 30-day net return after all costs, averaged over test episodes for each seed. The seed is the unit, and methods are compared by per-seed differences. The confirmatory family is listed below. H1 and H3--H5 use two-sided paired $t$-tests. H2 is a one-sided non-inferiority test with margin $\delta=0.25$ percentage points (pp), fixed in advance. Holm's adjustment is applied at familywise $\alpha=0.05$.
+\begin{itemize}
+\item H1: \texttt{hrl2} vs \texttt{flat}.
+\item H2: \texttt{hrl2} non-inferior to \texttt{hrl3}.
+\item H3: \texttt{hrl2} vs \texttt{hrl2\_no\_eltra}.
+\item H4: \texttt{hrl2} vs \texttt{hrl2\_no\_skb}.
+\item H5: \texttt{hrl2} vs \texttt{buy\_and\_hold}.
+\end{itemize}
+Intervals are the 95\% $t$-interval over seeds and, as a sensitivity analysis, a crossed percentile bootstrap that resamples seeds and test episodes within scenarios (2,000 replicates). A difference is practically relevant only if it is at least 0.5 pp. Mean exposure (portfolio weight) and turnover are reported next to every hypothesis, because policies that hold little can be indistinguishable without the result meaning much. Two further complete campaigns, with every cost component scaled by 0.5 and by 2, are secondary analyses outside the family.
+
+\subsection{Results}
+
+\begin{table}[h]
+\centering
+\caption{Confirmatory comparisons, primary campaign (20 seeds, test set). Differences are A minus B in percentage points of 30-day net return. For H2, $p$ is one-sided for $H_0:\mu_{A}-\mu_{B}\le-0.25$. Exposure is the mean portfolio weight and turnover is per 30-day episode, both as means over seeds.}
+\label{tab:m1-confirmatory}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrcccccc}
+\hline
+ & Comparison & Diff. & 95\% $t$-CI & 95\% bootstrap CI & $p$ & $p$ (Holm) & Exposure A / B & Turnover A / B \\
+\hline
+H1 & hrl2 vs flat & $+0.041$ & $[+0.008, +0.074]$ & $[-0.034, +0.132]$ & 0.018 & 0.053 & 0.065 / 0.349 & 0.21 / 0.43 \\
+H2 & hrl2 vs hrl3 (NI) & $+0.037$ & $[+0.006, +0.068]$ & $[+0.005, +0.080]$ & $3\times10^{-14}$ & $1\times10^{-13}$ & 0.065 / 0.140 & 0.21 / 0.42 \\
+H3 & hrl2 vs hrl2\_no\_eltra & $+0.007$ & $[-0.018, +0.031]$ & $[-0.023, +0.032]$ & 0.565 & 0.565 & 0.065 / 0.020 & 0.21 / 0.21 \\
+H4 & hrl2 vs hrl2\_no\_skb & $-0.006$ & $[-0.011, -0.000]$ & $[-0.013, -0.000]$ & 0.041 & 0.081 & 0.065 / 0.060 & 0.21 / 0.18 \\
+H5 & hrl2 vs buy\_and\_hold & $+0.172$ & $[+0.156, +0.189]$ & $[-0.082, +0.410]$ & $1\times10^{-14}$ & $5\times10^{-14}$ & 0.065 / 1.004 & 0.21 / 1.01 \\
+\hline
+\end{tabular}}
+\end{table}
+
+\textbf{Confirmatory outcome} (Table~\ref{tab:m1-confirmatory}).
+\begin{itemize}
+\item \textbf{H1, not supported} (Holm-adjusted $p=0.053$): the paper does not claim that the hierarchy improves on a flat agent.
+\item \textbf{H2, supported.} The two-level hierarchy is non-inferior to the three-level variant within 0.25 pp. The one-sided lower 95\% bound of the difference is $+0.011$ pp.
+\item \textbf{H3 and H4, not supported.} For H4 the point estimate is negative.
+\item \textbf{H5, supported}, with $+0.172$ pp, which is below the 0.5 pp relevant effect.
+\item No difference is practically relevant.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\caption{All methods, primary campaign, test set: mean over seeds of the per-seed mean over 5,120 episodes (sd over seeds of the net return in parentheses). Episode CVaR is CVaR$_{0.95}$ of the loss across episodes. IS is implementation shortfall in bps of initial capital. Parameters include ELTRA (80,136) where used.}
+\label{tab:m1-methods}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\hline
+Method & Net return \% & Max DD \% & Episode CVaR \% & Exposure & Turnover & IS (bps) & Parameters \\
+\hline
+cash & 0.00 (0.00) & 0.00 & 0.00 & 0.00 & 0.00 & 0.0 & 0 \\
+hrl2\_no\_skb & $-0.03$ (0.03) & 0.73 & 1.95 & 0.06 & 0.18 & 3.5 & 140,368 \\
+hrl2 & $-0.03$ (0.04) & 0.81 & 2.33 & 0.07 & 0.21 & 4.1 & 140,880 \\
+hrl2\_no\_eltra & $-0.04$ (0.04) & 0.38 & 1.68 & 0.02 & 0.21 & 4.8 & 66,120 \\
+hrl3 & $-0.07$ (0.06) & 1.67 & 3.97 & 0.14 & 0.42 & 8.0 & 171,477 \\
+flat & $-0.07$ (0.07) & 3.55 & 7.43 & 0.35 & 0.43 & 14.4 & 32,899 \\
+buy\_and\_hold & $-0.21$ (0.00) & 10.17 & 21.27 & 1.00 & 1.01 & 40.7 & -- \\
+random & $-0.67$ (0.01) & 3.99 & 8.57 & 0.33 & 3.15 & 73.4 & -- \\
+momentum\_12h & $-3.42$ (0.00) & 4.92 & 15.22 & 0.16 & 9.09 & 352.4 & -- \\
+mean\_reversion\_z2 & $-3.78$ (0.00) & 4.98 & 10.72 & 0.19 & 12.47 & 377.5 & -- \\
+ma\_10\_50 & $-12.12$ (0.00) & 12.90 & 24.43 & 0.23 & 42.12 & 1219.4 & -- \\
+ma\_5\_20 & $-23.37$ (0.00) & 23.64 & 37.27 & 0.23 & 86.70 & 2346.8 & -- \\
+\hline
+\end{tabular}}
+\end{table}
+
+\textbf{Did the agents learn?} The protocol's criterion is a validation return above \texttt{cash}, read as in its pilots: an arm meets it only if its 95\% interval over seeds lies above zero. In the primary campaign no learned arm meets it. Every interval contains zero or lies below it, although three point estimates are slightly positive (\texttt{hrl2} $+0.007$ $[-0.003,+0.016]$ pp; \texttt{flat} $-0.040$ $[-0.050,-0.029]$ pp). On the test set every learned arm is below \texttt{cash} on all 20 seeds (exploratory; per-seed counts in \texttt{checks/m1\_results.out}). The hierarchies hold little: mean exposure is 0.02--0.14. \texttt{hrl2} and \texttt{hrl2\_no\_skb} each have one seed near 0.4, and \texttt{hrl3} has several between 0.28 and 0.41. \texttt{flat} is bimodal, with some seeds near cash and others nearly fully invested. All rules lose money after costs. The mean-reversion rule, best in v1's cost-free baseline study, lost 3.78 pp per 30 days, although the simulator's mean reversion favours it.
+
+\textbf{Cost sensitivity} (secondary; descriptive $p$-values, outside the family).
+\begin{itemize}
+\item \textbf{0.5x costs.} H1 ($-0.012$ pp), H3 ($-0.006$ pp) and H5 ($-0.011$ pp) change sign. Buy-and-hold nearly breaks even ($-0.002$ pp), and its difference from the near-cash \texttt{hrl2} has a bootstrap interval that contains zero. Several learned arms have validation returns above zero (\texttt{hrl2} $+0.021$ $[+0.007,+0.036]$ pp), but on test they are at or below \texttt{cash} (\texttt{hrl2} $-0.013$ pp).
+\item \textbf{2x costs.} \texttt{hrl2} is near cash (exposure 0.001, turnover 0.005 per episode). Its $+0.612$ pp over buy-and-hold exceeds the relevant effect. It is driven by buy-and-hold's doubled entry cost (81 bps of implementation shortfall against about $+0.20$ pp of gross gain), not by a gain of the hierarchy.
+\item \textbf{H2.} Non-inferiority holds descriptively at both scales.
+\end{itemize}
+
+\textbf{Compute.} Training throughput with one GPU per seed (an RTX~4090, the launcher's default; the device record was not preserved), primary campaign, excluding compilation, was 263,000--367,000 environment steps per second. Analytic training cost per run was $8.4$--$8.8\times10^{13}$ FLOPs for the ELTRA-based arms (mostly ELTRA inference) and $1.7$--$1.8\times10^{13}$ for \texttt{flat} and \texttt{hrl2\_no\_eltra}. Decision latency per level on the campaign hardware is not available (see Limitations).
+
+\subsection{What the Results Mean}
 
 \begin{itemize}
-\item \textbf{Mean reversion dominance} in each market condition when averaged over horizons, not in the 7-day scenarios (2.03\% unweighted mean of 12 single-run gross total returns over 7-, 30- and 90-day scenarios, 1.67 mean annualized per-run Sharpe ratio)
-\item \textbf{Technical analysis limitations} in regime-switching environments (negative Sharpe ratios for moving average strategies)
-\item \textbf{Market efficiency benchmarking} through randomized trading baseline analysis
-\item \textbf{Regime-dependent performance attribution} revealing critical importance of market state n
-
+\item \textbf{The differences follow exposure} (exploratory). Only H2 and H5 are supported; H1 is described here only to characterize the data.
+\begin{itemize}
+\item At cost scale 1, averaged over scenarios, exposure lost money after costs, so the arm that held less lost less. This is not true in every scenario.
+\item Across seeds, the H2 and H1 differences are almost linear in the difference in mean exposure (Pearson $r=-0.95$ and $-0.93$), with OLS intercepts of $+0.005$ and $0.000$ pp. No intervals are computed for these regressions.
+\item H5 compares a near-cash policy with a fully invested rule that pays 0.41 pp of implementation shortfall to enter.
+\item None of these results shows skill.
 \end{itemize}
-\textbf{Key Theoretical and Practical Contributions:}
+\item \textbf{H2 is non-inferiority between two near-cash policies.} It shows that removing the tactical level cost less than 0.25 pp in a setting where neither variant traded profitably. It does not show that a tactical level is unnecessary where it could add value, and it is not evidence of equivalence in general.
+\item \textbf{The two interval types answer different questions.} The rules are deterministic given the test episodes, so buy-and-hold has no between-seed variance, and the $t$-interval of H5 treats the test episodes as fixed. The crossed bootstrap also resamples them, and its interval for H5 ($[-0.082,+0.410]$ pp) contains zero, as does that of H1.
+\end{itemize}
 
-\begin{enumerate}
-\item \textbf{Simplified HRL Architecture:} Proposed that 2-agent hierarchical systems may offer advantages over complex multi-agent architectures through better coordination and reduced credit assignment complexity, pending full implementation validation
-\item \textbf{Comprehensive Baseline Framework:} Established rigorous evaluation methodology for systematic trading strategies with consistent performance metrics across multiple scenarios
-\item \textbf{Regime-Aware Strategy Selection:} Empirically validated the critical importance of market regime detection for adaptive strategy deployment
-\item \textbf{Risk-Adjusted Performance Analysis:} Provided statistical robustness metrics and consistency measures beyond traditional return-based evaluation
-\item \textbf{Practical Implementation Insights:} Demonstrated the feasibility of hierarchical RL deployment with realistic market microstructure considerations
+\subsection{Limitations}
 
-\end{enumerate}
-\textbf{Future Research Directions:}
-While this work provides a solid foundation, several extensions warrant investigation: full HRL system validation with trained agents, real market data validation across multiple asset nsaction cost sensitivity analysis, and comparative benchmarking against state-of-the-art reinforcement learning trading systems. The empirical framework established here provides the methodological foundation for these future investigations.
+\begin{itemize}
+\item \textbf{One synthetic simulator.} All results come from the synthetic simulator of v1, which appears to leave no practically relevant edge after costs.
+\item \textbf{A bound on the attainable edge.} An external review commissioned for this revision solved the 720-hour Bellman equation for an oracle that observes the scenario and the latent regime. It reports an optimal net return of at most $+0.078$ pp per 30 days at 24-hour-split costs, below the 0.5 pp relevant effect. If the bound holds, no policy could beat cash by a relevant margin in this setting. The bound has not been independently verified in this paper's repository. A second review contradicts part of it: it constructs a policy with a strictly positive expected return even at one-shot costs, where the first review's oracle gives zero, although that policy's guaranteed edge is negligible.
+\item \textbf{What the results can and cannot say.} The agents' convergence to near-cash policies is consistent with such a bound and with a reward whose risk penalties favour zero exposure. The comparison therefore cannot separate the architectures by skill.
+\item \textbf{Real data.} An evaluation on real market data is pending (planned in the repository, issue \#8). Until it exists, nothing here bears on real markets.
+\item \textbf{Records.} The campaigns' latency measurements and launch logs were not preserved. The reported statistics were recomputed with the frozen analysis code from the archived per-episode outputs, without retraining or re-evaluating anything. The infrastructure incidents are recorded in the protocol (amendment A6).
+\end{itemize}
 
-The results demonstrate that thoughtful architectural simplification, combined with comprehensive empirical validation, can produce trading systems that are practically implementable. This work represents a significant step toward developing next-generation intelligent trading systems capable of systematic trading while maintaining robust risk management across diverse market conditions.
+\section{Conclusion}
+
+This paper proposes an architecture: ELTRA, a multi-task LSTM for forecasts and regime probabilities, feeds a strategic agent (SPA) and an execution agent (EOA) through a shared knowledge base, with no tactical level between them. It gives a high-level formulation of the design, including CVaR-based risk control and implementation shortfall.
+
+\textbf{What the empirical work shows.} The evidence is preliminary, synthetic and negative for the architecture.
+\begin{itemize}
+\item \textbf{Controlled comparison} (Section~\ref{sec:m1-results}). The trained architectures were compared under a frozen protocol, on the simulator used in v1, with transaction costs and 20 paired seeds. No learned agent beat holding cash.
+\begin{itemize}
+\item The two-level hierarchy did not differ significantly from a flat agent after multiplicity adjustment.
+\item It was non-inferior to a three-level variant within 0.25 percentage points per 30 days, a comparison between two near-cash policies.
+\item It beat buy-and-hold by less than the prespecified relevant effect, a difference driven by buy-and-hold's trading costs.
+\item Neither ablation (ELTRA's outputs; the execution agent's access to the shared knowledge base) showed a significant difference.
+\end{itemize}
+The paper therefore claims neither that the hierarchy improves on a flat agent nor that the tactical level can be removed without loss, except in the narrow, near-cash sense of the non-inferiority result.
+\item \textbf{Baseline study of v1} (Section~\ref{sec:empirical-validation}). Without transaction costs, a mean-reversion rule had the highest return in each simulated market condition when averaged over horizons, though not in the 7-day scenarios. Its figures are 2.03\% (unweighted mean of 12 single-run gross total returns over 7-, 30- and 90-day scenarios) and a 1.67 mean annualized per-run Sharpe ratio. The 12 runs rest on three price paths. With costs, in the controlled comparison, the same rule lost 3.78 percentage points per 30 days, and every rule lost money.
+\end{itemize}
+
+\textbf{Limits.} The simulator appears to leave no practically relevant edge after costs. An external review derives an oracle upper bound of $+0.078$ percentage points per 30 days, which is not independently verified here and is contradicted in part by a second review. The comparison therefore tests whether the architectures can learn to avoid losses, not whether they can exploit an edge. Results on one synthetic simulator say nothing about real markets.
+
+\textbf{Future work.} The next steps are:
+\begin{itemize}
+\item an evaluation on real market data with a preregistered protocol;
+\item a test of the hierarchy in a setting where a profitable policy exists and is known, so that differences in skill can be measured;
+\item a measurement of decision latency and coordination overhead on the deployment hardware.
+\end{itemize}
 
 \section{References}
 

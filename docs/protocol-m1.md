@@ -325,6 +325,60 @@ Every campaign step passes `--seeds 20`; the code under `experiments/m1/m1/` is 
 seen before this amendment: the validation outcomes of A2 and A3 only; the test split is untouched
 apart from A1, whose outputs were deleted unread.
 
+**A6, 2026-12-18: infrastructure incidents of the three campaigns; no change to any frozen
+element.** The primary campaign and the 0.5x and 2x cost campaigns ran on 2026-12-18 from tag
+`m1-protocol-frozen`, 20 seeds each, with one retained test output per seed. This amendment records how they
+ran, after the fact. It changes none of the code under `experiments/m1/`, the constants, seeds,
+splits, scenarios, hypotheses, endpoints, margins, the Holm family, the selection rule or the
+analysis. Results: `docs/m1-results.md`.
+
+1. *GPU cap.* The RunPod account allows at most 16 concurrent GPUs. A deployment beyond the cap
+   fails with `GPU_CONCURRENCY_EXCEEDED`. The campaign scripts run at most 15 pods at a time
+   (`P=15`), not the 20 per phase planned in Section 16. The launcher was changed to wait for a
+   free slot (item 4).
+2. *Reruns of jobs with no output.*
+   - Phase B: under Section 12, a seed whose test job produced no `test_shard<s>.pkl` was
+     relaunched with the same seed, code and selection, up to three attempts.
+   - Phase A: the scripts (`runA`) also relaunch a seed whose training outputs are missing, up to
+     three attempts. Such a rerun is a fresh training draw (A3), allowed by Section 12 only
+     because the earlier attempt left no output.
+   - Exactly one set of training outputs and one test output per seed exist in the release. The
+     number of reruns in either phase and their causes are **not known**, because the launch logs
+     were not kept (item 6).
+3. *Packed seeds in the cost campaigns.* Phase A of the 0.5x and 2x campaigns ran three seeds
+   concurrently on one GPU (`tools/campaign_packed.sh`, `K=3`), with seeds 18 and 19 on the last
+   pod. Each seed was a separate process with the frozen command and its own outputs, and
+   `XLA_PYTHON_CLIENT_PREALLOCATE=false` was set so that three processes fit in GPU memory. The
+   primary campaign ran one seed per pod (`tools/campaign.sh`). The throughput files confirm both:
+   per-seed training wall-clock is about 3 times the primary's in the cost campaigns, and about 2
+   times for seeds 18-19. Code and keys are unchanged, but GPU training is not bitwise
+   reproducible (A3). Training wall-clock and device-seconds of the cost campaigns therefore do
+   not measure per-run cost and are not reported as such. Phases B and merge were not packed.
+4. *Launcher change outside the frozen code.* `tools/runpod_run.py` (not part of
+   `experiments/m1/`) was changed during the campaign to wait up to 90 minutes for a free GPU
+   slot. It still deploys a `git archive` of the frozen tag. The change and both campaign scripts
+   are committed with the results.
+5. *Tag object id in `config.json`.* The launcher resolves `--ref m1-protocol-frozen` with
+   `git rev-parse`. For an annotated tag this gives the tag object (`325a846`), not the commit
+   (`a171847`). In a `git archive` `git_info()` finds no repository, so it recorded `SOURCE_COMMIT`,
+   and `config.json` gave the tag object id as `commit`. Both ids name the same tree.
+6. *Records not preserved.* The campaign's merge outputs (`selection.json`, `per_seed.json`,
+   `analysis.json`, `accounting.json`, `summary.md`, `config.json`), the launch logs and the
+   campaign record `results/m1/CAMPAIGN-2026-12-18.md` were never committed. Only the launcher
+   and the scripts are on branch `data/m1-campaign`, and only `raw/` is in the release
+   `m1-campaign-2026-12-18`. Section 12's requirement that the log keep every attempt is
+   therefore not met.
+   - A likely reason is that `results/.gitignore` ignored everything under `results/m1/` except
+     the smoke runs and benchmarks. It now admits the campaigns' small result files.
+   - The selection and merge outputs were recomputed from the release's raw files with the frozen
+     `select_configs` and `merge_and_summarize` (`checks/m1_results.py`). Neither trains or
+     evaluates anything, and both are deterministic.
+   - The exception is the batch-1 latency per level (Sections 7, 9). It needs the campaign GPU,
+     so it is reported as not available.
+
+Outcomes seen before this amendment: all test outcomes of the three campaigns. That is why the
+amendment is limited to records and changes nothing that could depend on an outcome.
+
 ## 15. Reproduction
 
 ```bash
