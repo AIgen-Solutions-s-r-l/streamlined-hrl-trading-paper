@@ -1,0 +1,9 @@
+NVIDIA GeForce RTX 4090, 24564 MiB
+[2026-12-18T02:31:23] ELTRA: 12800000 samples in 55.8s (229,262/s), compile 22.2s, banks 8.6s
+[2026-12-18T02:35:05] hrl2: 59,996,160 env-steps in 166.8s (359,794/s), compile 27.3s
+[2026-12-18T02:39:02] hrl3: 59,996,160 env-steps in 204.3s (293,626/s), compile 23.3s
+[2026-12-18T02:41:49] flat: 59,996,160 env-steps in 146.5s (409,670/s), compile 11.5s
+[2026-12-18T02:44:43] hrl2_no_eltra: 59,996,160 env-steps in 150.9s (397,716/s), compile 18.0s
+[2026-12-18T02:47:55] hrl2_no_skb: 59,996,160 env-steps in 166.7s (359,933/s), compile 18.8s
+
+--- stderr ---

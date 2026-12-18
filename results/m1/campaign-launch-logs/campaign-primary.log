@@ -1,0 +1,69 @@
+== [m1-campaign-2026-12-18] phase A, seeds to run: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19  (max 15 pods)
+   seed 3 phase A attempt 1: ok
+   seed 13 phase A attempt 1: ok
+   seed 9 phase A attempt 1: ok
+   seed 2 phase A attempt 1: ok
+   seed 1 phase A attempt 1: ok
+   seed 14 phase A attempt 1: ok
+   seed 12 phase A attempt 1: ok
+   seed 5 phase A attempt 1: ok
+   seed 15 phase A attempt 1: ok
+   seed 16 phase A attempt 1: ok
+   seed 18 phase A attempt 1: ok
+   seed 17 phase A attempt 1: ok
+   seed 19 phase A attempt 1: ok
+   seed 11 phase A attempt 1: no-output
+   seed 10 phase A attempt 1: no-output
+   seed 8 phase A attempt 1: no-output
+   seed 7 phase A attempt 1: no-output
+   seed 4 phase A attempt 1: no-output
+   seed 6 phase A attempt 1: no-output
+   seed 11 phase A attempt 2: ok
+   seed 6 phase A attempt 2: ok
+   seed 4 phase A attempt 2: ok
+   seed 10 phase A attempt 2: ok
+   seed 8 phase A attempt 2: ok
+   seed 7 phase A attempt 2: ok
+== [m1-campaign-2026-12-18] phase A complete seeds: 20
+== [m1-campaign-2026-12-18] selection on validation (local CPU)
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+Downloading pandas (11.8MiB)
+Downloading jaxlib (79.5MiB)
+Downloading jax (3.5MiB)
+ Downloaded jax
+ Downloaded pandas
+ Downloaded jaxlib
+Installed 18 packages in 11ms
+[2026-12-18T03:11:48] selection: {"hrl2": 0.001, "hrl3": 0.001, "flat": 0.0001, "hrl2_no_eltra": 0.0003, "hrl2_no_skb": 0.001}
+== [m1-campaign-2026-12-18] phase B (test, once) on up to 15 pods
+   seed 0 phase B attempt 1: ok
+   seed 2 phase B attempt 1: ok
+   seed 10 phase B attempt 1: ok
+   seed 15 phase B attempt 1: ok
+   seed 12 phase B attempt 1: ok
+   seed 13 phase B attempt 1: ok
+   seed 4 phase B attempt 1: ok
+   seed 14 phase B attempt 1: ok
+   seed 18 phase B attempt 1: ok
+   seed 9 phase B attempt 1: ok
+   seed 7 phase B attempt 1: ok
+   seed 17 phase B attempt 1: ok
+   seed 19 phase B attempt 1: ok
+   seed 8 phase B attempt 1: ok
+   seed 16 phase B attempt 1: ok
+   seed 6 phase B attempt 1: no-output
+   seed 11 phase B attempt 1: ok
+   seed 6 phase B attempt 2: ok
+   seed 5 phase B attempt 1: no-output
+   seed 1 phase B attempt 1: no-output
+   seed 1 phase B attempt 2: ok
+   seed 5 phase B attempt 2: ok
+   seed 3 phase B attempt 1: no-output
+   seed 3 phase B attempt 2: ok
+== [m1-campaign-2026-12-18] phase B complete seeds: 20
+== [m1-campaign-2026-12-18] merge on one GPU
+deployed {'id': 'hw0nqggqng4leq', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+shard 0: exit 0 in 3.9 min
+terminated 1 pods; pods left: 5; spent $0.31; balance $100.59
+== [m1-campaign-2026-12-18] DONE -> results/m1/m1-campaign-2026-12-18/summary.md
