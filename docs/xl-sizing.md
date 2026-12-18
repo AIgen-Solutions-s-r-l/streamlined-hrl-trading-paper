@@ -16,13 +16,11 @@ Sources (all in the repository):
 - Sizing: `experiments/xl/tools/xl_sizing.py`, output `experiments/xl/tools/xl_sizing.txt` and
   `.json`; `xl_sizing_budget.json` is the per-experiment estimate file that `run_xl.py --budget`
   takes.
-- M1's 4090 rates: `results/m1/pilot-val-2026-12-17/` (phase A of the full scale, 384
-  environments per program; `raw/throughput_a_shard0.json`) and `bench-4090.json` /
-  `sizing-4090.txt` for ELTRA inference. They were measured with M1's **feed-forward** EOA (code
-  `8468893`); M1's EOA is now recurrent and has not been re-measured on a GPU
-  (`docs/m1-sizing.md`, Sec. 4a). XL uses the recurrent EOA.
-- M1's CPU rates of that same feed-forward code on the same host as this benchmark:
-  `docs/m1-sizing.md` Sec. 2 (all threads, 256 environments).
+- M1's 4090 rates: `results/m1/pilot-val-eoa-gru-2026-12-17/` (recurrent EOA, the reference) and
+  `results/m1/pilot-val-2026-12-17/` (feed-forward EOA, comparison); ELTRA inference from
+  `bench-4090.json` / `sizing-4090.txt` (`docs/m1-sizing.md`, Sec. 4).
+- M1's CPU rates on the same host as this benchmark: `docs/m1-sizing.md` Sec. 2 (all threads, 256
+  environments, both EOAs).
 
 **Host.** AMD EPYC 9455 (48 cores, 96 threads), shared with other jobs; load average 3-6 during
 the benchmark. JAX 0.12.1 CPU backend, float32, one process, all threads. Rates exclude
@@ -107,65 +105,83 @@ XL-3 10 h, XL-4lr 2 h, XL-4 15 h, XL-5 6 h, XL-5ext 9 h; about 127 hours. The ca
 
 ## 3. GPU estimate (scaled, not measured)
 
-Two scalings of M1's 4090 rates, per arm and cell (`xl_sizing.py`):
+**Reference.** M1's RTX 4090 pilot **with the recurrent EOA**, the code XL mirrors (code `c7a3a2b`,
+`results/m1/pilot-val-eoa-gru-2026-12-17/raw/throughput_a_shard*.json`, medians of five GPUs, 384
+environments per program): hrl2 0.347M, hrl3 0.283M, flat 0.398M, hrl2_no_eltra 0.383M
+env-steps/s; ELTRA training 0.220M samples/s (batch 512); ELTRA inference 3.14M windows/s
+(`bench-4090.json`, unchanged by the EOA). The task named the earlier rates (hrl2 ~1.7M, hrl3
+~0.8M, flat ~0.4M, ELTRA 0.22M): those were measured with M1's feed-forward EOA, before M1 made
+it recurrent (`docs/m1-sizing.md` Sec. 4a/4b; the recurrent EOA made hrl2 4-9 times slower on the
+GPU because its sequential GRU steps set the pace). They are kept as a comparison below.
 
-- **FLOPs**: rate = R_M1 x F_M1 / F_XL, with F the analytic FLOPs per tick (M1's convention: 2 per
-  dense weight, one rollout forward plus three per PPO epoch; M1 per env-step: hrl2 3.69e6,
-  hrl3 3.89e6, flat 8.4e5, ELTRA inference included; XL per tick, e.g. hrl2 1.6e7 (m hourly),
-  2.3e7 (m, 5 min), 8.1e7 (l, 5 min)), plus the market pass at M1's hrl2 GPU/CPU speed-up
-  (1.65M / 61,742 = 27x);
-- **CPU ratio**: rate = R_M1 x C_XL / C_M1, with C the CPU rates on this host (M1: hrl2 61,742,
-  hrl3 51,462, flat 57,580 env-steps/s, ELTRA training 15,234, inference 101,587).
+**Three ceilings per arm and cell** (`xl_sizing.py`); each bounds the rate by one bottleneck and the
+lowest is used for planning:
 
-M1's 4090 rates: hrl2 1.65M, hrl3 0.80M, flat 0.40M env-steps/s (384 environments), ELTRA training
-0.226M samples/s, inference 3.14M windows/s. The **slower** of the two scalings is used for
-planning in every cell.
+- **compute**: XL's analytic FLOPs per tick (M1's convention: 2 per dense weight, one rollout
+  forward plus three per PPO epoch; e.g. hrl2 1.6e7 at m hourly, 2.3e7 at m 5 min, 8.1e7 at l 5 min)
+  at the highest FLOP/s an M1 arm reached in the same pilot (hrl2: 0.347M x 4.20e6 = 1.46e12), plus
+  the market pass at M1's hrl2 GPU/CPU speed-up (0.347M / 45,591 = 7.6x);
+- **CPU ratio**: the matching M1 arm's GPU rate x XL's CPU rate / that arm's CPU rate on this host
+  (recurrent EOA, all threads: hrl2 45,591, hrl3 40,457, flat 57,469, hrl2_no_eltra 76,851;
+  ELTRA training 15,234);
+- **latency**: M1's recurrent levels are latency-bound at its batch, so at the same time per
+  sequential step an XL program of 128 environments (one seed per GPU) runs at 128/384 of M1's
+  rate per hourly sequential step, and a 5-minute cell has 12 times as many sequential steps per
+  episode (8,640): ceiling = R_M1 x 128/384 x 720/(sequential steps per episode).
 
-| Arm, cell | GPU ticks/s, FLOPs | GPU ticks/s, CPU ratio | Used |
+| Arm, cell | compute | CPU ratio | latency | **used** |
+|---|---:|---:|---:|---:|
+| hrl2 s/hourly, s/5min | 361k, 116k | 198k, 57k | 116k, 9.7k | **116k, 9.7k** |
+| hrl2 m/hourly, m/5min | 86k, 59k | 64k, 45k | 116k, 9.7k | **64k, 9.7k** |
+| hrl2 l/hourly, l/5min | 59k, 17k | 50k, 23k | 116k, 9.7k | **50k, 9.7k** |
+| hrl2_no_eltra m/hourly | 72k | 38k | 128k | **38k** |
+| hrl2_filter m/hourly | 85k | 63k | 116k | **63k** |
+| hrl3 l/5min | 17k | 21k | 7.9k | **7.9k** |
+| hrl2_cap l/5min | 8.0k | 17k | 9.7k | **8.0k** |
+| flat s/m/l hourly | 495k / 252k / 78k | 238k / 144k / 58k | 133k | **133k / 133k / 58k** |
+| flat s/m/l 5 min | 121k / 82k / 32k | 55k / 43k / 26k | 11k | **11k** |
+
+ELTRA training (samples/s), compute vs CPU ratio: 64/24 220k / 226k, 128/72 20.3k / 37.2k, 256/168
+2.29k / 8.2k. The compute ceiling binds for large encoders and is pessimistic there: on this CPU
+256/168 is 27 times slower than 64/24 while its FLOPs are 96 times larger.
+
+| Experiment | GPU-h, planning | GPU-h, CPU ratio only | GPU-h, feed-forward reference |
 |---|---:|---:|---:|
-| hrl2 s/hourly, s/5min | 1.44M, 0.48M | 0.70M, 0.20M | 0.70M, 0.20M |
-| hrl2 m/hourly, m/5min | 0.35M, 0.24M | 0.22M, 0.16M | 0.22M, 0.16M |
-| hrl2 l/hourly, l/5min | 0.24M, 0.071M | 0.18M, 0.079M | 0.18M, 0.071M |
-| hrl3 l/5min | 0.037M | 0.046M | 0.037M |
-| hrl2_cap l/5min | 0.033M | 0.059M | 0.033M |
-| flat s/m/l hourly | 0.28M / 0.12M / 0.033M | 0.24M / 0.14M / 0.058M | 0.24M / 0.12M / 0.033M |
-| flat s/m/l 5 min | 0.033M / 0.023M / 0.009M | 0.055M / 0.044M / 0.026M | 0.033M / 0.023M / 0.009M |
+| XL-0 pilot | 2.00 | 2.00 | 2.00 |
+| XL-1 ELTRA scaling | 15.77 | 5.92 | 15.54 |
+| XL-2 ELTRA scale -> policy | 2.15 | 1.40 | 1.63 |
+| XL-3 robustness and sim-to-real | 2.08 | 1.76 | 1.42 |
+| XL-4lr learning-rate check | 1.09 | 0.72 | 0.84 |
+| XL-4 assets x cadence | 6.96 | 3.46 | 4.48 |
+| XL-5 depth at scale | 2.11 | 0.99 | 0.72 |
+| XL-5ext extension | 2.28 | 1.07 | 0.82 |
+| **Total** | **34.4 GPU-h ($30.65)** | **17.3 GPU-h ($15.41)** | **27.5 GPU-h ($24.43)** |
 
-ELTRA training (samples/s), FLOPs scaling vs CPU ratio: 64/24 0.226M / 0.232M, 128/72 20.8k /
-38.2k, 256/168 2.35k / 8.4k. The FLOPs scaling is the slower one for large encoders, and it is very
-pessimistic there: on this CPU 256/168 is 27 times slower than 64/24, while its FLOPs are 96 times
-larger (larger matrices use the hardware better, and a GPU more so).
+All include 300 s of overhead per job group (compilation, start-up, I/O; the plan's placeholder).
+At $0.89 per RTX 4090-hour the planning total is 2 % above the plan's target of 33.7 GPU-h (half
+of the $60 ceiling of 67.4 GPU-h), inside the protocol's +20 % tolerance; cut rule 1 (XL-5's
+10M-hour extension) alone brings it to 32.2. The protocol's own table estimated 24.9.
 
-| Experiment | GPU-h, planning (slower scaling) | GPU-h, CPU ratio only |
-|---|---:|---:|
-| XL-0 pilot | 2.00 | 2.00 |
-| XL-1 ELTRA scaling | 15.38 | 5.80 |
-| XL-2 ELTRA scale -> policy | 1.64 | 0.89 |
-| XL-3 robustness and sim-to-real | 1.42 | 1.10 |
-| XL-4lr learning-rate check | 0.74 | 0.64 |
-| XL-4 assets x cadence | 3.60 | 2.68 |
-| XL-5 depth at scale | 0.61 | 0.46 |
-| XL-5ext extension | 0.62 | 0.56 |
-| **Total** | **26.0 GPU-h ($23.14)** | **14.1 GPU-h ($12.57)** |
+Where the hours go: XL-1 is 46 % of the planning total, and its four 256/168 fits (three seeds
+with the 50 features, one without volume) are 10.8 of its 15.8 GPU-h. Cut rule 3 (XL-1's extra
+diagonal seeds) removes about 6.1 GPU-h. The 5-minute cells (XL-4's three, XL-5, XL-5ext) are
+latency-bound in this model: 9.7k ticks/s against 50-116k hourly.
 
-Both include 300 s of overhead per job group (compilation, start-up, I/O; the plan's placeholder).
-At $0.89 per RTX 4090-hour, the planning total is within the plan's target of 33.7 GPU-h (half of
-the $60 ceiling of 67.4 GPU-h), with 7.7 GPU-h to spare; the protocol's table estimated 24.9.
+**Levers XL-0 should measure.** (1) Seeds per GPU: `run_xl.py` vmaps the seeds of a shard into one
+program, so `NSHARDS=1` puts five seeds (640 environments) in one program. If the 5-minute cells
+are latency-bound as modelled, that multiplies their rate by up to five and divides their GPU-hours
+by up to five, at five times the wall-clock of a single seed. (2) `scan` unrolling and the `rbg`
+PRNG (Section 2 has the CPU numbers). (3) Larger encoders on the GPU, where the compute ceiling is
+probably far too pessimistic.
 
-Where the hours go: XL-1 is 59 % of the planning total, and its four 256/168 fits (three seeds
-with the 50 features, one without volume) are 10.5 of its 15.4 GPU-h. Cut rule 3 of the protocol
-(XL-1's extra diagonal seeds) removes about 5.9 GPU-h.
-
-**Caveats (why XL-0 must measure).** Neither scaling sees what XL adds on a GPU: the multi-asset
-environment (memory-bound: XLA's CPU cost analysis gives 0.6-1.1 FLOP per byte), the 12-slice
-sequential scan of the 5-minute cells, the recurrent EOA's per-asset sequential update (8,640 steps
-per sequence at 5 minutes), and kernel-launch latency at 128 environments per program (M1's 4090
-rates rose 1.7-5x from 384 to 3,840 environments). M1's 4090 rates are of the feed-forward EOA;
-the recurrent EOA cost M1 21-26 % of its CPU throughput. The CPU-ratio scaling assumes XL gains
-from a GPU what M1 gained, which a memory-bound environment may not. GPU memory: the CPU program
-memory at 168-hour episodes grows about linearly with the episode length; at 720 hours the largest
-cells (flat l, 5 min: 2.4 GB at 168 h; flat l hourly 1.7 GB) stay well inside 24 GB, but GPU
-compilation fuses differently and must be measured.
+**Caveats (why XL-0 must measure).** No ceiling sees everything: the multi-asset environment is
+memory-bound (XLA's CPU cost analysis: 0.6-1.1 FLOP per byte); M1's GPU rates rose 1.7-5x from 384
+to 3,840 environments with the feed-forward EOA, so latency at small batch is real but its size
+for XL is assumed, not measured; the recurrent EOA's update back-propagates through 8,640
+sequential steps at 5 minutes; GPU compilation fuses differently from the CPU's. GPU memory: the
+CPU program memory at 168-hour episodes (largest: flat l, 5 min, 2.4 GB; flat l hourly 1.7 GB)
+grows about linearly with the episode length and stays inside 24 GB at 720 hours on that
+extrapolation, which XL-0 must confirm.
 
 ## 4. Information per GPU-hour and suggested order
 
@@ -174,33 +190,31 @@ contrasts: XL-1 1, XL-2 4, XL-3 3, XL-4 3, XL-5 1, XL-5ext 1) per planning GPU-h
 
 | Rank | Experiment | Questions | GPU-h | Questions per GPU-h |
 |---:|---|---:|---:|---:|
-| 1 | XL-2 ELTRA scale -> policy | 4 | 1.64 | 2.44 |
-| 2 | XL-3 robustness, sim-to-real | 3 | 1.42 | 2.11 |
-| 3 | XL-5 depth at scale | 1 | 0.61 | 1.65 |
-| 4 | XL-5ext extension | 1 | 0.62 | 1.62 |
-| 5 | XL-4 assets x cadence | 3 | 3.60 | 0.83 |
-| 6 | XL-1 ELTRA scaling | 1 | 15.38 | 0.07 |
+| 1 | XL-2 ELTRA scale -> policy | 4 | 2.15 | 1.86 |
+| 2 | XL-3 robustness, sim-to-real | 3 | 2.08 | 1.44 |
+| 3 | XL-5 depth at scale | 1 | 2.11 | 0.47 |
+| 4 | XL-5ext extension | 1 | 2.28 | 0.44 |
+| 5 | XL-4 assets x cadence | 3 | 6.96 | 0.43 |
+| 6 | XL-1 ELTRA scaling | 1 | 15.77 | 0.06 |
 
-(XL-0 is the gate; XL-4lr is part of the reserve.) With the CPU-ratio scaling the ranking is the
-same; XL-1 rises to 0.17.
+(XL-0 is the gate; XL-4lr is part of the reserve.) The order is the same with the CPU-ratio
+ceiling alone (XL-2 2.86, XL-3 1.70, XL-5 1.01, XL-5ext 0.93, XL-4 0.87, XL-1 0.17).
 
 Suggested order, within the dependencies (XL-2 needs XL-1's three diagonal encoders of seed 0;
 XL-3 needs XL-2's policies; XL-5 reuses XL-4's preset-l 5-minute cell):
 
-1. **XL-0** (2 GPU-h): measure the rates; rerun `tools/xl_sizing.py` (or `plan_budget.py`) with
-   them; apply the cut rules; record an amendment; pass the approved estimates to
-   `run_xl.py --budget`.
-2. **XL-1's diagonal seed 0** only (64/24, 128/72, 256/168: about 3.2 GPU-h planning, 1.2 with the
-   CPU ratio, overhead included): the encoders the policy experiments need. The rest of XL-1 (off-diagonal grid, two
-   more diagonal seeds, no-volume set) is the least informative per GPU-hour and goes last. This
-   split is a suggestion for the amendment: `run_xl.py` runs XL-1 as one job today, and splitting
-   it needs a fit filter and a merge over two runs.
+1. **XL-0** (2 GPU-h): measure the rates, including seeds per GPU; rerun `tools/xl_sizing.py` (or
+   `plan_budget.py`) with them; apply the cut rules; record an amendment; pass the approved
+   estimates to `run_xl.py --budget`.
+2. **XL-1's diagonal seed 0** only (64/24, 128/72, 256/168: about 3.3 GPU-h planning, 1.2 with the
+   CPU ratio, overhead included): the encoders the policy experiments need. The rest of XL-1
+   (off-diagonal grid, two more diagonal seeds, no-volume set) is the least informative per
+   GPU-hour and goes last. This split is a suggestion for the amendment: `run_xl.py` runs XL-1 as
+   one job today, and splitting it needs a fit filter and a merge over two runs.
 3. **XL-2**, then **XL-3** (highest information per GPU-hour).
 4. **XL-4lr**, then **XL-4** (its 5-minute s cell is cut rule 2).
 5. **XL-5**, then **XL-5ext** (cut rule 1).
 6. The rest of **XL-1** (cut rule 3 drops its extra seeds).
-
-Following the protocol's order unchanged (XL-1 complete first) also fits the planning total.
 
 ## 5. What the campaign script enforces
 

@@ -332,10 +332,12 @@ read (envs_real refuses it; only the folds' development `test` blocks are replay
 - **Smoke scale:** 2 seeds, 4 environments, 48-hour episodes, 2 PPO iterations per fit, tiny
   ELTRA banks: it checks that every experiment runs end to end; its numbers are not results.
 - **Sizing** (`docs/xl-sizing.md`): CPU rates measured with `xl0` on this host; GPU time estimated
-  by scaling M1's RTX 4090 rates in two ways (FLOPs, CPU ratio), the slower one used for
-  planning (26.0 GPU-h with XL-0, within the plan's 33.7). The protocol's compute table is not
-  amended here: XL-0 must measure the rates first, as the plan says. The suggestion to run XL-1's
-  diagonal seed 0 first and the rest of XL-1 last is left to that amendment.
+  from M1's RTX 4090 rates **with the recurrent EOA** (merged on `v2` during this work; the task
+  named the earlier feed-forward-EOA rates, kept as a comparison) through three ceilings
+  (compute, CPU ratio, latency), the lowest used: 34.4 GPU-h with XL-0, 2 % above the plan's
+  33.7 and inside its +20 %. The protocol's compute table is not amended here: XL-0 must measure
+  the rates first, as the plan says. Running XL-1's diagonal seed 0 first and the rest of XL-1
+  last, and five seeds per GPU for the latency-bound 5-minute cells, are left to that amendment.
 - **XL-3(c)** is wired (the protocol marked it blocked until `envs_real` exposed an interface).
 
 ### Independent review of this code (Codex, reasoning effort xhigh), 2026-12-17

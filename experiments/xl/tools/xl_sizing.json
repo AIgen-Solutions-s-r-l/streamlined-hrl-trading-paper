@@ -7,13 +7,14 @@
     "total": 9576320.0,
     "eval_total": 736640.0
    },
+   "gpu_latency_ticks_per_s": 132705.33333333334,
    "cpu_ticks_per_s": 8365.684750715249,
    "cpu_update_ticks_per_s": 13854.319337807836,
    "cpu_market_ticks_per_s": 21116.521090399798,
-   "gpu_flops_ticks_per_s": 33310.87457319517,
-   "gpu_cpuratio_ticks_per_s": 58497.17411420163,
-   "gpu_ticks_per_s": 33310.87457319517,
-   "memory_mb_cpu_program": 1691.1016807556152
+   "gpu_flops_ticks_per_s": 78241.2259491595,
+   "gpu_cpuratio_ticks_per_s": 57953.20869017648,
+   "memory_mb_cpu_program": 1691.1016807556152,
+   "gpu_ticks_per_s": 57953.20869017648
   },
   "flat|l|5min": {
    "flops_per_tick": 36446208.0,
@@ -22,13 +23,14 @@
     "total": 36446208.0,
     "eval_total": 9302016.0
    },
+   "gpu_latency_ticks_per_s": 11058.777777777777,
    "cpu_ticks_per_s": 3697.113016426586,
    "cpu_update_ticks_per_s": 4483.551115613702,
    "cpu_market_ticks_per_s": 21077.558687051125,
-   "gpu_flops_ticks_per_s": 9150.467740408349,
-   "gpu_cpuratio_ticks_per_s": 25852.117344404654,
-   "gpu_ticks_per_s": 9150.467740408349,
-   "memory_mb_cpu_program": 2363.585048675537
+   "gpu_flops_ticks_per_s": 32034.82163330733,
+   "gpu_cpuratio_ticks_per_s": 25611.718415975338,
+   "memory_mb_cpu_program": 2363.585048675537,
+   "gpu_ticks_per_s": 11058.777777777777
   },
   "flat|m|hourly": {
    "flops_per_tick": 2520960.0,
@@ -37,13 +39,14 @@
     "total": 2520960.0,
     "eval_total": 193920.0
    },
+   "gpu_latency_ticks_per_s": 132705.33333333334,
    "cpu_ticks_per_s": 20723.332378559764,
    "cpu_update_ticks_per_s": 32016.269935287834,
    "cpu_market_ticks_per_s": 58752.10059895988,
-   "gpu_flops_ticks_per_s": 123866.25826693827,
-   "gpu_cpuratio_ticks_per_s": 144908.20757636573,
-   "gpu_ticks_per_s": 123866.25826693827,
-   "memory_mb_cpu_program": 339.28931045532227
+   "gpu_flops_ticks_per_s": 252381.16822067334,
+   "gpu_cpuratio_ticks_per_s": 143560.70565387773,
+   "memory_mb_cpu_program": 339.28931045532227,
+   "gpu_ticks_per_s": 132705.33333333334
   },
   "flat|m|5min": {
    "flops_per_tick": 14573568.0,
@@ -52,13 +55,14 @@
     "total": 14573568.0,
     "eval_total": 2420736.0
    },
+   "gpu_latency_ticks_per_s": 11058.777777777777,
    "cpu_ticks_per_s": 6276.672698907778,
    "cpu_update_ticks_per_s": 7010.009844079632,
    "cpu_market_ticks_per_s": 59999.057319124695,
-   "gpu_flops_ticks_per_s": 22929.127282777616,
-   "gpu_cpuratio_ticks_per_s": 43889.726503795406,
-   "gpu_ticks_per_s": 22929.127282777616,
-   "memory_mb_cpu_program": 620.4440650939941
+   "gpu_flops_ticks_per_s": 82103.11604530453,
+   "gpu_cpuratio_ticks_per_s": 43481.59578552557,
+   "memory_mb_cpu_program": 620.4440650939941,
+   "gpu_ticks_per_s": 11058.777777777777
   },
   "flat|s|hourly": {
    "flops_per_tick": 1109888.0,
@@ -67,13 +71,14 @@
     "total": 1109888.0,
     "eval_total": 85376.0
    },
+   "gpu_latency_ticks_per_s": 132705.33333333334,
    "cpu_ticks_per_s": 34327.01654813045,
    "cpu_update_ticks_per_s": 51191.1781686428,
    "cpu_market_ticks_per_s": 104199.6904237395,
-   "gpu_flops_ticks_per_s": 275250.1448258907,
-   "gpu_cpuratio_ticks_per_s": 240032.16995062897,
-   "gpu_ticks_per_s": 240032.16995062897,
-   "memory_mb_cpu_program": 68.9664421081543
+   "gpu_flops_ticks_per_s": 494931.6216762773,
+   "gpu_cpuratio_ticks_per_s": 237800.1099736467,
+   "memory_mb_cpu_program": 68.9664421081543,
+   "gpu_ticks_per_s": 132705.33333333334
   },
   "flat|s|5min": {
    "flops_per_tick": 10199040.0,
@@ -82,13 +87,14 @@
     "total": 10199040.0,
     "eval_total": 1044480.0
    },
+   "gpu_latency_ticks_per_s": 11058.777777777777,
    "cpu_ticks_per_s": 7909.774350619528,
    "cpu_update_ticks_per_s": 8551.865170410303,
    "cpu_market_ticks_per_s": 105348.5296626877,
-   "gpu_flops_ticks_per_s": 32851.25976873112,
-   "gpu_cpuratio_ticks_per_s": 55309.21391135099,
-   "gpu_ticks_per_s": 32851.25976873112,
-   "memory_mb_cpu_program": 351.9985160827637
+   "gpu_flops_ticks_per_s": 121376.9386023591,
+   "gpu_cpuratio_ticks_per_s": 54794.89334025725,
+   "memory_mb_cpu_program": 351.9985160827637,
+   "gpu_ticks_per_s": 11058.777777777777
   },
   "hrl2|l|hourly": {
    "flops_per_tick": 21104117.333333332,
@@ -98,13 +104,14 @@
     "total": 21104117.333333332,
     "eval_total": 5973109.333333333
    },
+   "gpu_latency_ticks_per_s": 115798.0,
    "cpu_ticks_per_s": 6561.306746533854,
    "cpu_update_ticks_per_s": 7540.856941152918,
    "cpu_market_ticks_per_s": 50510.81179344225,
-   "gpu_flops_ticks_per_s": 237817.81432130505,
-   "gpu_cpuratio_ticks_per_s": 175340.194870113,
-   "gpu_ticks_per_s": 175340.194870113,
-   "memory_mb_cpu_program": 558.5237464904785
+   "gpu_flops_ticks_per_s": 58587.768958224246,
+   "gpu_cpuratio_ticks_per_s": 49995.801713175446,
+   "memory_mb_cpu_program": 558.5237464904785,
+   "gpu_ticks_per_s": 49995.801713175446
   },
   "hrl2|l|5min": {
    "flops_per_tick": 81135093.33333333,
@@ -114,13 +121,14 @@
     "total": 81135093.33333333,
     "eval_total": 72353909.33333333
    },
+   "gpu_latency_ticks_per_s": 9649.833333333334,
    "cpu_ticks_per_s": 2956.695459530863,
    "cpu_update_ticks_per_s": 3137.6059893252686,
    "cpu_market_ticks_per_s": 51279.18973526624,
-   "gpu_flops_ticks_per_s": 71187.71859152164,
-   "gpu_cpuratio_ticks_per_s": 79012.8518712511,
-   "gpu_ticks_per_s": 71187.71859152164,
-   "memory_mb_cpu_program": 380.7516746520996
+   "gpu_flops_ticks_per_s": 17185.023133033963,
+   "gpu_cpuratio_ticks_per_s": 22529.408490014797,
+   "memory_mb_cpu_program": 380.7516746520996,
+   "gpu_ticks_per_s": 9649.833333333334
   },
   "hrl2|m|hourly": {
    "flops_per_tick": 15555488.0,
@@ -130,13 +138,14 @@
     "total": 15555488.0,
     "eval_total": 1196576.0
    },
+   "gpu_latency_ticks_per_s": 115798.0,
    "cpu_ticks_per_s": 8380.951419959432,
    "cpu_update_ticks_per_s": 8963.19431826219,
    "cpu_market_ticks_per_s": 129018.48415495908,
-   "gpu_flops_ticks_per_s": 351699.1950959331,
-   "gpu_cpuratio_ticks_per_s": 223967.22359443727,
-   "gpu_ticks_per_s": 223967.22359443727,
-   "memory_mb_cpu_program": 444.3302803039551
+   "gpu_flops_ticks_per_s": 85594.86828935474,
+   "gpu_cpuratio_ticks_per_s": 63861.11815019164,
+   "memory_mb_cpu_program": 444.3302803039551,
+   "gpu_ticks_per_s": 63861.11815019164
   },
   "hrl2|m|5min": {
    "flops_per_tick": 23197600.0,
@@ -146,13 +155,14 @@
     "total": 23197600.0,
     "eval_total": 14472736.0
    },
+   "gpu_latency_ticks_per_s": 9649.833333333334,
    "cpu_ticks_per_s": 5944.546836240674,
    "cpu_update_ticks_per_s": 6226.108315893936,
    "cpu_market_ticks_per_s": 131450.48298836133,
-   "gpu_flops_ticks_per_s": 244357.7940030303,
-   "gpu_cpuratio_ticks_per_s": 158858.29468826155,
-   "gpu_ticks_per_s": 158858.29468826155,
-   "memory_mb_cpu_program": 284.5267677307129
+   "gpu_flops_ticks_per_s": 59157.59509258183,
+   "gpu_cpuratio_ticks_per_s": 45296.21863150605,
+   "memory_mb_cpu_program": 284.5267677307129,
+   "gpu_ticks_per_s": 9649.833333333334
   },
   "hrl2|s|hourly": {
    "flops_per_tick": 3136501.3333333335,
@@ -162,13 +172,14 @@
     "total": 3136501.3333333335,
     "eval_total": 241269.33333333334
    },
+   "gpu_latency_ticks_per_s": 115798.0,
    "cpu_ticks_per_s": 26039.432890974178,
    "cpu_update_ticks_per_s": 29707.305387159544,
    "cpu_market_ticks_per_s": 210901.92906245528,
-   "gpu_flops_ticks_per_s": 1444543.4886807674,
-   "gpu_cpuratio_ticks_per_s": 695861.2687667133,
-   "gpu_ticks_per_s": 695861.2687667133,
-   "memory_mb_cpu_program": 90.07033920288086
+   "gpu_flops_ticks_per_s": 360641.8682409565,
+   "gpu_cpuratio_ticks_per_s": 198415.09836869303,
+   "memory_mb_cpu_program": 90.07033920288086,
+   "gpu_ticks_per_s": 115798.0
   },
   "hrl2|s|5min": {
    "flops_per_tick": 11610101.333333334,
@@ -178,13 +189,14 @@
     "total": 11610101.333333334,
     "eval_total": 2896501.3333333335
    },
+   "gpu_latency_ticks_per_s": 9649.833333333334,
    "cpu_ticks_per_s": 7463.070978605735,
    "cpu_update_ticks_per_s": 7741.717914323874,
    "cpu_market_ticks_per_s": 207348.37848490235,
-   "gpu_flops_ticks_per_s": 479347.4150926408,
-   "gpu_cpuratio_ticks_per_s": 199438.3695609868,
-   "gpu_ticks_per_s": 199438.3695609868,
-   "memory_mb_cpu_program": 265.2826957702637
+   "gpu_flops_ticks_per_s": 116367.14212606028,
+   "gpu_cpuratio_ticks_per_s": 56867.058839283214,
+   "memory_mb_cpu_program": 265.2826957702637,
+   "gpu_ticks_per_s": 9649.833333333334
   },
   "hrl2_cap|l|5min": {
    "flops_per_tick": 179528688.0,
@@ -194,13 +206,14 @@
     "total": 179528688.0,
     "eval_total": 160142256.0
    },
+   "gpu_latency_ticks_per_s": 9649.833333333334,
    "cpu_ticks_per_s": 2222.8325090306107,
    "cpu_update_ticks_per_s": 2323.401711425276,
    "cpu_market_ticks_per_s": 51353.02590375741,
-   "gpu_flops_ticks_per_s": 33116.11391704236,
-   "gpu_cpuratio_ticks_per_s": 59401.56440680723,
-   "gpu_ticks_per_s": 33116.11391704236,
-   "memory_mb_cpu_program": 493.6321678161621
+   "gpu_flops_ticks_per_s": 7958.558670386805,
+   "gpu_cpuratio_ticks_per_s": 16937.524437765787,
+   "memory_mb_cpu_program": 493.6321678161621,
+   "gpu_ticks_per_s": 7958.558670386805
   },
   "hrl2_filter|m|hourly": {
    "flops_per_tick": 15555488.0,
@@ -210,13 +223,14 @@
     "total": 15555488.0,
     "eval_total": 1196576.0
    },
+   "gpu_latency_ticks_per_s": 115798.0,
    "cpu_ticks_per_s": 8302.60487484335,
    "cpu_update_ticks_per_s": 8917.038072370251,
    "cpu_market_ticks_per_s": 120492.58416832797,
-   "gpu_flops_ticks_per_s": 349178.87228863745,
-   "gpu_cpuratio_ticks_per_s": 221873.54027513336,
-   "gpu_ticks_per_s": 221873.54027513336,
-   "memory_mb_cpu_program": 444.7404365539551
+   "gpu_flops_ticks_per_s": 85070.76983855908,
+   "gpu_cpuratio_ticks_per_s": 63264.1336643489,
+   "memory_mb_cpu_program": 444.7404365539551,
+   "gpu_ticks_per_s": 63264.1336643489
   },
   "hrl2_no_eltra|m|hourly": {
    "flops_per_tick": 17011488.0,
@@ -226,13 +240,14 @@
     "total": 17011488.0,
     "eval_total": 1308576.0
    },
+   "gpu_latency_ticks_per_s": 127817.66666666667,
    "cpu_ticks_per_s": 7525.259755549452,
    "cpu_update_ticks_per_s": 8622.659656052012,
    "cpu_market_ticks_per_s": 59128.630926403785,
-   "gpu_flops_ticks_per_s": 291957.64530537906,
-   "gpu_cpuratio_ticks_per_s": 201100.26294431408,
-   "gpu_ticks_per_s": 201100.26294431408,
-   "memory_mb_cpu_program": 624.8321723937988
+   "gpu_flops_ticks_per_s": 72027.50753625004,
+   "gpu_cpuratio_ticks_per_s": 37547.76683510565,
+   "memory_mb_cpu_program": 624.8321723937988,
+   "gpu_ticks_per_s": 37547.76683510565
   },
   "hrl3|l|5min": {
    "flops_per_tick": 81825237.33333333,
@@ -243,104 +258,105 @@
     "total": 81825237.33333333,
     "eval_total": 72406997.33333333
    },
+   "gpu_latency_ticks_per_s": 7874.25,
    "cpu_ticks_per_s": 2953.550441745648,
    "cpu_update_ticks_per_s": 3134.072159022547,
    "cpu_market_ticks_per_s": 51277.15573160211,
-   "gpu_flops_ticks_per_s": 37081.460572579854,
-   "gpu_cpuratio_ticks_per_s": 46036.00392296182,
-   "gpu_ticks_per_s": 37081.460572579854,
-   "memory_mb_cpu_program": 379.8784523010254
+   "gpu_flops_ticks_per_s": 17046.372263166715,
+   "gpu_cpuratio_ticks_per_s": 20694.85637523702,
+   "memory_mb_cpu_program": 379.8784523010254,
+   "gpu_ticks_per_s": 7874.25
   }
  },
  "eltra": {
   "64|24": {
-   "gpu_train_flops": 225904.0,
+   "gpu_train_flops": 219965.0,
    "gpu_infer_flops": 3136558.0,
    "cpu_train": 15629.926030604283,
    "cpu_infer": 98507.57834363247,
-   "gpu_train_cpuratio": 231775.16148205526,
+   "gpu_train_cpuratio": 225681.80906668448,
    "gpu_infer_cpuratio": 3041479.0565165537,
-   "gpu_train": 225904.0,
+   "gpu_train": 219965.0,
    "gpu_infer": 3041479.0565165537
   },
   "64|72": {
-   "gpu_train_flops": 75559.9700979897,
+   "gpu_train_flops": 73573.50388928175,
    "gpu_infer_flops": 1049110.368522073,
    "cpu_train": 5440.342570181771,
    "cpu_infer": 35773.27808882722,
-   "gpu_train_cpuratio": 80674.48785442712,
+   "gpu_train_cpuratio": 78553.56133976851,
    "gpu_infer_cpuratio": 1104520.8695574799,
-   "gpu_train": 75559.9700979897,
+   "gpu_train": 73573.50388928175,
    "gpu_infer": 1049110.368522073
   },
   "64|168": {
-   "gpu_train_flops": 32414.654127843984,
+   "gpu_train_flops": 31562.475189599132,
    "gpu_infer_flops": 450060.3916793066,
    "cpu_train": 2245.818118105769,
    "cpu_infer": 15426.590704900602,
-   "gpu_train_cpuratio": 33303.091515857006,
+   "gpu_train_cpuratio": 32427.55562223549,
    "gpu_infer_cpuratio": 476305.0044610199,
-   "gpu_train": 32414.654127843984,
+   "gpu_train": 31562.475189599132,
    "gpu_infer": 450060.3916793066
   },
   "128|24": {
-   "gpu_train_flops": 62175.24056525354,
+   "gpu_train_flops": 60540.65793848712,
    "gpu_infer_flops": 863270.4520365753,
    "cpu_train": 7772.642458080587,
    "cpu_infer": 55169.46507776629,
-   "gpu_train_cpuratio": 115260.0119371299,
+   "gpu_train_cpuratio": 112229.83446840596,
    "gpu_infer_cpuratio": 1703389.47941556,
-   "gpu_train": 62175.24056525354,
+   "gpu_train": 60540.65793848712,
    "gpu_infer": 863270.4520365753
   },
   "128|72": {
-   "gpu_train_flops": 20801.1609099505,
+   "gpu_train_flops": 20254.29987763502,
    "gpu_infer_flops": 288813.1580733078,
    "cpu_train": 2574.532850477744,
    "cpu_infer": 17797.911435274662,
-   "gpu_train_cpuratio": 38177.58100658555,
+   "gpu_train_cpuratio": 37173.89513294846,
    "gpu_infer_cpuratio": 549520.9179875597,
-   "gpu_train": 20801.1609099505,
+   "gpu_train": 20254.29987763502,
    "gpu_infer": 288813.1580733078
   },
   "128|168": {
-   "gpu_train_flops": 8924.143269620827,
+   "gpu_train_flops": 8689.5281814494,
    "gpu_infer_flops": 123907.02672584531,
    "cpu_train": 1156.1638446169366,
    "cpu_infer": 7910.93031177796,
-   "gpu_train_cpuratio": 17144.678820686913,
+   "gpu_train_cpuratio": 16693.946440932417,
    "gpu_infer_cpuratio": 244254.59711232397,
-   "gpu_train": 8924.143269620827,
+   "gpu_train": 8689.5281814494,
    "gpu_infer": 123907.02672584531
   },
   "256|24": {
-   "gpu_train_flops": 16369.783419416965,
+   "gpu_train_flops": 15939.42298432986,
    "gpu_infer_flops": 227285.81672940557,
    "cpu_train": 3837.554258459258,
    "cpu_infer": 31146.063644535745,
-   "gpu_train_cpuratio": 56906.84371819485,
+   "gpu_train_cpuratio": 55410.76686766383,
    "gpu_infer_cpuratio": 961652.9191016344,
-   "gpu_train": 16369.783419416965,
+   "gpu_train": 15939.42298432986,
    "gpu_infer": 227285.81672940557
   },
   "256|72": {
-   "gpu_train_flops": 5477.372975189666,
+   "gpu_train_flops": 5333.373231494772,
    "gpu_infer_flops": 76050.43746155423,
    "cpu_train": 1285.1219660534991,
    "cpu_infer": 10653.77423857499,
-   "gpu_train_cpuratio": 19056.990456830095,
+   "gpu_train_cpuratio": 18555.98354095825,
    "gpu_infer_cpuratio": 328941.5064742171,
-   "gpu_train": 5477.372975189666,
+   "gpu_train": 5333.373231494772,
    "gpu_infer": 76050.43746155423
   },
   "256|168": {
-   "gpu_train_flops": 2350.0023375350315,
+   "gpu_train_flops": 2288.220944188209,
    "gpu_infer_flops": 32628.544124115568,
    "cpu_train": 567.7974821299895,
    "cpu_infer": 4303.948688594324,
-   "gpu_train_cpuratio": 8419.832112583244,
+   "gpu_train_cpuratio": 8198.475328654533,
    "gpu_infer_cpuratio": 132886.9313081402,
-   "gpu_train": 2350.0023375350315,
+   "gpu_train": 2288.220944188209,
    "gpu_infer": 32628.544124115568
   }
  },
@@ -351,13 +367,14 @@
    "groups": 12,
    "cache": [],
    "contrasts": 1,
-   "gpu_h": 15.37911392044544,
-   "gpu_h_cpuratio": 5.7956329900382455,
+   "gpu_h": 15.766584468108414,
+   "gpu_h_cpuratio": 5.924884629631716,
    "cpu_h": 71.25038162986016,
    "train_ticks": 0,
    "eval_ticks": 0,
    "eltra_t": 399456000,
-   "eltra_i": 10903680
+   "eltra_i": 10903680,
+   "gpu_h_ff_reference": 15.54432080111015
   },
   {
    "name": "XL-2 ELTRA scale -> policy (m, hourly)",
@@ -456,13 +473,14 @@
     ]
    ],
    "contrasts": 4,
-   "gpu_h": 1.636538953917141,
-   "gpu_h_cpuratio": 0.8860453523746759,
+   "gpu_h": 2.1491777151508797,
+   "gpu_h_cpuratio": 1.3986841136084152,
    "cpu_h": 13.760614710645184,
    "train_ticks": 124416000,
    "eval_ticks": 14256000,
    "eltra_t": 0,
-   "eltra_i": 327283200
+   "eltra_i": 327283200,
+   "gpu_h_ff_reference": 1.6296806068615313
   },
   {
    "name": "XL-3 robustness, stress training, sim-to-real",
@@ -671,13 +689,14 @@
     ]
    ],
    "contrasts": 3,
-   "gpu_h": 1.4208293976955293,
-   "gpu_h_cpuratio": 1.0968967053718939,
+   "gpu_h": 2.0811226465319157,
+   "gpu_h_cpuratio": 1.7571899542082803,
    "cpu_h": 9.83485793006534,
    "train_ticks": 49766400,
    "eval_ticks": 114315840,
    "eltra_t": 0,
-   "eltra_i": 244684800
+   "eltra_i": 244684800,
+   "gpu_h_ff_reference": 1.415824657947424
   },
   {
    "name": "XL-4lr learning-rate check (reserve)",
@@ -746,13 +765,14 @@
     ]
    ],
    "contrasts": 0,
-   "gpu_h": 0.741957945351438,
-   "gpu_h_cpuratio": 0.636610112551846,
+   "gpu_h": 1.091906996030339,
+   "gpu_h_cpuratio": 0.7162653937709362,
    "cpu_h": 1.8155310121971913,
    "train_ticks": 36495360,
    "eval_ticks": 1658880,
    "eltra_t": 0,
-   "eltra_i": 110223360
+   "eltra_i": 110223360,
+   "gpu_h_ff_reference": 0.8390842666019085
   },
   {
    "name": "XL-4 assets (4/20/100) x cadence (1h/5min)",
@@ -851,13 +871,14 @@
     ]
    ],
    "contrasts": 3,
-   "gpu_h": 3.599974177837588,
-   "gpu_h_cpuratio": 2.679707803651218,
+   "gpu_h": 6.95801106011681,
+   "gpu_h_cpuratio": 3.4601382573053368,
    "cpu_h": 15.326784010562655,
    "train_ticks": 298598400,
    "eval_ticks": 54950400,
    "eltra_t": 0,
-   "eltra_i": 457067520
+   "eltra_i": 457067520,
+   "gpu_h_ff_reference": 4.481110333256184
   },
   {
    "name": "XL-5 hierarchy depth (l, 5 min)",
@@ -865,13 +886,14 @@
    "groups": 2,
    "cache": [],
    "contrasts": 1,
-   "gpu_h": 0.6070614650161303,
-   "gpu_h_cpuratio": 0.4637074998105324,
+   "gpu_h": 2.1130600357652054,
+   "gpu_h_cpuratio": 0.9937811342885099,
    "cpu_h": 6.074234305157526,
    "train_ticks": 49766400,
    "eval_ticks": 5702400,
    "eltra_t": 0,
-   "eltra_i": 0
+   "eltra_i": 0,
+   "gpu_h_ff_reference": 0.7218603167425031
   },
   {
    "name": "XL-5ext 10M more hours, 3 seeds",
@@ -890,13 +912,14 @@
     ]
    ],
    "contrasts": 1,
-   "gpu_h": 0.618096830980481,
-   "gpu_h_cpuratio": 0.5598954219782765,
+   "gpu_h": 2.280900105923659,
+   "gpu_h_cpuratio": 1.0714202060745635,
    "cpu_h": 8.767861665605597,
    "train_ticks": 60272640,
    "eval_ticks": 2868480,
    "eltra_t": 0,
-   "eltra_i": 1004544000
+   "eltra_i": 1004544000,
+   "gpu_h_ff_reference": 0.8218103947854696
   }
  ]
 }

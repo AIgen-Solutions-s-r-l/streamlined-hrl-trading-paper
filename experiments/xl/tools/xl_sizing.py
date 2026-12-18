@@ -38,24 +38,35 @@ from xl import arms as A  # noqa: E402
 from xl.config import SCALES, eoa_assets_for, n_assets, run_cfg  # noqa: E402
 from m1.profiling import eltra_forward_flops, policy_forward_flops  # noqa: E402
 
-# ---- M1 measured rates (RTX 4090, results/m1/pilot-val-2026-12-17/ on branch data/m1-pilot-val,
-# code 846889346f914c16d1a0dbf30b5bd7a86a505c7e): phase A of the full scale, 3 vmapped runs x 128
-# envs (384 envs), raw/throughput_a_shard0.json; ELTRA inference from bench-4090.json via
-# sizing-4090.txt.
-M1_GPU = {"hrl2": 1_649_954.0, "hrl3": 802_121.0, "flat": 402_629.0}
-M1_GPU_ELTRA_TRAIN = 225_904.0  # samples/s, h 64, T 24, batch 512
-M1_GPU_ELTRA_INFER = 3_136_558.0  # windows/s, h 64, T 24
-# analytic FLOPs per env-step of M1 (same file: flops_per_run / env-steps per run)
-M1_FLOPS = {"hrl2": 3_692_411.0, "hrl3": 3_887_931.0, "flat": 841_984.0}
-# ---- M1 CPU rates of the SAME code as the 4090 measurements (feed-forward EOA, commit 8468893),
-# measured on the same host as this script's input (AMD EPYC 9455, all threads, 256 envs, 720-h
-# episodes): docs/m1-sizing.md Sec. 2, results/m1/bench-cpu-ff-eoa-paired-multithread.json. ELTRA
-# is unchanged by the recurrent EOA: results/m1/bench-cpu-recurrent-eoa-multithread.json.
-M1_CPU = {"hrl2": 61_742.0, "hrl3": 51_462.0, "flat": 57_580.0}
-M1_CPU_ELTRA_TRAIN = 15_234.0  # batch 512
+# ---- M1 references. Two sets of RTX 4090 measurements exist (docs/m1-sizing.md, Sec. 4):
+#  "recurrent": M1 with the recurrent EOA, the code XL mirrors (code c7a3a2b; medians over the five
+#               GPUs of results/m1/pilot-val-eoa-gru-2026-12-17/raw/throughput_a_shard*.json, 384
+#               environments per program); used for planning;
+#  "ff":        M1 with the earlier feed-forward EOA (code 8468893, results/m1/pilot-val-2026-12-17/),
+#               the rates named in the task (hrl2 ~1.7M, hrl3 ~0.8M, flat ~0.4M, ELTRA 0.22M);
+#               reported for comparison only.
+# FLOPs per env-step are the analytic counts of the same files; CPU rates are M1's on the same host
+# as this script's input (AMD EPYC 9455, all threads, 256 envs: docs/m1-sizing.md Sec. 2).
+REFS = {
+    "recurrent": dict(
+        gpu={"hrl2": 347_394.0, "hrl3": 283_473.0, "flat": 398_116.0, "hrl2_no_eltra": 383_453.0},
+        flops={"hrl2": 4_198_267.0, "hrl3": 4_393_787.0, "flat": 841_984.0, "hrl2_no_eltra": 880_603.0},
+        cpu={"hrl2": 45_591.0, "hrl3": 40_457.0, "flat": 57_469.0, "hrl2_no_eltra": 76_851.0},
+        eltra_train=219_965.0),
+    "ff": dict(
+        gpu={"hrl2": 1_767_437.0, "hrl3": 820_493.0, "flat": 402_629.0, "hrl2_no_eltra": 3_410_255.0},
+        flops={"hrl2": 3_692_411.0, "hrl3": 3_887_931.0, "flat": 841_984.0, "hrl2_no_eltra": 444_635.0},
+        cpu={"hrl2": 61_742.0, "hrl3": 51_462.0, "flat": 57_580.0, "hrl2_no_eltra": 135_305.0},
+        eltra_train=223_333.0),
+}
+M1_ENVS_PER_PROGRAM = 384  # 1 seed x 3 configurations x 128 environments
+M1_SEQ_STEPS = 720  # sequential recurrent steps per episode (hourly GRU levels)
+M1_GPU_ELTRA_INFER = 3_136_558.0  # windows/s, h 64, T 24 (bench-4090.json; ELTRA unchanged)
+M1_CPU_ELTRA_TRAIN = 15_234.0  # batch 512, same host
 M1_CPU_ELTRA_INFER = 101_587.0
-M1_ARM = {"hrl2": "hrl2", "hrl2_no_eltra": "hrl2", "hrl2_filter": "hrl2", "hrl2_no_skb": "hrl2",
-          "hrl2_cap": "hrl2", "hrl3": "hrl3", "flat": "flat"}
+M1_ARM = {"hrl2": "hrl2", "hrl2_no_eltra": "hrl2_no_eltra", "hrl2_filter": "hrl2",
+          "hrl2_no_skb": "hrl2", "hrl2_cap": "hrl2", "hrl3": "hrl3", "flat": "flat"}
+REF = REFS["recurrent"]
 PRICE = 0.89
 CEILING = 60.0
 OVERHEAD_S = 300.0  # per job group (compile, start-up, evaluation I/O), as plan_budget.py
@@ -110,14 +121,24 @@ def load_cpu(d: Path | None) -> dict:
     return out
 
 
-def gpu_rate(arm, preset, execution, cpu, sc) -> dict:
+def gpu_rate(arm, preset, execution, cpu, sc, ref=None) -> dict:
+    """Three ceilings on the GPU rate, each from one bottleneck; the planning rate is the lowest:
+    flops (compute: the highest FLOP/s any M1 arm reached in the same pilot; an arm's own FLOP/s
+    would count its latency twice), cpu ratio (XL's CPU cost relative to the matching M1 arm's),
+    latency (M1's recurrent levels are latency-bound at its batch: the same time per sequential
+    step, with XL's environments per program and sequential steps per episode)."""
+    ref = ref or REF
     mode = "5min" if execution else "hourly"
     m1 = M1_ARM[arm]
+    R, Cm = ref["gpu"][m1], ref["cpu"][m1]
+    peak = max(ref["gpu"][a] * ref["flops"][a] for a in ref["gpu"])  # demonstrated FLOP/s
     fl = policy_flops_per_tick(arm, preset, execution, sc)
-    t_pol = fl["total"] / (M1_GPU[m1] * M1_FLOPS[m1])  # seconds per tick at M1's FLOP/s
+    t_pol = fl["total"] / peak  # seconds per tick at M1's best demonstrated FLOP/s
     c = cpu.get("train", {}).get((arm, preset, mode))
-    speedup = M1_GPU["hrl2"] / M1_CPU["hrl2"]
-    out = dict(flops_per_tick=fl["total"], flops_detail=fl)
+    speedup = ref["gpu"]["hrl2"] / ref["cpu"]["hrl2"]
+    seq = M1_SEQ_STEPS * (12 if execution else 1)
+    out = dict(flops_per_tick=fl["total"], flops_detail=fl,
+               gpu_latency_ticks_per_s=R * sc.n_envs / M1_ENVS_PER_PROGRAM * M1_SEQ_STEPS / seq)
     if c:
         t_cpu = 1.0 / c["ticks_per_s"] + 1.0 / c["market_ticks_per_s"]
         out["cpu_ticks_per_s"] = 1.0 / t_cpu
@@ -125,26 +146,27 @@ def gpu_rate(arm, preset, execution, cpu, sc) -> dict:
         out["cpu_market_ticks_per_s"] = c["market_ticks_per_s"]
         t_flops = t_pol + 1.0 / (c["market_ticks_per_s"] * speedup)
         out["gpu_flops_ticks_per_s"] = 1.0 / t_flops
-        out["gpu_cpuratio_ticks_per_s"] = M1_GPU[m1] * (1.0 / t_cpu) / M1_CPU[m1]
-        out["gpu_ticks_per_s"] = min(out["gpu_flops_ticks_per_s"], out["gpu_cpuratio_ticks_per_s"])
+        out["gpu_cpuratio_ticks_per_s"] = R * (1.0 / t_cpu) / Cm
         out["memory_mb_cpu_program"] = c.get("memory_mb")
     else:
         out["gpu_flops_ticks_per_s"] = 1.0 / t_pol
-        out["gpu_ticks_per_s"] = out["gpu_flops_ticks_per_s"]
+    out["gpu_ticks_per_s"] = min(v for k, v in out.items()
+                                 if k.startswith("gpu_") and k.endswith("_ticks_per_s"))
     # evaluation ticks are charged at the training rate (conservative: no PPO update in evaluation)
     return out
 
 
-def eltra_rates(h, T, cpu) -> dict:
+def eltra_rates(h, T, cpu, ref=None) -> dict:
+    ref = ref or REF
     ratio = eltra_flops(64, 24) / eltra_flops(h, T)
-    tr = M1_GPU_ELTRA_TRAIN * ratio
+    tr = ref["eltra_train"] * ratio
     inf = M1_GPU_ELTRA_INFER * ratio
     out = dict(gpu_train_flops=tr, gpu_infer_flops=inf)
     c = cpu.get("eltra", {}).get((h, T))
     if c:
         out["cpu_train"] = c["samples_per_s"]
         out["cpu_infer"] = c.get("infer_windows_per_s")
-        out["gpu_train_cpuratio"] = M1_GPU_ELTRA_TRAIN * c["samples_per_s"] / M1_CPU_ELTRA_TRAIN
+        out["gpu_train_cpuratio"] = ref["eltra_train"] * c["samples_per_s"] / M1_CPU_ELTRA_TRAIN
         if c.get("infer_windows_per_s"):
             out["gpu_infer_cpuratio"] = M1_GPU_ELTRA_INFER * c["infer_windows_per_s"] / M1_CPU_ELTRA_INFER
     out["gpu_train"] = min(tr, out.get("gpu_train_cpuratio", tr))
@@ -280,6 +302,7 @@ def main():
     ap.add_argument("--out", type=Path, default=HERE / "xl_sizing.txt")
     ap.add_argument("--note", default="", help="free text recorded in the output (host, load)")
     a = ap.parse_args()
+    global REF
     sc = SCALES["full"]
     cpu = load_cpu(a.cpu)
     L: list[str] = []
@@ -287,9 +310,13 @@ def main():
     say("PLANNING ESTIMATE of run_xl.py --scale full. GPU rates are NOT measured on this code.")
     say(f"CPU input: {a.cpu} ({cpu.get('device')}) {a.note}")
     say("")
-    say("1. Rates per (arm, preset, cadence): ticks = simulated hours of one environment")
+    say("Reference: M1's RTX 4090 rates with the recurrent EOA (medians of five GPUs); the totals with "
+        "the earlier feed-forward-EOA rates are given at the end for comparison.")
+    say("")
+    say("1. Rates per (arm, preset, cadence): ticks = simulated hours of one environment; GPU columns "
+        "are ceilings from three bottlenecks, the lowest is used")
     say(f"{'arm':14s} {'cell':10s} {'FLOPs/tick':>11s} {'CPU t/s':>9s} {'(update':>9s} {'market)':>9s} "
-        f"{'GPU flops':>10s} {'GPU cpu-r':>10s} {'GPU used':>9s}")
+        f"{'GPU flops':>10s} {'GPU cpu-r':>10s} {'GPU latency':>11s} {'GPU used':>9s}")
     cells = sorted({(arm, p, ex) for e in work(sc) for arm, p, ex, _ in e["train"] + e["eval"]})
     rates = {}
     for arm, p, ex in cells:
@@ -299,7 +326,8 @@ def main():
         say(f"{arm:14s} {p + '/' + mode:10s} {r['flops_per_tick']:11.3g} "
             f"{r.get('cpu_ticks_per_s', float('nan')):9,.0f} {r.get('cpu_update_ticks_per_s', float('nan')):9,.0f} "
             f"{r.get('cpu_market_ticks_per_s', float('nan')):9,.0f} {r['gpu_flops_ticks_per_s']:10,.0f} "
-            f"{r.get('gpu_cpuratio_ticks_per_s', float('nan')):10,.0f} {r['gpu_ticks_per_s']:9,.0f}")
+            f"{r.get('gpu_cpuratio_ticks_per_s', float('nan')):10,.0f} "
+            f"{r['gpu_latency_ticks_per_s']:11,.0f} {r['gpu_ticks_per_s']:9,.0f}")
     say("")
     say("2. ELTRA (h, T): samples/s (training) and windows/s (inference, the cache)")
     er = {}
@@ -313,8 +341,8 @@ def main():
                 f"infer {r['gpu_infer']:12,.0f} (flops {r['gpu_infer_flops']:,.0f})")
     say("")
     say("3. Work and GPU time per experiment (one RTX 4090; 300 s overhead per job group)")
-    say("   GPU-h: the slower of the two scalings everywhere (used for planning); GPU-h cpu-r: the "
-        "CPU-ratio scaling alone")
+    say("   GPU-h: the lowest of the three ceilings in every cell (used for planning); cpu-r: the "
+        "CPU-ratio ceiling alone")
     say(f"{'experiment':44s} {'train ticks':>12s} {'eval ticks':>11s} {'ELTRA train':>12s} "
         f"{'ELTRA infer':>12s} {'GPU-h':>7s} {'cpu-r':>7s} {'CPU-h':>8s}")
     rows = []
@@ -350,6 +378,20 @@ def main():
         f"{tot + 2.0:7.2f} {totc + 2.0:7.2f}")
     say(f"ceiling {CEILING / PRICE:.1f} GPU-h (${CEILING:.0f} at ${PRICE}/h); target {CEILING / PRICE / 2:.1f}; "
         f"estimate ${(tot + 2.0) * PRICE:.2f}")
+    REF = REFS["ff"]
+    tot_ff = 2.0
+    for e in work(sc):
+        g = sum(n / gpu_rate(arm, p, ex, cpu, sc, REF)["gpu_ticks_per_s"]
+                for arm, p, ex, n in e["train"] + e["eval"])
+        g += sum(n / eltra_rates(h, T, cpu, REF)["gpu_train"] for h, T, n in e["eltra_train"])
+        g += sum(n / eltra_rates(h, T, cpu, REF)["gpu_infer"] for h, T, n in e["eltra_infer"])
+        g_h = g / 3600 + e["groups"] * OVERHEAD_S / 3600
+        tot_ff += g_h
+        next(r for r in rows if r["key"] == e["key"])["gpu_h_ff_reference"] = g_h
+    REF = REFS["recurrent"]
+    say("   with the feed-forward-EOA reference instead (the rates named in the task): "
+        + ", ".join(f"{r['key']} {r['gpu_h_ff_reference']:.2f}" for r in rows)
+        + f"; total {tot_ff:.2f} GPU-h (${tot_ff * PRICE:.2f})")
     say("")
     say("4. Information per GPU-hour (protocol questions answered: primary + secondary / GPU-h; a planning heuristic)")
     for r in sorted([r for r in rows if r["contrasts"]], key=lambda r: -(r["contrasts"] / r["gpu_h"])):
