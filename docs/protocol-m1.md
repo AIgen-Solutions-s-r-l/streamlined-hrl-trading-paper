@@ -1,12 +1,8 @@
 # Protocol: comparison of hierarchical and flat RL architectures (review item M1)
 
-**Status: READY TO FREEZE: awaiting the author's sign-off.** Not frozen. The open questions of
-Section 13 were decided by the author on 2026-12-17 and are applied below (amendment A4); the
-validation pilot was repeated with the recurrent EOA (amendment A3). The campaign
-(`run_campaign.py --scale full`, primary and cost-sensitivity runs) must not start before the
-author has filled the **Freeze record** (Section 16: date, commit hash, name), set this status to
-FROZEN, and committed it. After the freeze, every change is an amendment appended in Section 14
-with date and reason; outcomes seen before an amendment are stated in it.
+**Status: FROZEN on 2026-12-18 (Section 16).** Signed off by the author, Alessio Rocchi, with 20
+seeds (amendment A5). Every change from here on is an amendment appended in Section 14, with date,
+reason and the outcomes seen before it.
 
 The constants below are the defaults in `experiments/m1/m1/config.py` and
 `experiments/m1/run_campaign.py`. Changing one there without changing it here (or vice versa) is a
@@ -113,8 +109,8 @@ Parameter counts and compute per method are reported (Section 9).
 
 ## 6. Seeds and pairing
 
-- **10 seeds** (0-9) per learned arm: the protocol's minimum, which binds after the repeated
-  pilot (Section 10, amendment A3; author's decision 7).
+- **20 seeds** (0-19) per learned arm: set by the author at sign-off (amendment A5), above the
+  protocol's minimum of 10, which already binds after the repeated pilot (Section 10, A3).
 - Seed $s$ gives every arm the same ELTRA, the same RL-training market stream and the same
   initialization key; every method and seed is evaluated on the same test episodes. The random
   baseline draws its trades from a per-seed key.
@@ -165,7 +161,7 @@ Parameter counts and compute per method are reported (Section 9).
 - **Cost sensitivity (secondary, outside the Holm family; author's decision 8).** Two further
   complete campaigns, identical to the primary one except that every cost component (half
   spread, impact, fee) is multiplied by 0.5 and by 2:
-  `run_campaign.py --scale full --cost-scale 0.5` and `--cost-scale 2.0`. Same seeds (0-9), keys,
+  `run_campaign.py --scale full --seeds 20 --cost-scale 0.5` and `--cost-scale 2.0`. Same seeds (0-19), keys,
   splits, scenarios, budget and tuning grid; each campaign trains its own agents (the policies
   learn under the scaled costs), selects its configuration on its own validation results by the
   rule of Section 5, and evaluates the selected configurations and the rules once on the same
@@ -321,6 +317,14 @@ exposure and turnover of both arms are reported next to every hypothesis, H2 in 
 before this amendment: the validation outcomes of A2 and A3 only; the test split is untouched
 apart from A1, whose outputs were deleted unread.
 
+**A5, 2026-12-18: 20 seeds, set at sign-off.** When signing the freeze, the author chose 20 seeds
+(0-19) instead of 10 for the primary and both cost-sensitivity campaigns, to tolerate a
+between-seed SD larger than the pilot's if the campaign policies trade more (with 20 seeds, 80%
+power holds at α/5 for SDs up to 0.596 pp for superiority and 0.327 pp for H2, `checks/m1_power.out`).
+Every campaign step passes `--seeds 20`; the code under `experiments/m1/m1/` is unchanged. Outcomes
+seen before this amendment: the validation outcomes of A2 and A3 only; the test split is untouched
+apart from A1, whose outputs were deleted unread.
+
 ## 15. Reproduction
 
 ```bash
@@ -342,6 +346,8 @@ the exact commands are in `docs/m1-sizing.md`, "Running the campaign". The outpu
 To be filled by the author. The campaign must not start before every field is filled and this
 file, with its status set to FROZEN, is committed.
 
-- Date:
-- Commit (of `experiments/m1/` and this file):
-- Signed off by:
+- Date: 2026-12-18
+- Commit (of `experiments/m1/` and this file): the commit that sets this status, tagged
+  `m1-protocol-frozen`; the campaign runs from that tag (`FROZEN=m1-protocol-frozen` in
+  `docs/m1-sizing.md` Section 4c, with `--seeds 20` and 20 pods in phases A and B).
+- Signed off by: Alessio Rocchi (author), 2026-12-18, choosing 20 seeds (A5).
