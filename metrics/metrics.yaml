@@ -243,3 +243,24 @@ metrics:
     source: checks/e5_stats.out
     status: measured
     description: Funding received by D1, before costs.
+  - id: real_basis_weighted_mean
+    value: 7.52
+    unit: percent per year of notional
+    horizon: "1642 days, 27 entry dates"
+    source: checks/basis_audit.out
+    status: measured
+    description: Quoted BTCUSD quarterly basis weighted by holding time (audit condition S1, required 8.28). Not a return.
+  - id: real_basis_recent_mean
+    value: 6.29
+    unit: percent per year of notional
+    horizon: "546 days, 2025-01-01 to 2026-06-30, 9 entry dates"
+    source: checks/basis_audit.out
+    status: measured
+    description: The same over the three most recent blocks (audit condition S4). Not a return.
+  - id: real_basis_excess_over_bill
+    value: 0.79
+    unit: percent per year of capital
+    horizon: "1642 days, 27 entry dates"
+    source: checks/basis_audit.out
+    status: illustrative
+    description: Arithmetic on the quoted basis after assumed costs, over the 3-month bill (audit condition X1, required 2.0). Not the return of a simulated book.

@@ -112,7 +112,8 @@ Batch-level quantities:
 - **The hedge works.** Basis P&L is within ±0.3% a year for every hedged book, and the net delta
   never exceeds 5% of NAV on any day. What a hedged book earns is funding minus costs.
 - **Funding is small on capital.** At leverage 1, half the capital is perp margin, so a hedged
-  book holds at most 0.475 × NAV of notional. C1 received 3.08% a year on NAV, about 6.5% a year
+  book is sized to 0.475 × NAV of notional per leg at each rebalance (corrected 2026-12-18, see
+  the note at the end of this section). C1 received 3.08% a year on NAV, about 6.5% a year
   on notional, against Binance's default rate of 10.95%. The rate was lower in 2022 and early
   2025-26.
 - **Selection by trailing funding does not pay.** C2 rebalances weekly into the ten highest
@@ -130,6 +131,14 @@ Batch-level quantities:
   - LUNA in May 2022, a mark spike of 4.9× within the hour;
   - NEIRO in November 2024 and WIF in May 2025: weeks-long rallies between weekly decisions
     drained those wallets to 5-7% of notional, and a further ~7% mark spike closed the shorts.
+
+> **Correction, 2026-12-18.** This document said that the book holds "at most" 0.475 × NAV of
+> notional per leg. 0.475 × NAV is the target set at a rebalance, not a maximum: between the weekly
+> decisions, and inside the no-trade band, the weights drift. In the ledger
+> (`results/edge/e4/ledger.jsonl.gz`, C1, base cell, 1,642 days) the daily mean exposure per leg
+> averages 0.470 × NAV and reaches 0.606 (spot 0.6062, perpetual 0.6060, both on 2025-05-13). The
+> spot leg is above 0.4751 on 733 days. The wording is corrected in section 2. No return, Sharpe
+> ratio or decision depends on it.
 
 ## 3. Per fold and per regime
 
