@@ -197,3 +197,15 @@ data. With all three shortlisted hypotheses rejected, the programme stops under 
 17 of 24 trials used. These are development data, so no paper text changes. Details:
 `docs/basis-audit.md`, `docs/autoresearch.md` (last amendment), `docs/decisions/EDGE.md` ("BTC
 quarterly basis audit").
+
+## 2026-12-18: Final editing, reproducibility map and release checklist (issues #1, #8, #12, #13)
+
+The paper separates v1's study from the controlled comparison wherever it still said that nothing
+was trained or timed. It reports the basis audit and the closure of the search at K = 17 of 24. Raw
+Markdown, hand-typed section numbers and lost characters are gone. While mapping tables to
+artifacts, 15 values of v1's risk table turned out to differ from the committed result file and to
+be unmarked (all drawdowns, three consistency values); they are now marked. `README.md` maps tables
+to scripts, data and commits, and `checks/run_all.sh` re-runs the checks. `docs/release-checklist.md`
+says **not ready**: no human approval, unverified v1 figures still printed, private repository. No
+experiment was run. Details: `docs/decisions/F.md`, `docs/decisions/G.md`, `docs/errata/F.md`,
+`docs/errata/G.md`.

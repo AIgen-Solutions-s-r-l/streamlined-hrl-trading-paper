@@ -6,6 +6,11 @@ v1 is SSRN 5458097 (8 September 2025, 42 pages). It has errors. This repository 
 that is scientifically coherent, verifiable and reproducible. The aim is to fix errors and report
 what the evidence supports, including null and negative results, not to make the results look better.
 
+**Status: not released.** What blocks a release is in [`docs/release-checklist.md`](docs/release-checklist.md).
+Both empirical studies of v2 are negative: no learned agent beat cash on the synthetic simulator, and
+17 preregistered trials of simple rules on real data found no credible edge. Hierarchical RL was not
+tested on real data.
+
 ## Layout
 
 | Path | What it is |
@@ -15,6 +20,11 @@ what the evidence supports, including null and negative results, not to make the
 | `docs/review/` | The adversarial reviews. The first is `2026-12-17-revision-plan-v2.md`. |
 | `docs/errata.md` | Every error found in v1 and how v2 resolves it. |
 | `docs/decisions.md` | Decisions, with date and reason. Protocol amendments go here too. |
+| `docs/release-checklist.md` | Release gates and Definition of Done, with status and evidence. |
+| `docs/ai-use-statement-draft.md` | Draft of the AI-use statement. Not approved by the author. |
+| `checks/` | One script per derivation or table, with its expected output. `checks/run_all.sh` runs them. |
+| `metrics/metrics.yaml` | Register of the headline numbers, audited by `checks/economics.py`. |
+| `experiments/`, `results/` | Code, protocols' grids, ledgers and campaign records of the two v2 studies. |
 
 The tag `v1-ssrn-5458097` marks the import. Work happens on branch `v2`, the default branch.
 
@@ -22,15 +32,104 @@ The tag `v1-ssrn-5458097` marks the import. Work happens on branch `v2`, the def
 
 `v1/` is a copy of `papers/hrl-algorithmic-trading/manuscript` in
 [research-papers](https://github.com/AIgen-Solutions-s-r-l/research-papers) at commit `6d70d33`.
-That folder was in turn copied from `AlphaPulse/docs/paper` on 2026-09-08. The AlphaPulse code
-and the simulator are not in this repository yet: several review items (M1, M2, M4, M5, B, G)
-need them.
+That folder was in turn copied from `AlphaPulse/docs/paper` on 2026-09-08. AlphaPulse is a private
+repository. This one holds verbatim copies of the three files that v1's results need most, all at
+commit `7e29554d`: the simulator and the result file (`checks/data/`) and the baseline strategies
+(`experiments/m1/reference/`).
 
 ## Build
 
 ```sh
 cd manuscript && latexmk -pdf paper.tex
 ```
+
+Built with TeX Live 2025 (pdfTeX 1.40.28, latexmk 4.87): exit 0, no undefined reference, no overfull
+box. It needs TikZ (`texlive-pictures`). Without `lm` or `cm-super`, TeX uses bitmap fonts; install
+one of them for the released PDF.
+
+## Reproduce
+
+One command re-runs every check that needs only committed files and compares each output with the
+committed one (about a minute on CPU; needs `git` and [`uv`](https://docs.astral.sh/uv/)):
+
+```sh
+checks/run_all.sh
+```
+
+It trains nothing and backtests nothing. The steps below go further back towards the raw data.
+
+| Step | Command | Needs | Last run |
+|---|---|---|---|
+| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-18, clean clone: outputs identical |
+| M1 selection and tables from the raw test outputs | header of `checks/m1_results.py` | release [`m1-campaign-2026-12-18`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-campaign-2026-12-18), 430 MB, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` | 2026-12-18, clean clone: statistics identical |
+| Basis audit from the Binance archive | header of `checks/basis_audit.py` | network; 259 files, checksums in `checks/basis_audit_manifest.json` | BASIS_STATUS |
+| Tests of the experiment code | `uv run pytest` in `experiments/m1` and `experiments/data`; edge tests as in `experiments/edge/README.md` | market data for some tests | 2026-12-18, clean clone without market data: M1 64 passed; data and environments 128 passed, 26 skipped; edge 79 passed, 7 skipped |
+| Real-data backtests E1, E4, E5 | `experiments/data/README.md`, then `experiments/edge/README.md` | about 4 GB (spot) and 6 GB (perpetuals) from the Binance archive; CPU | not re-run for this release |
+| M1 training and test evaluation | `docs/protocol-m1.md` §15 from tag `m1-protocol-frozen` | one RTX 4090 per seed, 20 seeds, three campaigns | not re-run |
+
+### From tables to artifacts
+
+Table numbers are those of the PDF built from this commit. "Commit" is the commit of the code that
+produced the numbers; a script in `checks/` is at the current commit.
+
+| In the paper | Script and output (`checks/`) | Data | Commit |
+|---|---|---|---|
+| Table 1 (related work) | none: `docs/bibliography-check.md` | abstracts of the cited works | – |
+| Table 2 (crash scenarios) | **none: unverified** | – | – |
+| Table in §6.3 (returns per horizon) | `economics.py` → `.out` | `checks/data/alphapulse_results_20250906_133138.json` | AlphaPulse `7e29554d` |
+| Table 3 (baseline ranking), Table 5 (by market condition) | `economics.py` → `.out` | same | AlphaPulse `7e29554d` |
+| Table 4 (Sharpe, drawdown) | `execution_units.py` → `.out`; 18 values differ from the file and are marked † | same | AlphaPulse `7e29554d` |
+| Table in §8.2.3 (latency bounds); counts of §8.2 | `complexity.py` → `.out` (counts; the bounds are the decision intervals) | – | – |
+| Table 6 (regime parameters), matrix $P$ | `regime_generator.py` → `.out` | transcribed from `checks/data/alphapulse_market_simulator_7e29554d.py` | AlphaPulse `7e29554d` |
+| Table 7 (H1–H5), Table 8 (all methods), cost sensitivity, learning check, exposure regressions | `m1_results.py` → `.out` | `results/m1/m1-campaign-2026-12-18*/`; raw files in the release | `a171847` (tag `m1-protocol-frozen`) |
+| §10.2, compute and latency | none: read from `accounting.json` and `throughput.json` | `results/m1/m1-campaign-2026-12-18*/` | `a171847` |
+| §6.2, power of the controlled comparison | `m1_power.py` → `m1_power_eoa_gru.out` | `results/m1/pilot-val-eoa-gru-2026-12-17/` | `c7a3a2b` |
+| §6.2, v1's power analysis | `power_units.py` → `.out` | – | – |
+| Table 9, row E1 | `e1_stats.py` → `.out` | `results/edge/e1/ledger.jsonl.gz` | prereg. `1133bb2`, runner `77ebc3b` (the ledger holds the hashes from before a rebase; map in `docs/e1-results.md`) |
+| Table 9, row E4; Table 10, row 1 | `e4_stats.py` → `.out` | `results/edge/e4/ledger.jsonl.gz` | prereg. `823c2dd`, runner `f7da96a` |
+| Table 9, row E5; Table 10, rows 2 and 3 | `e5_stats.py` → `.out` | `results/edge/e5/ledger.jsonl.gz` | prereg. `b89bc9f`, runner `d9f1183` |
+| Table 10, row 2, Sharpe ratio as first found (post hoc) | `e4_stats.py` → `.out` | `results/edge/e4/diag_markfill/ledger.jsonl.gz` | `0d3ff76`, run from a tree recorded as not clean |
+| Trial thresholds SR*(K) | `e5_prereg.py` → `.out` | `results/edge/trials.json` | – |
+| Table 11 (basis audit) | `basis_audit.py` → `.out` | `checks/basis_audit_manifest.json` | protocol `f5ac560`, report `0cb1772` |
+| Table 12 (TCA metrics) | definitions, no numbers | – | – |
+| Appendix A examples | `var_cvar_example.py` → `.out` | – | – |
+| Appendix B example | `execution_units.py` → `.out` | – | – |
+| Appendix C, table and schedules | `almgren_chriss.py` → `.out` | – | – |
+| §9.3, theory (counterexamples, counts) | `m6_theory.py` → `.out`; register in `docs/claims.md` | – | – |
+| §9, scope of the v1 study (three price paths) | `leakage_audit.py` → `.out` | `checks/data/` | AlphaPulse `7e29554d` |
+| Figures 1 and 2 | diagrams, TikZ in `manuscript/paper.tex` | – | – |
+
+The headline numbers are also in `metrics/metrics.yaml`. `checks/economics.py` fails if one of them
+is missing from its source or from the manuscript. Not every number in the text is in the register.
+
+### Environments
+
+| What | Environment |
+|---|---|
+| Checks | Python 3.13, NumPy 2.5.5, SciPy 1.18.1, pandas 2.3.3, PyYAML 6.0.5, PyTorch 2.16.0 (pinned in `checks/run_all.sh`) |
+| E5 checks, E1/E4/E5 runs, basis audit | `experiments/data/uv.lock`, Python 3.12, JAX 0.12.1 on CPU. SciPy is added with `--with scipy` and is not in the lock; 1.18.1 was used for the checks |
+| M1 campaigns | `experiments/m1/uv.lock`, Python 3.11.10, JAX 0.10.2, one RTX 4090 per worker, image `runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04` (`results/m1/*/config.json`, `tools/runpod_run.py`) |
+
+### What cannot be reproduced, and why
+
+- **The v1 baseline runs.** The script that ran them and the rest of AlphaPulse are private. The
+  simulator, the strategies and the result file are here, so the prices and the tables can be
+  recomputed, but the runs have not been repeated. Their trade counts were not stored, so no net
+  return can be given.
+- **v1 figures with no artifact at all.** They are marked "unverified" in the text: regime detection
+  accuracy, regime shares, 17,424 data points, adverse selection, Table 2, VaR validation, crypto
+  spreads, compliance and infrastructure costs, adaptation frequency.
+- **The M1 campaigns bit by bit.** Training runs on a GPU, and whether a second run
+  gives the same weights was not tested. The stored raw outputs reproduce every statistic. Decision latencies depend
+  on the machine and were measured once per campaign.
+- **Discarded outputs of failed M1 jobs.** The ELTRA encoders of cost 0.5x seeds 15–17, if they were
+  written, are lost. The logs are kept (protocol amendment A8).
+- **The real-data panel, if Binance changes its archive.** Market data are not redistributed here. The
+  SHA-256 of every source file is committed, so a change would be detected, not repaired.
+- **The oracle bound of +0.078 pp.** It comes from an external model-based review
+  (`docs/edge-review-agy.md`). No script here derives it, and the paper says so.
+- **Access.** This repository and its release are private today. Nobody outside the organization can
+  run any of this until the author publishes them.
 
 ## Revision plan
 
