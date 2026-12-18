@@ -1,0 +1,173 @@
+BTC inverse quarterly basis: data audit (docs/basis-audit-protocol.md, amendment A1). No
+strategy return, P&L or Sharpe ratio is computed. Figures marked [quote arithmetic] are
+arithmetic on quoted prices at the rule's entry points, not returns of a simulated book.
+259 archive files, every SHA-256 equal to the published .CHECKSUM (manifest accessed 2026-12-18T13:50:04+00:00). Nothing of 2026-07 or later was requested.
+
+1. Contracts (trade klines 1h, all months before 2026-07 on the archive)
+   contract        first traded bar   expiry (A1)        last Friday  first run reads  months  VWAP check
+   BTCUSD_220325   2021-09-24 08:00   2022-03-25 08:00   yes          03-25 09:00        7    0.9999
+   BTCUSD_220624   2021-12-31 08:00   2022-06-24 08:00   yes          06-24 09:00        7    1.0000
+   BTCUSD_220930   2022-03-25 08:00   2022-09-30 08:00   yes          09-30 09:00        7    1.0000
+   BTCUSD_221230   2022-06-24 08:00   2022-12-30 08:00   yes          12-30 09:00        7    1.0000
+   BTCUSD_230331   2022-09-30 08:00   2023-03-31 08:00   yes          03-31 10:00        7    0.9999
+   BTCUSD_230630   2022-12-30 08:00   2023-06-30 08:00   yes          06-30 09:00        7    0.9999
+   BTCUSD_230929   2023-03-31 08:00   2023-09-29 08:00   yes          09-29 08:00        8    1.0000
+   BTCUSD_231229   2023-06-30 08:00   2023-12-29 08:00   yes          12-29 08:00        8    0.9999
+   BTCUSD_240329   2023-09-29 11:00   2024-03-29 08:00   yes          03-29 09:00        7    0.9999
+   BTCUSD_240628   2023-12-29 08:00   2024-06-28 08:00   yes          06-28 09:00        7    0.9999
+   BTCUSD_240927   2024-03-29 08:00   2024-09-27 08:00   yes          09-27 09:00        7    0.9999
+   BTCUSD_241227   2024-06-28 08:00   2024-12-27 08:00   yes          12-27 09:00        7    1.0000
+   BTCUSD_250328   2024-09-27 08:00   2025-03-28 08:00   yes          03-28 09:00        7    1.0000
+   BTCUSD_250627   2024-12-27 08:00   2025-06-27 08:00   yes          06-27 09:00        7    1.0000
+   BTCUSD_250926   2025-03-28 08:00   2025-09-26 08:00   yes          09-26 09:00        7    1.0000
+   BTCUSD_251226   2025-06-27 08:00   2025-12-26 08:00   yes          12-26 09:00        7    1.0000
+   BTCUSD_260327   2025-09-26 08:00   2026-03-27 08:00   yes          03-27 09:00        7    1.0000
+   BTCUSD_260626   2025-12-26 08:00   2026-06-26 08:00   yes          06-26 09:00        7    1.0000
+   BTCUSD_260925   2026-03-27 08:00   2026-09-25 08:00   yes          09-25 08:00        4    0.9999
+   VWAP check: median over traded hours of (contracts x 100 USD / BTC volume) / close;
+   1.0000 confirms the 100 USD contract size. First traded bar = first bar with trades.
+   Expiry evidence (amendment A1; daily aggTrades of the last trading day):
+   BTCUSD_220325   2022-03-25 08:00  last pre-08:00 trade   22.1 s before,  4218 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_220624   2022-06-24 08:00  last pre-08:00 trade   16.1 s before,  1265 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_220930   2022-09-30 08:00  last pre-08:00 trade   80.3 s before,  1084 aggTrades in 07:00-08:00; 1 prints at/after 08:00, 8 contracts, last 08:00:45  ok; 0 zero-trade bars after the last traded bar
+   BTCUSD_221230   2022-12-30 08:00  last pre-08:00 trade   92.8 s before,   740 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_230331   2023-03-31 08:00  last pre-08:00 trade   16.8 s before,  2058 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 2 zero-trade bars after the last traded bar
+   BTCUSD_230630   2023-06-30 08:00  last pre-08:00 trade    7.8 s before,  1611 aggTrades in 07:00-08:00; 3 prints at/after 08:00, 9 contracts, last 08:00:04  ok; 0 zero-trade bars after the last traded bar
+   BTCUSD_230929   2023-09-29 08:00  last pre-08:00 trade    0.8 s before,  1398 aggTrades in 07:00-08:00; 2 prints at/after 08:00, 574 contracts, last 08:32:41  ok; 145 zero-trade bars after the last traded bar
+   BTCUSD_231229   2023-12-29 08:00  last pre-08:00 trade   22.6 s before,  1167 aggTrades in 07:00-08:00; 4 prints at/after 08:00, 743 contracts, last 08:00:03  ok; 261 zero-trade bars after the last traded bar
+   BTCUSD_240329   2024-03-29 08:00  last pre-08:00 trade    4.3 s before,  3266 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_240628   2024-06-28 08:00  last pre-08:00 trade   75.8 s before,  2513 aggTrades in 07:00-08:00; 2 prints at/after 08:00, 309 contracts, last 08:13:49  ok; 0 zero-trade bars after the last traded bar
+   BTCUSD_240927   2024-09-27 08:00  last pre-08:00 trade  137.5 s before,   925 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_241227   2024-12-27 08:00  last pre-08:00 trade   29.4 s before,  2372 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_250328   2025-03-28 08:00  last pre-08:00 trade   32.6 s before,  2105 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_250627   2025-06-27 08:00  last pre-08:00 trade   27.4 s before,  1184 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_250926   2025-09-26 08:00  last pre-08:00 trade    7.4 s before,  1370 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_251226   2025-12-26 08:00  last pre-08:00 trade    3.3 s before,  1554 aggTrades in 07:00-08:00; 2 prints at/after 08:00, 2 contracts, last 08:00:01  ok; 0 zero-trade bars after the last traded bar
+   BTCUSD_260327   2026-03-27 08:00  last pre-08:00 trade   12.8 s before,   880 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_260626   2026-06-26 08:00  last pre-08:00 trade  133.5 s before,   414 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
+   BTCUSD_260925   last trading day after 2026-06 (not requested): symbol date 08:00, NOT established from archive data
+   Every used contract's expiry established from archive data: NO (BTCUSD_260925: symbol name only)
+   Evidence thresholds in the code (fixed after the data were seen, not binding here):
+   last pre-08:00 trade < 600 s before 08:00 and >= 50 aggTrades in 07:00-08:00.
+
+2. Entry points (protocol s.2-4, A1). b = mean over the 4-hour window of the annualized
+   trade/index basis; tau = days to expiry, h = days held in the block; rf = 3-month bill
+   known on the entry date (rate date); e = 0.90 (b - 0.38% x 365/h) - rf [quote arithmetic].
+   mark = mark/index basis, spot = trade/BTCUSDT basis (secondary, not in the verdict).
+   block   entry (UTC)       contract       tau     h   stub  b        mark     spot     locked   rf (date)          e         flat e
+   2022H1  2022-01-01 00:00  BTCUSD_220325    83.3   83.3          7.70%    7.76%    7.70%    1.76%   0.05% (2021-12-30)     5.38%    5.51%
+   2022H1  2022-03-25 08:00  BTCUSD_220624    91.0   91.0          4.37%    4.30%    4.62%    1.09%   0.51% (2022-03-23)     2.05%    2.05%
+   2022H1  2022-06-24 08:00  BTCUSD_220930    98.0    6.7  stub    0.67%    0.73%    0.39%    0.18%   1.60% (2022-06-22)   -19.72%   -2.36%
+   2022H2  2022-07-01 00:00  BTCUSD_220930    91.3   91.3          1.51%    1.49%    0.89%    0.38%   1.76% (2022-06-29)    -1.76%   -1.77%
+   2022H2  2022-09-30 08:00  BTCUSD_221230    91.0   91.0          0.60%    0.56%    0.64%    0.15%   3.36% (2022-09-28)    -4.19%   -4.19%
+   2022H2  2022-12-30 08:00  BTCUSD_230331    91.0    1.7  stub   -0.52%   -0.54%   -0.66%   -0.13%   4.46% (2022-12-28)   -79.83%   -6.30%
+   2023H1  2023-01-01 00:00  BTCUSD_230331    89.3   89.3          0.74%    0.73%    0.60%    0.18%   4.40% (2022-12-30)    -5.13%   -5.11%
+   2023H1  2023-03-31 08:00  BTCUSD_230630    91.0   91.0          5.14%    5.14%    5.32%    1.28%   4.77% (2023-03-29)    -1.52%   -1.52%
+   2023H1  2023-06-30 08:00  BTCUSD_230929    91.0    0.7  stub    6.54%    6.54%    6.51%    1.63%   5.34% (2023-06-28)  -186.70%   -0.83%
+   2023H2  2023-07-01 00:00  BTCUSD_230929    90.3   90.3          6.58%    6.59%    6.54%    1.63%   5.36% (2023-06-29)    -0.82%   -0.81%
+   2023H2  2023-09-29 08:00  BTCUSD_231229    91.0   91.0          4.48%    4.54%    4.48%    1.12%   5.50% (2023-09-27)    -2.84%   -2.84%
+   2023H2  2023-12-29 08:00  BTCUSD_240329    91.0    2.7  stub   16.02%   16.11%   16.32%    3.99%   5.40% (2023-12-27)   -37.79%    7.65%
+   2024H1  2024-01-01 00:00  BTCUSD_240329    88.3   88.3         20.73%   20.72%   20.64%    5.02%   5.35% (2023-12-29)    11.89%   11.94%
+   2024H1  2024-03-29 08:00  BTCUSD_240628    91.0   91.0         25.97%   25.92%   26.08%    6.47%   5.36% (2024-03-27)    16.64%   16.64%
+   2024H1  2024-06-28 08:00  BTCUSD_240927    91.0    2.7  stub   10.70%   10.73%   10.15%    2.67%   5.38% (2024-06-26)   -42.56%    2.88%
+   2024H2  2024-07-01 00:00  BTCUSD_240927    88.3   88.3         14.36%   14.26%   13.73%    3.47%   5.36% (2024-06-28)     6.15%    6.19%
+   2024H2  2024-09-27 08:00  BTCUSD_241227    91.0   91.0          5.95%    5.93%    6.03%    1.48%   4.63% (2024-09-25)    -0.65%   -0.65%
+   2024H2  2024-12-27 08:00  BTCUSD_250328    91.0    4.7  stub   14.43%   14.48%   13.95%    3.60%   4.39% (2024-12-24)   -18.15%    7.23%
+   2025H1  2025-01-01 00:00  BTCUSD_250328    86.3   86.3         15.26%   15.29%   14.31%    3.61%   4.34% (2024-12-30)     7.94%    8.02%
+   2025H1  2025-03-28 08:00  BTCUSD_250627    91.0   91.0          4.97%    5.05%    4.84%    1.24%   4.30% (2025-03-26)    -1.19%   -1.19%
+   2025H1  2025-06-27 08:00  BTCUSD_250926    91.0    3.7  stub    5.22%    5.22%    5.41%    1.30%   4.29% (2025-06-25)   -33.63%   -0.96%
+   2025H2  2025-07-01 00:00  BTCUSD_250926    87.3   87.3          4.36%    4.37%    4.48%    1.04%   4.30% (2025-06-27)    -1.81%   -1.75%
+   2025H2  2025-09-26 08:00  BTCUSD_251226    91.0   91.0          6.79%    6.82%    7.09%    1.69%   3.96% (2025-09-24)     0.78%    0.78%
+   2025H2  2025-12-26 08:00  BTCUSD_260327    91.0    5.7  stub    4.70%    4.70%    4.45%    1.17%   3.68% (2025-12-24)   -21.48%   -0.82%
+   2026H1  2026-01-01 00:00  BTCUSD_260327    85.3   85.3          4.66%    4.63%    3.96%    1.09%   3.63% (2025-12-30)    -0.90%   -0.80%
+   2026H1  2026-03-27 08:00  BTCUSD_260626    91.0   91.0          2.33%    2.28%    2.10%    0.58%   3.71% (2026-03-25)    -2.99%   -2.99%
+   2026H1  2026-06-26 08:00  BTCUSD_260925    91.0    4.7  stub    2.50%    2.60%    1.88%    0.62%   3.79% (2026-06-24)   -28.29%   -2.91%
+   locked = F/I - 1 at entry, the yield on notional to expiry (stubs do not reach expiry).
+   flat e = the review's version, 0.90 b - 1.37% - rf (four round trips a year).
+
+3. Distribution [quote arithmetic]. B, E, rf: holding-weighted (weights h).
+   set              n    days   B        median   min      max      B no stub  rf      E         flat E    falsifier
+   all               27  1642.0    7.52%    5.14%   -0.52%   25.97%    7.55%   3.93%     0.79%     1.47%  < 8.28
+   by calendar year of entry
+   2022               6   365.0    3.39%    1.09%   -0.52%    7.70%    3.45%   1.47%    -0.47%     0.21%  < 8.28
+   2023               6   365.0    4.33%    5.84%    0.74%   16.02%    4.24%   5.01%    -3.16%    -2.48%  < 8.28
+   2024               6   366.0   16.67%   14.40%    5.95%   25.97%   16.74%   5.16%     7.79%     8.47%  >= 8.28
+   2025               6   365.0    7.71%    5.10%    4.36%   15.26%    7.78%   4.21%     0.67%     1.35%  < 8.28
+   2026               3   181.0    3.43%    2.50%    2.33%    4.66%    3.46%   3.67%    -2.65%    -1.95%  < 8.28
+   by test block
+   2022H1             3   181.0    5.77%    4.37%    0.67%    7.70%    5.96%   0.34%     2.78%     3.48%  < 8.28
+   2022H2             3   184.0    1.04%    0.60%   -0.52%    1.51%    1.06%   2.58%    -3.67%    -3.01%  < 8.28
+   2023H1             3   181.0    2.97%    5.14%    0.74%    6.54%    2.96%   4.59%    -3.98%    -3.29%  < 8.28
+   2023H2             3   184.0    5.68%    6.58%    4.48%   16.02%    5.52%   5.43%    -2.36%    -1.69%  < 8.28
+   2024H1             3   182.0   23.20%   20.73%   10.70%   25.97%   23.39%   5.36%    13.47%    14.16%  >= 8.28
+   2024H2             3   184.0   10.20%   14.36%    5.95%   14.43%   10.09%   4.97%     2.17%     2.84%  >= 8.28
+   2025H1             3   181.0    9.88%    5.22%    4.97%   15.26%    9.98%   4.32%     2.51%     3.21%  >= 8.28
+   2025H2             3   184.0    5.57%    4.70%    4.36%    6.79%    5.60%   4.11%    -1.13%    -0.47%  < 8.28
+   2026H1             3   181.0    3.43%    2.50%    2.33%    4.66%    3.46%   3.67%    -2.65%    -1.95%  < 8.28
+   periods
+   2022-2024         18  1096.0    8.14%    6.24%   -0.52%   25.97%    8.14%   3.88%     1.39%     2.07%  < 8.28
+   recent 25H1-26H1   9   546.0    6.29%    4.70%    2.33%   15.26%    6.35%   4.04%    -0.43%     0.26%  < 8.28
+
+4. Liquidity at 1M USDT, 1% participation: window volume against 100 x order
+   window                 contract        futures traded (USD)  needed      ratio   spot traded (USDT)  needed      ratio
+   entry 2022-01-01 00:00 BTCUSD_220325           55,097,600  91,580,147    0.60         163,091,065  90,000,000     1.8
+   entry 2022-03-25 08:00 BTCUSD_220624           74,348,600  90,979,131    0.82         456,091,014  90,000,000     5.1
+   entry 2022-06-24 08:00 BTCUSD_220930           29,954,200  90,162,684    0.33         277,576,546  90,000,000     3.1
+   entry 2022-07-01 00:00 BTCUSD_220930          116,390,300  90,340,495    1.29         619,265,425  90,000,000     6.9
+   entry 2022-09-30 08:00 BTCUSD_221230           37,693,400  90,134,541    0.42       1,089,968,643  90,000,000    12.1
+   entry 2022-12-30 08:00 BTCUSD_230331            7,866,000  89,882,974    0.09         338,408,474  90,000,000     3.8
+   entry 2023-01-01 00:00 BTCUSD_230331            3,078,600  90,162,319    0.03         256,565,046  90,000,000     2.9
+   entry 2023-03-31 08:00 BTCUSD_230630           40,387,100  91,151,340    0.44         293,605,942  90,000,000     3.3
+   entry 2023-06-30 08:00 BTCUSD_230929           20,753,600  91,465,286    0.23         210,839,522  90,000,000     2.3
+   entry 2023-07-01 00:00 BTCUSD_230929            4,569,000  91,463,130    0.05         122,055,782  90,000,000     1.4
+   entry 2023-09-29 08:00 BTCUSD_231229            6,683,500  91,003,772    0.07          98,121,032  90,000,000     1.1
+   entry 2023-12-29 08:00 BTCUSD_240329           13,490,600  93,591,124    0.14         225,633,798  90,000,000     2.5
+   entry 2024-01-01 00:00 BTCUSD_240329            6,035,100  94,509,565    0.06         167,818,571  90,000,000     1.9
+   entry 2024-03-29 08:00 BTCUSD_240628           34,331,500  95,820,632    0.36         329,253,806  90,000,000     3.7
+   entry 2024-06-28 08:00 BTCUSD_240927           12,142,600  92,398,892    0.13         209,015,895  90,000,000     2.3
+   entry 2024-07-01 00:00 BTCUSD_240927           28,118,500  93,123,566    0.30         434,773,755  90,000,000     4.8
+   entry 2024-09-27 08:00 BTCUSD_241227           35,419,000  91,333,215    0.39         255,653,307  90,000,000     2.8
+   entry 2024-12-27 08:00 BTCUSD_250328           59,446,500  93,234,790    0.64         479,405,173  90,000,000     5.3
+   entry 2025-01-01 00:00 BTCUSD_250328            3,446,500  93,243,511    0.04         172,887,549  90,000,000     1.9
+   entry 2025-03-28 08:00 BTCUSD_250627           24,817,900  91,114,903    0.27         421,511,388  90,000,000     4.7
+   entry 2025-06-27 08:00 BTCUSD_250926           16,791,100  91,170,443    0.18         247,887,872  90,000,000     2.8
+   entry 2025-07-01 00:00 BTCUSD_250926            4,563,800  90,937,547    0.05         104,408,384  90,000,000     1.2
+   entry 2025-09-26 08:00 BTCUSD_251226           21,854,500  91,522,353    0.24         291,980,122  90,000,000     3.2
+   entry 2025-12-26 08:00 BTCUSD_260327            8,450,800  91,052,419    0.09         110,927,290  90,000,000     1.2
+   entry 2026-01-01 00:00 BTCUSD_260327            3,662,800  90,979,969    0.04          73,283,687  90,000,000     0.8
+   entry 2026-03-27 08:00 BTCUSD_260626            9,831,400  90,521,611    0.11         492,605,333  90,000,000     5.5
+   entry 2026-06-26 08:00 BTCUSD_260925            5,262,900  90,560,243    0.06         223,309,629  90,000,000     2.5
+   exit  2022H1 end       BTCUSD_220930           60,813,000  90,146,352    0.67         378,558,229  90,000,000     4.2
+   exit  2022H2 end       BTCUSD_230331           12,876,800  90,176,018    0.14         296,215,271  90,000,000     3.3
+   exit  2023H1 end       BTCUSD_230929            9,860,700  91,461,927    0.11         127,141,480  90,000,000     1.4
+   exit  2023H2 end       BTCUSD_240329            7,813,400  94,555,307    0.08         231,531,424  90,000,000     2.6
+   exit  2024H1 end       BTCUSD_240927           33,248,800  92,943,249    0.36         304,147,579  90,000,000     3.4
+   exit  2024H2 end       BTCUSD_250328            4,113,800  93,253,248    0.04         161,429,210  90,000,000     1.8
+   exit  2025H1 end       BTCUSD_250926            4,821,300  90,968,858    0.05         114,953,023  90,000,000     1.3
+   exit  2025H2 end       BTCUSD_260327            1,651,200  90,960,219    0.02         138,564,865  90,000,000     1.5
+   exit  2026H1 end       BTCUSD_260925              664,100  90,678,901    0.01          96,971,274  90,000,000     1.1
+   windows with both legs >= 100 x order: 1 of 36; recent period: 0 of 12
+   futures ratio: median 0.14, min 0.01, max 1.29; futures alone >= 1 in 1 of 36, spot alone >= 1 in 35 of 36
+
+5. Verdict (protocol s.7; A1: WORTH ONE TRIAL only if both expiry readings give it)
+   D under the first run's reading fails whenever A1 moves any expiry, so after A1 the
+   verdict could not have been WORTH ONE TRIAL whatever S, X and L showed.
+   cond  condition                                            A1 reading                               first run's reading
+   D     27 entries measured; listing, expiry from archive    27/27; expiries NOT established FAIL    27/27; expiries NOT established FAIL
+   S1    full-period B >= 8.28%                               7.52%                          FAIL    7.60%                          FAIL
+   S2    median entry b >= 8.28%                              5.14%                          FAIL    5.36%                          FAIL
+   S3    >= 7 of 9 blocks with B >= 8.28%                     3 of 9                         FAIL    3 of 9                         FAIL
+   S4    recent B >= 8.28% and >= 2 of 3 recent blocks        6.29%, 1 of 3                  FAIL    6.31%, 1 of 3                  FAIL
+   X1    full-period E >= 2.0% a year on NAV                  0.79%                          FAIL    0.85%                          FAIL
+   X2    recent E >= 2.0% a year on NAV                       -0.43%                         FAIL    -0.41%                         FAIL
+   L1    every recent window >= 100 x order (both legs)       0 of 12                        FAIL    0 of 12                        FAIL
+   L2    >= 90% of all 36 windows >= 100 x order (both legs)  1 of 36                        FAIL    1 of 36                        FAIL
+   A1 reading: REJECT (failed: D, S1, S2, S3, S4, X1, X2, L1, L2)
+   first run's reading: REJECT (failed: D, S1, S2, S3, S4, X1, X2, L1, L2)
+   Verdict: REJECT
+
+6. Not in the archive (not substituted): delivery/settlement prices; historical fee
+   schedules; collateral, margin and leverage tiers; contract specifications (size from
+   Binance docs, checked by the VWAP ratio). Depth (bookDepth), top of book (bookTicker) and
+   liquidations (liquidationSnapshot) cover only part of the period: see
+   checks/basis_audit_manifest.json, 'listing'. None of them was read.

@@ -174,3 +174,26 @@ liquidation). Every stress cell is fragile, and the ADL stress as specified favo
 dates at troughs). The batch is negative, and K = 17 in `results/edge/trials.json`. These are
 development data, so no paper text changes. Details: `docs/e5-results.md`, `docs/decisions/EDGE.md`
 ("Batch E5 run").
+
+## 2026-12-18: BTC quarterly basis audit, REJECT; the edge search closes at K = 17
+
+The adversarial review's only open lead was BTC inverse quarterly basis with BTC posted as
+collateral. It was audited without a trial. The protocol, falsifier included, was committed before
+any price was downloaded (`docs/basis-audit-protocol.md`, `f5ac560`). The data came from the
+checksummed Binance archive, nothing of 2026-07 or later.
+
+- At the rule's 27 entry points, the holding-weighted quoted basis was 7.52% a year, against the
+  falsifier of 8.28%. The recent period (2025H1-2026H1) gave 6.29%.
+- After the review's costs and the bill known on each date, the excess was 0.79% a year on NAV,
+  and −0.43% recently (arithmetic on quotes).
+- Futures volume at 1M USDT reached 100 × the order in 1 of 36 windows.
+- An amendment (A1) corrected how the expiry time is read from the archive. It was made after the
+  first run had been seen, and both readings give REJECT.
+
+No rule was simulated: no path, fills, P&L or Sharpe. The excess is the review's screen
+arithmetic on quotes, fixed in advance. K stays 17; counting that arithmetic as a look would give
+18, and the audit says so. The audit is disclosed as a look at development
+data. With all three shortlisted hypotheses rejected, the programme stops under its rule 3, with
+17 of 24 trials used. These are development data, so no paper text changes. Details:
+`docs/basis-audit.md`, `docs/autoresearch.md` (last amendment), `docs/decisions/EDGE.md` ("BTC
+quarterly basis audit").

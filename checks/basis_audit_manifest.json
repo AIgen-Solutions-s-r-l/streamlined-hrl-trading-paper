@@ -1,0 +1,2754 @@
+{
+ "purpose": "docs/basis-audit-protocol.md: files read by checks/basis_audit.py",
+ "source": "https://data.binance.vision",
+ "accessed_utc": "2026-12-18T13:50:04+00:00",
+ "rule": "no key dated 2026-07 or later is requested; listings are filtered to keys before 2026-07",
+ "checksum": "sha256_published = the archive's .CHECKSUM; sha256 = our download (must be equal)",
+ "listing": {
+  "contracts_on_archive": [
+   "BTCUSD_200925",
+   "BTCUSD_201225",
+   "BTCUSD_210326",
+   "BTCUSD_210625",
+   "BTCUSD_210924",
+   "BTCUSD_211231",
+   "BTCUSD_220325",
+   "BTCUSD_220624",
+   "BTCUSD_220930",
+   "BTCUSD_221230",
+   "BTCUSD_230331",
+   "BTCUSD_230630",
+   "BTCUSD_230929",
+   "BTCUSD_231229",
+   "BTCUSD_240329",
+   "BTCUSD_240628",
+   "BTCUSD_240927",
+   "BTCUSD_241227",
+   "BTCUSD_250328",
+   "BTCUSD_250627",
+   "BTCUSD_250926",
+   "BTCUSD_251226",
+   "BTCUSD_260327",
+   "BTCUSD_260626",
+   "BTCUSD_260925",
+   "BTCUSD_261225"
+  ],
+  "contracts_used": [
+   "BTCUSD_220325",
+   "BTCUSD_220624",
+   "BTCUSD_220930",
+   "BTCUSD_221230",
+   "BTCUSD_230331",
+   "BTCUSD_230630",
+   "BTCUSD_230929",
+   "BTCUSD_231229",
+   "BTCUSD_240329",
+   "BTCUSD_240628",
+   "BTCUSD_240927",
+   "BTCUSD_241227",
+   "BTCUSD_250328",
+   "BTCUSD_250627",
+   "BTCUSD_250926",
+   "BTCUSD_251226",
+   "BTCUSD_260327",
+   "BTCUSD_260626",
+   "BTCUSD_260925"
+  ],
+  "monthly": {
+   "BTCUSD_220325": {
+    "klines": {
+     "files": 7,
+     "first": "2021-09",
+     "last": "2022-03"
+    },
+    "markPriceKlines": {
+     "files": 11,
+     "first": "2021-09",
+     "last": "2022-07"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2021-09",
+     "last": "2022-03"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2021-09",
+     "last": "2022-03"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   },
+   "BTCUSD_220624": {
+    "klines": {
+     "files": 7,
+     "first": "2021-12",
+     "last": "2022-06"
+    },
+    "markPriceKlines": {
+     "files": 8,
+     "first": "2021-12",
+     "last": "2022-07"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2021-12",
+     "last": "2022-06"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2021-12",
+     "last": "2022-06"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   },
+   "BTCUSD_220930": {
+    "klines": {
+     "files": 7,
+     "first": "2022-03",
+     "last": "2022-09"
+    },
+    "markPriceKlines": {
+     "files": 14,
+     "first": "2022-03",
+     "last": "2023-04"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2022-03",
+     "last": "2022-09"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2022-03",
+     "last": "2022-09"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   },
+   "BTCUSD_221230": {
+    "klines": {
+     "files": 7,
+     "first": "2022-06",
+     "last": "2022-12"
+    },
+    "markPriceKlines": {
+     "files": 11,
+     "first": "2022-06",
+     "last": "2023-04"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2022-06",
+     "last": "2022-12"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2022-06",
+     "last": "2022-12"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   },
+   "BTCUSD_230331": {
+    "klines": {
+     "files": 7,
+     "first": "2022-09",
+     "last": "2023-03"
+    },
+    "markPriceKlines": {
+     "files": 8,
+     "first": "2022-09",
+     "last": "2023-04"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2022-09",
+     "last": "2023-03"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2022-09",
+     "last": "2023-03"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   },
+   "BTCUSD_230630": {
+    "klines": {
+     "files": 7,
+     "first": "2022-12",
+     "last": "2023-06"
+    },
+    "markPriceKlines": {
+     "files": 12,
+     "first": "2022-12",
+     "last": "2023-11"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2022-12",
+     "last": "2023-06"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2022-12",
+     "last": "2023-06"
+    },
+    "bookTicker": {
+     "files": 2,
+     "first": "2023-05",
+     "last": "2023-06"
+    }
+   },
+   "BTCUSD_230929": {
+    "klines": {
+     "files": 8,
+     "first": "2023-03",
+     "last": "2023-10"
+    },
+    "markPriceKlines": {
+     "files": 9,
+     "first": "2023-03",
+     "last": "2023-11"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2023-03",
+     "last": "2023-09"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2023-03",
+     "last": "2023-09"
+    },
+    "bookTicker": {
+     "files": 4,
+     "first": "2023-05",
+     "last": "2023-08"
+    }
+   },
+   "BTCUSD_231229": {
+    "klines": {
+     "files": 8,
+     "first": "2023-06",
+     "last": "2024-01"
+    },
+    "markPriceKlines": {
+     "files": 37,
+     "first": "2023-06",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2023-06",
+     "last": "2023-12"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2023-06",
+     "last": "2023-12"
+    },
+    "bookTicker": {
+     "files": 6,
+     "first": "2023-06",
+     "last": "2023-12"
+    }
+   },
+   "BTCUSD_240329": {
+    "klines": {
+     "files": 7,
+     "first": "2023-09",
+     "last": "2024-03"
+    },
+    "markPriceKlines": {
+     "files": 34,
+     "first": "2023-09",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2023-09",
+     "last": "2024-03"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2023-09",
+     "last": "2024-03"
+    },
+    "bookTicker": {
+     "files": 6,
+     "first": "2023-10",
+     "last": "2024-03"
+    }
+   },
+   "BTCUSD_240628": {
+    "klines": {
+     "files": 7,
+     "first": "2023-12",
+     "last": "2024-06"
+    },
+    "markPriceKlines": {
+     "files": 31,
+     "first": "2023-12",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2023-12",
+     "last": "2024-06"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2023-12",
+     "last": "2024-06"
+    },
+    "bookTicker": {
+     "files": 7,
+     "first": "2023-12",
+     "last": "2024-06"
+    }
+   },
+   "BTCUSD_240927": {
+    "klines": {
+     "files": 7,
+     "first": "2024-03",
+     "last": "2024-09"
+    },
+    "markPriceKlines": {
+     "files": 28,
+     "first": "2024-03",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2024-03",
+     "last": "2024-09"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2024-03",
+     "last": "2024-09"
+    },
+    "bookTicker": {
+     "files": 7,
+     "first": "2024-03",
+     "last": "2024-09"
+    }
+   },
+   "BTCUSD_241227": {
+    "klines": {
+     "files": 7,
+     "first": "2024-06",
+     "last": "2024-12"
+    },
+    "markPriceKlines": {
+     "files": 25,
+     "first": "2024-06",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2024-06",
+     "last": "2024-12"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2024-06",
+     "last": "2024-12"
+    },
+    "bookTicker": {
+     "files": 5,
+     "first": "2024-06",
+     "last": "2024-10"
+    }
+   },
+   "BTCUSD_250328": {
+    "klines": {
+     "files": 7,
+     "first": "2024-09",
+     "last": "2025-03"
+    },
+    "markPriceKlines": {
+     "files": 22,
+     "first": "2024-09",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2024-09",
+     "last": "2025-03"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2024-09",
+     "last": "2025-03"
+    },
+    "bookTicker": {
+     "files": 2,
+     "first": "2024-09",
+     "last": "2024-10"
+    }
+   },
+   "BTCUSD_250627": {
+    "klines": {
+     "files": 7,
+     "first": "2024-12",
+     "last": "2025-06"
+    },
+    "markPriceKlines": {
+     "files": 19,
+     "first": "2024-12",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2024-12",
+     "last": "2025-06"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2024-12",
+     "last": "2025-06"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   },
+   "BTCUSD_250926": {
+    "klines": {
+     "files": 7,
+     "first": "2025-03",
+     "last": "2025-09"
+    },
+    "markPriceKlines": {
+     "files": 16,
+     "first": "2025-03",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2025-03",
+     "last": "2025-09"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2025-03",
+     "last": "2025-09"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   },
+   "BTCUSD_251226": {
+    "klines": {
+     "files": 7,
+     "first": "2025-06",
+     "last": "2025-12"
+    },
+    "markPriceKlines": {
+     "files": 13,
+     "first": "2025-06",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2025-06",
+     "last": "2025-12"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2025-06",
+     "last": "2025-12"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   },
+   "BTCUSD_260327": {
+    "klines": {
+     "files": 7,
+     "first": "2025-09",
+     "last": "2026-03"
+    },
+    "markPriceKlines": {
+     "files": 10,
+     "first": "2025-09",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2025-09",
+     "last": "2026-03"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2025-09",
+     "last": "2026-03"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   },
+   "BTCUSD_260626": {
+    "klines": {
+     "files": 7,
+     "first": "2025-12",
+     "last": "2026-06"
+    },
+    "markPriceKlines": {
+     "files": 7,
+     "first": "2025-12",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 7,
+     "first": "2025-12",
+     "last": "2026-06"
+    },
+    "aggTrades": {
+     "files": 7,
+     "first": "2025-12",
+     "last": "2026-06"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   },
+   "BTCUSD_260925": {
+    "klines": {
+     "files": 4,
+     "first": "2026-03",
+     "last": "2026-06"
+    },
+    "markPriceKlines": {
+     "files": 4,
+     "first": "2026-03",
+     "last": "2026-06"
+    },
+    "premiumIndexKlines": {
+     "files": 0
+    },
+    "trades": {
+     "files": 4,
+     "first": "2026-03",
+     "last": "2026-06"
+    },
+    "aggTrades": {
+     "files": 4,
+     "first": "2026-03",
+     "last": "2026-06"
+    },
+    "bookTicker": {
+     "files": 0
+    }
+   }
+  },
+  "daily": {
+   "BTCUSD_220325": {
+    "klines": {
+     "files": 183,
+     "first": "2021-09-24",
+     "last": "2022-03-25"
+    },
+    "bookDepth": {
+     "files": 0
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 181,
+     "first": "2021-09-24",
+     "last": "2022-03-25"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 183,
+     "first": "2021-09-24",
+     "last": "2022-03-25"
+    }
+   },
+   "BTCUSD_220624": {
+    "klines": {
+     "files": 176,
+     "first": "2021-12-31",
+     "last": "2022-06-24"
+    },
+    "bookDepth": {
+     "files": 0
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 176,
+     "first": "2021-12-31",
+     "last": "2022-06-24"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 176,
+     "first": "2021-12-31",
+     "last": "2022-06-24"
+    }
+   },
+   "BTCUSD_220930": {
+    "klines": {
+     "files": 190,
+     "first": "2022-03-25",
+     "last": "2022-09-30"
+    },
+    "bookDepth": {
+     "files": 0
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 188,
+     "first": "2022-03-25",
+     "last": "2022-09-30"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 190,
+     "first": "2022-03-25",
+     "last": "2022-09-30"
+    }
+   },
+   "BTCUSD_221230": {
+    "klines": {
+     "files": 190,
+     "first": "2022-06-24",
+     "last": "2022-12-30"
+    },
+    "bookDepth": {
+     "files": 0
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 188,
+     "first": "2022-06-24",
+     "last": "2022-12-30"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 190,
+     "first": "2022-06-24",
+     "last": "2022-12-30"
+    }
+   },
+   "BTCUSD_230331": {
+    "klines": {
+     "files": 183,
+     "first": "2022-09-30",
+     "last": "2023-03-31"
+    },
+    "bookDepth": {
+     "files": 90,
+     "first": "2023-01-01",
+     "last": "2023-03-31"
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 181,
+     "first": "2022-09-30",
+     "last": "2023-03-31"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 183,
+     "first": "2022-09-30",
+     "last": "2023-03-31"
+    }
+   },
+   "BTCUSD_230630": {
+    "klines": {
+     "files": 182,
+     "first": "2022-12-30",
+     "last": "2023-06-30"
+    },
+    "bookDepth": {
+     "files": 181,
+     "first": "2023-01-01",
+     "last": "2023-06-30"
+    },
+    "bookTicker": {
+     "files": 44,
+     "first": "2023-05-18",
+     "last": "2023-06-30"
+    },
+    "metrics": {
+     "files": 183,
+     "first": "2022-12-30",
+     "last": "2023-06-30"
+    },
+    "liquidationSnapshot": {
+     "files": 6,
+     "first": "2023-06-25",
+     "last": "2023-06-30"
+    },
+    "trades": {
+     "files": 183,
+     "first": "2022-12-30",
+     "last": "2023-06-30"
+    }
+   },
+   "BTCUSD_230929": {
+    "klines": {
+     "files": 187,
+     "first": "2023-03-31",
+     "last": "2023-10-05"
+    },
+    "bookDepth": {
+     "files": 182,
+     "first": "2023-03-31",
+     "last": "2023-09-29"
+    },
+    "bookTicker": {
+     "files": 134,
+     "first": "2023-05-18",
+     "last": "2023-09-29"
+    },
+    "metrics": {
+     "files": 180,
+     "first": "2023-03-31",
+     "last": "2023-09-29"
+    },
+    "liquidationSnapshot": {
+     "files": 57,
+     "first": "2023-06-25",
+     "last": "2023-09-28"
+    },
+    "trades": {
+     "files": 182,
+     "first": "2023-03-31",
+     "last": "2023-09-29"
+    }
+   },
+   "BTCUSD_231229": {
+    "klines": {
+     "files": 189,
+     "first": "2023-06-30",
+     "last": "2024-01-09"
+    },
+    "bookDepth": {
+     "files": 182,
+     "first": "2023-06-30",
+     "last": "2023-12-29"
+    },
+    "bookTicker": {
+     "files": 182,
+     "first": "2023-06-30",
+     "last": "2023-12-29"
+    },
+    "metrics": {
+     "files": 182,
+     "first": "2023-06-30",
+     "last": "2023-12-29"
+    },
+    "liquidationSnapshot": {
+     "files": 124,
+     "first": "2023-06-30",
+     "last": "2023-12-28"
+    },
+    "trades": {
+     "files": 182,
+     "first": "2023-06-30",
+     "last": "2023-12-29"
+    }
+   },
+   "BTCUSD_240329": {
+    "klines": {
+     "files": 179,
+     "first": "2023-09-29",
+     "last": "2024-03-29"
+    },
+    "bookDepth": {
+     "files": 183,
+     "first": "2023-09-29",
+     "last": "2024-03-29"
+    },
+    "bookTicker": {
+     "files": 183,
+     "first": "2023-09-29",
+     "last": "2024-03-29"
+    },
+    "metrics": {
+     "files": 157,
+     "first": "2023-09-29",
+     "last": "2024-03-03"
+    },
+    "liquidationSnapshot": {
+     "files": 153,
+     "first": "2023-10-01",
+     "last": "2024-03-29"
+    },
+    "trades": {
+     "files": 183,
+     "first": "2023-09-29",
+     "last": "2024-03-29"
+    }
+   },
+   "BTCUSD_240628": {
+    "klines": {
+     "files": 180,
+     "first": "2023-12-29",
+     "last": "2024-06-28"
+    },
+    "bookDepth": {
+     "files": 180,
+     "first": "2023-12-29",
+     "last": "2024-06-28"
+    },
+    "bookTicker": {
+     "files": 181,
+     "first": "2023-12-29",
+     "last": "2024-06-28"
+    },
+    "metrics": {
+     "files": 85,
+     "first": "2023-12-29",
+     "last": "2024-06-28"
+    },
+    "liquidationSnapshot": {
+     "files": 145,
+     "first": "2024-01-01",
+     "last": "2024-06-27"
+    },
+    "trades": {
+     "files": 181,
+     "first": "2023-12-29",
+     "last": "2024-06-28"
+    }
+   },
+   "BTCUSD_240927": {
+    "klines": {
+     "files": 181,
+     "first": "2024-03-29",
+     "last": "2024-09-27"
+    },
+    "bookDepth": {
+     "files": 181,
+     "first": "2024-03-29",
+     "last": "2024-09-27"
+    },
+    "bookTicker": {
+     "files": 180,
+     "first": "2024-03-29",
+     "last": "2024-09-27"
+    },
+    "metrics": {
+     "files": 111,
+     "first": "2024-06-09",
+     "last": "2024-09-27"
+    },
+    "liquidationSnapshot": {
+     "files": 135,
+     "first": "2024-03-31",
+     "last": "2024-09-26"
+    },
+    "trades": {
+     "files": 180,
+     "first": "2024-03-29",
+     "last": "2024-09-27"
+    }
+   },
+   "BTCUSD_241227": {
+    "klines": {
+     "files": 179,
+     "first": "2024-06-28",
+     "last": "2024-12-27"
+    },
+    "bookDepth": {
+     "files": 183,
+     "first": "2024-06-28",
+     "last": "2024-12-27"
+    },
+    "bookTicker": {
+     "files": 109,
+     "first": "2024-06-28",
+     "last": "2024-10-14"
+    },
+    "metrics": {
+     "files": 183,
+     "first": "2024-06-28",
+     "last": "2024-12-27"
+    },
+    "liquidationSnapshot": {
+     "files": 78,
+     "first": "2024-06-30",
+     "last": "2024-10-14"
+    },
+    "trades": {
+     "files": 183,
+     "first": "2024-06-28",
+     "last": "2024-12-27"
+    }
+   },
+   "BTCUSD_250328": {
+    "klines": {
+     "files": 178,
+     "first": "2024-09-27",
+     "last": "2025-03-28"
+    },
+    "bookDepth": {
+     "files": 183,
+     "first": "2024-09-27",
+     "last": "2025-03-28"
+    },
+    "bookTicker": {
+     "files": 18,
+     "first": "2024-09-27",
+     "last": "2024-10-14"
+    },
+    "metrics": {
+     "files": 183,
+     "first": "2024-09-27",
+     "last": "2025-03-28"
+    },
+    "liquidationSnapshot": {
+     "files": 8,
+     "first": "2024-09-27",
+     "last": "2024-10-14"
+    },
+    "trades": {
+     "files": 183,
+     "first": "2024-09-27",
+     "last": "2025-03-28"
+    }
+   },
+   "BTCUSD_250627": {
+    "klines": {
+     "files": 183,
+     "first": "2024-12-27",
+     "last": "2025-06-27"
+    },
+    "bookDepth": {
+     "files": 183,
+     "first": "2024-12-27",
+     "last": "2025-06-27"
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 183,
+     "first": "2024-12-27",
+     "last": "2025-06-27"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 183,
+     "first": "2024-12-27",
+     "last": "2025-06-27"
+    }
+   },
+   "BTCUSD_250926": {
+    "klines": {
+     "files": 183,
+     "first": "2025-03-28",
+     "last": "2025-09-26"
+    },
+    "bookDepth": {
+     "files": 183,
+     "first": "2025-03-28",
+     "last": "2025-09-26"
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 183,
+     "first": "2025-03-28",
+     "last": "2025-09-26"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 183,
+     "first": "2025-03-28",
+     "last": "2025-09-26"
+    }
+   },
+   "BTCUSD_251226": {
+    "klines": {
+     "files": 183,
+     "first": "2025-06-27",
+     "last": "2025-12-26"
+    },
+    "bookDepth": {
+     "files": 183,
+     "first": "2025-06-27",
+     "last": "2025-12-26"
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 183,
+     "first": "2025-06-27",
+     "last": "2025-12-26"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 183,
+     "first": "2025-06-27",
+     "last": "2025-12-26"
+    }
+   },
+   "BTCUSD_260327": {
+    "klines": {
+     "files": 183,
+     "first": "2025-09-26",
+     "last": "2026-03-27"
+    },
+    "bookDepth": {
+     "files": 183,
+     "first": "2025-09-26",
+     "last": "2026-03-27"
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 183,
+     "first": "2025-09-26",
+     "last": "2026-03-27"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 183,
+     "first": "2025-09-26",
+     "last": "2026-03-27"
+    }
+   },
+   "BTCUSD_260626": {
+    "klines": {
+     "files": 182,
+     "first": "2025-12-26",
+     "last": "2026-06-26"
+    },
+    "bookDepth": {
+     "files": 183,
+     "first": "2025-12-26",
+     "last": "2026-06-26"
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 184,
+     "first": "2025-12-26",
+     "last": "2026-06-30"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 183,
+     "first": "2025-12-26",
+     "last": "2026-06-26"
+    }
+   },
+   "BTCUSD_260925": {
+    "klines": {
+     "files": 96,
+     "first": "2026-03-27",
+     "last": "2026-06-30"
+    },
+    "bookDepth": {
+     "files": 96,
+     "first": "2026-03-27",
+     "last": "2026-06-30"
+    },
+    "bookTicker": {
+     "files": 0
+    },
+    "metrics": {
+     "files": 96,
+     "first": "2026-03-27",
+     "last": "2026-06-30"
+    },
+    "liquidationSnapshot": {
+     "files": 0
+    },
+    "trades": {
+     "files": 96,
+     "first": "2026-03-27",
+     "last": "2026-06-30"
+    }
+   }
+  },
+  "index_monthly_BTCUSD": {
+   "files": 73,
+   "first": "2020-06",
+   "last": "2026-06"
+  },
+  "fundingRate_monthly_BTCUSD_PERP": {
+   "files": 48,
+   "first": "2022-07",
+   "last": "2026-06"
+  },
+  "cm_monthly_datasets": [
+   "aggTrades",
+   "bookTicker",
+   "fundingRate",
+   "indexPriceKlines",
+   "klines",
+   "markPriceKlines",
+   "premiumIndexKlines",
+   "trades"
+  ],
+  "cm_daily_datasets": [
+   "aggTrades",
+   "bookDepth",
+   "bookTicker",
+   "indexPriceKlines",
+   "klines",
+   "liquidationSnapshot",
+   "markPriceKlines",
+   "metrics",
+   "premiumIndexKlines",
+   "trades"
+  ]
+ },
+ "files": {
+  "data/futures/cm/daily/aggTrades/BTCUSD_220325/BTCUSD_220325-aggTrades-2022-03-25.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_220325/BTCUSD_220325-aggTrades-2022-03-25.zip",
+   "sha256_published": "e05ab66e94ec49277616fe6f8d0e9f2d47440eb75f0234f0b728eeb7dabcaad3",
+   "sha256": "e05ab66e94ec49277616fe6f8d0e9f2d47440eb75f0234f0b728eeb7dabcaad3",
+   "bytes": 195036
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_220624/BTCUSD_220624-aggTrades-2022-06-24.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_220624/BTCUSD_220624-aggTrades-2022-06-24.zip",
+   "sha256_published": "1852920c52c0a462c27de51a72abb6602a0d502d1d2c529059f04d378d17ba68",
+   "sha256": "1852920c52c0a462c27de51a72abb6602a0d502d1d2c529059f04d378d17ba68",
+   "bytes": 94287
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_220930/BTCUSD_220930-aggTrades-2022-09-30.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_220930/BTCUSD_220930-aggTrades-2022-09-30.zip",
+   "sha256_published": "1128b195e04963cbe0d65f0e163eb719e474dff7b897d5e4499ccf4f6e080c06",
+   "sha256": "1128b195e04963cbe0d65f0e163eb719e474dff7b897d5e4499ccf4f6e080c06",
+   "bytes": 72856
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_221230/BTCUSD_221230-aggTrades-2022-12-30.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_221230/BTCUSD_221230-aggTrades-2022-12-30.zip",
+   "sha256_published": "cce2c9326c9425ae2bb5dc034573b6ada2c31e52f419fae395199a8899e58248",
+   "sha256": "cce2c9326c9425ae2bb5dc034573b6ada2c31e52f419fae395199a8899e58248",
+   "bytes": 28945
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_230331/BTCUSD_230331-aggTrades-2023-03-31.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_230331/BTCUSD_230331-aggTrades-2023-03-31.zip",
+   "sha256_published": "c0776db24e285e726cf48ec295cacc01fc1fdde2951574aa8ce86c36c3b0aa9f",
+   "sha256": "c0776db24e285e726cf48ec295cacc01fc1fdde2951574aa8ce86c36c3b0aa9f",
+   "bytes": 55118
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_230630/BTCUSD_230630-aggTrades-2023-06-30.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_230630/BTCUSD_230630-aggTrades-2023-06-30.zip",
+   "sha256_published": "d119a132a2e83a73eb3a1741648731bf394bfc024da96053e2a6edcebba9abb5",
+   "sha256": "d119a132a2e83a73eb3a1741648731bf394bfc024da96053e2a6edcebba9abb5",
+   "bytes": 112921
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_230929/BTCUSD_230929-aggTrades-2023-09-29.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_230929/BTCUSD_230929-aggTrades-2023-09-29.zip",
+   "sha256_published": "ab1ab9a690ebcb53e91bb1c48c746db2f0d1f7e96efeaeaabe94f4e21b67b2ee",
+   "sha256": "ab1ab9a690ebcb53e91bb1c48c746db2f0d1f7e96efeaeaabe94f4e21b67b2ee",
+   "bytes": 63508
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_231229/BTCUSD_231229-aggTrades-2023-12-29.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_231229/BTCUSD_231229-aggTrades-2023-12-29.zip",
+   "sha256_published": "11a5ee48a1f8f5b93d06d10257482accc050c8dbeda59f6f9344d321c4239d93",
+   "sha256": "11a5ee48a1f8f5b93d06d10257482accc050c8dbeda59f6f9344d321c4239d93",
+   "bytes": 68895
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_240329/BTCUSD_240329-aggTrades-2024-03-29.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_240329/BTCUSD_240329-aggTrades-2024-03-29.zip",
+   "sha256_published": "453808f9079fbdc946678582d71747b6f4e7fcd44562f2b56a8718f17865f6f9",
+   "sha256": "453808f9079fbdc946678582d71747b6f4e7fcd44562f2b56a8718f17865f6f9",
+   "bytes": 112694
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_240628/BTCUSD_240628-aggTrades-2024-06-28.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_240628/BTCUSD_240628-aggTrades-2024-06-28.zip",
+   "sha256_published": "13158e23b41ee6ff0955b41de69a6c9e42b79a923f0a44a82ac77f078297c0b4",
+   "sha256": "13158e23b41ee6ff0955b41de69a6c9e42b79a923f0a44a82ac77f078297c0b4",
+   "bytes": 273081
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_240927/BTCUSD_240927-aggTrades-2024-09-27.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_240927/BTCUSD_240927-aggTrades-2024-09-27.zip",
+   "sha256_published": "edc0351f8bd6a6d3a9634d91793385a075a42a8b1629ad03d8c613e4cb6d06b6",
+   "sha256": "edc0351f8bd6a6d3a9634d91793385a075a42a8b1629ad03d8c613e4cb6d06b6",
+   "bytes": 95663
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_241227/BTCUSD_241227-aggTrades-2024-12-27.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_241227/BTCUSD_241227-aggTrades-2024-12-27.zip",
+   "sha256_published": "517148ec568b27074fe18df97e2ab7bf7aed438c3dc3dc610be3512cab303472",
+   "sha256": "517148ec568b27074fe18df97e2ab7bf7aed438c3dc3dc610be3512cab303472",
+   "bytes": 130964
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_250328/BTCUSD_250328-aggTrades-2025-03-28.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_250328/BTCUSD_250328-aggTrades-2025-03-28.zip",
+   "sha256_published": "bcf42ab386dfac17239ceba58db7cc0942661271437e49324c5284781fcec786",
+   "sha256": "bcf42ab386dfac17239ceba58db7cc0942661271437e49324c5284781fcec786",
+   "bytes": 91582
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_250627/BTCUSD_250627-aggTrades-2025-06-27.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_250627/BTCUSD_250627-aggTrades-2025-06-27.zip",
+   "sha256_published": "24142a223c61a2b436dcb82c9e4a6edfc3d2058f3cb3b863cf3616fb9839fa59",
+   "sha256": "24142a223c61a2b436dcb82c9e4a6edfc3d2058f3cb3b863cf3616fb9839fa59",
+   "bytes": 95942
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_250926/BTCUSD_250926-aggTrades-2025-09-26.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_250926/BTCUSD_250926-aggTrades-2025-09-26.zip",
+   "sha256_published": "b526fbd6ee3ae28c85e7deb252e92537a5b8a1a9cfb7fd976aa4728a622d0724",
+   "sha256": "b526fbd6ee3ae28c85e7deb252e92537a5b8a1a9cfb7fd976aa4728a622d0724",
+   "bytes": 78943
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_251226/BTCUSD_251226-aggTrades-2025-12-26.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_251226/BTCUSD_251226-aggTrades-2025-12-26.zip",
+   "sha256_published": "323081c140705e106fc5fe9b12f5a5c6e3ea0e68ecbb93f88ba77bfc5a7c2fc3",
+   "sha256": "323081c140705e106fc5fe9b12f5a5c6e3ea0e68ecbb93f88ba77bfc5a7c2fc3",
+   "bytes": 64102
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_260327/BTCUSD_260327-aggTrades-2026-03-27.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_260327/BTCUSD_260327-aggTrades-2026-03-27.zip",
+   "sha256_published": "1403e5c2b8a1d7da37a470e84f18e5def7a8fac1d99a365831ead36e24fdca7d",
+   "sha256": "1403e5c2b8a1d7da37a470e84f18e5def7a8fac1d99a365831ead36e24fdca7d",
+   "bytes": 56596
+  },
+  "data/futures/cm/daily/aggTrades/BTCUSD_260626/BTCUSD_260626-aggTrades-2026-06-26.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/daily/aggTrades/BTCUSD_260626/BTCUSD_260626-aggTrades-2026-06-26.zip",
+   "sha256_published": "a3c7255eee334ed3088525dbe6d06e9d59aeb2e342ef323c09a02a6276c4cfa0",
+   "sha256": "a3c7255eee334ed3088525dbe6d06e9d59aeb2e342ef323c09a02a6276c4cfa0",
+   "bytes": 34449
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2021-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2021-12.zip",
+   "sha256_published": "6934f891a155591983f1947bda95c6db8fba7f1f5f19ccb7db966dd14bc9a275",
+   "sha256": "6934f891a155591983f1947bda95c6db8fba7f1f5f19ccb7db966dd14bc9a275",
+   "bytes": 22277
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-01.zip",
+   "sha256_published": "68ea2f3372fd771291ae5d4d1e01b6644fbf03e7349b87e437084640d2084675",
+   "sha256": "68ea2f3372fd771291ae5d4d1e01b6644fbf03e7349b87e437084640d2084675",
+   "bytes": 22172
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-02.zip",
+   "sha256_published": "f0fb14143467f79067191d4c026c16101c624704916e5c1204e7b8c35e618454",
+   "sha256": "f0fb14143467f79067191d4c026c16101c624704916e5c1204e7b8c35e618454",
+   "bytes": 20204
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-03.zip",
+   "sha256_published": "15f6e1f44a71d9fe4b9e81c8f761d71f50d61431f73ab6eb1d2e980e20283835",
+   "sha256": "15f6e1f44a71d9fe4b9e81c8f761d71f50d61431f73ab6eb1d2e980e20283835",
+   "bytes": 22341
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-04.zip",
+   "sha256_published": "2cf644625d09b7b96e0415441991baabaf84e70be32d1454a5a19890dff047ab",
+   "sha256": "2cf644625d09b7b96e0415441991baabaf84e70be32d1454a5a19890dff047ab",
+   "bytes": 21424
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-05.zip",
+   "sha256_published": "144d7cb2be42ee6437502f28e13921107a64d2f382ba9165e0eefc53e7978f6a",
+   "sha256": "144d7cb2be42ee6437502f28e13921107a64d2f382ba9165e0eefc53e7978f6a",
+   "bytes": 22257
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-06.zip",
+   "sha256_published": "da337c398b6a4fc33b27c1047b25d0c80c03cb28f76b3749f4e83fdafd593f5c",
+   "sha256": "da337c398b6a4fc33b27c1047b25d0c80c03cb28f76b3749f4e83fdafd593f5c",
+   "bytes": 21603
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-07.zip",
+   "sha256_published": "c29c0877537dc8f3eddb5f1a7a3c47579a2dcfb8394339452fb8b1cf9dbd0b96",
+   "sha256": "c29c0877537dc8f3eddb5f1a7a3c47579a2dcfb8394339452fb8b1cf9dbd0b96",
+   "bytes": 22136
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-08.zip",
+   "sha256_published": "622071d65f7e70d1afb5bae7e4b915f6908ad47a205f433e21ef1108bbf12dbc",
+   "sha256": "622071d65f7e70d1afb5bae7e4b915f6908ad47a205f433e21ef1108bbf12dbc",
+   "bytes": 21912
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-09.zip",
+   "sha256_published": "7a2561e15b346c206e6c30792c89ebda4fb58b9c6da5c7698d1f487365f86d66",
+   "sha256": "7a2561e15b346c206e6c30792c89ebda4fb58b9c6da5c7698d1f487365f86d66",
+   "bytes": 21178
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-10.zip",
+   "sha256_published": "5ab36389e57f9f638478062e1f97446c60b858b7195ef4d0d2c8a8bd42743e47",
+   "sha256": "5ab36389e57f9f638478062e1f97446c60b858b7195ef4d0d2c8a8bd42743e47",
+   "bytes": 21339
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-11.zip",
+   "sha256_published": "ade960add9f1131d38a02b93f05f98efc7083f09a9d285cd7ef4eb31401fdcdf",
+   "sha256": "ade960add9f1131d38a02b93f05f98efc7083f09a9d285cd7ef4eb31401fdcdf",
+   "bytes": 21337
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2022-12.zip",
+   "sha256_published": "45a1ddd93701b772a215e29b6c531e5550985ff115245f7c338f55168a7ff7f7",
+   "sha256": "45a1ddd93701b772a215e29b6c531e5550985ff115245f7c338f55168a7ff7f7",
+   "bytes": 21363
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-01.zip",
+   "sha256_published": "676bee191570bfe30c6f4783e6df29fb162b88c3ae09e173c9fa9828074afaae",
+   "sha256": "676bee191570bfe30c6f4783e6df29fb162b88c3ae09e173c9fa9828074afaae",
+   "bytes": 22107
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-02.zip",
+   "sha256_published": "f46ff0ae7f3fea035483adf7123cd3fae0f8bdd9d68acadcb0fa84a63231806d",
+   "sha256": "f46ff0ae7f3fea035483adf7123cd3fae0f8bdd9d68acadcb0fa84a63231806d",
+   "bytes": 20574
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-03.zip",
+   "sha256_published": "44e6ba131eb330f4e59d54cf63aac11a0f8fb416fed982a76184e784483345b9",
+   "sha256": "44e6ba131eb330f4e59d54cf63aac11a0f8fb416fed982a76184e784483345b9",
+   "bytes": 23490
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-04.zip",
+   "sha256_published": "d04e7a53f31d021b7d18deae91b67b7587f15b266445505fe8c5706c40c9b535",
+   "sha256": "d04e7a53f31d021b7d18deae91b67b7587f15b266445505fe8c5706c40c9b535",
+   "bytes": 24772
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-05.zip",
+   "sha256_published": "5ce88ebcdfe90b18ef960b5b076fae8f656150afeef9c0fa85b2625971063a6c",
+   "sha256": "5ce88ebcdfe90b18ef960b5b076fae8f656150afeef9c0fa85b2625971063a6c",
+   "bytes": 24609
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-06.zip",
+   "sha256_published": "dade1be2b38b5ffb4665c5b3851dd74c8604e2fccc91afc3c2a20820eff60704",
+   "sha256": "dade1be2b38b5ffb4665c5b3851dd74c8604e2fccc91afc3c2a20820eff60704",
+   "bytes": 26111
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-07.zip",
+   "sha256_published": "e8e2310b688f171cc7f47103fe5368bd3165c64eb0f94a63b362df648b772437",
+   "sha256": "e8e2310b688f171cc7f47103fe5368bd3165c64eb0f94a63b362df648b772437",
+   "bytes": 26876
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-08.zip",
+   "sha256_published": "c782dcca73e8a3f8141c9f685dabf598fb500acc3751ca88f9467b8db8b4da44",
+   "sha256": "c782dcca73e8a3f8141c9f685dabf598fb500acc3751ca88f9467b8db8b4da44",
+   "bytes": 23352
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-09.zip",
+   "sha256_published": "7a49e11ef0dc545383e67f08121cfcdf57affa17d149f21681b1833c568f5ba7",
+   "sha256": "7a49e11ef0dc545383e67f08121cfcdf57affa17d149f21681b1833c568f5ba7",
+   "bytes": 25839
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-10.zip",
+   "sha256_published": "66bfb78018d5e124657ed6ed697916666fcc1e5bede97c643b05d043cbb56410",
+   "sha256": "66bfb78018d5e124657ed6ed697916666fcc1e5bede97c643b05d043cbb56410",
+   "bytes": 27301
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-11.zip",
+   "sha256_published": "57f547c4e458d0e1f05051cfa6699cc47a81bd0cd0c87ee9cfb068e7ff25031f",
+   "sha256": "57f547c4e458d0e1f05051cfa6699cc47a81bd0cd0c87ee9cfb068e7ff25031f",
+   "bytes": 26538
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2023-12.zip",
+   "sha256_published": "b70d7ec84d6a8d231d285b69c4b5c52bf7053ac4a6b2d25a78f0a494eeda66e1",
+   "sha256": "b70d7ec84d6a8d231d285b69c4b5c52bf7053ac4a6b2d25a78f0a494eeda66e1",
+   "bytes": 27723
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-01.zip",
+   "sha256_published": "e5eeb0b3dd3b22133721f8c4ec88bb6fa78073a55cd8ecf29b3a62c4091ca642",
+   "sha256": "e5eeb0b3dd3b22133721f8c4ec88bb6fa78073a55cd8ecf29b3a62c4091ca642",
+   "bytes": 27923
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-02.zip",
+   "sha256_published": "f4d2edd432addb624d2a9ca5bdc6ec60c9bc91a7a7c8bc5c191f5c620b0212f3",
+   "sha256": "f4d2edd432addb624d2a9ca5bdc6ec60c9bc91a7a7c8bc5c191f5c620b0212f3",
+   "bytes": 26092
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-03.zip",
+   "sha256_published": "ea8a1bc3ea0f2e953930d79be8a78c9e93754c40854966395b5f02e231e26390",
+   "sha256": "ea8a1bc3ea0f2e953930d79be8a78c9e93754c40854966395b5f02e231e26390",
+   "bytes": 28312
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-04.zip",
+   "sha256_published": "9c88ea4c200b30a5692ceed933bdd064c4d363303af1da31e8e68e71576e4129",
+   "sha256": "9c88ea4c200b30a5692ceed933bdd064c4d363303af1da31e8e68e71576e4129",
+   "bytes": 27440
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-05.zip",
+   "sha256_published": "42b29d7837d438e4136d7bfa77e6b5b0e2a64a5a5f9e3c06ac49a133947c783c",
+   "sha256": "42b29d7837d438e4136d7bfa77e6b5b0e2a64a5a5f9e3c06ac49a133947c783c",
+   "bytes": 27920
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-06.zip",
+   "sha256_published": "3048bdeaf2d8d9e9cf78126248352016fbcd2f40035705406a652ee52af1bf6b",
+   "sha256": "3048bdeaf2d8d9e9cf78126248352016fbcd2f40035705406a652ee52af1bf6b",
+   "bytes": 26812
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-07.zip",
+   "sha256_published": "a42939b0a0aef95e1f13e4385c4939324402aa190a3060e16a7976c96af69400",
+   "sha256": "a42939b0a0aef95e1f13e4385c4939324402aa190a3060e16a7976c96af69400",
+   "bytes": 28111
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-08.zip",
+   "sha256_published": "f683acdabc85c548b839739e6c81589c87bbfa10d5bc7907bb9a04666ccf5219",
+   "sha256": "f683acdabc85c548b839739e6c81589c87bbfa10d5bc7907bb9a04666ccf5219",
+   "bytes": 28145
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-09.zip",
+   "sha256_published": "8992512fb6d048302a1c3f7fc24ae24272a409851240e6be46372c1dc8949f18",
+   "sha256": "8992512fb6d048302a1c3f7fc24ae24272a409851240e6be46372c1dc8949f18",
+   "bytes": 26960
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-10.zip",
+   "sha256_published": "bb73b8542c66dd8480392dbf48171df96e5a043dde9e66973a6a73a874358f6f",
+   "sha256": "bb73b8542c66dd8480392dbf48171df96e5a043dde9e66973a6a73a874358f6f",
+   "bytes": 27807
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-11.zip",
+   "sha256_published": "8e71be254f7b26d6d03dda1a29f3212bcdbf7575da7e86b3d449a47b30fc73f9",
+   "sha256": "8e71be254f7b26d6d03dda1a29f3212bcdbf7575da7e86b3d449a47b30fc73f9",
+   "bytes": 27556
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2024-12.zip",
+   "sha256_published": "c9fc64e5dd62be9fc9c3f12e61a42423676f73172f73245306b40eedaed5b804",
+   "sha256": "c9fc64e5dd62be9fc9c3f12e61a42423676f73172f73245306b40eedaed5b804",
+   "bytes": 28651
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-01.zip",
+   "sha256_published": "be7e2d81afecf651ce69471d45320d0e7beb42c433e928ffd2b08ec50ff932b2",
+   "sha256": "be7e2d81afecf651ce69471d45320d0e7beb42c433e928ffd2b08ec50ff932b2",
+   "bytes": 28666
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-02.zip",
+   "sha256_published": "3ae442200019277969f960408eb303852803a2e6adb115c3a73e9a45890dd774",
+   "sha256": "3ae442200019277969f960408eb303852803a2e6adb115c3a73e9a45890dd774",
+   "bytes": 25789
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-03.zip",
+   "sha256_published": "a933c77d8e9fe4871343d3d8a666ccf84ed9c8c33ef9ea011be579bd7c117e8f",
+   "sha256": "a933c77d8e9fe4871343d3d8a666ccf84ed9c8c33ef9ea011be579bd7c117e8f",
+   "bytes": 28421
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-04.zip",
+   "sha256_published": "d31ab33a2cd950bcce1ed51327dd302bf2039558d20cb5ad0b8d426719c4f2f1",
+   "sha256": "d31ab33a2cd950bcce1ed51327dd302bf2039558d20cb5ad0b8d426719c4f2f1",
+   "bytes": 27081
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-05.zip",
+   "sha256_published": "21edeceb62c9119dd8580cf321154a25da9f6c5a08cd85d63b0cc86d1ba412ec",
+   "sha256": "21edeceb62c9119dd8580cf321154a25da9f6c5a08cd85d63b0cc86d1ba412ec",
+   "bytes": 28575
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-06.zip",
+   "sha256_published": "99d7903546b2d3fc82017ad737ee6ea9e584f903df90dc6511680a9d9232ff77",
+   "sha256": "99d7903546b2d3fc82017ad737ee6ea9e584f903df90dc6511680a9d9232ff77",
+   "bytes": 27653
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-07.zip",
+   "sha256_published": "18e55a3a2b8edc0f7bfa1846680a3ab34fd5d783b33755f5c7d42ea586b0b988",
+   "sha256": "18e55a3a2b8edc0f7bfa1846680a3ab34fd5d783b33755f5c7d42ea586b0b988",
+   "bytes": 28452
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-08.zip",
+   "sha256_published": "16fa5ff41698359233b5459e8f06326e68ea0d6ef2391bed661019edf5f0f750",
+   "sha256": "16fa5ff41698359233b5459e8f06326e68ea0d6ef2391bed661019edf5f0f750",
+   "bytes": 28155
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-09.zip",
+   "sha256_published": "944fd4b9ba96bfc8646f49fe2715e62071dd9b86873613092617d5403b7e07ca",
+   "sha256": "944fd4b9ba96bfc8646f49fe2715e62071dd9b86873613092617d5403b7e07ca",
+   "bytes": 27952
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-10.zip",
+   "sha256_published": "1af2367a96fd75d520ae89d4b2fee7a5c5adf4cfee50bb3d07cfdaf4cc94cea2",
+   "sha256": "1af2367a96fd75d520ae89d4b2fee7a5c5adf4cfee50bb3d07cfdaf4cc94cea2",
+   "bytes": 29068
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-11.zip",
+   "sha256_published": "1b6dfe6ec3f2ec244d832b83f28918afe51af49a69b5c0d9df8fd0a3b48ec07f",
+   "sha256": "1b6dfe6ec3f2ec244d832b83f28918afe51af49a69b5c0d9df8fd0a3b48ec07f",
+   "bytes": 27885
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2025-12.zip",
+   "sha256_published": "4d445c96689db350b1138a049b0fc5bad688984ef93c9a33400bb99b7dd65f14",
+   "sha256": "4d445c96689db350b1138a049b0fc5bad688984ef93c9a33400bb99b7dd65f14",
+   "bytes": 28365
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-01.zip",
+   "sha256_published": "b0faf098675d6f257af39ee71f5dda6cbfd87a4cc740d32f0411de8558ba8e7b",
+   "sha256": "b0faf098675d6f257af39ee71f5dda6cbfd87a4cc740d32f0411de8558ba8e7b",
+   "bytes": 28354
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-02.zip",
+   "sha256_published": "7d93c71720cbd9e8ad832b7aece6320f42a878d9583906cb8f3af59c7b04459b",
+   "sha256": "7d93c71720cbd9e8ad832b7aece6320f42a878d9583906cb8f3af59c7b04459b",
+   "bytes": 25984
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-03.zip",
+   "sha256_published": "2b81d2f7e51c3cd0dc5b816c577998e0921ce1b699e0b58bbb6fd7a4acbf6091",
+   "sha256": "2b81d2f7e51c3cd0dc5b816c577998e0921ce1b699e0b58bbb6fd7a4acbf6091",
+   "bytes": 28408
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-04.zip",
+   "sha256_published": "ea3f7a003e98ecd0ab1bf8df958a9d04a8ad3220c96e26ae846bae08ed724b30",
+   "sha256": "ea3f7a003e98ecd0ab1bf8df958a9d04a8ad3220c96e26ae846bae08ed724b30",
+   "bytes": 27370
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-05.zip",
+   "sha256_published": "eab06036fdce8799fce20f2561b3a47f1444a154ba2331b341b411377ca5b85b",
+   "sha256": "eab06036fdce8799fce20f2561b3a47f1444a154ba2331b341b411377ca5b85b",
+   "bytes": 28051
+  },
+  "data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/indexPriceKlines/BTCUSD/1h/BTCUSD-1h-2026-06.zip",
+   "sha256_published": "55e0132dce7e0c801fad4afc6199ef1671a19c60bf50a4604e527244c899c796",
+   "sha256": "55e0132dce7e0c801fad4afc6199ef1671a19c60bf50a4604e527244c899c796",
+   "bytes": 27412
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2021-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2021-09.zip",
+   "sha256_published": "e7fd95633a65c3e1930629d41a08473a5ed48d8982724d758f20da25cc748951",
+   "sha256": "e7fd95633a65c3e1930629d41a08473a5ed48d8982724d758f20da25cc748951",
+   "bytes": 7270
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2021-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2021-10.zip",
+   "sha256_published": "e945f24eac2b3166954e23aee2da51849796e71480825e02688429a0d1aee03b",
+   "sha256": "e945f24eac2b3166954e23aee2da51849796e71480825e02688429a0d1aee03b",
+   "bytes": 32875
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2021-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2021-11.zip",
+   "sha256_published": "2a6d876a4d38bde826733390985eb7792caec2a6ce0f3fd69c15e9591cc47f3d",
+   "sha256": "2a6d876a4d38bde826733390985eb7792caec2a6ce0f3fd69c15e9591cc47f3d",
+   "bytes": 31980
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2021-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2021-12.zip",
+   "sha256_published": "6f08274a72be95304c474ef5f7babf7e2b2d94739954cce21d3f6d14340ef094",
+   "sha256": "6f08274a72be95304c474ef5f7babf7e2b2d94739954cce21d3f6d14340ef094",
+   "bytes": 33195
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2022-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2022-01.zip",
+   "sha256_published": "409f39e6b33a7d0a66f19a1ba3ddd0616999e271fd8518293b677c7e370fdc2d",
+   "sha256": "409f39e6b33a7d0a66f19a1ba3ddd0616999e271fd8518293b677c7e370fdc2d",
+   "bytes": 33875
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2022-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2022-02.zip",
+   "sha256_published": "3608e3e01ee8ad67397ffafcb7d969f764fefaa6c6cbcd40a229afba25015a63",
+   "sha256": "3608e3e01ee8ad67397ffafcb7d969f764fefaa6c6cbcd40a229afba25015a63",
+   "bytes": 30708
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2022-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220325/1h/BTCUSD_220325-1h-2022-03.zip",
+   "sha256_published": "957df43097e04d5672a657404d13da48b9b393099d8091d53fab0693a74c1551",
+   "sha256": "957df43097e04d5672a657404d13da48b9b393099d8091d53fab0693a74c1551",
+   "bytes": 26558
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2021-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2021-12.zip",
+   "sha256_published": "e2f7c0e3abb25a6230e8f1b15739de2166e48ab200e8ca470f6f1456b2444f1f",
+   "sha256": "e2f7c0e3abb25a6230e8f1b15739de2166e48ab200e8ca470f6f1456b2444f1f",
+   "bytes": 932
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-01.zip",
+   "sha256_published": "e52e00b302503740a4e2afe9f60c66225213733532fa96c737effd84229e072a",
+   "sha256": "e52e00b302503740a4e2afe9f60c66225213733532fa96c737effd84229e072a",
+   "bytes": 32715
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-02.zip",
+   "sha256_published": "87ad8204fad97241575782b29e98c1cc5be6c29bca7cba74fdb444099b62e5cf",
+   "sha256": "87ad8204fad97241575782b29e98c1cc5be6c29bca7cba74fdb444099b62e5cf",
+   "bytes": 29782
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-03.zip",
+   "sha256_published": "13e541f6bc5976fc751ee05c284be4b7881656d3cba489a9d93ad8f99297eed1",
+   "sha256": "13e541f6bc5976fc751ee05c284be4b7881656d3cba489a9d93ad8f99297eed1",
+   "bytes": 32980
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-04.zip",
+   "sha256_published": "d3b54084792fae614722b4ffff146de0211f153ccd31f25e70c47c750caf1829",
+   "sha256": "d3b54084792fae614722b4ffff146de0211f153ccd31f25e70c47c750caf1829",
+   "bytes": 32121
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-05.zip",
+   "sha256_published": "32536a845a9ef13adceef4baefd52b6affd651b2ea12d7cba4be468b28fcd66d",
+   "sha256": "32536a845a9ef13adceef4baefd52b6affd651b2ea12d7cba4be468b28fcd66d",
+   "bytes": 33342
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-06.zip",
+   "sha256_published": "7dcd62e719a02457fc0ba39b25e1ccfafcfc9de34714db0952245c88506ae164",
+   "sha256": "7dcd62e719a02457fc0ba39b25e1ccfafcfc9de34714db0952245c88506ae164",
+   "bytes": 25434
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-03.zip",
+   "sha256_published": "4936f991068245229eb45d423bc82c9c9aa6292640bd2dd1f0bb149d5f1761f1",
+   "sha256": "4936f991068245229eb45d423bc82c9c9aa6292640bd2dd1f0bb149d5f1761f1",
+   "bytes": 7166
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-04.zip",
+   "sha256_published": "6055c17d985dba3c2b4dea435588506c1300c93846b60c10cb4be60eada69db3",
+   "sha256": "6055c17d985dba3c2b4dea435588506c1300c93846b60c10cb4be60eada69db3",
+   "bytes": 31029
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-05.zip",
+   "sha256_published": "4c62eb0af20055beb927c6cda806f7c62d977f674b4e47c81e9605b3de668c19",
+   "sha256": "4c62eb0af20055beb927c6cda806f7c62d977f674b4e47c81e9605b3de668c19",
+   "bytes": 32303
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-06.zip",
+   "sha256_published": "9728b9bd38919283bcb5268370486bc254bece86804e82be921f507919b57053",
+   "sha256": "9728b9bd38919283bcb5268370486bc254bece86804e82be921f507919b57053",
+   "bytes": 31739
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-07.zip",
+   "sha256_published": "ec61cea3ed31a62df45e36d9c2fbc9f84952578a39e6bc915a9bd6255a44e744",
+   "sha256": "ec61cea3ed31a62df45e36d9c2fbc9f84952578a39e6bc915a9bd6255a44e744",
+   "bytes": 33135
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-08.zip",
+   "sha256_published": "f953ec55abeb69cab8f43aa90b0f3e901c9311ceb291857bb71f1af70a5cdbd4",
+   "sha256": "f953ec55abeb69cab8f43aa90b0f3e901c9311ceb291857bb71f1af70a5cdbd4",
+   "bytes": 32623
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-09.zip",
+   "sha256_published": "20269921d7adb7ab1d810a24f02aeeecde8ef2bc8082f765e51190cd199a044d",
+   "sha256": "20269921d7adb7ab1d810a24f02aeeecde8ef2bc8082f765e51190cd199a044d",
+   "bytes": 30938
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-06.zip",
+   "sha256_published": "65bdf9f3d2652c430c2a16b61aa8c5dc1f2373c6220f87ae37711ab7f4c58bbc",
+   "sha256": "65bdf9f3d2652c430c2a16b61aa8c5dc1f2373c6220f87ae37711ab7f4c58bbc",
+   "bytes": 7020
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-07.zip",
+   "sha256_published": "196e176106ecffd7b5c709ec62e8eb05e5dfcb78db553e4fc24f559c2167f9fa",
+   "sha256": "196e176106ecffd7b5c709ec62e8eb05e5dfcb78db553e4fc24f559c2167f9fa",
+   "bytes": 31985
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-08.zip",
+   "sha256_published": "d4f53a185bff37b160491ecfaa4bdc614bb6198779c9594090e1276739a99c12",
+   "sha256": "d4f53a185bff37b160491ecfaa4bdc614bb6198779c9594090e1276739a99c12",
+   "bytes": 31617
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-09.zip",
+   "sha256_published": "a3afd102c5aebbbf1714353af03c93649c8fc1f967f2b50abb9e6bcc191b9050",
+   "sha256": "a3afd102c5aebbbf1714353af03c93649c8fc1f967f2b50abb9e6bcc191b9050",
+   "bytes": 31023
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-10.zip",
+   "sha256_published": "d3be0621bb9ada8341643d2a56243d2cf2b73ed85ced0087b28d91792f872ce6",
+   "sha256": "d3be0621bb9ada8341643d2a56243d2cf2b73ed85ced0087b28d91792f872ce6",
+   "bytes": 31573
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-11.zip",
+   "sha256_published": "54bf90823a1a93a4556cfed6ef72dd98261760a3ed6b216e18bfe54de64246cc",
+   "sha256": "54bf90823a1a93a4556cfed6ef72dd98261760a3ed6b216e18bfe54de64246cc",
+   "bytes": 31022
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-12.zip",
+   "sha256_published": "6523b9aecb723ea20ca12aad18d4f773ca5a676a903cce3787533c23d5d6397e",
+   "sha256": "6523b9aecb723ea20ca12aad18d4f773ca5a676a903cce3787533c23d5d6397e",
+   "bytes": 29038
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2022-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2022-09.zip",
+   "sha256_published": "fb9e8ac84c980928f1deab3782190560c33af75d7ae9b95381ca50cc651e0088",
+   "sha256": "fb9e8ac84c980928f1deab3782190560c33af75d7ae9b95381ca50cc651e0088",
+   "bytes": 988
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2022-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2022-10.zip",
+   "sha256_published": "cb2a7577a4c4519af66beceef8e769a0a16781e72d6f87936839d16bc4315e69",
+   "sha256": "cb2a7577a4c4519af66beceef8e769a0a16781e72d6f87936839d16bc4315e69",
+   "bytes": 30465
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2022-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2022-11.zip",
+   "sha256_published": "577557fdfba46746b081c601c90b1a8b092d617deab07524362f840a23f1da1e",
+   "sha256": "577557fdfba46746b081c601c90b1a8b092d617deab07524362f840a23f1da1e",
+   "bytes": 29954
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2022-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2022-12.zip",
+   "sha256_published": "a088a723cffbb3edf26ed887903cffeb5e7ead8a8ecf1121230da888fefb3c4e",
+   "sha256": "a088a723cffbb3edf26ed887903cffeb5e7ead8a8ecf1121230da888fefb3c4e",
+   "bytes": 29994
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2023-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2023-01.zip",
+   "sha256_published": "e432469a9f598bcb030ec58342b6c3f03683e345df618a960211e8f50cbea585",
+   "sha256": "e432469a9f598bcb030ec58342b6c3f03683e345df618a960211e8f50cbea585",
+   "bytes": 31409
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2023-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2023-02.zip",
+   "sha256_published": "dad387fc15854f285b3f580261ac5a4b5bcb0ebdee6c1bfbcd14b47664ca7b64",
+   "sha256": "dad387fc15854f285b3f580261ac5a4b5bcb0ebdee6c1bfbcd14b47664ca7b64",
+   "bytes": 29141
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2023-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230331/1h/BTCUSD_230331-1h-2023-03.zip",
+   "sha256_published": "1b245e8be8e8e23990fee04b24aa67de0af8ad26f1c125972fe9af998ca39036",
+   "sha256": "1b245e8be8e8e23990fee04b24aa67de0af8ad26f1c125972fe9af998ca39036",
+   "bytes": 32195
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2022-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2022-12.zip",
+   "sha256_published": "7843f369b74a43b88abdb92f1ad89648888897b37c556b66cfa0affcb4258849",
+   "sha256": "7843f369b74a43b88abdb92f1ad89648888897b37c556b66cfa0affcb4258849",
+   "bytes": 1839
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-01.zip",
+   "sha256_published": "a11e7c6333d379e30dc06f64aa5bd1940bf93ad920fb2f841f951ec8595d7bb2",
+   "sha256": "a11e7c6333d379e30dc06f64aa5bd1940bf93ad920fb2f841f951ec8595d7bb2",
+   "bytes": 30138
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-02.zip",
+   "sha256_published": "c062cb7a2f16f7b3e5d6513d6f08def47188fce2adc8f3e813acd949324862c2",
+   "sha256": "c062cb7a2f16f7b3e5d6513d6f08def47188fce2adc8f3e813acd949324862c2",
+   "bytes": 28219
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-03.zip",
+   "sha256_published": "64de5e00617bc28a1c299944c0e9f6bc9fdd7e2e701ca13d1c785553a91ec22e",
+   "sha256": "64de5e00617bc28a1c299944c0e9f6bc9fdd7e2e701ca13d1c785553a91ec22e",
+   "bytes": 32094
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-04.zip",
+   "sha256_published": "d8327ac70d69961aecda57db54787ff59b07df8cc55ef7bcbd2bb103ca3f0419",
+   "sha256": "d8327ac70d69961aecda57db54787ff59b07df8cc55ef7bcbd2bb103ca3f0419",
+   "bytes": 30764
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-05.zip",
+   "sha256_published": "6286c2c84db9ca1abd07d6b2ea8c44398df3dda73cc1046a4e55ecd65f67458b",
+   "sha256": "6286c2c84db9ca1abd07d6b2ea8c44398df3dda73cc1046a4e55ecd65f67458b",
+   "bytes": 31860
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-06.zip",
+   "sha256_published": "115b3efef48437a9b8b872bcd567d970ed85b8a82429af6cc30754f6955b90c4",
+   "sha256": "115b3efef48437a9b8b872bcd567d970ed85b8a82429af6cc30754f6955b90c4",
+   "bytes": 30074
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-03.zip",
+   "sha256_published": "a63a66e5de96ab9f448dad800aecd51ffd138c827fc1b272dab8612f7389e546",
+   "sha256": "a63a66e5de96ab9f448dad800aecd51ffd138c827fc1b272dab8612f7389e546",
+   "bytes": 1000
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-04.zip",
+   "sha256_published": "4be28e3c71ee8115e9b49fcc138d2fada4b6a94ba2a77808385070bbd807ce10",
+   "sha256": "4be28e3c71ee8115e9b49fcc138d2fada4b6a94ba2a77808385070bbd807ce10",
+   "bytes": 30184
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-05.zip",
+   "sha256_published": "ebf5a2cbbc4bd1717904f36d08e277271ecb6e3af4c5cf71b34fd757f2b8bbe9",
+   "sha256": "ebf5a2cbbc4bd1717904f36d08e277271ecb6e3af4c5cf71b34fd757f2b8bbe9",
+   "bytes": 30899
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-06.zip",
+   "sha256_published": "cc5256a70a2d10d194fe60e22341005355ff64cb85f0f2d39986f09e49ce0a3a",
+   "sha256": "cc5256a70a2d10d194fe60e22341005355ff64cb85f0f2d39986f09e49ce0a3a",
+   "bytes": 30322
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-07.zip",
+   "sha256_published": "221f195d9496d0d3d972af4f48acca8b0d1122b1ddb624a2cb080734678b4271",
+   "sha256": "221f195d9496d0d3d972af4f48acca8b0d1122b1ddb624a2cb080734678b4271",
+   "bytes": 30611
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-08.zip",
+   "sha256_published": "7137c0e854e855f2654c1e7041fc907106437b5f08ad3a598133c64b0e352be2",
+   "sha256": "7137c0e854e855f2654c1e7041fc907106437b5f08ad3a598133c64b0e352be2",
+   "bytes": 26422
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-09.zip",
+   "sha256_published": "eeefd9b45fd99c7d51b280ced38291638ec6dbc12a8952f18f29e166e79d9206",
+   "sha256": "eeefd9b45fd99c7d51b280ced38291638ec6dbc12a8952f18f29e166e79d9206",
+   "bytes": 28342
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-10.zip",
+   "sha256_published": "573b1882910a2e6d297589acd791e9013631a4abe2974112f0c020ed28dc642d",
+   "sha256": "573b1882910a2e6d297589acd791e9013631a4abe2974112f0c020ed28dc642d",
+   "bytes": 990
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-06.zip",
+   "sha256_published": "7c25ac9c58f3cc0e927bc70780312997ebb7e6d0a4977257be129e9c628a3d8a",
+   "sha256": "7c25ac9c58f3cc0e927bc70780312997ebb7e6d0a4977257be129e9c628a3d8a",
+   "bytes": 1001
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-07.zip",
+   "sha256_published": "4106fd3eca008d684c3cc4211a0610c6e95f09d45ef0d39b3534f245faa40192",
+   "sha256": "4106fd3eca008d684c3cc4211a0610c6e95f09d45ef0d39b3534f245faa40192",
+   "bytes": 29721
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-08.zip",
+   "sha256_published": "c929a826e3a3c99409bc172e40bf776d94a470e060524b14d1bc479e293d669a",
+   "sha256": "c929a826e3a3c99409bc172e40bf776d94a470e060524b14d1bc479e293d669a",
+   "bytes": 25572
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-09.zip",
+   "sha256_published": "65a75aef527240dfa00f4ef23f7cedd3d45e798c4f1bfe8d3b91b1342db549ad",
+   "sha256": "65a75aef527240dfa00f4ef23f7cedd3d45e798c4f1bfe8d3b91b1342db549ad",
+   "bytes": 28981
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-10.zip",
+   "sha256_published": "dd728c7fffdb4b13bcc302acf3f2ddc9a54acc137e7dbc959f93343b250fa2dc",
+   "sha256": "dd728c7fffdb4b13bcc302acf3f2ddc9a54acc137e7dbc959f93343b250fa2dc",
+   "bytes": 31122
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-11.zip",
+   "sha256_published": "e79238d41b632f514731c0ff2f03c0771a1445aee5332533b07c7a075b0f7b34",
+   "sha256": "e79238d41b632f514731c0ff2f03c0771a1445aee5332533b07c7a075b0f7b34",
+   "bytes": 30166
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-12.zip",
+   "sha256_published": "0d544f6831b34c314070367ebb347ba2735c4f04fa0a14e60f73c54875330513",
+   "sha256": "0d544f6831b34c314070367ebb347ba2735c4f04fa0a14e60f73c54875330513",
+   "bytes": 29530
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2024-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_231229/1h/BTCUSD_231229-1h-2024-01.zip",
+   "sha256_published": "731f1530294cfbcb8481712bfef04d20075f08494cb6cf56b91a9e5a1d6a7d0d",
+   "sha256": "731f1530294cfbcb8481712bfef04d20075f08494cb6cf56b91a9e5a1d6a7d0d",
+   "bytes": 1571
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2023-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2023-09.zip",
+   "sha256_published": "1f344e345cb6d6eb6bc1a21fae711bbb247c000b697013f1fdabc99b1ab50352",
+   "sha256": "1f344e345cb6d6eb6bc1a21fae711bbb247c000b697013f1fdabc99b1ab50352",
+   "bytes": 1764
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2023-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2023-10.zip",
+   "sha256_published": "1da92aa81f942d4331b3b9b02a54c4aad41f830af604f2ccea4dab957d36006c",
+   "sha256": "1da92aa81f942d4331b3b9b02a54c4aad41f830af604f2ccea4dab957d36006c",
+   "bytes": 30344
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2023-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2023-11.zip",
+   "sha256_published": "74957f9efa9c610d8b707aa7677701243eee5c41325c0fe31470d7c5c1f1a120",
+   "sha256": "74957f9efa9c610d8b707aa7677701243eee5c41325c0fe31470d7c5c1f1a120",
+   "bytes": 29299
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2023-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2023-12.zip",
+   "sha256_published": "ebef047c390826d9734999c57e92ecb5a60b54746d5ce692ddf199481e357b41",
+   "sha256": "ebef047c390826d9734999c57e92ecb5a60b54746d5ce692ddf199481e357b41",
+   "bytes": 31228
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2024-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2024-01.zip",
+   "sha256_published": "0a30942ebbab0c08435db4df6d2ce9c09e060a6f5a75d970ac1d821b765edccb",
+   "sha256": "0a30942ebbab0c08435db4df6d2ce9c09e060a6f5a75d970ac1d821b765edccb",
+   "bytes": 31926
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2024-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2024-02.zip",
+   "sha256_published": "9fecc26ddf7329871a18b602dbb466f15bd9363c387e46e9edeb514fdb5c4432",
+   "sha256": "9fecc26ddf7329871a18b602dbb466f15bd9363c387e46e9edeb514fdb5c4432",
+   "bytes": 29861
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2024-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240329/1h/BTCUSD_240329-1h-2024-03.zip",
+   "sha256_published": "99e41e813d4d280179e81c058bf7f216638e21a5b753bac9c80c219f1bc3693f",
+   "sha256": "99e41e813d4d280179e81c058bf7f216638e21a5b753bac9c80c219f1bc3693f",
+   "bytes": 30304
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2023-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2023-12.zip",
+   "sha256_published": "7e50d6fcf075916b80fe66fdebcc602654251e8311b0aef9f2ee8342d66e4702",
+   "sha256": "7e50d6fcf075916b80fe66fdebcc602654251e8311b0aef9f2ee8342d66e4702",
+   "bytes": 2982
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-01.zip",
+   "sha256_published": "d6905026c333230529ded578daf5e5bc39e847f7e1af3d76de99437ff6a0520c",
+   "sha256": "d6905026c333230529ded578daf5e5bc39e847f7e1af3d76de99437ff6a0520c",
+   "bytes": 31101
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-02.zip",
+   "sha256_published": "eb3ce243b675c10d4829ca8afad6481ecd7180089635081ad79c01b308907521",
+   "sha256": "eb3ce243b675c10d4829ca8afad6481ecd7180089635081ad79c01b308907521",
+   "bytes": 29369
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-03.zip",
+   "sha256_published": "cca31ddbb4d3e811cff75d7035da539e7b23a5158fe6eee470a650270cebb514",
+   "sha256": "cca31ddbb4d3e811cff75d7035da539e7b23a5158fe6eee470a650270cebb514",
+   "bytes": 32911
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-04.zip",
+   "sha256_published": "9d590884b4f76bbf7adac3a09fef018a220dcced4b5dd25a48d51f096702be6c",
+   "sha256": "9d590884b4f76bbf7adac3a09fef018a220dcced4b5dd25a48d51f096702be6c",
+   "bytes": 32016
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-05.zip",
+   "sha256_published": "74302835fa5f639debcbc6974388a516f62c927749d699b855a48b80db61ae03",
+   "sha256": "74302835fa5f639debcbc6974388a516f62c927749d699b855a48b80db61ae03",
+   "bytes": 32246
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-06.zip",
+   "sha256_published": "c90863e6cb7d72f9f199df104c6480a4bf3feda8ed875b95b6caf9da9dd26b6a",
+   "sha256": "c90863e6cb7d72f9f199df104c6480a4bf3feda8ed875b95b6caf9da9dd26b6a",
+   "bytes": 28137
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-03.zip",
+   "sha256_published": "14068ff2797b81810cfde6b4b99155321ed283e1fc66c7d52e6ab2e459ab7d80",
+   "sha256": "14068ff2797b81810cfde6b4b99155321ed283e1fc66c7d52e6ab2e459ab7d80",
+   "bytes": 3079
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-04.zip",
+   "sha256_published": "90410ef36163361ea9fc97038f3834ab160bce315e560fffd5efd648524d5f6e",
+   "sha256": "90410ef36163361ea9fc97038f3834ab160bce315e560fffd5efd648524d5f6e",
+   "bytes": 31659
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-05.zip",
+   "sha256_published": "17981fa458b95b6610f791aba533e459fb8f3ebac7a1990294090e34375b5b09",
+   "sha256": "17981fa458b95b6610f791aba533e459fb8f3ebac7a1990294090e34375b5b09",
+   "bytes": 32214
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-06.zip",
+   "sha256_published": "905fc9dfcc6bc8a88011bf5d35ab3ab0f78f6627af35311e7c46acd6283c2d2c",
+   "sha256": "905fc9dfcc6bc8a88011bf5d35ab3ab0f78f6627af35311e7c46acd6283c2d2c",
+   "bytes": 30616
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-07.zip",
+   "sha256_published": "cdfbc67cbe3090a43b0fc68c0f2702a0c721616d9d9d43129dba234e6a036bc8",
+   "sha256": "cdfbc67cbe3090a43b0fc68c0f2702a0c721616d9d9d43129dba234e6a036bc8",
+   "bytes": 32006
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-08.zip",
+   "sha256_published": "caa579eea5b2a43ffe5ce05cf77d8006fa01c9b7a803a4c61772df93fe2d7d76",
+   "sha256": "caa579eea5b2a43ffe5ce05cf77d8006fa01c9b7a803a4c61772df93fe2d7d76",
+   "bytes": 31768
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-09.zip",
+   "sha256_published": "9463b7b5225f7b4b52a4974dc19a532189f65609fe17533b4241a7dd92ba12eb",
+   "sha256": "9463b7b5225f7b4b52a4974dc19a532189f65609fe17533b4241a7dd92ba12eb",
+   "bytes": 26791
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-06.zip",
+   "sha256_published": "f7e72bc215ded5863eb7afc51b9c1b822e20bb70d7cdb2aa476fbbd8c18c59b9",
+   "sha256": "f7e72bc215ded5863eb7afc51b9c1b822e20bb70d7cdb2aa476fbbd8c18c59b9",
+   "bytes": 3030
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-07.zip",
+   "sha256_published": "85b4786d5e864fe88ce43ef8e3478e6471600e7d2ccdc23bcd27e1f26cf27d62",
+   "sha256": "85b4786d5e864fe88ce43ef8e3478e6471600e7d2ccdc23bcd27e1f26cf27d62",
+   "bytes": 31529
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-08.zip",
+   "sha256_published": "2e962225512096504b18d41c26a55237da88a3c2c508d62b990f5fc02f6b33ae",
+   "sha256": "2e962225512096504b18d41c26a55237da88a3c2c508d62b990f5fc02f6b33ae",
+   "bytes": 31707
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-09.zip",
+   "sha256_published": "023e1e47e80d192bbde35f615735759cc1fab1bf6e31b472f19cfe131e8cf1f7",
+   "sha256": "023e1e47e80d192bbde35f615735759cc1fab1bf6e31b472f19cfe131e8cf1f7",
+   "bytes": 30402
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-10.zip",
+   "sha256_published": "a8ab810b8f397a7b97d0ccdc1ea01d15ea1ae67a867303325d3ca9142dd40085",
+   "sha256": "a8ab810b8f397a7b97d0ccdc1ea01d15ea1ae67a867303325d3ca9142dd40085",
+   "bytes": 31589
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-11.zip",
+   "sha256_published": "9fd3da95a80caba926bb735a1f003043643df1f049267857dcd2e737ebc9baed",
+   "sha256": "9fd3da95a80caba926bb735a1f003043643df1f049267857dcd2e737ebc9baed",
+   "bytes": 31373
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-12.zip",
+   "sha256_published": "5d9b2bac8c3c4f8fda3b8d0348d6fcf873f766259197a6add310049757101f31",
+   "sha256": "5d9b2bac8c3c4f8fda3b8d0348d6fcf873f766259197a6add310049757101f31",
+   "bytes": 27828
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2024-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2024-09.zip",
+   "sha256_published": "45bc7fad37a918840251e89a6612917cd8554c0fcc8b3306f6e043525519fab3",
+   "sha256": "45bc7fad37a918840251e89a6612917cd8554c0fcc8b3306f6e043525519fab3",
+   "bytes": 4092
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2024-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2024-10.zip",
+   "sha256_published": "de16841d24bb0b948ce9328ddbb9d99d301d3faf33d02ae2ff5cbe8416108690",
+   "sha256": "de16841d24bb0b948ce9328ddbb9d99d301d3faf33d02ae2ff5cbe8416108690",
+   "bytes": 31040
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2024-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2024-11.zip",
+   "sha256_published": "47c7285569c83eec8de0d06104084e43b3f1e203e3b2e9320a261ad4e8108b0f",
+   "sha256": "47c7285569c83eec8de0d06104084e43b3f1e203e3b2e9320a261ad4e8108b0f",
+   "bytes": 31344
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2024-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2024-12.zip",
+   "sha256_published": "1ca21c6eb1776a08d8ec7dcd6e787f648de933cb144837e1801d6278a701f75a",
+   "sha256": "1ca21c6eb1776a08d8ec7dcd6e787f648de933cb144837e1801d6278a701f75a",
+   "bytes": 32698
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2025-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2025-01.zip",
+   "sha256_published": "0580d2c31c88e089e53e4ba82f447a56584ca590a3e542cccf6f0e5e3765178c",
+   "sha256": "0580d2c31c88e089e53e4ba82f447a56584ca590a3e542cccf6f0e5e3765178c",
+   "bytes": 32439
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2025-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2025-02.zip",
+   "sha256_published": "4d537df8a9338f686e76d332ac4df0143413cdb6dab9970cec9058334ef74b41",
+   "sha256": "4d537df8a9338f686e76d332ac4df0143413cdb6dab9970cec9058334ef74b41",
+   "bytes": 28929
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2025-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250328/1h/BTCUSD_250328-1h-2025-03.zip",
+   "sha256_published": "0f79973b74cab6e2957f904042f19f7cbaef6d03c650ced1c90159836a1ab188",
+   "sha256": "0f79973b74cab6e2957f904042f19f7cbaef6d03c650ced1c90159836a1ab188",
+   "bytes": 28468
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2024-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2024-12.zip",
+   "sha256_published": "95ec50f808a1598fa11d4e05bcce3d58178ace009a9faa91c16e5420241460d1",
+   "sha256": "95ec50f808a1598fa11d4e05bcce3d58178ace009a9faa91c16e5420241460d1",
+   "bytes": 5052
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-01.zip",
+   "sha256_published": "f8fa5ea9a93f1ab1bc4696a1818953f1dde6b141a6990974f34b3f2db0edbf42",
+   "sha256": "f8fa5ea9a93f1ab1bc4696a1818953f1dde6b141a6990974f34b3f2db0edbf42",
+   "bytes": 31865
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-02.zip",
+   "sha256_published": "6f549f95ad073c50071baf082e1bd94cdee5eb9d29c9725e97e300d40c2d4abb",
+   "sha256": "6f549f95ad073c50071baf082e1bd94cdee5eb9d29c9725e97e300d40c2d4abb",
+   "bytes": 28836
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-03.zip",
+   "sha256_published": "a7b76630bbd786ddbdd8f38b5d1caf7cf45d040293a73a1a9493f78355321306",
+   "sha256": "a7b76630bbd786ddbdd8f38b5d1caf7cf45d040293a73a1a9493f78355321306",
+   "bytes": 31951
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-04.zip",
+   "sha256_published": "3a4a2d8dca9ddc8f367a600f03e417f77902b4fe282003e09d367b65fcdb45af",
+   "sha256": "3a4a2d8dca9ddc8f367a600f03e417f77902b4fe282003e09d367b65fcdb45af",
+   "bytes": 30900
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-05.zip",
+   "sha256_published": "e76ed247da62bde5f8360862d1a6e6abfc93668910d70837b5fbcb72dbe9cc0d",
+   "sha256": "e76ed247da62bde5f8360862d1a6e6abfc93668910d70837b5fbcb72dbe9cc0d",
+   "bytes": 32224
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-06.zip",
+   "sha256_published": "595591c12c6cb19d6753b6f8f4aa01e925c1ce4191dc6841c9abc60eca6758ae",
+   "sha256": "595591c12c6cb19d6753b6f8f4aa01e925c1ce4191dc6841c9abc60eca6758ae",
+   "bytes": 27269
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-03.zip",
+   "sha256_published": "b8a8dbbf4de4df9e25347335010a720156d3fccbe8f0e07ec61163675ae42082",
+   "sha256": "b8a8dbbf4de4df9e25347335010a720156d3fccbe8f0e07ec61163675ae42082",
+   "bytes": 3995
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-04.zip",
+   "sha256_published": "aa82c654580ac1fb80761570e62622092f123c28692bb97a385071d3bf01d72c",
+   "sha256": "aa82c654580ac1fb80761570e62622092f123c28692bb97a385071d3bf01d72c",
+   "bytes": 30635
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-05.zip",
+   "sha256_published": "edd7e4c3578aeae1b945dc1263fc7e422d28fbc0dc21d6fb9f5ca30f85ba99df",
+   "sha256": "edd7e4c3578aeae1b945dc1263fc7e422d28fbc0dc21d6fb9f5ca30f85ba99df",
+   "bytes": 31901
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-06.zip",
+   "sha256_published": "b876291557a7ac806467fe509d3191e6be578b51ace772d9f9a356336ab7e930",
+   "sha256": "b876291557a7ac806467fe509d3191e6be578b51ace772d9f9a356336ab7e930",
+   "bytes": 30652
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-07.zip",
+   "sha256_published": "a8fe6c26a385d0ef2589714ce788e255cb059d209bb5eb37dc9e5135ab94d2e2",
+   "sha256": "a8fe6c26a385d0ef2589714ce788e255cb059d209bb5eb37dc9e5135ab94d2e2",
+   "bytes": 31858
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-08.zip",
+   "sha256_published": "c88a64d7f5b566a7bcb92e1f7da18bd7da23887c6d2174e03f7d60de3d51f829",
+   "sha256": "c88a64d7f5b566a7bcb92e1f7da18bd7da23887c6d2174e03f7d60de3d51f829",
+   "bytes": 31799
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-09.zip",
+   "sha256_published": "5c1427889bbdd5401f30cea21ae1397dd7095e24b3e09d8aafc817432fa11d89",
+   "sha256": "5c1427889bbdd5401f30cea21ae1397dd7095e24b3e09d8aafc817432fa11d89",
+   "bytes": 25661
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-06.zip",
+   "sha256_published": "5271d5172f5c138fac2bb6dcdff1c97dc6eb68b305138cb71d9659bcde03f816",
+   "sha256": "5271d5172f5c138fac2bb6dcdff1c97dc6eb68b305138cb71d9659bcde03f816",
+   "bytes": 3934
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-07.zip",
+   "sha256_published": "384f6be45431fea9c726c3b16aeeb5b16633fae2ed638e31472b0ee7b8059f47",
+   "sha256": "384f6be45431fea9c726c3b16aeeb5b16633fae2ed638e31472b0ee7b8059f47",
+   "bytes": 31425
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-08.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-08.zip",
+   "sha256_published": "fe1c7b946028e6cbe47b75b7f5481c7ec0db6487bcffacbd165d2a1ec61da3e6",
+   "sha256": "fe1c7b946028e6cbe47b75b7f5481c7ec0db6487bcffacbd165d2a1ec61da3e6",
+   "bytes": 31669
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-09.zip",
+   "sha256_published": "f8e453035cbddefaf295dbbcfe945241fa0af42c38e5c3954c31cd50be3d1c7b",
+   "sha256": "f8e453035cbddefaf295dbbcfe945241fa0af42c38e5c3954c31cd50be3d1c7b",
+   "bytes": 30087
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-10.zip",
+   "sha256_published": "ea84e02d86d1f58aa584248c2ab8238715060ebc4fa2e292ada01668ccf38ffa",
+   "sha256": "ea84e02d86d1f58aa584248c2ab8238715060ebc4fa2e292ada01668ccf38ffa",
+   "bytes": 31968
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-11.zip",
+   "sha256_published": "e65f46e91009e8057023f8fd2b43bef3874baeb6147220d1fe3dfb7d3b0b14a0",
+   "sha256": "e65f46e91009e8057023f8fd2b43bef3874baeb6147220d1fe3dfb7d3b0b14a0",
+   "bytes": 30744
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-12.zip",
+   "sha256_published": "6bc570acd160a353b2c838fb6117be1a012b30a92ef34abe4b0e9619588e1c47",
+   "sha256": "6bc570acd160a353b2c838fb6117be1a012b30a92ef34abe4b0e9619588e1c47",
+   "bytes": 25607
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2025-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2025-09.zip",
+   "sha256_published": "bf53e131ed3c9455fa63a4f414c379aaf02526b02a43b3c4f2e9b50e6b50a038",
+   "sha256": "bf53e131ed3c9455fa63a4f414c379aaf02526b02a43b3c4f2e9b50e6b50a038",
+   "bytes": 4970
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2025-10.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2025-10.zip",
+   "sha256_published": "e1d09db45370869cf6d00bd94d17af0e1f37e04687e31afb1537b2e8ec1a7778",
+   "sha256": "e1d09db45370869cf6d00bd94d17af0e1f37e04687e31afb1537b2e8ec1a7778",
+   "bytes": 31713
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2025-11.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2025-11.zip",
+   "sha256_published": "1b34559b1317269bfd517adcdf1557517820a066b40ec2185004b115f80bc389",
+   "sha256": "1b34559b1317269bfd517adcdf1557517820a066b40ec2185004b115f80bc389",
+   "bytes": 30504
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2025-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2025-12.zip",
+   "sha256_published": "ea3ada77bf54a4a8e9bd2c0f66d4fb800ef3ca6541e962cb435077522b64fa4e",
+   "sha256": "ea3ada77bf54a4a8e9bd2c0f66d4fb800ef3ca6541e962cb435077522b64fa4e",
+   "bytes": 30624
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2026-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2026-01.zip",
+   "sha256_published": "2d4c6d3b8422554a43fdf492732fc381f70e44984f3049c27f92d3f334193bee",
+   "sha256": "2d4c6d3b8422554a43fdf492732fc381f70e44984f3049c27f92d3f334193bee",
+   "bytes": 30593
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2026-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2026-02.zip",
+   "sha256_published": "2af367124d953a508db2bdd6db9b53b519a6709929aa84ad1e12d94543a3b970",
+   "sha256": "2af367124d953a508db2bdd6db9b53b519a6709929aa84ad1e12d94543a3b970",
+   "bytes": 28429
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2026-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260327/1h/BTCUSD_260327-1h-2026-03.zip",
+   "sha256_published": "fa35249460685505654e82236ec79b215983b3782c06e310f7ed74d071a567c7",
+   "sha256": "fa35249460685505654e82236ec79b215983b3782c06e310f7ed74d071a567c7",
+   "bytes": 26515
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2025-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2025-12.zip",
+   "sha256_published": "4423d1192e2a99db2842ae3485a67b5aaf1f393b99d98f0d56e2f00679a264d1",
+   "sha256": "4423d1192e2a99db2842ae3485a67b5aaf1f393b99d98f0d56e2f00679a264d1",
+   "bytes": 5679
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-01.zip",
+   "sha256_published": "7fe6c8e15377f93b5bccf9b6b98b691bb6fda6c7940169fc0010afe2b5b43ec7",
+   "sha256": "7fe6c8e15377f93b5bccf9b6b98b691bb6fda6c7940169fc0010afe2b5b43ec7",
+   "bytes": 29522
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-02.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-02.zip",
+   "sha256_published": "323a558faceca00e985adb4a2a616916128dac590eaafa216de817f6fd871ecb",
+   "sha256": "323a558faceca00e985adb4a2a616916128dac590eaafa216de817f6fd871ecb",
+   "bytes": 27752
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-03.zip",
+   "sha256_published": "d617a841976108bcc5f4e28fd1c078d1c441c6b537b3d3b47c5747c00ba7eda2",
+   "sha256": "d617a841976108bcc5f4e28fd1c078d1c441c6b537b3d3b47c5747c00ba7eda2",
+   "bytes": 30568
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-04.zip",
+   "sha256_published": "8ee74b69227ac07a2b3d9ea72b97c88df0cd6cd1e190b9e97c5afa5129376f16",
+   "sha256": "8ee74b69227ac07a2b3d9ea72b97c88df0cd6cd1e190b9e97c5afa5129376f16",
+   "bytes": 29545
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-05.zip",
+   "sha256_published": "8840723403f1fc95043c2623e280df981fae61738d006373f4e6c2a44c52046a",
+   "sha256": "8840723403f1fc95043c2623e280df981fae61738d006373f4e6c2a44c52046a",
+   "bytes": 30133
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-06.zip",
+   "sha256_published": "44614ae0666765f2b8511f2b7d9f2a54ceeb4eab435be9229befdd8131e4b9a6",
+   "sha256": "44614ae0666765f2b8511f2b7d9f2a54ceeb4eab435be9229befdd8131e4b9a6",
+   "bytes": 25454
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260925/1h/BTCUSD_260925-1h-2026-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260925/1h/BTCUSD_260925-1h-2026-03.zip",
+   "sha256_published": "f076920b29bc6d94b0964663038d80bdf39d2c188223feecbf81b59b6a55a15d",
+   "sha256": "f076920b29bc6d94b0964663038d80bdf39d2c188223feecbf81b59b6a55a15d",
+   "bytes": 4804
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260925/1h/BTCUSD_260925-1h-2026-04.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260925/1h/BTCUSD_260925-1h-2026-04.zip",
+   "sha256_published": "403fdc0e37523898749d79be7cf8ebb184fb2875b4cca6af02e4327983f1740b",
+   "sha256": "403fdc0e37523898749d79be7cf8ebb184fb2875b4cca6af02e4327983f1740b",
+   "bytes": 28987
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260925/1h/BTCUSD_260925-1h-2026-05.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260925/1h/BTCUSD_260925-1h-2026-05.zip",
+   "sha256_published": "77a4b58e6c18c01be842669540efee094110e082c5e280c8f99d3c2665987a33",
+   "sha256": "77a4b58e6c18c01be842669540efee094110e082c5e280c8f99d3c2665987a33",
+   "bytes": 29587
+  },
+  "data/futures/cm/monthly/klines/BTCUSD_260925/1h/BTCUSD_260925-1h-2026-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/klines/BTCUSD_260925/1h/BTCUSD_260925-1h-2026-06.zip",
+   "sha256_published": "9fa2bddc624553f73db9c612bb84a79e8a7a29be292b398b5b0bd78133d3304a",
+   "sha256": "9fa2bddc624553f73db9c612bb84a79e8a7a29be292b398b5b0bd78133d3304a",
+   "bytes": 29309
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_220325/1h/BTCUSD_220325-1h-2022-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_220325/1h/BTCUSD_220325-1h-2022-01.zip",
+   "sha256_published": "849f7738cc42dd58389bc33d3164e4b2ebe05c36003b41068623c6844bd76e06",
+   "sha256": "849f7738cc42dd58389bc33d3164e4b2ebe05c36003b41068623c6844bd76e06",
+   "bytes": 26548
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_220624/1h/BTCUSD_220624-1h-2022-03.zip",
+   "sha256_published": "e1eb28a8f4c883dbed423848fd4e2425db177a9db9b7e9dff08ecd83095c8e28",
+   "sha256": "e1eb28a8f4c883dbed423848fd4e2425db177a9db9b7e9dff08ecd83095c8e28",
+   "bytes": 26821
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-06.zip",
+   "sha256_published": "df147d208d064b6c62c2db00e70b10f71bde08a8f7c7b14519206e6f47371c9f",
+   "sha256": "df147d208d064b6c62c2db00e70b10f71bde08a8f7c7b14519206e6f47371c9f",
+   "bytes": 26068
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_220930/1h/BTCUSD_220930-1h-2022-07.zip",
+   "sha256_published": "f7592214e8f2489e1304df452ef289e9f67239088ac8dc1a89c8f81cd934e4d0",
+   "sha256": "f7592214e8f2489e1304df452ef289e9f67239088ac8dc1a89c8f81cd934e4d0",
+   "bytes": 26716
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_221230/1h/BTCUSD_221230-1h-2022-09.zip",
+   "sha256_published": "923ffc142d50809875a3c63f9deef4c93e930dba8a546b9271ee8be9186dc805",
+   "sha256": "923ffc142d50809875a3c63f9deef4c93e930dba8a546b9271ee8be9186dc805",
+   "bytes": 25565
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_230331/1h/BTCUSD_230331-1h-2022-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_230331/1h/BTCUSD_230331-1h-2022-12.zip",
+   "sha256_published": "effc799414345720e5dda29169a6c3a22483e24c83265bf8465dbf304635260a",
+   "sha256": "effc799414345720e5dda29169a6c3a22483e24c83265bf8465dbf304635260a",
+   "bytes": 26158
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_230331/1h/BTCUSD_230331-1h-2023-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_230331/1h/BTCUSD_230331-1h-2023-01.zip",
+   "sha256_published": "f3cc1eff2263be2ca79221661df172ca548078f0645c921d9e4e2663aa9310b8",
+   "sha256": "f3cc1eff2263be2ca79221661df172ca548078f0645c921d9e4e2663aa9310b8",
+   "bytes": 26555
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_230630/1h/BTCUSD_230630-1h-2023-03.zip",
+   "sha256_published": "ac7c9985fa8a1e02fab0b484e9ef633b4fb49db7346a1855f61d6b67759a3a77",
+   "sha256": "ac7c9985fa8a1e02fab0b484e9ef633b4fb49db7346a1855f61d6b67759a3a77",
+   "bytes": 26584
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-06.zip",
+   "sha256_published": "75ca834406e3423185ee082904eb1c632402402fa04e4ff2fa4deedbe45b5313",
+   "sha256": "75ca834406e3423185ee082904eb1c632402402fa04e4ff2fa4deedbe45b5313",
+   "bytes": 26531
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_230929/1h/BTCUSD_230929-1h-2023-07.zip",
+   "sha256_published": "1529064ced23c5af4bc72b3df5320d0b6d016f787c725d974f3c9e3400b8adfa",
+   "sha256": "1529064ced23c5af4bc72b3df5320d0b6d016f787c725d974f3c9e3400b8adfa",
+   "bytes": 27034
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_231229/1h/BTCUSD_231229-1h-2023-09.zip",
+   "sha256_published": "087d03556215a65c97852e451b41059aac028a3e3c6e6a1ce28acb7ede8f6033",
+   "sha256": "087d03556215a65c97852e451b41059aac028a3e3c6e6a1ce28acb7ede8f6033",
+   "bytes": 25897
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_240329/1h/BTCUSD_240329-1h-2023-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_240329/1h/BTCUSD_240329-1h-2023-12.zip",
+   "sha256_published": "34c4d9335155dec7305bc151a94f7cb0e3f4acf20f3722b50e52bf1161c44fdd",
+   "sha256": "34c4d9335155dec7305bc151a94f7cb0e3f4acf20f3722b50e52bf1161c44fdd",
+   "bytes": 27734
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_240329/1h/BTCUSD_240329-1h-2024-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_240329/1h/BTCUSD_240329-1h-2024-01.zip",
+   "sha256_published": "0a8cab8d33ad0b362d1b08e167c119904a1d014043a3c2de7e9c2e006a073236",
+   "sha256": "0a8cab8d33ad0b362d1b08e167c119904a1d014043a3c2de7e9c2e006a073236",
+   "bytes": 27906
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_240628/1h/BTCUSD_240628-1h-2024-03.zip",
+   "sha256_published": "0706324825f6e317a40fe34c61644b008d5008bfbdf8b5f884dfb5bcab3b4d41",
+   "sha256": "0706324825f6e317a40fe34c61644b008d5008bfbdf8b5f884dfb5bcab3b4d41",
+   "bytes": 28350
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-06.zip",
+   "sha256_published": "c081dbc7c8d5d2e522bda6b5829cb371e0dad65db77ec6d63972aae122d273ae",
+   "sha256": "c081dbc7c8d5d2e522bda6b5829cb371e0dad65db77ec6d63972aae122d273ae",
+   "bytes": 26963
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_240927/1h/BTCUSD_240927-1h-2024-07.zip",
+   "sha256_published": "26681d0181b4f8adf09bb643fb248f9eded65ba823afcd312d37d19cf18d4945",
+   "sha256": "26681d0181b4f8adf09bb643fb248f9eded65ba823afcd312d37d19cf18d4945",
+   "bytes": 28137
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_241227/1h/BTCUSD_241227-1h-2024-09.zip",
+   "sha256_published": "fb1d746799e1f06741be35dbd3d4fd419732e2d4010b1ec9b5a40a582b919f6b",
+   "sha256": "fb1d746799e1f06741be35dbd3d4fd419732e2d4010b1ec9b5a40a582b919f6b",
+   "bytes": 26996
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_250328/1h/BTCUSD_250328-1h-2024-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_250328/1h/BTCUSD_250328-1h-2024-12.zip",
+   "sha256_published": "71b79b6a6e37767eca349623f7f3b16ffb55d305d8e612157624876e305e4388",
+   "sha256": "71b79b6a6e37767eca349623f7f3b16ffb55d305d8e612157624876e305e4388",
+   "bytes": 28756
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_250328/1h/BTCUSD_250328-1h-2025-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_250328/1h/BTCUSD_250328-1h-2025-01.zip",
+   "sha256_published": "052486b41e9474bcfde3806e0338abe09ab73a740df65e1080b4071600fbe286",
+   "sha256": "052486b41e9474bcfde3806e0338abe09ab73a740df65e1080b4071600fbe286",
+   "bytes": 28751
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_250627/1h/BTCUSD_250627-1h-2025-03.zip",
+   "sha256_published": "5cf09b0d2afb32a6538da68ad2342b36f6b1191b9d5c338eb08c61e97e9d347d",
+   "sha256": "5cf09b0d2afb32a6538da68ad2342b36f6b1191b9d5c338eb08c61e97e9d347d",
+   "bytes": 28323
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-06.zip",
+   "sha256_published": "6f7fe0f6baedfad1db675029bf7ef67ad5d300d74c0822c1035720c3f07278bc",
+   "sha256": "6f7fe0f6baedfad1db675029bf7ef67ad5d300d74c0822c1035720c3f07278bc",
+   "bytes": 27315
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-07.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_250926/1h/BTCUSD_250926-1h-2025-07.zip",
+   "sha256_published": "50341c7ac2fef5afd920b8c302e12a3f570de2a79d935502f5efcfd9dfd235b7",
+   "sha256": "50341c7ac2fef5afd920b8c302e12a3f570de2a79d935502f5efcfd9dfd235b7",
+   "bytes": 28037
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-09.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_251226/1h/BTCUSD_251226-1h-2025-09.zip",
+   "sha256_published": "9dca5fde5ccdf839001e77d85bd3203b4e8a37e3dc5af1d26b86b0babf44bb4f",
+   "sha256": "9dca5fde5ccdf839001e77d85bd3203b4e8a37e3dc5af1d26b86b0babf44bb4f",
+   "bytes": 27316
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_260327/1h/BTCUSD_260327-1h-2025-12.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_260327/1h/BTCUSD_260327-1h-2025-12.zip",
+   "sha256_published": "a01c31dc45600c441ab08b07aa1fced4575d0fa380594b935e8ef6468a1e92cf",
+   "sha256": "a01c31dc45600c441ab08b07aa1fced4575d0fa380594b935e8ef6468a1e92cf",
+   "bytes": 27973
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_260327/1h/BTCUSD_260327-1h-2026-01.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_260327/1h/BTCUSD_260327-1h-2026-01.zip",
+   "sha256_published": "2827589fc0f14852a6938f7365d39e89ae9b6030025f5f8f507cfa42fe8ae569",
+   "sha256": "2827589fc0f14852a6938f7365d39e89ae9b6030025f5f8f507cfa42fe8ae569",
+   "bytes": 28207
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-03.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_260626/1h/BTCUSD_260626-1h-2026-03.zip",
+   "sha256_published": "c6ff9fba1618232f0939568519aabeef18b98a52663ea94d115a68cf0a735fc2",
+   "sha256": "c6ff9fba1618232f0939568519aabeef18b98a52663ea94d115a68cf0a735fc2",
+   "bytes": 28090
+  },
+  "data/futures/cm/monthly/markPriceKlines/BTCUSD_260925/1h/BTCUSD_260925-1h-2026-06.zip": {
+   "url": "https://data.binance.vision/data/futures/cm/monthly/markPriceKlines/BTCUSD_260925/1h/BTCUSD_260925-1h-2026-06.zip",
+   "sha256_published": "4407f99416591b1f016e0ec9a55138862070ecd978e4c1babbd70dd660da2bf8",
+   "sha256": "4407f99416591b1f016e0ec9a55138862070ecd978e4c1babbd70dd660da2bf8",
+   "bytes": 26910
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-01.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-01.zip",
+   "sha256_published": "e04068d0aee5e3571dc7e9a1d220475047f544e1cf1bad800b7cbbf190281c40",
+   "sha256": "e04068d0aee5e3571dc7e9a1d220475047f544e1cf1bad800b7cbbf190281c40",
+   "bytes": 43687
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-03.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-03.zip",
+   "sha256_published": "1cfb082f6bc9a2937b5b846073ddf65f71b18f2502778ac667aab3421ef80085",
+   "sha256": "1cfb082f6bc9a2937b5b846073ddf65f71b18f2502778ac667aab3421ef80085",
+   "bytes": 43784
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-06.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-06.zip",
+   "sha256_published": "b18f6f8edbb41960f81aec100c7836fdc0de6d640ee4309a3d0fad999ae0a2c8",
+   "sha256": "b18f6f8edbb41960f81aec100c7836fdc0de6d640ee4309a3d0fad999ae0a2c8",
+   "bytes": 42662
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-07.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-07.zip",
+   "sha256_published": "9f0ba9663f9fada7692b3cfe645df3832599f9e785056ddd77bd464475553e9e",
+   "sha256": "9f0ba9663f9fada7692b3cfe645df3832599f9e785056ddd77bd464475553e9e",
+   "bytes": 44740
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-09.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-09.zip",
+   "sha256_published": "a65dcd73017d92ea8d86e82ea1aee3dac55881f8672594d2e85d1cf392e1e78a",
+   "sha256": "a65dcd73017d92ea8d86e82ea1aee3dac55881f8672594d2e85d1cf392e1e78a",
+   "bytes": 43701
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-12.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2022-12.zip",
+   "sha256_published": "69c5e5f01df947bfea48ab3c8e2f462b7358effa9e2700489a4ad0dbd29b24aa",
+   "sha256": "69c5e5f01df947bfea48ab3c8e2f462b7358effa9e2700489a4ad0dbd29b24aa",
+   "bytes": 44019
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-01.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-01.zip",
+   "sha256_published": "ea8caf7fd56c7f7143723f56f8d12a2fc0b643badbcdae5c660db2d11454a11d",
+   "sha256": "ea8caf7fd56c7f7143723f56f8d12a2fc0b643badbcdae5c660db2d11454a11d",
+   "bytes": 44765
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-03.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-03.zip",
+   "sha256_published": "7f2afb8e0179a57ac31eab5205660298ba5eb77039ac2e21aef9b715ff3d06ce",
+   "sha256": "7f2afb8e0179a57ac31eab5205660298ba5eb77039ac2e21aef9b715ff3d06ce",
+   "bytes": 44928
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-06.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-06.zip",
+   "sha256_published": "05f87fb5f004ee0aff019adb7015afab8df0baaaf2b77154d75ae53e18d59b11",
+   "sha256": "05f87fb5f004ee0aff019adb7015afab8df0baaaf2b77154d75ae53e18d59b11",
+   "bytes": 41669
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-07.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-07.zip",
+   "sha256_published": "f49a738a793055a583784e78a54840a43861fd110118cbe1add14ef1afb63032",
+   "sha256": "f49a738a793055a583784e78a54840a43861fd110118cbe1add14ef1afb63032",
+   "bytes": 42245
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-09.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-09.zip",
+   "sha256_published": "28e12ccaf15745bfe11f570b9079793750047fde3d340fe0231858b26bc0f9d9",
+   "sha256": "28e12ccaf15745bfe11f570b9079793750047fde3d340fe0231858b26bc0f9d9",
+   "bytes": 40962
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-12.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2023-12.zip",
+   "sha256_published": "6117d93e3eb6574df6b0087a45cf12e171afe91789b523b0bfcce00d8f1b6e37",
+   "sha256": "6117d93e3eb6574df6b0087a45cf12e171afe91789b523b0bfcce00d8f1b6e37",
+   "bytes": 43309
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-01.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-01.zip",
+   "sha256_published": "cf873a185bd5b24b8e00034e49583fcb49928e0c3a45c6fc27a632a683655417",
+   "sha256": "cf873a185bd5b24b8e00034e49583fcb49928e0c3a45c6fc27a632a683655417",
+   "bytes": 43482
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-03.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-03.zip",
+   "sha256_published": "b0851daf609d6ab82fdf8f1d1c4fbd974bc1b4e6530a832067516ac1c2be63a6",
+   "sha256": "b0851daf609d6ab82fdf8f1d1c4fbd974bc1b4e6530a832067516ac1c2be63a6",
+   "bytes": 44044
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-06.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-06.zip",
+   "sha256_published": "2e1f968fa34b9feabfb19cc6eec47a146e20d64a706f4b17d0babf4d2f475c39",
+   "sha256": "2e1f968fa34b9feabfb19cc6eec47a146e20d64a706f4b17d0babf4d2f475c39",
+   "bytes": 41535
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-07.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-07.zip",
+   "sha256_published": "41fd58a70ae40bebb74682555cc5054709f8dde0f5c8193ae2103dac95274e5f",
+   "sha256": "41fd58a70ae40bebb74682555cc5054709f8dde0f5c8193ae2103dac95274e5f",
+   "bytes": 43162
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-09.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-09.zip",
+   "sha256_published": "123f402c6dbf19b9b72b4af7ad4d5325c73ba4833148cc398b803d7a34ac5c5f",
+   "sha256": "123f402c6dbf19b9b72b4af7ad4d5325c73ba4833148cc398b803d7a34ac5c5f",
+   "bytes": 41468
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-12.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-12.zip",
+   "sha256_published": "dfec812f73a84257b195cbdaed34d020fa77e845625c061c13bd6a60e7ef9372",
+   "sha256": "dfec812f73a84257b195cbdaed34d020fa77e845625c061c13bd6a60e7ef9372",
+   "bytes": 44271
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-01.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-01.zip",
+   "sha256_published": "e7f2aaa5396a8062a57ab29ce9fab2d76b2c84ec58815d4ab7b3fe16f78c7118",
+   "sha256": "e7f2aaa5396a8062a57ab29ce9fab2d76b2c84ec58815d4ab7b3fe16f78c7118",
+   "bytes": 44655
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-03.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-03.zip",
+   "sha256_published": "b5ae8bb57e5e526c2050c9f8229b723871a5af47d80c53453abf61847a5f3aa6",
+   "sha256": "b5ae8bb57e5e526c2050c9f8229b723871a5af47d80c53453abf61847a5f3aa6",
+   "bytes": 44468
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-06.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-06.zip",
+   "sha256_published": "d0760943538f48032dd066401e53f46bbf4868e6545929678e23bcdee032a5e8",
+   "sha256": "d0760943538f48032dd066401e53f46bbf4868e6545929678e23bcdee032a5e8",
+   "bytes": 42662
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-07.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-07.zip",
+   "sha256_published": "487738ee596380eaad32a2a93c75d17e1ebdd165a9b544c0e44be36079f5c02e",
+   "sha256": "487738ee596380eaad32a2a93c75d17e1ebdd165a9b544c0e44be36079f5c02e",
+   "bytes": 43886
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-09.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-09.zip",
+   "sha256_published": "b0ad5b54097f6adb440d07204fd215dae9b224fb73569fd4309a55c9234d46b3",
+   "sha256": "b0ad5b54097f6adb440d07204fd215dae9b224fb73569fd4309a55c9234d46b3",
+   "bytes": 42491
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-12.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2025-12.zip",
+   "sha256_published": "d546c6e44b443e34cef5122043c5cdd3b9c76980e23cc408dafd9f6f76d65c05",
+   "sha256": "d546c6e44b443e34cef5122043c5cdd3b9c76980e23cc408dafd9f6f76d65c05",
+   "bytes": 43894
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2026-01.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2026-01.zip",
+   "sha256_published": "a40e86beb4f1e6d4b19ca022c87b8b2f0e4e40874d349a5a75b27baa9634c858",
+   "sha256": "a40e86beb4f1e6d4b19ca022c87b8b2f0e4e40874d349a5a75b27baa9634c858",
+   "bytes": 43807
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2026-03.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2026-03.zip",
+   "sha256_published": "44f383f9423f96cdc29e03b4ba8062296763dd740ab1d93f04b62c88bac30aa6",
+   "sha256": "44f383f9423f96cdc29e03b4ba8062296763dd740ab1d93f04b62c88bac30aa6",
+   "bytes": 44392
+  },
+  "data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2026-06.zip": {
+   "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2026-06.zip",
+   "sha256_published": "7c446aee297f382ee92b8d9b3300a1d7c21bed8166118f3bb261275bed5e308e",
+   "sha256": "7c446aee297f382ee92b8d9b3300a1d7c21bed8166118f3bb261275bed5e308e",
+   "bytes": 42265
+  }
+ }
+}
