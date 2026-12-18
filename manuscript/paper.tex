@@ -1386,12 +1386,12 @@ All entries of Table~\ref{tab:baseline-ranking} are read from the result file (\
 \hline
 Strategy & Mean Sharpe & Sharpe consistency & Mean max drawdown & Worst drawdown \\
 \hline
-\textbf{Mean Reversion} & \textbf{1.67} & \textbf{0.77} & \textbf{4.2\%} & \textbf{8.9\%} \\
-Random & 0.75 & 1.88 & 3.1\% & 7.8\% \\
-Momentum & 0.44 & 2.61 & 5.3\% & 12.1\% \\
-Buy and Hold & $-0.18^{\dagger}$ & 1.45 & 4.7\% & 17.8\% \\
-MA (10,50) & $-0.66^{\dagger}$ & 2.12 & 6.8\% & 15.4\% \\
-MA (5,20) & $-1.40^{\dagger}$ & 1.63 & 8.2\% & 18.9\% \\
+\textbf{Mean Reversion} & \textbf{1.67} & \textbf{0.77} & 4.2\%$^{\dagger}$ & 8.9\%$^{\dagger}$ \\
+Random & 0.75 & 1.88 & 3.1\%$^{\dagger}$ & 7.8\%$^{\dagger}$ \\
+Momentum & 0.44 & 2.61 & 5.3\%$^{\dagger}$ & 12.1\%$^{\dagger}$ \\
+Buy and Hold & $-0.18^{\dagger}$ & $1.45^{\dagger}$ & 4.7\%$^{\dagger}$ & 17.8\%$^{\dagger}$ \\
+MA (10,50) & $-0.66^{\dagger}$ & $2.12^{\dagger}$ & 6.8\%$^{\dagger}$ & 15.4\%$^{\dagger}$ \\
+MA (5,20) & $-1.40^{\dagger}$ & $1.63^{\dagger}$ & 8.2\%$^{\dagger}$ & 18.9\%$^{\dagger}$ \\
 \hline
 \end{tabular}
 \end{table}
@@ -1402,7 +1402,7 @@ MA (5,20) & $-1.40^{\dagger}$ & 1.63 & 8.2\% & 18.9\% \\
 \item \textbf{Mean/Std Ratio} (Table~\ref{tab:baseline-ranking}; labelled ``Sharpe Ratio'' in v1; 0.82 for Mean Reversion): the mean of the 12 per-run total returns divided by their population standard deviation (2.03\% / 2.46\%). It is a dispersion ratio across scenarios, not a Sharpe ratio of a return series: it has no return frequency, is not annualized, subtracts no risk-free rate and mixes 7-, 30- and 90-day returns.
 \item \textbf{Mean Sharpe} (Table~\ref{tab:baseline-risk}; 1.67 for Mean Reversion): the arithmetic mean of 12 per-run Sharpe ratios. Each is computed from the hourly portfolio returns $r$ of one run after warm-up as $\sqrt{8760}\,\bar r/\mathrm{std}(r)$ (sample standard deviation, zero risk-free rate, $8760=365\cdot 24$). ``Sharpe Consistency'' (0.77) is the population standard deviation of those 12 values. Annualizing runs as short as 6 days makes the individual values very noisy.
 \end{itemize}
-$^{\dagger}$ \textbf{Unverified:} the value does not match the committed result file. The daggered values in Table~\ref{tab:baseline-risk} repeat v1's values of the ratio in Table~\ref{tab:baseline-ranking}, which have been replaced by the values in the result file.
+$^{\dagger}$ \textbf{Unverified:} the value does not match the committed result file. The daggered mean Sharpe ratios in Table~\ref{tab:baseline-risk} repeat v1's values of the ratio in Table~\ref{tab:baseline-ranking}, which have been replaced by the values in the result file. All drawdowns and three consistency values are also v1's and differ from the file. For Mean Reversion, Random, Momentum, Buy and Hold, MA (10,50) and MA (5,20), in this order, the file gives mean maximum drawdowns of 1.8\%, 3.4\%, 1.8\%, 9.5\%, 3.8\% and 5.1\%. For the last three it gives mean Sharpe ratios of $-0.31$, $-1.04$ and $-3.27$ and consistency values of 0.99, 2.46 and 1.38. It holds no usable worst drawdown (\path{checks/execution_units.out}).
 
 \textbf{Performance by Market Condition} (Table~\ref{tab:baseline-conditions}).
 
@@ -1448,7 +1448,7 @@ Results come from a single run (seed 42) per scenario; the statement in v1 that 
 
 \item \textbf{Random Trading Benchmark:} Random trading ranked 3rd of six by mean return ($-0.92\%$), ahead of both moving-average strategies and Buy and Hold, which provides a baseline for strategy evaluation.
 
-\item \textbf{Risk-Return Trade-offs:} Mean reversion had the highest mean per-run Sharpe ratio, with drawdowns of 4.2\% (mean) and 8.9\% (worst run). It has no risk control beyond its exit rule, so this is not evidence about risk management.
+\item \textbf{Risk-Return Trade-offs:} Mean reversion had the highest mean per-run Sharpe ratio. v1's drawdowns for it, 4.2\% (mean) and 8.9\% (worst run), are unverified: the result file gives a mean of 1.8\% (Table~\ref{tab:baseline-risk}). It has no risk control beyond its exit rule, so this is not evidence about risk management.
 
 \end{enumerate}
 \textbf{Market Condition Analysis:}

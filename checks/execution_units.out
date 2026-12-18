@@ -25,6 +25,16 @@ MA Crossover (5,20) | -1.40 / -1.03 | -1.40 / -3.27
 ratio not matching the file: Random, Buy and Hold, MA Crossover (10,50), MA Crossover (5,20)
 mean Sharpe not matching the file: Buy and Hold, MA Crossover (10,50), MA Crossover (5,20)
 
+strategy | Sharpe consistency: v1 / file | mean max drawdown: v1 / file | worst drawdown: v1 / file field 'worst_drawdown'
+Mean Reversion (z>2.0) | 0.77 / 0.77 | 4.2% / 1.8% | 8.9% / 0.5%
+Random | 1.88 / 1.88 | 3.1% / 3.4% | 7.8% / 0.3%
+Momentum (12h, 2.0%) | 2.61 / 2.61 | 5.3% / 1.8% | 12.1% / 0.0%
+Buy and Hold | 1.45 / 0.99 | 4.7% / 9.5% | 17.8% / 1.9%
+MA Crossover (10,50) | 2.12 / 2.46 | 6.8% / 3.8% | 15.4% / 0.3%
+MA Crossover (5,20) | 1.63 / 1.38 | 8.2% / 5.1% | 18.9% / 0.8%
+Sharpe consistency not matching the file: Buy and Hold, MA Crossover (10,50), MA Crossover (5,20)
+no v1 drawdown matches the file; its field 'worst_drawdown' is below the mean for every strategy, so it is not a worst case and no worst drawdown can be read from the file
+
 [Appendix B.1]
 VWAP_exec = 100.125
 IS = 0.00125 = 0.125% = 12.5 bps = 1250 currency units

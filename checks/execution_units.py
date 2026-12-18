@@ -111,6 +111,32 @@ for mean, std, v1_ratio in ((0.31, 2.18, "0.14"), (-0.34, 1.87, "-0.18"),
 say(f"ratio not matching the file: {', '.join(bad_ratio)}")
 say(f"mean Sharpe not matching the file: {', '.join(bad_mean)}")
 
+# Sharpe consistency and drawdowns, same v1 table (p. 28): (consistency, mean max DD, worst DD).
+say("\nstrategy | Sharpe consistency: v1 / file | mean max drawdown: v1 / file | "
+    "worst drawdown: v1 / file field 'worst_drawdown'")
+V1_RISK = {
+    MR: ("0.77", "4.2", "8.9"),
+    "Random": ("1.88", "3.1", "7.8"),
+    "Momentum (12h, 2.0%)": ("2.61", "5.3", "12.1"),
+    "Buy and Hold": ("1.45", "4.7", "17.8"),
+    "MA Crossover (10,50)": ("2.12", "6.8", "15.4"),
+    "MA Crossover (5,20)": ("1.63", "8.2", "18.9"),
+}
+bad_consistency = []
+for name, (v1_cons, v1_dd, v1_worst) in V1_RISK.items():
+    f_cons = f"{res['risk_metrics']['risk_adjusted_returns'][name]['sharpe_consistency']:.2f}"
+    dd = res["risk_metrics"]["drawdown_analysis"][name]
+    f_dd, f_worst = (f"{100 * dd[k]:.1f}" for k in ("mean_max_drawdown", "worst_drawdown"))
+    say(f"{name} | {v1_cons} / {f_cons} | {v1_dd}% / {f_dd}% | {v1_worst}% / {f_worst}%")
+    if f_cons != v1_cons:
+        bad_consistency.append(name)
+    assert f_dd != v1_dd and f_worst != v1_worst  # no drawdown of v1 is in the file
+    assert dd["worst_drawdown"] < dd["mean_max_drawdown"]  # so the field is not a maximum
+assert bad_consistency == ["Buy and Hold", "MA Crossover (10,50)", "MA Crossover (5,20)"]
+say(f"Sharpe consistency not matching the file: {', '.join(bad_consistency)}")
+say("no v1 drawdown matches the file; its field 'worst_drawdown' is below the mean for every "
+    "strategy, so it is not a worst case and no worst drawdown can be read from the file")
+
 # --- Appendix B.1: VWAP, implementation shortfall, slippage --------------------------------
 say("\n[Appendix B.1]")
 Q, P_ARR, VWAP_MKT = 10_000, 100.0, 100.09
