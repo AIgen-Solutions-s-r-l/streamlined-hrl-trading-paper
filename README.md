@@ -62,7 +62,7 @@ It trains nothing and backtests nothing. The steps below go further back towards
 |---|---|---|---|
 | Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-18, clean clone: outputs identical |
 | M1 selection and tables from the raw test outputs | header of `checks/m1_results.py` | release [`m1-campaign-2026-12-18`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-campaign-2026-12-18), 430 MB, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` | 2026-12-18, clean clone: statistics identical |
-| Basis audit from the Binance archive | header of `checks/basis_audit.py` | network; 259 files, checksums in `checks/basis_audit_manifest.json` | BASIS_STATUS |
+| Basis audit from the Binance archive | header of `checks/basis_audit.py` | network; 259 files, checksums in `checks/basis_audit_manifest.json` | 2026-12-18, clean clone: all 259 files fetched again, same checksums, output identical except the access time |
 | Tests of the experiment code | `uv run pytest` in `experiments/m1` and `experiments/data`; edge tests as in `experiments/edge/README.md` | market data for some tests | 2026-12-18, clean clone without market data: M1 64 passed; data and environments 128 passed, 26 skipped; edge 79 passed, 7 skipped |
 | Real-data backtests E1, E4, E5 | `experiments/data/README.md`, then `experiments/edge/README.md` | about 4 GB (spot) and 6 GB (perpetuals) from the Binance archive; CPU | not re-run for this release |
 | M1 training and test evaluation | `docs/protocol-m1.md` §15 from tag `m1-protocol-frozen` | one RTX 4090 per seed, 20 seeds, three campaigns | not re-run |
