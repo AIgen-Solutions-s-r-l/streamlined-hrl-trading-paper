@@ -26,3 +26,8 @@ edge/e4/*
 !edge/e4/ledger.jsonl.gz
 !edge/e4/run.json
 !edge/e4/run_attempt*.log
+!edge/e4/diag_markfill/
+edge/e4/diag_markfill/*
+!edge/e4/diag_markfill/ledger.jsonl.gz
+!edge/e4/diag_markfill/run.json
+!edge/e4/diag_markfill/run.log
