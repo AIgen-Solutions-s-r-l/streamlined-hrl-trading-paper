@@ -1,0 +1,71 @@
+data id 598b5e34f65bcb30 (4s)
+envs_real panel (74472, 165, 16) loaded in 12s
+  T09 sleeve {"cost_scale": 2.0, "initial_value": 500000.0}: done
+  T09 sleeve {"initial_value": 1000000.0}: done
+  T09 sleeve {"initial_value": 250000.0}: done
+  T09 sleeve {"initial_value": 500000.0}: done
+carry panel (74472, 158, 32) loaded (212s)
+  fold 0 base: 5s
+  fold 1 base: 4s
+  fold 2 base: 4s
+  fold 3 base: 4s
+  fold 4 base: 4s
+  fold 5 base: 4s
+  fold 6 base: 4s
+  fold 7 base: 4s
+  fold 8 base: 4s
+  fold 0 cost_x2: 5s
+  fold 1 cost_x2: 4s
+  fold 2 cost_x2: 4s
+  fold 3 cost_x2: 5s
+  fold 4 cost_x2: 4s
+  fold 5 cost_x2: 5s
+  fold 6 cost_x2: 4s
+  fold 7 cost_x2: 4s
+  fold 8 cost_x2: 4s
+  fold 0 maker: 5s
+  fold 1 maker: 4s
+  fold 2 maker: 4s
+  fold 3 maker: 4s
+  fold 4 maker: 4s
+  fold 5 maker: 4s
+  fold 6 maker: 4s
+  fold 7 maker: 4s
+  fold 8 maker: 4s
+  fold 0 funding_delay: 5s
+  fold 1 funding_delay: 4s
+  fold 2 funding_delay: 4s
+  fold 3 funding_delay: 4s
+  fold 4 funding_delay: 4s
+  fold 5 funding_delay: 4s
+  fold 6 funding_delay: 4s
+  fold 7 funding_delay: 4s
+  fold 8 funding_delay: 4s
+  fold 0 margin_half: 5s
+  fold 1 margin_half: 4s
+  fold 2 margin_half: 4s
+  fold 3 margin_half: 4s
+  fold 4 margin_half: 4s
+  fold 5 margin_half: 4s
+  fold 6 margin_half: 4s
+  fold 7 margin_half: 4s
+  fold 8 margin_half: 4s
+  fold 0 size_half: 5s
+  fold 1 size_half: 4s
+  fold 2 size_half: 4s
+  fold 3 size_half: 4s
+  fold 4 size_half: 4s
+  fold 5 size_half: 4s
+  fold 6 size_half: 4s
+  fold 7 size_half: 4s
+  fold 8 size_half: 4s
+  fold 0 size_double: 4s
+  fold 1 size_double: 4s
+  fold 2 size_double: 4s
+  fold 3 size_double: 4s
+  fold 4 size_double: 4s
+  fold 5 size_double: 4s
+  fold 6 size_double: 4s
+  fold 7 size_double: 4s
+  fold 8 size_double: 4s
+wrote /home/alessio/.oracle/worktrees/6929b388-8973-4405-a498-2d4946f54576/results/edge/e4/ledger.jsonl.gz (5.8 MB), 765 rows, 500s

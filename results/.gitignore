@@ -20,3 +20,9 @@ edge/e1/*
 !edge/e1/ledger.jsonl.gz
 !edge/e1/run.json
 !edge/e1/run_attempt*.log
+# Edge batch E4 (docs/protocol-real-e4.md): the ledger (gzip, 6 MB), run record and logs.
+!edge/e4/
+edge/e4/*
+!edge/e4/ledger.jsonl.gz
+!edge/e4/run.json
+!edge/e4/run_attempt*.log
