@@ -1,0 +1,440 @@
+{
+ "eltra_cache": [
+  {
+   "set": "train",
+   "cond": "base",
+   "preset": "s",
+   "eltra": "h64T24_s0_vol",
+   "blocks": 1,
+   "windows": 768,
+   "wall_s": 0.020265250001102686,
+   "windows_per_s": 37897.3859171839,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "eval0",
+   "cond": "base",
+   "preset": "s",
+   "eltra": "h64T24_s0_vol",
+   "blocks": 1,
+   "windows": 768,
+   "wall_s": 0.020847795996814966,
+   "windows_per_s": 36838.426475265376,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "eval1",
+   "cond": "base",
+   "preset": "s",
+   "eltra": "h64T24_s0_vol",
+   "blocks": 1,
+   "windows": 768,
+   "wall_s": 0.019457057118415833,
+   "windows_per_s": 39471.53957178338,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "train",
+   "cond": "base",
+   "preset": "l",
+   "eltra": "h64T24_s0_vol",
+   "blocks": 1,
+   "windows": 19200,
+   "wall_s": 0.21452201390638947,
+   "windows_per_s": 89501.30408704006,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "eval0",
+   "cond": "base",
+   "preset": "l",
+   "eltra": "h64T24_s0_vol",
+   "blocks": 1,
+   "windows": 19200,
+   "wall_s": 0.21608204813674092,
+   "windows_per_s": 88855.13704428545,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "eval1",
+   "cond": "base",
+   "preset": "l",
+   "eltra": "h64T24_s0_vol",
+   "blocks": 1,
+   "windows": 19200,
+   "wall_s": 0.20253713196143508,
+   "windows_per_s": 94797.43202671525,
+   "windows_per_s_after_first_block": NaN
+  }
+ ],
+ "fit": [
+  {
+   "label": "hrl2@h64T24",
+   "preset": "s",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.0403077881783247,
+   "compile_s": 3.381303603295237,
+   "ticks_per_s": 19053.38979658993,
+   "market_s_per_block": 0.0045177829451859,
+   "eoa_assets": 4,
+   "params": {
+    "eoa": 30339,
+    "spa": 32653
+   }
+  },
+  {
+   "label": "flat",
+   "preset": "s",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.028524350840598345,
+   "compile_s": 2.452540528960526,
+   "ticks_per_s": 26924.36382835803,
+   "market_s_per_block": 0.00598639901727438,
+   "eoa_assets": 4,
+   "params": {
+    "flat": 43211
+   }
+  },
+  {
+   "label": "hrl2@h64T24",
+   "preset": "s",
+   "mode": "5min",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.30676472233608365,
+   "compile_s": 3.60222967620939,
+   "ticks_per_s": 2503.5473249710853,
+   "market_s_per_block": 0.004637391772121191,
+   "eoa_assets": 4,
+   "params": {
+    "eoa": 30661,
+    "spa": 32653
+   }
+  },
+  {
+   "label": "flat",
+   "preset": "s",
+   "mode": "5min",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.1609939713962376,
+   "compile_s": 2.0957686798647046,
+   "ticks_per_s": 4770.364960497819,
+   "market_s_per_block": 0.005916573107242584,
+   "eoa_assets": 4,
+   "params": {
+    "flat": 44043
+   }
+  },
+  {
+   "label": "hrl2@h64T24",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.06490381807088852,
+   "compile_s": 2.7314006029628217,
+   "ticks_per_s": 11832.894008811372,
+   "market_s_per_block": 0.010583816096186638,
+   "eoa_assets": 20,
+   "params": {
+    "eoa": 30339,
+    "spa": 43949
+   }
+  },
+  {
+   "label": "flat",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.04098851419985294,
+   "compile_s": 1.9350944249890745,
+   "ticks_per_s": 18736.956315502535,
+   "market_s_per_block": 0.01396250817924738,
+   "eoa_assets": 20,
+   "params": {
+    "flat": 97515
+   }
+  },
+  {
+   "label": "hrl2@h64T24",
+   "preset": "m",
+   "mode": "5min",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.5646982048638165,
+   "compile_s": 3.091515006031841,
+   "ticks_per_s": 1360.0184902043598,
+   "market_s_per_block": 0.010708159767091274,
+   "eoa_assets": 20,
+   "params": {
+    "eoa": 30661,
+    "spa": 43949
+   }
+  },
+  {
+   "label": "flat",
+   "preset": "m",
+   "mode": "5min",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.1872233203612268,
+   "compile_s": 2.240680064074695,
+   "ticks_per_s": 4102.05309102642,
+   "market_s_per_block": 0.013809981290251017,
+   "eoa_assets": 20,
+   "params": {
+    "flat": 101419
+   }
+  },
+  {
+   "label": "hrl2@h64T24",
+   "preset": "l",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.15580114489421248,
+   "compile_s": 3.790166210848838,
+   "ticks_per_s": 4929.360439048537,
+   "market_s_per_block": 0.017029958311468363,
+   "eoa_assets": 100,
+   "params": {
+    "eoa": 30339,
+    "spa": 100429
+   }
+  },
+  {
+   "label": "flat",
+   "preset": "l",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.07456197589635849,
+   "compile_s": 2.056816997937858,
+   "ticks_per_s": 10300.156222623764,
+   "market_s_per_block": 0.03585030138492584,
+   "eoa_assets": 100,
+   "params": {
+    "flat": 369035
+   }
+  },
+  {
+   "label": "hrl2@h64T24",
+   "preset": "l",
+   "mode": "5min",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 1.5716178729198873,
+   "compile_s": 4.245680999010801,
+   "ticks_per_s": 488.66840549041564,
+   "market_s_per_block": 0.018112399149686098,
+   "eoa_assets": 100,
+   "params": {
+    "eoa": 30661,
+    "spa": 100429
+   }
+  },
+  {
+   "label": "flat",
+   "preset": "l",
+   "mode": "5min",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.2725092093460262,
+   "compile_s": 2.4780021496117115,
+   "ticks_per_s": 2818.253378823651,
+   "market_s_per_block": 0.037263525649905205,
+   "eoa_assets": 100,
+   "params": {
+    "flat": 388299
+   }
+  }
+ ],
+ "eval": [
+  {
+   "arm": "hrl2",
+   "preset": "s",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 1.763282440137118,
+   "ticks": 768
+  },
+  {
+   "arm": "flat",
+   "preset": "s",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 1.1523628570139408,
+   "ticks": 768
+  },
+  {
+   "arm": "hrl2",
+   "preset": "s",
+   "mode": "5min",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 2.8760096742771566,
+   "ticks": 768
+  },
+  {
+   "arm": "flat",
+   "preset": "s",
+   "mode": "5min",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 2.470541236922145,
+   "ticks": 768
+  },
+  {
+   "arm": "hrl2",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 1.770867438055575,
+   "ticks": 768
+  },
+  {
+   "arm": "flat",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 1.1926127509213984,
+   "ticks": 768
+  },
+  {
+   "arm": "hrl2",
+   "preset": "m",
+   "mode": "5min",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 2.383818096946925,
+   "ticks": 768
+  },
+  {
+   "arm": "flat",
+   "preset": "m",
+   "mode": "5min",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 1.9158324631862342,
+   "ticks": 768
+  },
+  {
+   "arm": "hrl2",
+   "preset": "l",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 2.604096655268222,
+   "ticks": 768
+  },
+  {
+   "arm": "flat",
+   "preset": "l",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 1.2273950818926096,
+   "ticks": 768
+  },
+  {
+   "arm": "hrl2",
+   "preset": "l",
+   "mode": "5min",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 3.1594995139166713,
+   "ticks": 768
+  },
+  {
+   "arm": "flat",
+   "preset": "l",
+   "mode": "5min",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 1.8923139399848878,
+   "ticks": 768
+  }
+ ]
+}

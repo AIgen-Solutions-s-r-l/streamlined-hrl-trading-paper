@@ -1,0 +1,8 @@
+{
+ "experiment": "xl2",
+ "scale": "smoke",
+ "nshards": 1,
+ "deps": {
+  "xl1": "/tmp/xlsmoke/smoke-2026-12-17/xl1"
+ }
+}

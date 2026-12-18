@@ -1,0 +1,295 @@
+{
+ "eltra_cache": [
+  {
+   "set": "train",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h64T24_s0_vol",
+   "blocks": 2,
+   "windows": 7680,
+   "wall_s": 3.5430570617318153,
+   "windows_per_s": 2167.619619494946,
+   "windows_per_s_after_first_block": 69631.07340303682
+  },
+  {
+   "set": "val",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h64T24_s0_vol",
+   "blocks": 1,
+   "windows": 3840,
+   "wall_s": 0.055620256811380386,
+   "windows_per_s": 69039.5949271184,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "eval0",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h64T24_s0_vol",
+   "blocks": 1,
+   "windows": 3840,
+   "wall_s": 0.055530843790620565,
+   "windows_per_s": 69150.7590714585,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "eval1",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h64T24_s0_vol",
+   "blocks": 1,
+   "windows": 3840,
+   "wall_s": 0.0554230329580605,
+   "windows_per_s": 69285.27355956484,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "train",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h128T72_s0_vol",
+   "blocks": 2,
+   "windows": 7680,
+   "wall_s": 3.8662806507200003,
+   "windows_per_s": 1986.4052027805556,
+   "windows_per_s_after_first_block": 14487.560339350144
+  },
+  {
+   "set": "val",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h128T72_s0_vol",
+   "blocks": 1,
+   "windows": 3840,
+   "wall_s": 0.2459782576188445,
+   "windows_per_s": 15611.135866936134,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "eval0",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h128T72_s0_vol",
+   "blocks": 1,
+   "windows": 3840,
+   "wall_s": 0.2553992080502212,
+   "windows_per_s": 15035.285462768192,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "eval1",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h128T72_s0_vol",
+   "blocks": 1,
+   "windows": 3840,
+   "wall_s": 0.22266126610338688,
+   "windows_per_s": 17245.92726521638,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "train",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h256T168_s0_vol",
+   "blocks": 2,
+   "windows": 7680,
+   "wall_s": 5.471071665175259,
+   "windows_per_s": 1403.7469201665047,
+   "windows_per_s_after_first_block": 3599.846307393781
+  },
+  {
+   "set": "val",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h256T168_s0_vol",
+   "blocks": 1,
+   "windows": 3840,
+   "wall_s": 1.0063682687468827,
+   "windows_per_s": 3815.700593165085,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "eval0",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h256T168_s0_vol",
+   "blocks": 1,
+   "windows": 3840,
+   "wall_s": 1.017812191043049,
+   "windows_per_s": 3772.7981977350714,
+   "windows_per_s_after_first_block": NaN
+  },
+  {
+   "set": "eval1",
+   "cond": "base",
+   "preset": "m",
+   "eltra": "h256T168_s0_vol",
+   "blocks": 1,
+   "windows": 3840,
+   "wall_s": 1.0322423069737852,
+   "windows_per_s": 3720.056787110084,
+   "windows_per_s_after_first_block": NaN
+  }
+ ],
+ "fit": [
+  {
+   "label": "hrl2@h64T24",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.06629592552781105,
+   "compile_s": 3.3348181610926986,
+   "ticks_per_s": 11584.422328908056,
+   "market_s_per_block": 0.010667265858501196,
+   "eoa_assets": 20,
+   "params": {
+    "eoa": 30339,
+    "spa": 43949
+   }
+  },
+  {
+   "label": "hrl2@h128T72",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.06844296120107174,
+   "compile_s": 2.6100061871111393,
+   "ticks_per_s": 11221.022388902338,
+   "market_s_per_block": 0.01112262299284339,
+   "eoa_assets": 20,
+   "params": {
+    "eoa": 30339,
+    "spa": 43949
+   }
+  },
+  {
+   "label": "hrl2@h256T168",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.06579918740317225,
+   "compile_s": 3.3710680194199085,
+   "ticks_per_s": 11671.876664588928,
+   "market_s_per_block": 0.012688933871686459,
+   "eoa_assets": 20,
+   "params": {
+    "eoa": 30339,
+    "spa": 43949
+   }
+  },
+  {
+   "label": "hrl2_no_eltra",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.06974465819075704,
+   "compile_s": 2.646353852003813,
+   "ticks_per_s": 11011.596012119819,
+   "market_s_per_block": 0.013878884725272655,
+   "eoa_assets": 20,
+   "params": {
+    "eoa": 33027,
+    "spa": 97709
+   }
+  },
+  {
+   "label": "hrl2_filter@h64T24",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "updates": 2,
+   "n_envs": 4,
+   "horizon": 48,
+   "ticks": 768,
+   "wall_s": 0.07353669172152877,
+   "compile_s": 3.4095278279855847,
+   "ticks_per_s": 10443.765989749558,
+   "market_s_per_block": 0.011447165627032518,
+   "eoa_assets": 20,
+   "params": {
+    "eoa": 30339,
+    "spa": 43949
+   }
+  }
+ ],
+ "eval": [
+  {
+   "arm": "hrl2",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 2.411435634829104,
+   "ticks": 768
+  },
+  {
+   "arm": "hrl2",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 1.7447299077175558,
+   "ticks": 768
+  },
+  {
+   "arm": "hrl2",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 2.444213385693729,
+   "ticks": 768
+  },
+  {
+   "arm": "hrl2_no_eltra",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 1.7801966620609164,
+   "ticks": 768
+  },
+  {
+   "arm": "hrl2_filter",
+   "preset": "m",
+   "mode": "hourly",
+   "seeds": 2,
+   "sets": [
+    "eval0/base",
+    "eval1/base"
+   ],
+   "wall_s": 1.8054904849268496,
+   "ticks": 768
+  }
+ ]
+}

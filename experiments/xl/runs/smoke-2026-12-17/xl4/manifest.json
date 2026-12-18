@@ -1,0 +1,10 @@
+{
+ "experiment": "xl4",
+ "scale": "smoke",
+ "nshards": 1,
+ "deps": {
+  "xl1": "/tmp/xlsmoke/smoke-2026-12-17/xl1",
+  "xl4lr": "/tmp/xlsmoke/smoke-2026-12-17/xl4lr"
+ },
+ "cells": null
+}

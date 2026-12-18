@@ -1,0 +1,56 @@
+PLANNING ESTIMATE of run_xl.py --scale full. GPU rates are NOT measured on this code.
+CPU input: runs/bench-cpu-2026-12-17 ({'backend': 'cpu', 'n_devices': 1, 'devices': ['cpu:0'], 'device_kinds': ['cpu'], 'jax_version': '0.12.1'}) AMD EPYC 9455, 96 threads, shared host, load average 3-6 during the run
+
+Reference: M1's RTX 4090 rates with the recurrent EOA (medians of five GPUs); the totals with the earlier feed-forward-EOA rates are given at the end for comparison.
+
+1. Rates per (arm, preset, cadence): ticks = simulated hours of one environment; GPU columns are ceilings from three bottlenecks, the lowest is used
+arm            cell        FLOPs/tick   CPU t/s   (update   market)  GPU flops  GPU cpu-r GPU latency  GPU used
+flat           l/hourly      9.58e+06     8,366    13,854    21,117     78,241     57,953     132,705    57,953
+flat           l/5min        3.64e+07     3,697     4,484    21,078     32,035     25,612      11,059    11,059
+flat           m/hourly      2.52e+06    20,723    32,016    58,752    252,381    143,561     132,705   132,705
+flat           m/5min        1.46e+07     6,277     7,010    59,999     82,103     43,482      11,059    11,059
+flat           s/hourly      1.11e+06    34,327    51,191   104,200    494,932    237,800     132,705   132,705
+flat           s/5min        1.02e+07     7,910     8,552   105,349    121,377     54,795      11,059    11,059
+hrl2           l/hourly      2.11e+07     6,561     7,541    50,511     58,588     49,996     115,798    49,996
+hrl2           l/5min        8.11e+07     2,957     3,138    51,279     17,185     22,529       9,650     9,650
+hrl2           m/hourly      1.56e+07     8,381     8,963   129,018     85,595     63,861     115,798    63,861
+hrl2           m/5min        2.32e+07     5,945     6,226   131,450     59,158     45,296       9,650     9,650
+hrl2           s/hourly      3.14e+06    26,039    29,707   210,902    360,642    198,415     115,798   115,798
+hrl2           s/5min        1.16e+07     7,463     7,742   207,348    116,367     56,867       9,650     9,650
+hrl2_cap       l/5min         1.8e+08     2,223     2,323    51,353      7,959     16,938       9,650     7,959
+hrl2_filter    m/hourly      1.56e+07     8,303     8,917   120,493     85,071     63,264     115,798    63,264
+hrl2_no_eltra  m/hourly       1.7e+07     7,525     8,623    59,129     72,028     37,548     127,818    37,548
+hrl3           l/5min        8.18e+07     2,954     3,134    51,277     17,046     20,695       7,874     7,874
+
+2. ELTRA (h, T): samples/s (training) and windows/s (inference, the cache)
+  h= 64 T= 24: FLOPs/window     3.39e+06; CPU train   15,630, infer    98,508; GPU train    219,965 (flops 219,965), infer    3,041,479 (flops 3,136,558)
+  h= 64 T= 72: FLOPs/window    1.014e+07; CPU train    5,440, infer    35,773; GPU train     73,574 (flops 73,574), infer    1,049,110 (flops 1,049,110)
+  h= 64 T=168: FLOPs/window    2.363e+07; CPU train    2,246, infer    15,427; GPU train     31,562 (flops 31,562), infer      450,060 (flops 450,060)
+  h=128 T= 24: FLOPs/window    1.232e+07; CPU train    7,773, infer    55,169; GPU train     60,541 (flops 60,541), infer      863,270 (flops 863,270)
+  h=128 T= 72: FLOPs/window    3.682e+07; CPU train    2,575, infer    17,798; GPU train     20,254 (flops 20,254), infer      288,813 (flops 288,813)
+  h=128 T=168: FLOPs/window    8.583e+07; CPU train    1,156, infer     7,911; GPU train      8,690 (flops 8,690), infer      123,907 (flops 123,907)
+  h=256 T= 24: FLOPs/window    4.679e+07; CPU train    3,838, infer    31,146; GPU train     15,939 (flops 15,939), infer      227,286 (flops 227,286)
+  h=256 T= 72: FLOPs/window    1.398e+08; CPU train    1,285, infer    10,654; GPU train      5,333 (flops 5,333), infer       76,050 (flops 76,050)
+  h=256 T=168: FLOPs/window    3.259e+08; CPU train      568, infer     4,304; GPU train      2,288 (flops 2,288), infer       32,629 (flops 32,629)
+
+3. Work and GPU time per experiment (one RTX 4090; 300 s overhead per job group)
+   GPU-h: the lowest of the three ceilings in every cell (used for planning); cpu-r: the CPU-ratio ceiling alone
+experiment                                    train ticks  eval ticks  ELTRA train  ELTRA infer   GPU-h   cpu-r    CPU-h
+XL-1 ELTRA scaling -> classification                    0           0     3.99e+08     1.09e+07   15.77    5.92     71.3
+XL-2 ELTRA scale -> policy (m, hourly)           1.24e+08    1.43e+07            0     3.27e+08    2.15    1.40     13.8
+XL-3 robustness, stress training, sim-to-real     4.98e+07    1.14e+08            0     2.45e+08    2.08    1.76      9.8
+XL-4lr learning-rate check (reserve)             3.65e+07    1.66e+06            0      1.1e+08    1.09    0.72      1.8
+XL-4 assets (4/20/100) x cadence (1h/5min)       2.99e+08     5.5e+07            0     4.57e+08    6.96    3.46     15.3
+XL-5 hierarchy depth (l, 5 min)                  4.98e+07     5.7e+06            0            0    2.11    0.99      6.1
+XL-5ext 10M more hours, 3 seeds                  6.03e+07    2.87e+06            0        1e+09    2.28    1.07      8.8
+total (incl. XL-0 pilot 2.0 GPU-h)                                                                34.44   17.32
+ceiling 67.4 GPU-h ($60 at $0.89/h); target 33.7; estimate $30.65
+   with the feed-forward-EOA reference instead (the rates named in the task): xl1 15.54, xl2 1.63, xl3 1.42, xl4lr 0.84, xl4 4.48, xl5 0.72, xl5ext 0.82; total 27.45 GPU-h ($24.43)
+
+4. Information per GPU-hour (protocol questions answered: primary + secondary / GPU-h; a planning heuristic)
+  XL-2 ELTRA scale -> policy (m, hourly)       contrasts   4  GPU-h   2.15  per GPU-h   1.86
+  XL-3 robustness, stress training, sim-to-real contrasts   3  GPU-h   2.08  per GPU-h   1.44
+  XL-5 hierarchy depth (l, 5 min)              contrasts   1  GPU-h   2.11  per GPU-h   0.47
+  XL-5ext 10M more hours, 3 seeds              contrasts   1  GPU-h   2.28  per GPU-h   0.44
+  XL-4 assets (4/20/100) x cadence (1h/5min)   contrasts   3  GPU-h   6.96  per GPU-h   0.43
+  XL-1 ELTRA scaling -> classification         contrasts   1  GPU-h  15.77  per GPU-h   0.06

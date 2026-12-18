@@ -1,0 +1,338 @@
+"""The real-data replay (experiments/envs_real) as N = 20 slots for the multi-asset agents.
+
+XL-3c evaluates simulator-trained policies (preset m: 20 assets) on the Binance replay. A policy
+has 20 asset slots; the replay has 165 columns (every pair ever in a monthly point-in-time top 20,
+item B), at most 20 of them eligible at a time. Slot k at hour h holds the column whose
+point-in-time rank (`pit_rank`, causal: the last month start, valid only in the listing episode
+that held it) is k + 1; a slot without a ranked column is empty and not tradable. Slots change at
+month starts: a directive on a slot whose asset changed is cancelled (`MarketEp.slot`), and the
+replay itself forces the sale of a held asset that left the top 20 (envs_real's compulsory exit).
+
+Market data per slot: M1's 50 features of the column, computed on its hourly bars as
+`envs_real.m1_episodes` replays them (gaps hold the last close, observable volume 0, a write-off
+haircut after a listing episode ends). A slot is tradable only if the column is eligible (envs_real:
+listed, ADV, sigma and price known, in the monthly top 20) and its listing life covers the
+`WARMUP` bars before the decision, so no feature or ELTRA window reaches into a previous token.
+
+Execution: envs_real's `decide` / `execute` (12 five-minute bars, VWAP fills, participation 1 % of
+each bar's quote volume, square-root metaorder impact, item B's fees and spreads) and
+`finish_hour`. Hourly cadence: the parent is sent at the fastest pace the participation cap allows
+(fraction 1 of the remaining parent at every bar), the analogue of the simulator's single hourly
+slice. With a 5-minute executor, its market share is the bar's fraction (passive orders do not
+exist in the replay and are ignored).
+
+Only development walk-forward out-of-sample blocks (the folds' `test` blocks) are used; the final
+test period is refused by envs_real (`episode_starts`, `check_start`) and is not in the panel.
+"""
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import NamedTuple
+
+import json
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+
+from . import paths  # noqa: F401
+from envs_real import data as D  # noqa: E402
+from envs_real.env import (Config as RealConfig, SUBS, _COSTS, _reset, _value, check_start,  # noqa: E402
+                           decide, execute, finish_hour)
+from envs_real.m1_episodes import _replay_arrays  # noqa: E402
+from m1.config import EltraConfig  # noqa: E402
+from m1.eltra import EltraState, skb_outputs  # noqa: E402
+from m1.features import compute_features, realized_vol  # noqa: E402
+from m1.market import Normalizer, _rule_inputs  # noqa: E402
+
+from .backend import HourOut, SliceObs, feasible_target  # noqa: E402
+from .config import WARMUP, RunCfg  # noqa: E402
+from .market import MarketEp, Need  # noqa: E402
+
+F32 = jnp.float32
+
+
+class RealSource(NamedTuple):
+    data: D.ReplayData  # envs_real device arrays (165 columns)
+    slots: jax.Array  # [T, N] column of rank k + 1 at hour h, -1 if none
+    tradable: jax.Array  # [T, N] eligible and life covers the warm-up
+    raw: jax.Array  # [T, C, 50] M1 features per column
+    close: jax.Array  # [T, C] replay close (gap-held)
+    volume: jax.Array  # [T, C] observable quote volume (0 in gaps)
+    sigma: jax.Array  # [T, C]
+    ret: jax.Array  # [T, C]
+    rules: jax.Array  # [T, C, 6]
+
+
+def _backfill(x: np.ndarray) -> np.ndarray:
+    """Fill the bars before a column's first value with that value (never inside an admissible
+    window: tradable slots need WARMUP bars of the same listing life)."""
+    out = x.copy()
+    for a in range(x.shape[1]):
+        f = np.nonzero(np.isfinite(x[:, a]))[0]
+        if f.size:
+            out[: f[0], a] = x[f[0], a]
+        else:
+            out[:, a] = 1.0
+    return out
+
+
+def protected_hour() -> int:
+    """First hour of the segments that are never sampled after the development period
+    (`unused`, then `final_test`): the source is cut there, so no array of the replay reaches them,
+    whatever the panel contains."""
+    seg = json.loads(D.SPLITS.read_text())["segments"]
+    first = min(D._ms(seg["unused"][0]), D._ms(seg["final_test"][0]))
+    return (first - D.T0_MS) // D.HOUR_MS
+
+
+def build_source(n_slots: int = 20, ddir=None, log=print) -> tuple[RealSource, dict]:
+    host, meta = D.load_host(ddir, assets="pit20_union", eligibility="pit20", pit_k=n_slots)
+    T_all = host["feat"].shape[0]
+    T_cut = min(T_all, protected_hour())
+    for k, a in list(host.items()):
+        if a.ndim >= 1 and a.shape[0] == T_all:
+            host[k] = a[:T_cut]
+        elif a.ndim >= 1 and a.shape[0] == SUBS * T_all:
+            host[k] = a[: SUBS * T_cut]
+    dense = (ddir or D.data_dir()) / "panel" / "dense"
+    cols = np.array([meta["symbols"].index(s) for s in meta["columns"]])
+    ld = lambda name: np.asarray(np.load(dense / f"{name}.npy", mmap_mode="r")[:T_cut, cols], np.float64)  # noqa: E731
+    close, high, low, qv = ld("h_close"), ld("h_high"), ld("h_low"), ld("h_quote_volume")
+    ep = np.asarray(np.load(dense / "h_episode.npy", mmap_mode="r")[:T_cut, cols]).astype(np.int64)
+    c, h, lo, v, _, life, _, _ = _replay_arrays(close, high, low, qv, ep, 0.0)
+    c, h, lo = _backfill(c), _backfill(h), _backfill(lo)
+    v = np.nan_to_num(v, nan=0.0)
+    T, C = c.shape
+    rank = host["feat"][:, :, meta["features"].index("pit_rank")]
+    slots = np.full((T, n_slots), -1, np.int32)
+    for k in range(n_slots):
+        hit = rank == k + 1
+        if (hit.sum(1) > 1).any():
+            raise ValueError(f"two columns share rank {k + 1}")
+        has = hit.any(1)
+        slots[has, k] = hit[has].argmax(1)
+    life_ok = np.zeros((T, C), bool)
+    life_ok[WARMUP:] = (life[WARMUP:] >= 0) & (life[WARMUP:] == life[:-WARMUP])
+    ci = np.maximum(slots, 0)
+    tr = (slots >= 0) & np.take_along_axis(host["eligible"], ci, 1) \
+        & np.take_along_axis(life_ok, ci, 1)
+    log(f"real source: {T} hours x {C} columns, {n_slots} slots; computing M1 features")
+    f32 = lambda a: jnp.asarray(np.asarray(a, np.float32))  # noqa: E731
+    cj, hj, lj, vj = f32(c.T), f32(h.T), f32(lo.T), f32(v.T)
+    raw = jax.jit(jax.vmap(compute_features))(cj, hj, lj, vj)  # [C, T, 50]
+    sig = jax.jit(jax.vmap(realized_vol))(cj)
+    lr = jnp.concatenate([jnp.zeros((C, 1)), jnp.log(cj[:, 1:] / cj[:, :-1])], 1)
+    rules = jax.jit(jax.vmap(_rule_inputs))(cj)
+    src = RealSource(data=D.to_device(host), slots=jnp.asarray(slots), tradable=jnp.asarray(tr),
+                     raw=jnp.swapaxes(raw, 0, 1), close=cj.T, volume=vj.T, sigma=sig.T, ret=lr.T,
+                     rules=jnp.swapaxes(rules, 0, 1))
+    info = dict(hours=T, hours_in_panel=T_all, cut_at_hour=T_cut, columns=C, slots=n_slots,
+                symbols=meta["columns"],
+                tradable_slot_hours=int(tr.sum()), ranked_slot_hours=int((slots >= 0).sum()))
+    return src, info
+
+
+def validate_starts(starts, src: RealSource, horizon: int) -> None:
+    """Host-side: every start has its history and whole episode inside the cut source and in no
+    forbidden segment (envs_real.check_start)."""
+    cfg = RealConfig(episode_hours=horizon, lookback=WARMUP + 1)
+    folds = json.loads(D.SPLITS.read_text())["folds"]
+    blocks = [D.segment_bounds("test", f["fold"]) for f in folds]
+    for h0 in np.asarray(starts).tolist():
+        check_start(cfg, src.data, int(h0))
+        if int(h0) + horizon + 1 > src.data.feat.shape[0]:
+            raise PermissionError(f"start {h0}: episode beyond the cut source")
+        a = D.T0_MS + (int(h0) + 1) * D.HOUR_MS
+        b = D.T0_MS + (int(h0) + horizon + 1) * D.HOUR_MS
+        if not any(lo <= a and b <= hi for lo, hi in blocks):
+            raise PermissionError(f"start {h0}: episode not inside a walk-forward test block")
+
+
+def eval_starts(horizon: int, folds=range(9), segment: str = "test", max_per_fold: int | None = None,
+                n_hours: int | None = None) -> list[tuple[int, int]]:
+    """Non-overlapping episode starts (fold, h0) tiling each fold's `segment` block from its first
+    admissible start (envs_real.episode_starts: the whole episode inside the block; forbidden
+    segments raise)."""
+    if n_hours is None:
+        n_hours = json.loads((D.data_dir() / "panel" / "dense" / "meta.json").read_text())["n_hours"]
+    out = []
+    for f in folds:
+        st = D.episode_starts(n_hours, horizon, WARMUP + 1, segment, f)
+        if st.size == 0:
+            continue
+        ok = set(st.tolist())
+        h = int(st[0])
+        k = 0
+        while h in ok and (max_per_fold is None or k < max_per_fold):
+            out.append((f, h))
+            h += horizon
+            k += 1
+    return out
+
+
+def make_market(starts, src: RealSource, horizon: int, need: Need, eltra: EltraState | None = None,
+                ecfg: EltraConfig | None = None, norm: Normalizer | None = None) -> MarketEp:
+    """MarketEp [E] for decision hours h0 .. h0 + H - 1 of each start (slots of each hour). The
+    starts are validated on the host (no forbidden segment, inside the cut source)."""
+    validate_starts(starts, src, horizon)
+    starts = jnp.asarray(starts, jnp.int32)
+    E, H = starts.shape[0], horizon
+    hrs = starts[:, None] + jnp.arange(H)[None]  # [E, H]
+    sl = src.slots[hrs]  # [E, H, N]
+    ok = sl >= 0
+    ci = jnp.where(ok, sl, 0)
+    g = lambda a: a[hrs[..., None], ci]  # noqa: E731
+    N = sl.shape[-1]
+    if need.skb:
+        T = ecfg.window
+
+        def one(hc):
+            w = jax.lax.dynamic_slice(src.raw, (hc[0] - T + 1, hc[1], 0), (T, 1, src.raw.shape[-1]))
+            return skb_outputs(eltra, w[:, 0], ecfg.n_regimes)
+        pairs = jnp.stack([jnp.broadcast_to(hrs[..., None], sl.shape), ci], -1).reshape(-1, 2)
+        skb = jax.lax.map(one, pairs, batch_size=min(4096, pairs.shape[0])).reshape(E, H, N, -1)
+        skb = jnp.where(ok[..., None], skb, 0.0)
+    else:
+        skb = jnp.zeros((E, H, N, 1), F32)
+    if need.feats:
+        feats = jnp.where(ok[..., None], jnp.clip((g(src.raw) - norm.mu) / norm.sd, -10, 10), 0.0)
+    else:
+        feats = jnp.zeros((E, H, N, 1), F32)
+    rules = jnp.where(ok[..., None], g(src.rules), 0.0) if need.rules else jnp.zeros((E, H, N, 1), F32)
+    z = jnp.zeros((E, N), F32)
+    return MarketEp(
+        key=jnp.stack([starts.astype(jnp.uint32), jnp.zeros(E, jnp.uint32)], -1),
+        switches=jnp.zeros((E, 4), F32), x_prev=z, reg_prev=jnp.zeros(E, jnp.int32), ret_prev=z,
+        close=jnp.where(ok, g(src.close), 1.0), volume=jnp.where(ok, g(src.volume), 0.0),
+        sigma=jnp.where(ok, g(src.sigma), 0.0), ret=jnp.where(ok, g(src.ret), 0.0), skb=skb,
+        feats=feats, rules=rules, filt=jnp.zeros((E, H, 1), F32),
+        regime=jnp.full((E, H), -1, jnp.int32),
+        elig=(src.tradable[hrs] & ok).astype(F32), slot=sl)
+
+
+class RealBackend:
+    """envs_real behind backend.SimBackend's interface, in the slot view. `rc.warmup` is 0: the
+    features are computed on the whole replay, not per episode."""
+
+    def __init__(self, rc: RunCfg, src: RealSource, cfg: RealConfig | None = None):
+        self.rc = replace(rc, warmup=0)
+        self.src = src
+        self.cfg = cfg or RealConfig(episode_hours=rc.horizon)
+        self.n = src.slots.shape[1]
+        self.n_ids = int(src.raw.shape[1])  # asset identities = replay columns
+        self.L = SUBS if rc.execution else 1
+
+    def hour_keys(self, ep: MarketEp):
+        return ep.key[0].astype(jnp.int32) + jnp.arange(self.rc.horizon, dtype=jnp.int32)
+
+    def params(self, ep, params_env):
+        return params_env
+
+    def start(self, ep: MarketEp, params_env):
+        s, _ = _reset(self.cfg, self.src.data, ep.key[0].astype(jnp.int32))
+        return s
+
+    def _cols(self, s):
+        c = self.src.slots[s.h]
+        ok = c >= 0
+        return jnp.where(ok, c, 0), ok
+
+    def marks(self, s, params_env):
+        d = self.src.data
+        j = SUBS * (s.h + 1) - 1
+        ci, ok = self._cols(s)
+        m = d.mark5[j][ci]
+        px = jnp.where(ok & (m > 0), m, 1.0)
+        return px, px, _value(d, s.cash, s.q, j)
+
+    def pos(self, s):
+        ci, ok = self._cols(s)
+        return jnp.where(ok, s.q[ci], 0.0)
+
+    def cash_w(self, s, params_env):
+        v = self.marks(s, params_env)[2]
+        return s.cash / jnp.where(v > 0, v, 1.0)
+
+    def feasible(self, s, target_units, params_env):
+        px, _, v = self.marks(s, params_env)
+        return feasible_target(self.pos(s), target_units, px, v, self.cfg.max_gross)
+
+    def hour(self, s, target_units, key, params_env, executor=None, exc=None):
+        cfg, d = self.cfg, self.src.data
+        C = d.mark5.shape[1]
+        ci, ok = self._cols(s)
+        px, _, v = self.marks(s, params_env)
+        target_units = feasible_target(self.pos(s), target_units, px, v, cfg.max_gross)
+        w_slot = jnp.where(ok, target_units * px / jnp.where(v > 0, v, 1.0), 0.0)
+        w_col = jnp.zeros(C, F32).at[ci].add(jnp.where(ok, w_slot, 0.0))
+        s = decide(cfg, d, s, w_col)
+        h = s.h
+        # parent = target - holdings exactly for tradable slot assets: envs_real's proportional
+        # projection of the weights (when holdings alone exceed the cap) would reverse pending
+        # orders; compulsory exits and ineligible assets keep envs_real's rule
+        tq = jnp.zeros(C, F32).at[ci].add(jnp.where(ok, target_units, 0.0))
+        in_slot0 = jnp.zeros(C, jnp.int32).at[ci].add(ok.astype(jnp.int32)) > 0
+        exact = in_slot0 & d.eligible[h] & ~s.must_exit & (d.mark5[SUBS * (h + 1) - 1] > 0)
+        s = s._replace(parent=jnp.where(exact, tq - s.q, s.parent).astype(F32))
+        in_slot = jnp.zeros(C, jnp.int32).at[ci].add(ok.astype(jnp.int32)) > 0
+        arrival = s.arrival
+        adv, sigma, hs = d.adv[h], d.sigma[h], d.half_spread
+
+        def bar(carry, jj):
+            s, exc, v_prev = carry
+            jb = SUBS * (h + 1) + jj
+            aux = None
+            if executor is None:
+                frac = jnp.ones(C, F32)
+            else:
+                mk = d.mark5[jb - 1]
+                vv = _value(d, s.cash, s.q, jb - 1)
+                vs = jnp.where(vv > 0, vv, 1.0)
+                m1_, m0_ = mk[ci], d.mark5[jb - 2][ci]
+                good = ok & (m1_ > 0) & (m0_ > 0)
+                pxx = jnp.where(ok & (m1_ > 0), m1_, 1.0)
+                qs = jnp.where(ok, s.q[ci], 0.0)
+                so = SliceObs(rem=jnp.where(ok, s.parent[ci], 0.0), pos=qs, px=pxx, mid=pxx,
+                              value=vv, weights=qs * pxx / vs, cash_w=s.cash / vs,
+                              sub_ret=jnp.where(good, jnp.log(jnp.where(good, m1_ / m0_, 1.0)), 0.0),
+                              volume=jnp.where(ok & (adv[ci] > 0),
+                                               d.qv5[jb - 1][ci] / jnp.where(adv[ci] > 0, adv[ci] / 288.0, 1.0), 0.0),
+                              half_spread=hs[ci])
+                aggr, _, new_rem, exc, aux = executor(so, jj, exc)
+                if new_rem is not None:
+                    raise NotImplementedError("per-slice retargeting is not wired for the replay")
+                frac = jnp.zeros(C, F32).at[ci].add(jnp.where(ok, aggr, 0.0))
+            notional0 = s.exec_notional
+            s2, info = execute(cfg, d, s, frac)
+            fill = info["fill"]
+            vw = d.vwap5[jb]
+            p = jnp.where(jnp.isfinite(vw), vw, 0.0)
+            costs, _ = _COSTS(cfg, fill, p, notional0, adv, sigma, hs)
+            paid = fill * p + costs[:, 0] + costs[:, 1] + costs[:, 2]
+            vj = _value(d, s2.cash, s2.q, jb)
+            lr = jnp.log(jnp.maximum(vj, 1e-6) / jnp.maximum(v_prev, 1e-6))
+            # fills outside the slots (compulsory exits of assets that left the top 20)
+            xis = jnp.sum(jnp.where(~in_slot & (fill != 0), paid - fill * arrival, 0.0))
+            return (s2, exc, vj), (jnp.where(ok, fill[ci], 0.0), jnp.where(ok, paid[ci], 0.0), lr,
+                                   xis, aux)
+
+        (s, exc, _), (fill, paid, slr, xis, aux) = jax.lax.scan(bar, (s, exc, s.v_decision),
+                                                                jnp.arange(SUBS))
+        s, reward, done, info = finish_hour(cfg, d, s)
+        L = self.L
+        if L == 1:  # hourly cadence: one decision; fills summed over the 12 bars
+            fill, paid, slr = fill.sum(0)[None], paid.sum(0)[None], slr.sum()[None]
+        vv = info["value"]
+        jm = SUBS * (s.h + 1) - 1
+        gross = jnp.sum(jnp.where(s.q != 0, s.q * d.mark5[jm], 0.0)) / jnp.where(vv > 0, vv, 1.0)
+        mk = d.mark5[jm][ci]
+        # after finish_hour the clock is at the next decision, whose slots may hold other assets:
+        # report the hour's end in the layout of its own decision (columns ci)
+        out = HourOut(value=vv, logret=reward, slice_logret=slr, fill=fill, paid=paid,
+                      notional=info["traded_notional"], spread=info["spread"],
+                      impact=info["impact"], fee=info["fee"], opp=info["shortfall_opportunity"],
+                      gross=gross, ruined=info["bankrupt"], rem_end=jnp.where(ok, s.parent[ci], 0.0),
+                      mid_end=jnp.where(ok & (mk > 0), mk, 1.0), extra_is=jnp.sum(xis),
+                      pos_end=jnp.where(ok, s.q[ci], 0.0), px_end=jnp.where(ok & (mk > 0), mk, 1.0))
+        return s, out, exc, aux
