@@ -544,6 +544,20 @@ def test_events_for_routes_the_rules():
         assert e5.events_for(c, P, blk, dt.date(2024, 3, 1)) == {}
 
 
+def test_stress_params_record_every_cell():
+    """Ledger metadata for every cell (attempt 1 of the run failed here: D0 given twice)."""
+    host, meta = _long_panel(2)
+    P = e4.Panel(host, meta)
+    blk = ("2022-01-01", "2022-07-01")
+    d0 = dt.date(2022, 3, 1)
+    for c in G5["stress"]:
+        ev = e5.events_for(c["id"], P, blk, d0)
+        sp = run_e5.stress_params({"id": c["id"]}, d0, ev)
+        assert sp["D0"] == "2022-03-01" and sp["id"] == c["id"]
+        assert "frozen" not in sp and "adl_block" not in sp
+        json.dumps(sp)
+
+
 # --- risk-free --------------------------------------------------------------------------------
 def test_riskfree_series_used_equals_daily_returns_on_the_block_days():
     rates = RF.load()

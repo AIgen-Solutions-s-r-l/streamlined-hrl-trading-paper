@@ -148,6 +148,15 @@ def context_row(P: e4.Panel, fold: int, block, prereg, runner, data_id, rates, d
             "p_mark_src_rows_in_block": srcs}
 
 
+def stress_params(params: dict, d0: dt.date, ev: dict) -> dict:
+    """Ledger record of a cell's stress parameters: the cell's own parameters, D0 and the in-loop
+    events of the block (without the long hour lists)."""
+    out = dict(params)
+    out["D0"] = d0.isoformat()
+    out.update({k: v for k, v in ev.items() if k not in ("frozen", "adl_block")})
+    return out
+
+
 def run(cells: list[str] | None, folds: list[int], out: Path = OUT, allow_dirty=False) -> None:
     grid = e5.load_grid()
     prereg = prereg_commit()
@@ -202,8 +211,7 @@ def run(cells: list[str] | None, folds: list[int], out: Path = OUT, allow_dirty=
         for fold in folds:
             block = blocks[fold]
             ev = e5.events_for(cid, P, block, d0)
-            sparams = dict(params, D0=d0.isoformat(), **{k: v for k, v in ev.items()
-                                                         if k not in ("frozen", "adl_block")})
+            sparams = stress_params(params, d0, ev)
             base = {"type": "run", "prereg_commit": prereg, "runner_commit": runner,
                     "runner_dirty": bool(dirty), "data_id": ck["data_id"], "fold": fold,
                     "cell": cid, "cell_changes": cell, "stress_params": sparams,
