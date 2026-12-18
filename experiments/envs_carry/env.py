@@ -178,9 +178,14 @@ def _liq_check(A, q, hi, lo, mm):
     return hit, x
 
 
-def step(cfg: Config, data: CarryData, s: State, action: jax.Array):
+def step(cfg: Config, data: CarryData, s: State, action: jax.Array, hold=False):
     """One hour: decide at the close of s.h, fill in hour s.h+1, value, settle funding.
-    action = [w_s, w_p]. Returns (state, obs, reward, done, info)."""
+    action = [w_s, w_p]. Returns (state, obs, reward, done, info).
+
+    hold (bool, traced or static; default False): ignore `action` and target the current units
+    (spot qs, perp qp) exactly, except that an ineligible leg is closed (target 0), as the
+    projection does. Margin deposit and release work as for any decision. Added for batch E4
+    (docs/protocol-real-e4.md): re-deriving units from float weights would trade spuriously."""
     a, h = s.a, s.h
     k = h + 1
     S0, M0 = data.s_mark[h, a], data.p_mark[h, a]
@@ -189,6 +194,8 @@ def step(cfg: Config, data: CarryData, s: State, action: jax.Array):
     Vp = jnp.maximum(V0, 0.0)
     ts = jnp.where(S0 > 0, w_s * Vp / jnp.where(S0 > 0, S0, 1.0), 0.0)
     tp = jnp.where(M0 > 0, w_p * Vp / jnp.where(M0 > 0, M0, 1.0), 0.0)
+    ts = jnp.where(hold, jnp.where(data.s_ok[h, a], s.qs, 0.0), ts)
+    tp = jnp.where(hold, jnp.where(data.p_ok[h, a], s.qp, 0.0), tp)
     ds, dp = ts - s.qs, tp - s.qp
 
     # Margin buffer: transfer at the decision.

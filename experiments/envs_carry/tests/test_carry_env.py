@@ -432,3 +432,29 @@ def test_partial_reduction_keeps_margin_for_the_unfilled_position():
     states, infos = run(cfg, data, 0, 3, [hedge(0.5), [0.5, -0.05]])
     s = states[2]
     assert float(s.W) >= abs(float(s.qp)) * 100 * (1 - 1e-6)  # still 1x margined
+
+
+def test_hold_keeps_units_exactly_and_closes_ineligible_legs():
+    """hold=True (batch E4): no trade at all while both legs are eligible, whatever the action;
+    an ineligible leg is closed. hold=False is the default and unchanged."""
+    host = synth(T=60, vol=0.02, funding=1e-4, qv=1e9, spread=1e-4)
+    host["p_ok"][30:, 0] = False
+    host["s_ok"][40:, 0] = False
+    data = dev(host)
+    cfg = E.Config(episode_hours=50)
+    s, _ = E.reset(cfg, data, 0, 2)
+    s, _, _, _, _ = E.step(cfg, data, s, jnp.asarray(hedge(0.4), jnp.float32))
+    qs0, qp0 = float(s.qs), float(s.qp)
+    assert qs0 > 0 and qp0 < 0
+    for _ in range(20):                       # hours 3..22: both legs eligible
+        s, _, _, _, info = E.step(cfg, data, s, jnp.asarray([0.9, -0.1], jnp.float32), hold=True)
+        assert float(s.qs) == qs0 and float(s.qp) == qp0
+        assert float(info["turnover"]) == 0.0 and float(info["cost_spot"]) == 0.0
+    while int(s.h) < 30:
+        s, _, _, _, _ = E.step(cfg, data, s, jnp.zeros(2, jnp.float32), hold=True)
+    s, _, _, _, info = E.step(cfg, data, s, jnp.zeros(2, jnp.float32), hold=True)  # p_ok False
+    assert float(s.qp) == 0.0 and float(s.qs) == qs0
+    while int(s.h) < 40:
+        s, _, _, _, _ = E.step(cfg, data, s, jnp.zeros(2, jnp.float32), hold=True)
+    s, _, _, _, _ = E.step(cfg, data, s, jnp.zeros(2, jnp.float32), hold=True)    # s_ok False
+    assert float(s.qs) == 0.0
