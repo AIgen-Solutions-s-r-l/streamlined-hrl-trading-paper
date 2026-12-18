@@ -1,0 +1,114 @@
+E5 statistics (docs/protocol-real-e5.md, amendment A1). Development data only; conditional on the modelled costs and margin rules.
+prereg commit b89bc9f5b01964023cb54cfc23dde55b7834ab21  runner commit d9f1183042b84e4faa538202b1675bc0ac647fcc  runner dirty False  data id fe25e70f640c9470
+mark_rule trade_fill  end_hour 74472 (2026-07-01T00:00 UTC, rows before it only)  risk-free manifest sha256 7597e3d8b77e96dd4be10b5560fae4f36fed90d866b2d40e049444e7803de2f1
+ledger ledger.jsonl.gz sha256 999417c3c0ad261b24a851fd636f04d36f01a118bb1c597ca0b548bea12079ef  rows 225 (runs 216, context 9)
+days 1642 (2022-01-01 .. 2026-06-30), folds 9
+runs failed 0, retried 0
+accounting: max |hourly reconciliation residual| over all runs = 0.2578 USDT (float32 replay, 1M books)
+liquidations (all folds): base: D1 0, X_cash 0, X_btc 0; cost_x2: D1 0, X_cash 0, X_btc 0; usdt_depeg_recover: D1 0, X_cash 0, X_btc 0; usdt_depeg_loss: D1 0, X_cash 0, X_btc 0; outage: D1 0, X_cash 0, X_btc 0; adl: D1 0, X_cash 0, X_btc 0; exchange_loss: D1 0, X_cash 0, X_btc 0; funding_2022: D1 0, X_cash 0, X_btc 0
+
+1. Threshold (fixed before results)
+   SR* (K = 17, T = 1642) = 2.8006 (grid 2.8006)
+
+2. Base cell (1M USDT, taker, cost x1, perp leverage 1, trade_fill marks), nine blocks concatenated
+   risk-free (3-month T-bill as known): mean 4.08% a year, compounded 20.15%
+id     series       SR       HAC 95% CI SRgross  mean/yr  vol/yr      cum   maxDD  CVaR95   skew    kurt
+D1     excess    -4.42 [ -6.71, -2.13]   -3.43   -1.67%   0.38%   -8.71%   7.66%  0.055%  -1.96    21.5
+D1     zero       6.27 [  4.11,  8.43]    9.98    2.41%   0.38%   11.43%   0.45%  0.046%  -1.95    21.3
+X_cash excess   -54.68 [-69.27,-40.08]  -54.68   -4.08%   0.07%  -20.15%  16.77%  0.015%   1.41     4.3
+X_cash zero        n/a [   n/a,   n/a]     n/a    0.00%   0.00%    0.00%   0.00%  0.000%    n/a     n/a
+X_btc  excess     0.29 [ -0.64,  1.22]    0.31   14.06%  47.78%   15.24%  65.78%  5.794%   0.11     7.3
+X_btc  zero       0.38 [ -0.55,  1.31]    0.39   18.14%  47.79%   35.38%  65.24%  5.784%   0.10     7.3
+   excess: e = r - rf; cum (excess) = prod(1 + r) - prod(1 + rf) (A1 item 2); cum (zero) = prod(1 + r) - 1; SRgross: gross of fee, spread and impact.
+   D1: turnover 5.6/yr, cost (fee+spread+impact) 0.64% a year, mean spot / perp exposure 0.470 / 0.470 of NAV, iid / HAC SE of the excess SR 0.48 / 1.17
+   X_cash excess equals -rf: max |e + rf| = 0
+
+3. D1 P&L per year, fraction of NAV (base and cost_x2); margin and hedge diagnostics
+cell         funding   pnl_spot   pnl_perp  pnl_basis  cost_spot  cost_perp    liq_feewriteoff_loss  resid%  topups undrM_h maxDelta decis
+base           3.08%      5.43%     -5.45%     -0.02%      0.42%      0.23%      0.00%      0.00%  0.000%   50417   44895   0.0102   238
+cost_x2        3.08%      5.46%     -5.48%     -0.02%      0.83%      0.45%      0.00%      0.00%  0.000%   50535   44815   0.0102   238
+   held perp name-hours valued at a filled mark (p_mark_src 1, trade close) / carried (2), base: fold 0 0/0, fold 1 72/0, fold 2 48/0, fold 3 0/0, fold 4 0/0, fold 5 0/0, fold 6 0/0, fold 7 0/0, fold 8 48/0
+   rows of the block with p_mark_src 1/2: fold 0 BTC 0/0, ETH 0/0; fold 1 BTC 48/0, ETH 24/0; fold 2 BTC 24/0, ETH 24/0; fold 3 BTC 0/0, ETH 0/0; fold 4 BTC 0/0, ETH 0/0; fold 5 BTC 0/0, ETH 0/0; fold 6 BTC 0/0, ETH 0/0; fold 7 BTC 0/0, ETH 0/0; fold 8 BTC 24/0, ETH 24/0
+
+4. D1 per test block (base)
+                            2022-01  2022-07  2023-01  2023-07  2024-01  2024-07  2025-01  2025-07  2026-01
+   excess SR                   0.70    -7.08    -6.81    -5.60     4.33    -3.62   -10.22    -7.17   -15.20
+   zero SR                     2.27    -0.16     9.97     9.74    15.43    10.82     5.28     7.07    -0.86
+   mean excess/yr (%)          0.31    -3.44    -2.02    -1.99     2.10    -1.23    -2.85    -2.02    -3.91
+   net return (%)              0.49    -0.04     1.47     1.76     3.80     1.83     0.73     1.01    -0.11
+   T-bill return (%)           0.34     1.71     2.49     2.78     2.72     2.46     2.17     2.04     1.84
+   funding (% of v0)           0.92     0.35     1.77     2.11     4.09     2.16     1.08     1.31     0.18
+   blocks with mean daily excess > 0: 2 of 9 (2022-01, 2024-01)
+   leave-one-block-out excess SR (block left out): 2022-01 -5.21, 2022-07 -4.01, 2023-01 -4.21, 2023-07 -4.28, 2024-01 -6.03, 2024-07 -4.51, 2025-01 -3.93, 2025-07 -4.19, 2026-01 -3.59
+
+5. D1 per regime (states at each day's start, causal), base: SR and mean/yr, excess then zero-based
+   BTC bull       n= 602  excess SR   0.16    0.06%   zero SR  12.27    4.91%   rf 4.84%
+   BTC sideways   n= 446  excess SR  -8.51   -2.38%   zero SR   6.96    1.92%   rf 4.30%
+   BTC bear       n= 594  excess SR  -7.10   -2.91%   zero SR   0.60    0.24%   rf 3.15%
+   agg fund > 0   n=1033  excess SR  -1.87   -0.72%   zero SR   9.25    3.60%   rf 4.31%
+   agg fund <= 0  n= 609  excess SR  -9.29   -3.29%   zero SR   1.11    0.39%   rf 3.68%
+   2022           n= 365  excess SR  -3.34   -1.58%   zero SR   0.98    0.45%   rf 2.03%
+   2023-2026H1    n=1277  excess SR  -4.90   -1.70%   zero SR   8.40    2.97%   rf 4.66%
+
+6. Deflated Sharpe ratio, K = 17 (16 published trials against zero, base, from their ledgers; D1's excess)
+   published daily SRs: T01 -0.0119, T02 0.0056, T03 -0.0247, T04 0.0140, T05 0.0046, T06 0.0294, T07 -0.0046, T08 0.0077, T09 0.0291, T10 0.0002, C1 0.0928, C2 -0.0343, C3 0.0209, C4 0.0214, C5 0.0231, C6 0.0255
+   D1 daily excess SR -0.23134 (annualized -4.42), skew -1.96, raw kurtosis 21.5
+   V (17, ddof 1) = 0.00425731; SR0 (K=17) = 0.11928 daily = 2.2788 annualized
+   DSR(K=17) of D1's excess series = 0.0000
+   sensitivity: K=20 0.0000, K=24 0.0000, K=50 0.0000, K=100 0.0000; V with D1 against zero (0.00663015): DSR(K=17) of the excess series 0.0000, of the zero-based series 1.0000
+
+7. Cells: excess net SR, zero-based SR (USD), mean excess/yr, cumulative excess prod(1+r) - prod(1+rf) (A1 item 2), wealth ratio prod(1+r)/prod(1+rf) - 1 (A1 item 11), liquidations; fragile by the cell's own condition
+cell                id        exSR  zeroSR    ex/yr   cum ex    ratio  liq  fragile
+base                D1       -4.42    6.27   -1.67%   -8.71%   -7.25%    0  
+base                X_cash  -54.68     n/a   -4.08%  -20.15%  -16.77%    0  
+base                X_btc     0.29    0.38   14.06%   15.24%   12.68%    0  
+cost_x2             D1       -4.25    3.25   -2.31%  -11.84%   -9.86%    0  
+cost_x2             X_cash  -54.68     n/a   -4.08%  -20.15%  -16.77%    0  
+cost_x2             X_btc     0.28    0.37   13.54%   11.95%    9.95%    0  
+usdt_depeg_recover  D1       -0.20    0.38   -1.43%   -8.71%   -7.25%    0  FRAGILE
+usdt_depeg_recover  X_cash   -0.54    0.04   -3.83%  -20.15%  -16.77%    0  
+usdt_depeg_recover  X_btc     0.30    0.38   14.63%   15.24%   12.68%    0  
+usdt_depeg_loss     D1       -1.17    0.54   -2.78%  -14.28%  -11.89%    0  FRAGILE
+usdt_depeg_loss     X_cash   -2.20   -0.47   -5.19%  -25.15%  -20.93%    0  
+usdt_depeg_loss     X_btc     0.27    0.36   13.11%    8.47%    7.05%    0  
+outage              D1       -4.41    6.26   -1.67%   -8.71%   -7.25%    0  FRAGILE
+outage              X_cash  -54.68     n/a   -4.08%  -20.15%  -16.77%    0  
+outage              X_btc     0.29    0.38   14.06%   15.24%   12.68%    0  
+adl                 D1        0.56    1.50    2.39%   13.11%   10.91%    0  FRAGILE
+adl                 X_cash  -54.68     n/a   -4.08%  -20.15%  -16.77%    0  
+adl                 X_btc     0.29    0.38   14.06%   15.24%   12.68%    0  
+exchange_loss       D1       -0.65   -0.22   -6.12%  -30.99%  -25.80%    0  FRAGILE
+exchange_loss       X_cash   -0.90   -0.47   -8.53%  -40.15%  -33.41%    0  
+exchange_loss       X_btc     0.21    0.29   10.26%  -11.83%   -9.85%    0  
+funding_2022        D1       -8.86    1.48   -3.50%  -17.53%  -14.59%    0  FRAGILE
+funding_2022        X_cash  -54.68     n/a   -4.08%  -20.15%  -16.77%    0  
+funding_2022        X_btc     0.29    0.38   14.06%   15.24%   12.68%    0  
+   L* (base, A1 item 2) = -0.0782  [(1 - L*) prod(1 + r_base) = prod(1 + rf)]; simulated exchange_loss cell (L = 0.20) cumulative excess -30.99% vs (1 - 0.20) prod(1 + r_base) - prod(1 + rf) = -31.00%
+   D0 = 2022-06-13 (BTCUSDT spot close -15.38% on the day)
+   H* (outage start = close of H* - 1) and H_adl per block:
+     fold 0 2022-01-01: H* 2022-05-11T12:00 (|change| 6.97%), H_adl 2022-06-14T01:00 (24 h -19.07%)
+     fold 1 2022-07-01: H* 2022-11-10T13:00 (|change| 5.88%), H_adl 2022-11-09T16:00 (24 h -16.15%)
+     fold 2 2023-01-01: H* 2023-04-26T19:00 (|change| 6.23%), H_adl 2023-03-10T10:00 (24 h -9.36%)
+     fold 3 2023-07-01: H* 2023-08-29T14:00 (|change| 5.57%), H_adl 2023-08-17T21:00 (24 h -9.25%)
+     fold 4 2024-01-01: H* 2024-04-13T20:00 (|change| 4.63%), H_adl 2024-05-01T07:00 (24 h -8.95%)
+     fold 5 2024-07-01: H* 2024-08-05T13:00 (|change| 4.36%), H_adl 2024-08-05T12:00 (24 h -18.38%)
+     fold 6 2025-01-01: H* 2025-04-09T17:00 (|change| 5.09%), H_adl 2025-03-04T13:00 (24 h -11.51%)
+     fold 7 2025-07-01: H* 2025-12-01T00:00 (|change| 3.72%), H_adl 2025-11-21T09:00 (24 h -10.52%)
+     fold 8 2026-01-01: H* 2026-06-25T13:00 (|change| 4.93%), H_adl 2026-02-05T23:00 (24 h -14.02%)
+   funding_2022 events (test blocks): {"BTCUSDT": {"events": 4927, "mapped": 4927, "no_2022_counterpart": 0}, "ETHUSDT": {"events": 4927, "mapped": 4927, "no_2022_counterpart": 0}}
+   ADL: D1 shorts closed (notional USDT) per block: 0: BTC 169800+ETH 152345, 1: BTC 201613+ETH 184019, 2: BTC 200480+ETH 211467, 3: BTC 204572+ETH 198738, 4: BTC 223083+ETH 201944, 5: BTC 203838+ETH 197255, 6: BTC 206136+ETH 179910, 7: BTC 213589+ETH 211945, 8: BTC 204268+ETH 201946
+   outage: frozen hours per block 24, 24, 24, 24, 24, 24, 24, 24, 24; D1 decisions skipped 1
+   D1 funding per year on NAV: base 3.08%, funding_2022 1.25%
+
+8. Decision rule (section 8; fixed before results)
+   1. excess net SR -4.42 >= SR* 2.8006: FAIL
+   2. DSR(K=17) 0.0000 >= 0.95: FAIL
+   3a. blocks with mean excess > 0: 2 >= 7: FAIL
+   3b. min leave-one-block-out excess SR -6.03 >= 1.5: FAIL
+   4. excess net SR at cost_x2 -4.25 >= 1.0: FAIL
+   5. liquidations in D1's base runs 0 = 0: pass
+   6. mean excess return -1.67% a year >= 2.00%: FAIL
+   7. no stress cell fragile: FAIL (fragile: usdt_depeg_recover, usdt_depeg_loss, outage, adl, exchange_loss, funding_2022)
+   complete (no failed run, no missing fold): pass
+   D1: FAILS the rule (conditions 1-5); batch NEGATIVE
+   cumulative trial count after E5: K = 17

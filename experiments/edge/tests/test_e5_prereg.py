@@ -43,10 +43,13 @@ def test_every_stress_states_when_it_is_fragile():
         assert cell["fragile_if"]
 
 
-def test_index_lists_e5_as_not_run():
+def test_index_lists_e5_once_at_k17():
+    """Before the run the index listed D1 as preregistered, not run; after it, D1 is trial 17."""
     idx = json.loads((ROOT / "results" / "edge" / "trials.json").read_text())
-    assert [p["trial"] for p in idx["preregistered_not_run"]] == ["D1"]
-    assert all(t["batch"] != "E5" for t in idx["trials"])
+    assert "preregistered_not_run" not in idx
+    e5 = [t for t in idx["trials"] if t["batch"] == "E5"]
+    assert [t["trial"] for t in e5] == ["D1"] and idx["K"] == 17
+    assert e5[0]["prereg_commit_on_v2"] == "b89bc9f"
 
 
 @pytest.fixture(scope="module")

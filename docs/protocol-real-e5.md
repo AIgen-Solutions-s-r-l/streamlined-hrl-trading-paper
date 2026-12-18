@@ -326,4 +326,108 @@ C1, SR*, stresses each state fragility, loader equals the E4 diagnostic for BTC 
 
 ## Amendments
 
-None.
+**A1, 2026-12-18: readings fixed with the runner, before any E5 return was computed.** No
+outcome had been seen: no E5 return, no excess series, no stress result, and none of the event
+dates D0, H\* or H_adl had been computed on market data. This amendment is committed together with
+the runner (`experiments/edge/e5.py`, `run_e5.py`) and its tests (`tests/test_e5.py`). It changes
+no trial, rule, cost, data rule, rate, stress size or threshold. It fixes how the text is read
+where the text leaves a choice; where there was a choice, the reading harder for D1 is taken.
+
+1. *Preregistration commit:* the merge commit `b89bc9f` of pull request #39 on `v2` (the commit
+   that adds `grid_e5.json` in first-parent history). Every ledger row records it.
+2. *Cumulative excess return* (the stress cells' fragility, L\*): the compounded return over the
+   nine blocks concatenated minus the compounded T-bill return over the same days,
+   ∏(1 + r_D) − ∏(1 + rf_D). E4's "total" compounds the nine blocks the same way.
+   *L\** = 1 − ∏(1 + rf_D) / ∏(1 + r_D) on the base cell: the loss at D0 that scales the
+   book's wealth by (1 − L) and leaves the cumulative excess at zero. It is exact if the book's
+   later returns do not depend on its size; the `exchange_loss` cell (L = 0.20) is simulated
+   and reported next to it, so the approximation is visible.
+3. *USDT/USD at a block start* (depeg cells). Each block starts with 1M USDT. Its USD value is
+   taken at the rate of the day before the block's first day, as the cell defines that rate for
+   this block. In `usdt_depeg_recover` the 7-day episode is one calendar event and may span a
+   block boundary. In `usdt_depeg_loss` the rate is 1.00 in every block other than D0's, so the
+   next block starts at par: the loss is booked once and never recovered.
+4. *"Largest absolute hourly change"* (H\*) is the relative change |M_h / M_{h−1} − 1| of the
+   BTCUSDT perp mark close of bar h. The largest 24-hour fall (H_adl) is the most negative
+   M_h / M_{h−24} − 1. Ties go to the earliest hour. A bar's day is the UTC day it opens in.
+5. *Outage.* The decisions whose fills fall in bars H\* … H\* + 23 are frozen: decision hours
+   H\* − 1 … H\* + 22. In those bars neither leg has a fill price, so nothing trades. No pool
+   cash is given to a sub-account, the wallets' excess is not released, and nothing is swept.
+   A decision due in the outage, including a last-day exit decision, is skipped. A working
+   window keeps counting its hours. The widened mark range applies to bars H\* … H\* + 23, from
+   the mark close of bar H\* − 1.
+6. *ADL.* At the close of bar H_adl every perp short of every book is set to zero at that bar's
+   mark close, at which the wallet is already marked, so the close moves no NAV and costs
+   nothing. Decisions at H_adl … H_adl + 23 trade nothing: no short is opened and no spot is
+   traded. At H_adl + 24, a hedged book whose short was closed re-targets every name to the
+   rule's target. The 10% band is not applied there, because the band would leave the spot
+   unhedged and the protocol requires the hedge to be restored. This is the costlier reading.
+   The working window and costs are as usual.
+7. *Exchange loss.* At 00:00 UTC of D0 (before the decision of that hour), the pool, spot units,
+   wallets and perp positions of every book are multiplied by 0.8. Scaling the perp positions
+   too is what the grid states ("positions stay hedged, scaled").
+8. *Funding replay.* "Same day of year" maps by calendar month and day: that is what the rule
+   for 29 February implies. An event is a finite published rate in a joined segment. Its 2022
+   counterpart must be an event of the same contract at the mapped hour, otherwise it pays 0.
+9. *Conditions.* Condition 5 counts D1's nine base-cell runs. Condition 7 covers the six cells
+   that state a fragile condition. `cost_x2` enters condition 4 only. A stress cell's
+   "excess net SR" is computed like the primary metric, on that cell's 1,642 daily returns in
+   USD minus rf.
+10. *Ledger field "p_mark_src 1 and 2 hours used".* Per run: the name-hours in which the book
+    held a perp position valued at a mark of that source. Per block, in the context row: the
+    rows of BTCUSDT and ETHUSDT with each source.
+11. *Checked against the adversarial review* (`docs/autoresearch-review-1.md` §5, merged on `v2`
+    before the run; no outcome seen):
+    - The review's wealth ratio ∏(1 + r_D) / ∏(1 + rf_D) − 1 has the same sign as item 2's
+      difference, so it gives the same fragility verdicts. Both are reported.
+    - The exchange-loss veto uses the simulated `exchange_loss` cell (cumulative excess ≤ 0, or
+      excess SR < 1.0), not L\*, so a loss exactly at break-even counts as fragile.
+    - The loss is charged on the balances held at 00:00 UTC of D0, and the shorts are scaled
+      too (item 7).
+    - No depeg recovery is booked at a block reset (item 3).
+    - The ADL re-hedge overrides the band (item 6).
+    - Funding is mapped by calendar date (item 8).
+    - D0 is one date for all blocks, as the grid states; H\* and H_adl are per block.
+    - In `funding_2022`, fill prices, the fill rules and eligibility are unchanged. The books
+      follow their rule on their own NAV, so the funding cash changes later targets and top-ups,
+      as it would in a replay.
+    - rf_D = rate / 100 / 365 on every calendar day, as preregistered. The review notes that
+      Treasury quotes on a 365- or 366-day basis. A 366-day year (2024) would lower rf by
+      0.3%, which favours no one materially; it is not changed.
+
+**A2, 2026-12-18: deviations of the run. Written after the results had been seen.** The outcomes
+were seen before this amendment: D1 fails (`docs/e5-results.md`). A2 changes no trial, rule,
+cost, data rule, rate, stress or threshold, and it changes no number. It records four points
+where the run did not follow this text literally.
+
+1. *Rerun after a code failure.* §9 and the programme ask for infrastructure failures to be
+   rerun identically. Attempt 1 (runner `4e38615`, clean tree) failed on a bug in the ledger code
+   (D0 passed twice in the `exchange_loss` record). It wrote no ledger and printed no return; its
+   log shows timings, the data id and D0. The fix is commit `d9f1183`: the record is built by
+   `run_e5.stress_params()`, with a test. Attempt 2 ran that runner from a clean tree. Both logs are
+   in `results/edge/e5/`.
+2. *Panels "as E4".* The run machine had no perp panel. It was rebuilt from the committed manifest
+   (period 2019-09 to 2026-11, as E4's build).
+   - Every file matches `manifest_perp.json`, except the daily open-interest files of 2026-08
+     and 2026-09, which the source republished after E4's download.
+   - Every array E4 hashed is byte-identical to E4's, except `p_features.npy`, whose 2026-H2
+     open-interest rows changed.
+   - Its earlier rows are causal; they were not compared by hash. D1 uses no open-interest
+     feature.
+   - The build and the hash comparison read bytes of 2026-H2 (data layer only). No E5 code read
+     them.
+3. *§10, "E4's tests pass with `trade_fill`".* E4's real-panel tests read the panel past
+   2026-06 (`e4.load_panel` reads every row, then cuts), so they were not run; §2's forbidden
+   period takes precedence. The same applies to the loader-equality test of `test_e5_prereg.py`
+   and to `envs_carry/tests/test_carry_real_panel.py`. E4's look-ahead, accounting, hedge,
+   liquidation, delisting and band tests were run on the E5 path on synthetic panels with marks
+   built by `fill_mark("trade_fill")`, and data-only tests were run on the real E5 loader
+   (`tests/test_e5.py`). This was done before the runner commit.
+4. *One slip, disclosed.* The first full run of the test suite came before the perp panel was
+   built and before the runner commit. In it, E1's two existing real-panel tests ran
+   (`test_e1.py::test_real_*`), because the spot panel was present.
+   - `e1.load_panel` reads every row of the spot panel and only then cuts at 2026-07-01, so spot
+     rows of 2026-H2 were read into memory and discarded.
+   - The tests assert the cut and LUNA's write-off. They print nothing, and they compute no E5
+     return.
+   - All later test runs excluded every test that reads past 2026-06.

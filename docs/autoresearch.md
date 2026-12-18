@@ -44,7 +44,7 @@ The loop may not do any of the following:
 - report a diagnostic as a test;
 - claim significance, equivalence or superiority from absence of evidence (`CLAUDE.md`).
 
-## 2. Trials so far (K = 16)
+## 2. Trials so far (K = 17)
 
 Every variant whose return is computed on the development folds counts as one trial in K, whether
 or not it is selectable in its batch's rule. Controls and benchmarks are not counted, because no
@@ -54,10 +54,12 @@ rule can select them. K only grows.
 |---|---|---|---|---|
 | E1, long-only spot rules | 10 (T01-T10) | `1133bb2` (ledger: `d686c81`, before a rebase) | 0.56 (T06, T09) | negative: no trial promising |
 | E4, funding/basis carry | 6 (C1-C6) | `823c2dd` | 1.77 (C1) | negative: no trial promising |
+| E5, C1 on corrected marks, in excess of T-bills | 1 (D1) | `b89bc9f` (merge commit) | excess −4.42 (6.27 against zero) | negative: D1 fails conditions 1-4, 6, 7 (`docs/e5-results.md`) |
 
 The machine-readable index is [`results/edge/trials.json`](../results/edge/trials.json). It lists
 batch, trial, preregistration commit, net Sharpe, net Sharpe at doubled costs, DSR, PBO and
-decision for each of the 16 trials.
+decision for each of the 17 trials. E5's entry gives the excess Sharpe, its block-consistency
+replacement for PBO, the mean excess return and the fragile stress cells.
 [`experiments/edge/tests/test_trials_index.py`](../experiments/edge/tests/test_trials_index.py)
 checks it against the ledgers: it checks the trial sets, the commits, and the Sharpe ratios
 recomputed from the ledgers' daily series to two decimals. It also checks that each decision
@@ -117,7 +119,7 @@ survive review.
 
 | Id | Hypothesis | Economic reason | Status |
 |---|---|---|---|
-| D1 | E4's C1 (BTC/ETH hedged carry, always on), corrected marks, Sharpe in excess of T-bills | Longs pay a premium for leveraged exposure, and the hedged short collects it. | **E5, preregistered here** (`docs/protocol-real-e5.md`). It is not independent evidence (section 2). |
+| D1 | E4's C1 (BTC/ETH hedged carry, always on), corrected marks, Sharpe in excess of T-bills | Longs pay a premium for leveraged exposure, and the hedged short collects it. | **E5, run: fails** (`docs/e5-results.md`). The excess SR is −4.42; the return is 2.41% a year against the bill's 4.08%. It was not independent evidence (section 2). |
 | — | Capital-efficient carry: the spot leg used as collateral for the perp short (portfolio or cross margin) | C1 holds only 0.475 × NAV of notional, because half the capital sits as perp margin. A better use of the capital raises the return per unit of capital. It does not raise the Sharpe per unit of notional. | Needs a margin model of Binance's portfolio margin (not in the archive). Not ready. |
 | — | Dated-futures (quarterly) basis instead of perpetual funding | The basis is locked at entry and converges at expiry, so no funding path risk. | Needs quarterly futures data (not fetched). Not ready. |
 
@@ -126,4 +128,7 @@ re-trying it with other thresholds would be a parameter search on seen results.
 
 ## Amendments
 
-None.
+**2026-12-18, record only (no rule changed): E5 run.** D1 failed its rule (`docs/e5-results.md`).
+K = 17, so at most seven trials remain under the cap. Sections 2 and 6 are updated with the
+result. The adversarial review (`docs/autoresearch-review-1.md`) recommends stopping after E5.
+Whether to stop is not decided here.
