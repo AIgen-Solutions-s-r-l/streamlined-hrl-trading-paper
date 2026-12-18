@@ -1,0 +1,23 @@
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: account GPU cap reached, waiting for a free slot
+m1-0: account GPU cap reached, waiting for a free slot
+m1-0: account GPU cap reached, waiting for a free slot
+m1-0: account GPU cap reached, waiting for a free slot
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: account GPU cap reached, waiting for a free slot
+m1-0: account GPU cap reached, waiting for a free slot
+m1-0: account GPU cap reached, waiting for a free slot
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+deployed {'id': 'in8qlvbq0nnemb', 'costPerHr': 0.34, 'cloud': 'COMMUNITY'}
+shard 0: exit 0 in 35.3 min
+terminated 1 pods; pods left: 5; spent $4.51; balance $101.21

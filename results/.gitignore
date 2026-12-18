@@ -28,7 +28,10 @@ m1/m1-campaign-*/*
 !m1/m1-campaign-*/logs/
 m1/m1-campaign-*/raw/
 !m1/CAMPAIGN-2026-12-18.md
+# Launcher logs, including the logs of the 14 failed rerun pods (failed-attempts/, A8 in
+# docs/protocol-m1.md): every file in the directory, at any depth, is committed.
 !m1/campaign-launch-logs/
+!m1/campaign-launch-logs/**
 !m1/m1-campaign-raw-SHA256SUMS
 # Edge batch E1 (docs/protocol-real-e1.md): the ledger (gzip, 6 MB), run record and logs.
 !edge/
