@@ -85,7 +85,7 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 | B (P1) | Leakage controls shown, real data, frozen final test | **partly met**, issue #8 open | Contract matching uses later prices; costs not calibrated; HRL not run on real data; final test not run |
 | C (P1) | Risk and portfolio conventions | **met** | – |
 | D (P2) | Complexity; measured latency with hardware, batch, precision, percentiles | **met** for single networks | The latency of a complete decision was not measured |
-| E (P1) | Metric consistency | **met** | The 18 daggered values of Table 4 are unverified |
+| E (P1) | Metric consistency | **partly met**, issue closed | The 18 daggered values of Table 4 are v1's and do not match the result file |
 | F (P2) | Global editing | **met** as far as listed in `docs/errata/F.md`, issue #12 open | Hand-typed citation numbers. §§5–8 still describe generic practice at length; cutting them is an author's choice |
 | G (P1) | Commit, manifests, seeds, dependencies, logs, scripts, one command; AI-use statement | **partly met**, issue #13 open | Private access, no licence, statement not approved |
 
@@ -102,6 +102,6 @@ All are marked in the text. "Remove" is the recommendation unless the author has
 | §6.7 | Power, bandwidth and co-location figures | Remove |
 | §7 | Compliance costs, adaptation frequency, online-learning overhead, defensive-strategy costs | Remove |
 | §9.2 | Regime shares of the v1 runs; 17,424 data points (quoted as v1's error) | Regenerate the shares; keep the second |
-| §9.4, Table 4 | 18 daggered values (the file's values are given in the text) | Replace with the file's values |
+| §9.4, Table 4 | 18 daggered values (the file's values are given in the text) | Replace the 12 that the file holds; remove the six worst drawdowns, which it does not hold |
 | §9.7 | v1's list of ten seeds; runtime of 5–10 minutes | Keep as a record, or remove |
 | §§10.4, 12 | Oracle bound of +0.078 pp | Verify with a script, or remove |
