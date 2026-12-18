@@ -1,0 +1,15 @@
+[1. v1's formula, v1's rounded quantiles]
+n = 2 ((1.96 + 0.84) / (0.02/0.20))^2 = 1568
+
+[2. unit: the same test at any sampling frequency needs the same number of years]
+annual  observations: two-sample n per arm = 1,570 = 1,570 years; one-sample n = 785 = 785 years
+daily   observations: two-sample n per arm = 572,968 = 1,570 years; one-sample n = 286,484 = 785 years
+hourly  observations: two-sample n per arm = 13,751,237 = 1,570 years; one-sample n = 6,875,619 = 785 years
+
+[3. power of v1's 720 hourly observations for 2% a year at 20% volatility, i.i.d., two-sided 5%]
+one sample: shift 0.0287, power 5.01%; two samples: shift 0.0203, power 5.00%
+v1 reported 720/1568 = 46% as 'required statistical power': a ratio of counts
+
+[4. v1's families of comparisons]
+6 x 4 x 5 = 120 (baselines x 'portfolio methods' x metrics); 6 x 12 = 72 strategy-scenario cells, not pairs
+pairs among 6 strategies: 15; over 12 scenarios: 180

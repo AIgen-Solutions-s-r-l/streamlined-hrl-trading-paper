@@ -65,6 +65,9 @@ Entries 23 and 25–30 have real titles but invented or wrong metadata (authors 
 | 33 | Li et al. 2024, VWAP / M3T, IEEE TBD | Crossref 10.1109/tbdata.2023.3338011; abstract: arXiv:2212.14670 |
 | 34 | Suri et al. 2021, TradeR | arXiv:2104.00620 (preprint) |
 | 35 | Han et al. 2023, Select and Trade | arXiv:2301.10724 (preprint) |
+| – | Lo 2002, The Statistics of Sharpe Ratios, FAJ 58(4), 36–52 (cited by name, added 2026-12-18) | Crossref 10.2469/faj.v58.n4.2453 |
+| – | Bailey & López de Prado 2014, The Deflated Sharpe Ratio, JPM 40(5), 94–107 (cited by name, added 2026-12-18) | Crossref 10.3905/jpm.2014.40.5.094 |
+| – | Bailey, Borwein, López de Prado & Zhu 2016, The Probability of Backtest Overfitting, J. Computational Finance (cited by name, added 2026-12-18) | Crossref 10.21314/JCF.2016.322 (no volume or pages in the record, so none is given) |
 
 ## Citation support
 
