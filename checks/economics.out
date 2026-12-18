@@ -93,9 +93,9 @@ positive runs: MA Crossover (5,20) 8.3%, MA Crossover (10,50) 33.3%, Random 66.7
 
 [6. audit of manuscript/paper.tex]
 paragraphs mentioning 28.47: 4, each states it is withdrawn
-absent from the manuscript: 28.32, 24.20, 19.93, 11.38, 23.45, 18.43, 3.88\%, 0.20 \times 0.28, \$7.1M, 7-10M, 24.7\%, 24.1\%, 1.98\%, 2.03\% over 30 days, gross alpha (28, Expected Alpha |, 11 out of 12, 11/12, 91.7, 2nd place, 0.31, 75\% win rate, systematic alpha generation
+absent from the manuscript: 28.32, 24.20, 19.93, 11.38, 23.45, 18.43, 3.88\%, 0.20 \times 0.28, \$7.1M, 7-10M, 7--10M, 24.7\%, 24.1\%, 1.98\%, 2.03\% over 30 days, gross alpha (28, Expected Alpha &, 11 out of 12, 11/12, 91.7, 2nd place, 0.31, 75\% win rate, systematic alpha generation
 every '2.03' is followed by an escaped percent sign
 15 table rows and sentences rebuilt from this output are present verbatim, including the 6 rows of the ranking table and the 3 rows of the per-horizon table
 
 [7. audit of metrics/metrics.yaml]
-31 entries; values sourced to checks/economics.out match this run at the printed precision, values sourced to other outputs appear in them, every value appears in the manuscript as a standalone number; every computed headline is registered
+34 entries; values sourced to checks/economics.out match this run at the printed precision, values sourced to other outputs appear in them, every value appears in the manuscript as a standalone number; every computed headline is registered

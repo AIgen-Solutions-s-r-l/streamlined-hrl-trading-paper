@@ -9,3 +9,4 @@
 *.blg
 !v1/**
 !checks/*.out
+manuscript/*.pdf

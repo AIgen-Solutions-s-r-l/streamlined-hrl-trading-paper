@@ -216,7 +216,8 @@ What each cell shows:
    - The high Sharpe against zero (6.27) came from low volatility around a yield below the
      risk-free rate.
 2. **The shortfall is structural in this design.** Half of the capital sits as perp margin, so the
-   book holds at most 0.475 × NAV of carry notional. It received 3.08% a year of funding on NAV,
+   book is sized to 0.475 × NAV of carry notional per leg at each rebalance (corrected 2026-12-18,
+   see the note at the end of this section). It received 3.08% a year of funding on NAV,
    below the bill's 4.08% even before costs. Block by block, funding alone beat the bill only in
    2022H1 (bill near zero) and 2024H1.
 3. **The C1 question that E4's mark defect left open is closed.** With correct marks the rule is
@@ -227,6 +228,14 @@ What each cell shows:
    - Whether to continue is the author's decision. This batch adds no candidate.
    - The queue's other carry items (`docs/autoresearch.md` §6) would have to clear the bill on all
      capital, which D1 did not do in seven of nine blocks.
+
+> **Correction, 2026-12-18.** This document said that the book holds "at most" 0.475 × NAV of
+> notional per leg. 0.475 × NAV is the target set at a rebalance, not a maximum: between the weekly
+> decisions, and inside the no-trade band, the weights drift. In the ledger
+> (`results/edge/e5/ledger.jsonl.gz`, D1, base cell, 1,642 days) the daily mean exposure per leg
+> averages 0.470 × NAV and reaches 0.606 (spot 0.6062, perpetual 0.6060, both on 2025-05-13). The
+> spot leg is above 0.4751 on 733 days. The wording is corrected in section 5, point 2. No return, Sharpe
+> ratio or decision depends on it.
 
 ## 6. What this does not show
 

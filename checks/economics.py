@@ -238,11 +238,12 @@ for i, n in enumerate(ranked, 1):
     cells = [f"{100 * o['mean_return']:.2f}\\%", f"{100 * o['std_return']:.2f}\\%",
              f"{o['sharpe_ratio']:.2f}", f"{100 * o['win_rate']:.1f}\\%"]
     say(f"{i} | {n} | " + " | ".join(c.replace("\\", "") for c in cells))
+    cells = [re.sub(r"^(-[\d.]+)", r"$\1$", c) for c in cells]  # LaTeX minus sign
     name = n.replace("%", "\\%")
     if n == MR:
-        TABLE_ROWS.append(f"| {i} | \\textbf{{{name}}} | " + " | ".join(f"\\textbf{{{c}}}" for c in cells) + " |")
+        TABLE_ROWS.append(f"{i} & \\textbf{{{name}}} & " + " & ".join(f"\\textbf{{{c}}}" for c in cells) + " \\\\")
     else:
-        TABLE_ROWS.append(f"| {i} | {name} | " + " | ".join(cells) + " |")
+        TABLE_ROWS.append(f"{i} & {name} & " + " & ".join(cells) + " \\\\")
 assert ranked.index("Random") == 2
 mr_runs_positive = int(np.sum(np.array(list(R[MR].values())) > 0))
 assert mr_runs_positive == 12
@@ -287,8 +288,8 @@ for p in hits:
     assert "withdrawn" in p, p[:200]
 say(f"paragraphs mentioning 28.47: {len(hits)}, each states it is withdrawn")
 FORBIDDEN = ["28.32", "24.20", "19.93", "11.38", "23.45", "18.43", "3.88\\%", "0.20 \\times 0.28",
-             "\\$7.1M", "7-10M", "24.7\\%", "24.1\\%", "1.98\\%", "2.03\\% over 30 days",
-             "gross alpha (28", "Expected Alpha |", "11 out of 12", "11/12", "91.7",
+             "\\$7.1M", "7-10M", "7--10M", "24.7\\%", "24.1\\%", "1.98\\%", "2.03\\% over 30 days",
+             "gross alpha (28", "Expected Alpha &", "11 out of 12", "11/12", "91.7",
              "2nd place, 0.31", "75\\% win rate", "systematic alpha generation"]
 for s in FORBIDDEN:
     assert s not in tex, s
