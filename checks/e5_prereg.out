@@ -1,0 +1,28 @@
+E5 preregistration numbers (no strategy return is computed here)
+
+1. SR* = 1.5 + Phi^-1(1 - 0.05/K) sqrt((1 + 1.5^2/730) / (T/365)), T = 1642 (E1/E4)
+   K    SR*      E[max_K]
+   16  2.7912   1.8005
+   17  2.8006   1.8281
+   18  2.8094   1.8539
+   19  2.8177   1.8780
+   20  2.8255   1.9007
+   21  2.8329   1.9221
+   22  2.8399   1.9423
+   23  2.8466   1.9615
+   24  2.8530   1.9798
+   E5 rule: K = 17, SR* = 2.8006
+
+2. 3-month T-bill, 13-week coupon equivalent, as known on each day (rate dated D-2 or earlier)
+   files verified: 55, published rates: 1144 (2021-12-01 .. 2026-06-30)
+   first test day 2022-01-01: rate 0.05% dated 2021-12-30; last 2026-06-30: 3.75% dated 2026-06-26
+   mean over the 1642 test days: 4.08% a year; compounded over the nine blocks: 20.15%
+   2022: mean 2.03% a year over 365 days
+   2023: mean 5.21% a year over 365 days
+   2024: mean 5.11% a year over 366 days
+   2025: mean 4.17% a year over 365 days
+   2026: mean 3.69% a year over 181 days
+   Published, not recomputed: E4 C1 base return 2.42% a year against zero (docs/e4-results.md section 1); 11.43% total over the nine blocks in both the preregistered run and the mark diagnostic (section 8).
+   Difference of means, published C1 minus T-bill: -1.66 points a year (arithmetic on published numbers, not a computed excess return).
+
+3. Block consistency (replaces PBO for one trial): P(>= 7 of 9 blocks positive | each block positive with probability 1/2, independent) = 0.0898
