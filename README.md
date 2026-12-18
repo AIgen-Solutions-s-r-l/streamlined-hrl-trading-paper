@@ -65,7 +65,7 @@ It trains nothing and backtests nothing. The steps below go further back towards
 | Basis audit from the Binance archive | header of `checks/basis_audit.py` | network; 259 files, checksums in `checks/basis_audit_manifest.json` | 2026-12-18, clean clone: all 259 files fetched again, same checksums, output identical except the access time |
 | Tests of the experiment code | `uv run pytest` in `experiments/m1` and `experiments/data`; edge tests as in `experiments/edge/README.md` | market data for some tests | 2026-12-18, clean clone without market data: M1 64 passed; data and environments 128 passed, 26 skipped; edge 79 passed, 7 skipped |
 | Real-data backtests E1, E4, E5 | `experiments/data/README.md`, then `experiments/edge/README.md` | about 4 GB (spot) and 6 GB (perpetuals) from the Binance archive; CPU | not re-run for this release |
-| M1 training and test evaluation | `docs/protocol-m1.md` §15 from tag `m1-protocol-frozen` | one RTX 4090 per seed, 20 seeds, three campaigns | not re-run |
+| M1 training and test evaluation | `docs/protocol-m1.md` §15 from tag `m1-protocol-frozen` | RTX 4090 GPUs, 20 seeds, three campaigns: one GPU per seed in the primary, three seeds per GPU in the two cost campaigns | not re-run |
 
 ### From tables to artifacts
 
@@ -82,6 +82,7 @@ produced the numbers; a script in `checks/` is at the current commit.
 | Table in §8.2.3 (latency bounds); counts of §8.2 | `complexity.py` → `.out` (counts; the bounds are the decision intervals) | – | – |
 | Table 6 (regime parameters), matrix $P$ | `regime_generator.py` → `.out` | transcribed from `checks/data/alphapulse_market_simulator_7e29554d.py` | AlphaPulse `7e29554d` |
 | Table 7 (H1–H5), Table 8 (all methods), cost sensitivity, learning check, exposure regressions | `m1_results.py` → `.out` | `results/m1/m1-campaign-2026-12-18*/`; raw files in the release | `a171847` (tag `m1-protocol-frozen`) |
+| §10.1, round-trip costs | `experiments/m1/tools/round_trip_cost.txt` | simulator of the comparison | – |
 | §10.2, compute and latency | none: read from `accounting.json` and `throughput.json` | `results/m1/m1-campaign-2026-12-18*/` | `a171847` |
 | §6.2, power of the controlled comparison | `m1_power.py` → `m1_power_eoa_gru.out` | `results/m1/pilot-val-eoa-gru-2026-12-17/` | `c7a3a2b` |
 | §6.2, v1's power analysis | `power_units.py` → `.out` | – | – |
@@ -108,7 +109,7 @@ is missing from its source or from the manuscript. Not every number in the text 
 |---|---|
 | Checks | Python 3.13, NumPy 2.5.5, SciPy 1.18.1, pandas 2.3.3, PyYAML 6.0.5, PyTorch 2.16.0 (pinned in `checks/run_all.sh`) |
 | E5 checks, E1/E4/E5 runs, basis audit | `experiments/data/uv.lock`, Python 3.12, JAX 0.12.1 on CPU. SciPy is added with `--with scipy` and is not in the lock; 1.18.1 was used for the checks |
-| M1 campaigns | `experiments/m1/uv.lock`, Python 3.11.10, JAX 0.10.2, one RTX 4090 per worker, image `runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04` (`results/m1/*/config.json`, `tools/runpod_run.py`) |
+| M1 campaigns | `experiments/m1/uv.lock`, Python 3.11.10, JAX 0.10.2, RTX 4090, image `runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04` (`results/m1/*/config.json`, `tools/runpod_run.py`) |
 
 ### What cannot be reproduced, and why
 
@@ -119,15 +120,16 @@ is missing from its source or from the manuscript. Not every number in the text 
 - **v1 figures with no artifact at all.** They are marked "unverified" in the text: regime detection
   accuracy, regime shares, 17,424 data points, adverse selection, Table 2, VaR validation, crypto
   spreads, compliance and infrastructure costs, adaptation frequency.
-- **The M1 campaigns bit by bit.** Training runs on a GPU, and whether a second run
-  gives the same weights was not tested. The stored raw outputs reproduce every statistic. Decision latencies depend
+- **The M1 campaigns bit by bit.** Training runs on a GPU, and whether a second run gives the same
+  weights was not tested. The stored raw outputs reproduce every statistic. Decision latencies depend
   on the machine and were measured once per campaign.
 - **Discarded outputs of failed M1 jobs.** The ELTRA encoders of cost 0.5x seeds 15–17, if they were
   written, are lost. The logs are kept (protocol amendment A8).
 - **The real-data panel, if Binance changes its archive.** Market data are not redistributed here. The
   SHA-256 of every source file is committed, so a change would be detected, not repaired.
-- **The oracle bound of +0.078 pp.** It comes from an external model-based review
-  (`docs/edge-review-agy.md`). No script here derives it, and the paper says so.
+- **The oracle bound of +0.078 pp, and the excess of the two ideas rejected without an audit** (0.76% and
+  −0.95% a year). They are arithmetic by language models (`docs/edge-review-agy.md`,
+  `docs/autoresearch-review-1.md`). No script here derives them, and the paper says so.
 - **Access.** This repository and its release are private today. Nobody outside the organization can
   run any of this until the author publishes them.
 

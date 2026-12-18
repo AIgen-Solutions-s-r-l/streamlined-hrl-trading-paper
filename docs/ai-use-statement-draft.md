@@ -26,10 +26,14 @@
 - **Reviews were mostly by models.** Codex and Gemini wrote the reviews kept in
   `docs/m1-gpu-sizing-review-codex.md`, `docs/edge-review-codex.md`, `docs/edge-review-agy.md` and
   `docs/autoresearch-review-1.md`. Several pull requests report further reviews by Codex, Gemini or
-  Claude. The author of the reviewed text and the reviewer were in some cases the same model family.
+  Claude; #22 names Claude Fable. The footers name only the model that ran the task, not its
+  reviewers or sub-agents. The author of the reviewed text and the reviewer were in some cases the
+  same model family.
 - **Human decisions on record.** `docs/protocol-m1.md` §13 (questions resolved before the freeze)
-  and §16 (freeze signed off by the author on 2026-12-18, with 20 seeds); the request for a capped
-  search with a target Sharpe ratio of 1.5 (`docs/autoresearch.md`). The record does not show a human review of
+  and §16 (freeze signed off by the author on 2026-12-18, with 20 seeds); the request for an
+  autonomous search with a target Sharpe ratio of 1.5 (`docs/autoresearch.md`; the cap of 24 trials is a
+  rule of the programme, not attributed to the author). These records were themselves written by
+  models: the freeze commit `a171847` has a Claude co-author line. The record does not show a human review of
   the mathematics, the code or the manuscript.
 - **The models are also a subject of caution in the results**: the oracle bound cited in the paper is
   a model's derivation and is stated there as not verified.
@@ -46,7 +50,7 @@
 ## Draft text for the paper
 
 > **Use of AI tools.** This version was prepared with extensive use of AI agents: Claude Opus 5.5 and
-> Claude Sonnet 5.5 (Anthropic), Codex (OpenAI; model recorded as gpt-6.3-astra) and Gemini 4 Carbon (Google). They drafted and
+> Claude Sonnet 5.5 (Anthropic; Claude Fable for some reviews), Codex (OpenAI; model recorded as gpt-6.3-astra) and Gemini 4 Carbon (Google). They drafted and
 > revised the text, derived and checked the corrected mathematics, wrote the code of the experiments
 > and of the checks, ran the analyses, checked the references against public records, and reviewed
 > one another's work. The author set the goals of the revision, approved the frozen protocol of the
