@@ -6,7 +6,8 @@
 #   unit         percent, ratio, count, multiple of ...
 #   horizon      the time window the number refers to
 #   source       artifact path (a check output or a data file) the number is read from
-#   status       measured      read from a stored artifact (here: one synthetic run per scenario, seed 42)
+#   status       measured      read from a stored artifact (one synthetic run per scenario, seed 42; for the
+#                              real-data entries, backtests on development data with assumed costs)
 #                illustrative  arithmetic on stated assumptions; not a measurement or a forecast
 #                unverified    no artifact; to be regenerated
 #   description  what the number is
@@ -177,3 +178,68 @@ metrics:
     source: checks/execution_units.out
     status: measured
     description: Arithmetic mean of the 12 per-run Sharpe ratios of Mean Reversion (z>2.0).
+
+  # --- Real-data search (Section "Search for an Edge on Real Data"), development data only -----------
+  - id: real_trials_k
+    value: 17
+    unit: count of trials
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, nine development blocks"
+    source: checks/e5_stats.out
+    status: measured
+    description: Cumulative selectable trials of batches E1, E4 and E5.
+  - id: real_e1_best_net_sharpe
+    value: 0.56
+    unit: ratio (annualized, daily net returns)
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, nine development blocks"
+    source: checks/e1_stats.out
+    status: measured
+    description: Best net Sharpe ratio against zero among the 10 long-only spot rules (T06 and T09). Fails its rule.
+  - id: real_e4_c1_net_sharpe
+    value: 1.77
+    unit: ratio (annualized, daily net returns)
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, nine development blocks"
+    source: checks/e4_stats.out
+    status: measured
+    description: Hedged BTC/ETH carry C1 against zero, preregistered run with stale marks. Fails its rule.
+  - id: real_c1_posthoc_sharpe_vs_zero
+    value: 6.27
+    unit: ratio (annualized, daily net returns)
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, nine development blocks"
+    source: checks/e4_stats.out
+    status: measured
+    description: C1 with corrected marks, against zero. Post-hoc diagnostic, not a test and not an edge; read it with real_e5_d1_excess_sharpe.
+  - id: real_e5_d1_excess_sharpe
+    value: -4.42
+    unit: ratio (annualized, daily net returns)
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, nine development blocks"
+    source: checks/e5_stats.out
+    status: measured
+    description: The same rule on corrected marks (D1), in excess of the 3-month T-bill. Preregistered; fails its rule.
+  - id: real_e5_d1_mean_return
+    value: 2.41
+    unit: percent per year
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, nine development blocks"
+    source: checks/e5_stats.out
+    status: measured
+    description: D1 mean net return against zero.
+  - id: real_tbill_mean
+    value: 4.08
+    unit: percent per year
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, nine development blocks"
+    source: checks/e5_stats.out
+    status: measured
+    description: Mean 3-month T-bill rate over the same days.
+  - id: real_e5_d1_mean_excess
+    value: -1.67
+    unit: percent per year
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, nine development blocks"
+    source: checks/e5_stats.out
+    status: measured
+    description: D1 mean net return in excess of the T-bill.
+  - id: real_e5_d1_funding
+    value: 3.08
+    unit: percent per year of capital
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, nine development blocks"
+    source: checks/e5_stats.out
+    status: measured
+    description: Funding received by D1, before costs.

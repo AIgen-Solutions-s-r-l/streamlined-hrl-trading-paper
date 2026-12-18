@@ -98,4 +98,4 @@ every '2.03' is followed by an escaped percent sign
 15 table rows and sentences rebuilt from this output are present verbatim, including the 6 rows of the ranking table and the 3 rows of the per-horizon table
 
 [7. audit of metrics/metrics.yaml]
-22 entries; values sourced to checks/economics.out match this run at the printed precision, values sourced to other outputs appear in them, every value appears in the manuscript as a standalone number; every computed headline is registered
+31 entries; values sourced to checks/economics.out match this run at the printed precision, values sourced to other outputs appear in them, every value appears in the manuscript as a standalone number; every computed headline is registered
