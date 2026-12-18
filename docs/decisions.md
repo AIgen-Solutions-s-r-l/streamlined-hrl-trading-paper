@@ -110,3 +110,18 @@ READY TO FREEZE, waiting for the author's sign-off in its Freeze record (amendme
 paper changes only where decision 1 contradicts it: Sec. 6.2.1 gave six regime classes and
 80,201 parameters (`docs/errata.md`). Details: `docs/decisions/M1.md`, "Author's decisions and
 freeze preparation".
+
+## 2026-12-18: M1, results of the frozen campaigns and paper update
+
+The three campaigns (primary, and 0.5x and 2x costs) are written up in `docs/m1-results.md`.
+- The HRL agents did not learn to beat `cash` (§11).
+- Of H1-H5, only H2 (non-inferiority, between near-cash policies) and H5 (`hrl2` against
+  buy-and-hold, +0.17 pp, below the relevant effect) are supported. H1 is not supported after Holm.
+
+The paper now presents the work as an architectural proposal with a preliminary, negative study
+in v1's synthetic setting. This covers the title, abstract, scope, design justification, a new
+results section, limitations and conclusions (`docs/errata.md`).
+
+The merge outputs were recomputed from the release's raw files because the originals were never
+committed. The incidents are protocol amendment A6. Details: `docs/decisions/M1.md`, "Campaign
+results".
