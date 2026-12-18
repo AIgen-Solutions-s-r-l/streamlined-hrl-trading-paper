@@ -326,4 +326,53 @@ C1, SR*, stresses each state fragility, loader equals the E4 diagnostic for BTC 
 
 ## Amendments
 
-None.
+**A1, 2026-12-18: readings fixed with the runner, before any E5 return was computed.** No
+outcome had been seen: no E5 return, no excess series, no stress result, and none of the event
+dates D0, H\* or H_adl had been computed on market data. This amendment is committed together with
+the runner (`experiments/edge/e5.py`, `run_e5.py`) and its tests (`tests/test_e5.py`). It changes
+no trial, rule, cost, data rule, rate, stress size or threshold. It fixes how the text is read
+where the text leaves a choice; where there was a choice, the reading harder for D1 is taken.
+
+1. *Preregistration commit:* the merge commit `b89bc9f` of pull request #39 on `v2` (the commit
+   that adds `grid_e5.json` in first-parent history). Every ledger row records it.
+2. *Cumulative excess return* (the stress cells' fragility, L\*): the compounded return over the
+   nine blocks concatenated minus the compounded T-bill return over the same days,
+   ∏(1 + r_D) − ∏(1 + rf_D). E4's "total" compounds the nine blocks the same way.
+   *L\** = 1 − ∏(1 + rf_D) / ∏(1 + r_D) on the base cell: the loss at D0 that scales the
+   book's wealth by (1 − L) and leaves the cumulative excess at zero. It is exact if the book's
+   later returns do not depend on its size; the `exchange_loss` cell (L = 0.20) is simulated
+   and reported next to it, so the approximation is visible.
+3. *USDT/USD at a block start* (depeg cells). Each block starts with 1M USDT. Its USD value is
+   taken at the rate of the day before the block's first day, as the cell defines that rate for
+   this block. In `usdt_depeg_recover` the 7-day episode is one calendar event and may span a
+   block boundary. In `usdt_depeg_loss` the rate is 1.00 in every block other than D0's, so the
+   next block starts at par: the loss is booked once and never recovered.
+4. *"Largest absolute hourly change"* (H\*) is the relative change |M_h / M_{h−1} − 1| of the
+   BTCUSDT perp mark close of bar h. The largest 24-hour fall (H_adl) is the most negative
+   M_h / M_{h−24} − 1. Ties go to the earliest hour. A bar's day is the UTC day it opens in.
+5. *Outage.* The decisions whose fills fall in bars H\* … H\* + 23 are frozen: decision hours
+   H\* − 1 … H\* + 22. In those bars neither leg has a fill price, so nothing trades. No pool
+   cash is given to a sub-account, the wallets' excess is not released, and nothing is swept.
+   A decision due in the outage, including a last-day exit decision, is skipped. A working
+   window keeps counting its hours. The widened mark range applies to bars H\* … H\* + 23, from
+   the mark close of bar H\* − 1.
+6. *ADL.* At the close of bar H_adl every perp short of every book is set to zero at that bar's
+   mark close, at which the wallet is already marked, so the close moves no NAV and costs
+   nothing. Decisions at H_adl … H_adl + 23 trade nothing: no short is opened and no spot is
+   traded. At H_adl + 24, a hedged book whose short was closed re-targets every name to the
+   rule's target. The 10% band is not applied there, because the band would leave the spot
+   unhedged and the protocol requires the hedge to be restored. This is the costlier reading.
+   The working window and costs are as usual.
+7. *Exchange loss.* At 00:00 UTC of D0 (before the decision of that hour), the pool, spot units,
+   wallets and perp positions of every book are multiplied by 0.8. Scaling the perp positions
+   too is what the grid states ("positions stay hedged, scaled").
+8. *Funding replay.* "Same day of year" maps by calendar month and day: that is what the rule
+   for 29 February implies. An event is a finite published rate in a joined segment. Its 2022
+   counterpart must be an event of the same contract at the mapped hour, otherwise it pays 0.
+9. *Conditions.* Condition 5 counts D1's nine base-cell runs. Condition 7 covers the six cells
+   that state a fragile condition. `cost_x2` enters condition 4 only. A stress cell's
+   "excess net SR" is computed like the primary metric, on that cell's 1,642 daily returns in
+   USD minus rf.
+10. *Ledger field "p_mark_src 1 and 2 hours used".* Per run: the name-hours in which the book
+    held a perp position valued at a mark of that source. Per block, in the context row: the
+    rows of BTCUSDT and ETHUSDT with each source.

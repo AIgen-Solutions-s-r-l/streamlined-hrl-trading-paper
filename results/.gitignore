@@ -52,5 +52,12 @@ edge/e4/diag_markfill/*
 !edge/e4/diag_markfill/ledger.jsonl.gz
 !edge/e4/diag_markfill/run.json
 !edge/e4/diag_markfill/run.log
+# Edge batch E5 (docs/protocol-real-e5.md): the ledger, run record and log.
+!edge/e5/
+edge/e5/*
+!edge/e5/ledger.jsonl
+!edge/e5/ledger.jsonl.gz
+!edge/e5/run.json
+!edge/e5/run_attempt*.log
 # Edge search trial index (docs/autoresearch.md), checked against the ledgers by a test.
 !edge/trials.json
