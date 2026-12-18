@@ -14,10 +14,18 @@ enter at each block start and after each expiry. The audit is run as fixed in
   [`checks/basis_audit.out`](../checks/basis_audit.out). Every number below comes from that file.
 - Manifest [`checks/basis_audit_manifest.json`](../checks/basis_audit_manifest.json): 259 archive
   files. Each has its URL, the published SHA-256 and the SHA-256 of our download, and the two are
-  equal. **No file of 2026-07 or later was requested** (the script refuses one). Archive listings
-  are filtered to keys dated before 2026-07.
-- **No strategy return, P&L or Sharpe ratio was computed.** Every "excess" below is arithmetic on
-  quoted prices at the entry points. It is not the return of a simulated book.
+  equal. **No file of 2026-07 or later was requested** (the script refuses one). The S3 listing
+  calls return key names of every date. The script filters them to keys dated before 2026-07
+  before using them, except the list of contract names, which ends with BTCUSD_261225 (first
+  listed on 2026-06-26).
+- **No book was simulated.** There is no path, mark, fill, margin or P&L, and no Sharpe ratio.
+  The excess `E` (§3-4) is the review's own screen arithmetic, as the task asked: the quoted basis
+  locked at entry, minus fixed costs, minus the bill known at entry. The protocol fixed it before
+  any price was downloaded.
+  - It is close to what the rule would earn if it held every contract to the quoted convergence
+    and paid exactly those costs.
+  - A reader who counts that as computing a return on the development folds would count one
+    further look (K = 18). The programme counts it as not a trial; this note discloses the point.
 - **K stays 17.** This is a look at development data (2022-01-01 to 2026-07-01). It is disclosed in
   the programme ([`docs/autoresearch.md`](autoresearch.md), amendment of 2026-12-18) and in
   [`results/edge/trials.json`](../results/edge/trials.json) under `diagnostics_not_counted`.
@@ -26,12 +34,13 @@ enter at each block start and after each expiry. The audit is run as fixed in
 ## Verdict: REJECT
 
 The quoted basis does not reach the review's falsifier, and it fails it most clearly in the recent
-period. Under the A1 reading, eight of the nine conditions fail. Under the first run's reading,
-all nine fail.
+period. All nine conditions fail under both readings of the expiry (§6). Under the A1 reading, D
+fails only because BTCUSD_260925's expiry comes from its symbol name: its last day lies after
+2026-06 and was not requested.
 
 | # | Condition (protocol §7) | Value | Threshold | Result |
 |---|---|---:|---:|---|
-| D | 27 entries measured; listing and expiry from the archive | 27 of 27; expiries established | all | pass (A1) / FAIL (first run) |
+| D | 27 entries measured; listing and expiry from the archive | 27 of 27 measured; 18 of 19 expiries from archive data (BTCUSD_260925 from its symbol name) | all | **FAIL** |
 | S1 | Holding-weighted basis B, full period | **7.52%** | ≥ 8.28% | **FAIL** |
 | S2 | Median entry basis | 5.14% | ≥ 8.28% | **FAIL** |
 | S3 | Blocks with B ≥ 8.28% | 3 of 9 (2024H1, 2024H2, 2025H1) | ≥ 7 | **FAIL** |
@@ -45,10 +54,11 @@ all nine fail.
   - 2024: B = 16.67%.
   - 2022: 3.39%. 2023: 4.33%. 2025: 7.71%. 2026H1: 3.43%.
   - Even 2022-2024 together give 8.14%, below the falsifier.
-  - The last block, 2026H1, had entry quotes of 4.66%, 2.33% and 2.50%: **below the bill**
-    (3.63% to 3.79%) before any cost.
-- **The review's screen used a different period.** It took BIS's 13.39% mean (March 2019 to January
-  2022). On the development period, the same contract averaged 7.52% at the rule's entry points.
+  - The last block, 2026H1, had entry quotes of 4.66%, 2.33% and 2.50%. **Two of the three were
+    below the bill** (3.71% and 3.79%) before any cost.
+- **The review's screen used a different period.** It took BIS's 13.39% mean three-month Binance
+  BTC basis (constant maturity, March 2019 to January 2022). On the development period, the
+  Binance BTCUSD quarterlies averaged 7.52% at the rule's entry points.
 - **The result does not depend on the stub entries or on the cost convention.**
   - S1-S4 use the basis alone. Without the stubs, B is 7.55%.
   - With the review's flat cost (four round trips a year, `0.90 b − 1.37% − rf`), the excess is
@@ -95,15 +105,20 @@ to BTCUSD_260925.
 - **Listing.** Each quarterly first traded at 08:00 UTC on the expiry day of the contract two
   quarters earlier: two quarterlies are live at a time. The one exception is BTCUSD_240329, which
   first traded at 11:00.
-- **Expiry.** Every one of the 18 completed contracts expired at 08:00 UTC on the last Friday of
-  its quarter month. The day's `aggTrades` show regular trading up to between 0.8 s and 138 s
-  before 08:00, with 414 to 4,218 aggregated trades in the last hour.
+- **Expiry.** For every one of the 18 completed contracts, regular trading ended at 08:00 UTC on
+  the last Friday of its quarter month. That is Binance's documented delivery time; the archive
+  holds no delivery record.
+  - The day's `aggTrades` show regular trading up to between 0.8 s and 138 s before 08:00, with
+    414 to 4,218 aggregated trades in the last hour.
+  - The script's evidence thresholds (last trade less than 600 s before 08:00, at least 50
+    aggregated trades in the last hour) were set after the data were seen. They do not bind.
 - **Isolated prints after delivery.** Six contracts have 1 to 4 aggregated prints at or after
   08:00, totalling 2 to 743 contracts. The latest is at 08:32:41 (BTCUSD_230929).
 - **Padding.** The hourly klines continue after delivery with zero-trade bars, up to 261 of them
-  (BTCUSD_231229). The mark klines run on to 2026-06.
+  (BTCUSD_231229). For the contracts from BTCUSD_231229 on, the mark klines run on to 2026-06.
 - **BTCUSD_260925** trades past 2026-06, and its last day was not requested. Its expiry is the date
-  in its symbol name at 08:00 UTC.
+  in its symbol name at 08:00 UTC. So it is not established from archive data, and condition D
+  fails. It sets τ for one stub only (2026-06-26).
 
 ## 3. Basis at each entry point [quote arithmetic]
 
@@ -185,10 +200,9 @@ window must trade about 90M to 96M USD of the contract, and 90M USDT of BTCUSDT 
 - **Futures.** The window volume was at least 100 × the order in **1 of 36 windows**, at the
   2022-07-01 block start (1.29 ×).
   - Median ratio over the 36 windows: 0.14.
-  - Block-start windows from 2023 on: 0.03 to 0.30, because 1 January and 1 July 00:00 UTC are
-    quiet hours.
+  - Block-start windows from 2023 on: 0.03 to 0.30.
   - Block-end exits from 2024H2 on: 0.01 to 0.05. On 2026-06-30, 20:00-24:00 UTC, BTCUSD_260925
-    traded 664,100 USD, against a short of about 900,000 USD.
+    traded 664,100 USD, against a short of about 907,000 USD.
 - **Spot.** BTCUSDT cleared 100 × in 35 of 36 windows. It failed at 2026-01-01 00:00 (0.8 ×).
 - Traded volume is necessary, not sufficient: it says nothing about depth or a paired fill. Depth
   before 2023 is not in the archive.
@@ -205,15 +219,24 @@ A1 reads the expiry as 08:00 UTC on the last trading day, checked against that d
 the report computes every condition under both readings, and the verdict could only be WORTH ONE
 TRIAL if both gave it.
 
+Two consequences need stating:
+
+- **The safeguard closed the door entirely.** D under the first run's reading fails whenever A1
+  moves any expiry. So after A1, WORTH ONE TRIAL was out of reach whatever S, X and L showed. This
+  is stricter than the protocol, not looser.
+- **The first run's reading had a fallback the protocol does not state.** If the last bar ended
+  more than a day after the symbol date, it used the symbol date at 08:00. This applied to
+  BTCUSD_230929 and BTCUSD_231229.
+
 | Reading | B | Median | Blocks ≥ 8.28% | Recent B | E | Recent E | L2 | D | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---:|---|---|
-| A1 (08:00 delivery) | 7.52% | 5.14% | 3 | 6.29% | 0.79% | −0.43% | 1 of 36 | pass | REJECT |
+| A1 (08:00 delivery) | 7.52% | 5.14% | 3 | 6.29% | 0.79% | −0.43% | 1 of 36 | FAIL (BTCUSD_260925) | REJECT |
 | First run (end of last bar) | 7.60% | 5.36% | 3 | 6.31% | 0.85% | −0.41% | 1 of 36 | FAIL | REJECT |
 
 ## 7. Limits of this audit
 
 - **Entry quotes, not executable prices.** `b` uses hourly closes. A short of about 0.9M USD into
-  windows that traded 1% to 30% of 90M would move the price against the rule. The audit charges no
+  windows that mostly traded under 30% of 90M (median 14%) would move the price against the rule. The audit charges no
   impact.
 - **Index, not settlement.** The basis is measured against the index. Settlement used Binance's
   delivery price, which the archive does not hold.

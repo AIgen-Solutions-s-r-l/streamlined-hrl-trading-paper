@@ -190,7 +190,9 @@ checksummed Binance archive, nothing of 2026-07 or later.
 - An amendment (A1) corrected how the expiry time is read from the archive. It was made after the
   first run had been seen, and both readings give REJECT.
 
-No strategy return was computed, and K stays 17. The audit is disclosed as a look at development
+No rule was simulated: no path, fills, P&L or Sharpe. The excess is the review's screen
+arithmetic on quotes, fixed in advance. K stays 17; counting that arithmetic as a look would give
+18, and the audit says so. The audit is disclosed as a look at development
 data. With all three shortlisted hypotheses rejected, the programme stops under its rule 3, with
 17 of 24 trials used. These are development data, so no paper text changes. Details:
 `docs/basis-audit.md`, `docs/autoresearch.md` (last amendment), `docs/decisions/EDGE.md` ("BTC

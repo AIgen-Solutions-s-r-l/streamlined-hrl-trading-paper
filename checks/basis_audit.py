@@ -276,7 +276,9 @@ def expiries(trades, files) -> tuple[dict, dict, list[str], bool]:
         first_run[s] = last_end if (last_end <= END - HOUR and last_end < sym + dt.timedelta(days=1)) else sym
         if sym >= END:   # trades past 2026-06: last day not requested
             a1[s] = sym
-            lines.append(f"   {s:14s}  last trading day after 2026-06 (not requested): symbol date 08:00")
+            ok = False   # strict reading of protocol s.7 D: this expiry is not from archive data
+            lines.append(f"   {s:14s}  last trading day after 2026-06 (not requested): symbol date "
+                         f"08:00, NOT established from archive data")
             continue
         traded = [o for o in ot if rows[o][8] > 0]
         last_day = from_ms(traded[-1]).date()
@@ -343,8 +345,11 @@ def compute(expiry, trades, index, mark, spot, rates, facts_ok) -> dict:
         vf = sum(trades[held][ms(e - k * HOUR)][5] * CONTRACT_USD
                  for k in range(1, WINDOW_H + 1) if ms(e - k * HOUR) in trades[held])
         vs = sum(spot[ms(e - k * HOUR)][7] for k in range(1, WINDOW_H + 1) if ms(e - k * HOUR) in spot)
+        fi = [trades[held][o][4] / index[o][4] for o in (ms(e - k * HOUR) for k in range(1, WINDOW_H + 1))
+              if o in trades[held] and o in index and trades[held][o][8] > 0]
+        f_over_i = sum(fi) / len(fi) if fi else 1.0
         windows.append({"label": f"exit  {blk} end", "block": blk, "sym": held, "vol_f": vf,
-                        "need_f": LONG_FRAC * NAV / PARTICIPATION, "vol_s": vs})
+                        "need_f": LONG_FRAC * NAV * f_over_i / PARTICIPATION, "vol_s": vs})
     for w in windows:
         w["need_s"] = LONG_FRAC * NAV / PARTICIPATION
         w["rf_"], w["rs_"] = w["vol_f"] / w["need_f"], w["vol_s"] / w["need_s"]
@@ -435,8 +440,10 @@ def cmd_report() -> None:
     emit("   Expiry evidence (amendment A1; daily aggTrades of the last trading day):")
     for x in ev:
         emit(x)
-    emit(f"   Every completed contract's 08:00 expiry established from the archive: "
-         f"{'yes' if a1_ok else 'NO'}")
+    emit(f"   Every used contract's expiry established from archive data: "
+         f"{'yes' if a1_ok else 'NO (BTCUSD_260925: symbol name only)'}")
+    emit("   Evidence thresholds in the code (fixed after the data were seen, not binding here):")
+    emit("   last pre-08:00 trade < 600 s before 08:00 and >= 50 aggTrades in 07:00-08:00.")
     emit()
 
     res = compute(exp_a1, trades, index, mark, spot, rates, a1_ok)
@@ -495,6 +502,8 @@ def cmd_report() -> None:
     emit()
 
     emit("5. Verdict (protocol s.7; A1: WORTH ONE TRIAL only if both expiry readings give it)")
+    emit("   D under the first run's reading fails whenever A1 moves any expiry, so after A1 the")
+    emit("   verdict could not have been WORTH ONE TRIAL whatever S, X and L showed.")
     emit("   cond  condition                                            A1 reading"
          "                               first run's reading")
     for c, c1 in zip(res["conds"], res1["conds"]):

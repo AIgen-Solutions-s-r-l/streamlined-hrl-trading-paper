@@ -45,8 +45,10 @@ arithmetic on quoted prices at the rule's entry points, not returns of a simulat
    BTCUSD_251226   2025-12-26 08:00  last pre-08:00 trade    3.3 s before,  1554 aggTrades in 07:00-08:00; 2 prints at/after 08:00, 2 contracts, last 08:00:01  ok; 0 zero-trade bars after the last traded bar
    BTCUSD_260327   2026-03-27 08:00  last pre-08:00 trade   12.8 s before,   880 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
    BTCUSD_260626   2026-06-26 08:00  last pre-08:00 trade  133.5 s before,   414 aggTrades in 07:00-08:00; no print at/after 08:00  ok; 1 zero-trade bars after the last traded bar
-   BTCUSD_260925   last trading day after 2026-06 (not requested): symbol date 08:00
-   Every completed contract's 08:00 expiry established from the archive: yes
+   BTCUSD_260925   last trading day after 2026-06 (not requested): symbol date 08:00, NOT established from archive data
+   Every used contract's expiry established from archive data: NO (BTCUSD_260925: symbol name only)
+   Evidence thresholds in the code (fixed after the data were seen, not binding here):
+   last pre-08:00 trade < 600 s before 08:00 and >= 50 aggTrades in 07:00-08:00.
 
 2. Entry points (protocol s.2-4, A1). b = mean over the 4-hour window of the annualized
    trade/index basis; tau = days to expiry, h = days held in the block; rf = 3-month bill
@@ -135,21 +137,23 @@ arithmetic on quoted prices at the rule's entry points, not returns of a simulat
    entry 2026-01-01 00:00 BTCUSD_260327            3,662,800  90,979,969    0.04          73,283,687  90,000,000     0.8
    entry 2026-03-27 08:00 BTCUSD_260626            9,831,400  90,521,611    0.11         492,605,333  90,000,000     5.5
    entry 2026-06-26 08:00 BTCUSD_260925            5,262,900  90,560,243    0.06         223,309,629  90,000,000     2.5
-   exit  2022H1 end       BTCUSD_220930           60,813,000  90,000,000    0.68         378,558,229  90,000,000     4.2
-   exit  2022H2 end       BTCUSD_230331           12,876,800  90,000,000    0.14         296,215,271  90,000,000     3.3
-   exit  2023H1 end       BTCUSD_230929            9,860,700  90,000,000    0.11         127,141,480  90,000,000     1.4
-   exit  2023H2 end       BTCUSD_240329            7,813,400  90,000,000    0.09         231,531,424  90,000,000     2.6
-   exit  2024H1 end       BTCUSD_240927           33,248,800  90,000,000    0.37         304,147,579  90,000,000     3.4
-   exit  2024H2 end       BTCUSD_250328            4,113,800  90,000,000    0.05         161,429,210  90,000,000     1.8
-   exit  2025H1 end       BTCUSD_250926            4,821,300  90,000,000    0.05         114,953,023  90,000,000     1.3
-   exit  2025H2 end       BTCUSD_260327            1,651,200  90,000,000    0.02         138,564,865  90,000,000     1.5
-   exit  2026H1 end       BTCUSD_260925              664,100  90,000,000    0.01          96,971,274  90,000,000     1.1
+   exit  2022H1 end       BTCUSD_220930           60,813,000  90,146,352    0.67         378,558,229  90,000,000     4.2
+   exit  2022H2 end       BTCUSD_230331           12,876,800  90,176,018    0.14         296,215,271  90,000,000     3.3
+   exit  2023H1 end       BTCUSD_230929            9,860,700  91,461,927    0.11         127,141,480  90,000,000     1.4
+   exit  2023H2 end       BTCUSD_240329            7,813,400  94,555,307    0.08         231,531,424  90,000,000     2.6
+   exit  2024H1 end       BTCUSD_240927           33,248,800  92,943,249    0.36         304,147,579  90,000,000     3.4
+   exit  2024H2 end       BTCUSD_250328            4,113,800  93,253,248    0.04         161,429,210  90,000,000     1.8
+   exit  2025H1 end       BTCUSD_250926            4,821,300  90,968,858    0.05         114,953,023  90,000,000     1.3
+   exit  2025H2 end       BTCUSD_260327            1,651,200  90,960,219    0.02         138,564,865  90,000,000     1.5
+   exit  2026H1 end       BTCUSD_260925              664,100  90,678,901    0.01          96,971,274  90,000,000     1.1
    windows with both legs >= 100 x order: 1 of 36; recent period: 0 of 12
    futures ratio: median 0.14, min 0.01, max 1.29; futures alone >= 1 in 1 of 36, spot alone >= 1 in 35 of 36
 
 5. Verdict (protocol s.7; A1: WORTH ONE TRIAL only if both expiry readings give it)
+   D under the first run's reading fails whenever A1 moves any expiry, so after A1 the
+   verdict could not have been WORTH ONE TRIAL whatever S, X and L showed.
    cond  condition                                            A1 reading                               first run's reading
-   D     27 entries measured; listing, expiry from archive    27/27; expiries established    pass    27/27; expiries NOT established FAIL
+   D     27 entries measured; listing, expiry from archive    27/27; expiries NOT established FAIL    27/27; expiries NOT established FAIL
    S1    full-period B >= 8.28%                               7.52%                          FAIL    7.60%                          FAIL
    S2    median entry b >= 8.28%                              5.14%                          FAIL    5.36%                          FAIL
    S3    >= 7 of 9 blocks with B >= 8.28%                     3 of 9                         FAIL    3 of 9                         FAIL
@@ -158,7 +162,7 @@ arithmetic on quoted prices at the rule's entry points, not returns of a simulat
    X2    recent E >= 2.0% a year on NAV                       -0.43%                         FAIL    -0.41%                         FAIL
    L1    every recent window >= 100 x order (both legs)       0 of 12                        FAIL    0 of 12                        FAIL
    L2    >= 90% of all 36 windows >= 100 x order (both legs)  1 of 36                        FAIL    1 of 36                        FAIL
-   A1 reading: REJECT (failed: S1, S2, S3, S4, X1, X2, L1, L2)
+   A1 reading: REJECT (failed: D, S1, S2, S3, S4, X1, X2, L1, L2)
    first run's reading: REJECT (failed: D, S1, S2, S3, S4, X1, X2, L1, L2)
    Verdict: REJECT
 

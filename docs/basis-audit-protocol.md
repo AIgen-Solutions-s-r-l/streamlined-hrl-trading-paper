@@ -194,3 +194,20 @@ the archive shows" in section 2. It changes no threshold, cost, window, statisti
   (`2109916`, `checks/basis_audit.py` and `checks/basis_audit.out` at that commit). The report
   computes every condition under both readings, and the verdict is **WORTH ONE TRIAL only if
   both readings give it**. Otherwise it is REJECT.
+
+**A2, 2026-12-18, record only (no rule changed), after an independent review of the report.** Two
+places where the script did not follow this text were brought back to it. Neither changes the
+verdict.
+
+- *Condition D.* It requires every contract's expiry to be established from the archive. BTCUSD_260925's
+  last day lies after 2026-06 and was not requested, so its expiry comes from its symbol name.
+  The script had counted only completed contracts; D now fails on this one.
+- *Exit windows.* They are now sized as section 5 states, at `0.90 × 1M × F/I`, rather than with
+  `F/I = 1`. The need rises by at most 5%.
+
+Also disclosed:
+
+- Under A1, D under the first run's reading fails whenever A1 moves an expiry. So the
+  both-readings rule made WORTH ONE TRIAL unreachable.
+- A1's evidence thresholds in the code (last trade less than 600 s before 08:00, at least 50
+  aggregated trades in the last hour) were set after the data were seen. They do not bind.

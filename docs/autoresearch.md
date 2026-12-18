@@ -74,8 +74,10 @@ corrected C1 has already been seen, and E5 says so (section 6).
 
 **Disclosed next to them: the BTC quarterly basis audit (`docs/basis-audit.md`).** It read the
 quoted basis, contract facts and volumes of the Binance BTCUSD quarterlies at the 27 entry points
-of a proposed rule, on development data (2022-01-01 to 2026-07-01). It computed no return of any
-rule, so it is not counted in K. It is a look at development data: any later trial on BTC
+of a proposed rule, on development data (2022-01-01 to 2026-07-01). It simulated no rule: no path,
+fills, margin or Sharpe ratio. Its excess figure is the review's screen arithmetic on quotes,
+fixed before any price was downloaded. So it is not counted in K. A reader who counts that
+arithmetic as a computed return would count one further look (K = 18). It is a look at development data: any later trial on BTC
 quarterly basis would not be independent of it. It is listed in `results/edge/trials.json` under
 `diagnostics_not_counted`.
 
@@ -145,13 +147,13 @@ Whether to stop is not decided here.
 
 - *The audit.* The review's only lead, BTC inverse quarterly basis with BTC posted as collateral,
   was audited without a trial. The protocol (`docs/basis-audit-protocol.md`) was committed before
-  any price was downloaded. The audit computed no return, P&L or Sharpe ratio. Result
+  any price was downloaded. The audit simulated no rule and computed no P&L or Sharpe ratio. Result
   (`docs/basis-audit.md`): **REJECT**.
   - The holding-weighted quoted basis at the rule's 27 entry points was 7.52% a year, against the
     falsifier of 8.28%. The median entry was 5.14%.
   - Only 3 of 9 blocks reached 8.28%, all in 2024-2025H1.
-  - The recent period (2025H1-2026H1) gave 6.29%. The last block's entry quotes (2.3-4.7%) were
-    below the bill.
+  - The recent period (2025H1-2026H1) gave 6.29%. Two of the last block's three entry quotes
+    (2.33% and 2.50%) were below the bill.
   - Excess over the bill after the review's costs, as arithmetic on quotes: 0.79% a year on NAV
     over the full period, −0.43% recently. The floor is 2.0%.
   - At 1M USDT, the futures volume reached 100 × the order in 1 of 36 trading windows.
@@ -169,7 +171,8 @@ Whether to stop is not decided here.
   K = 17.
 - *Why the remaining seven stay unused.*
   1. Spending a trial needs a hypothesis with an economic reason (section 1, step 1). None is
-     left: those that have a reason fail it on their own quoted inputs before costs of execution.
+     left: those that have a reason fail it on their own quoted inputs and the review's cost
+     proxies, before impact and the other frictions not charged.
   2. A trial run only because budget remains would be a search, not a test. Each extra trial also
      raises the bar for every other: SR* goes from 2.8006 at K = 17 to 2.8530 at K = 24.
   3. The review estimates about 1% that any shortlisted idea would clear a development rule and
