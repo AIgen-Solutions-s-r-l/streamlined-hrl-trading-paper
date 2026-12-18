@@ -15,8 +15,9 @@ refuses it; only the walk-forward folds' development test blocks are replayed). 
 cd experiments/xl
 uv sync                      # CPU
 uv sync --extra cuda         # CUDA 12
-uv run pytest                # tests, CPU (about 15 minutes; tests/test_real.py needs the panel)
+uv run pytest                # 69 tests, CPU, about 15 minutes (tests/test_real.py needs the panel)
 uv run python run_xl.py --experiment all --scale smoke --out ../../results/xl/smoke-<date>/
+uv run python tools/xl_sizing.py --cpu <xl0 run on CPU>   # docs/xl-sizing.md
 ```
 
 M1 (`experiments/m1/m1`) is imported, never modified. `envs_xl` is a path dependency;
@@ -41,6 +42,13 @@ uv run python run_xl.py --experiment <name> --scale {smoke,full} --out ../../res
 | `xl5ext` | XL-5's 10M-hour extension of hrl3 and hrl2 on 3 seeds | xl1, xl4, xl5 |
 | `all` | all of the above in order, in `<out>/<name>/`, one shared ELTRA-output cache | - |
 
+**Budget gate.** At full scale `--experiment all` stops after `xl0` unless `--budget <json>` gives
+the approved GPU-hour estimate of every experiment (the protocol: rerun the sizing with XL-0's
+measured rates, apply the cut rules, record an amendment). Shard 0 then admits each experiment
+only if the device-hours spent so far (persisted in `<out>/spend.json`) plus its estimate stay
+within `--max-gpu-hours` (default 33.7 x 1.2); every shard follows that one decision.
+`tools/xl_sizing.py` writes the estimate file (`tools/xl_sizing_budget.json`).
+
 **Sharding, one seed per GPU.** Start one process per GPU with `SHARD=k NSHARDS=n` and
 `CUDA_VISIBLE_DEVICES=k`. Each process computes its share of the ELTRA-output cache (blocks
 `b mod n == k`), waits for the others (file barrier), fits and evaluates only its seeds
@@ -58,7 +66,9 @@ done; wait
 Outputs of a run: `config_shard<k>.json` (scale, git commit, devices, deps), `logs/`,
 `raw/` (fits: parameters, Adam states, training logs, validation learning curves at the
 checkpoints; per-episode evaluation metrics per seed, path set and condition; throughput),
-`cache/` (ELTRA outputs, float16), `summary.md` / `summary.json` (per-unit tables, the
+`cache/` (ELTRA outputs, float16, in directories named by a hash of every input),
+`manifest.json` (a directory belongs to one configuration; incompatible resumes are refused),
+`summary.md` / `summary.json` (per-unit tables, the
 pre-declared contrasts with descriptive 95 % intervals, throughput, decision latency). A smoke
 summary is labelled NOT A RESULT.
 
@@ -68,22 +78,23 @@ summary is labelled NOT A RESULT.
 |---|---|
 | `xl/market.py` | market pass: XL path of `warmup + horizon + 1` bars per episode (`envs_xl.m1_interface.simulate_path`'s keys and bars, tested equal), M1's 50 features per asset, per-asset ELTRA outputs with shared weights (`m1.market.eltra_outputs`), M1's observables (close, volume, realised vol, return), v1-rule inputs, filter posterior |
 | `xl/backend.py` | `SimBackend`: the XL env jump-started at bar `warmup - 1` from the market pass plus one non-trading warm-up hour (reproduces the market pass's closes bit for bit); one hour toward target units, hourly slice or 12 five-minute slices with an executor |
-| `xl/arms.py` | the arms on N assets: SPA (item C's action set: leverage x softmax over eligible assets, one urgency), TAA, per-asset EOA with shared weights (hourly fraction, or per-slice market and passive shares), flat (hourly, or a target every slice); M1's networks, PPO update, rewards, option structure; chunk-free `make_update` / `make_eval` |
+| `xl/arms.py` | the arms on N assets: SPA (item C's action set: leverage x softmax over eligible assets, one urgency), TAA, per-asset recurrent EOA (M1's GRU, shared weights, one hidden state per asset; hourly fraction, or per-slice market and passive shares), flat (hourly, or a target every slice); M1's networks, PPO update, rewards, option structure; `make_update` / `make_eval` |
 | `xl/eltra_xl.py` | XL-1: banks of asset windows, M1's two-phase ELTRA training with epochs and early stopping, classification metrics (balanced accuracy, macro-F1, log-loss, Brier, ECE, switch delay), reference forward filter (with/without liquidity emissions) |
 | `xl/baselines.py` | equal weight (daily, TWAP), buy-and-hold, cash, M1's v1 rules per asset sleeve |
 | `xl/real.py` | the replay as 20 slots of the point-in-time top 20; `RealBackend` (envs_real's decide/execute/finish_hour) |
 | `xl/campaign.py` | path sets (common random numbers), ELTRA-output cache, sharding, fit and evaluation loops |
 | `xl/analysis.py` | per-unit (seed x path set) summaries, paired descriptive intervals |
 | `run_xl.py` | the experiments, merge and summaries |
-| `tools/xl_sizing.py` | work per experiment, CPU rates (from `xl0`), GPU estimate from M1's RTX 4090 rates |
+| `tools/xl_sizing.py` | work per experiment, CPU rates (from `xl0`), GPU estimate from M1's RTX 4090 rates; output `tools/xl_sizing.txt`, `.json`, `_budget.json` |
+| `runs/` | the smoke run's summaries (NOT A RESULT) and the CPU benchmark used by the sizing |
 
 ## Tests
 
 | File | What |
 |---|---|
 | `test_market.py` | market pass = `envs_xl` `simulate_path`; the env pass reproduces it exactly (both cadences, stress scenarios); warm-up covers T = 168; stress onsets after the warm-up; ELTRA per asset with shared weights (equals per-asset `skb_outputs`, permutation equivariant); causality of features and ELTRA windows; no five-minute data of hour t+1 in bar t's features |
-| `test_agents.py` | trajectory and observation shapes of every arm and cadence; item C feasibility (w >= 0, sum w <= L_max, ineligible = 0, long-only positions, gross <= cap) under wide exploration; positions change only by fills and fills never exceed or reverse the parent; directives complete at the deadline without caps (M1's invariant); no look-ahead from five-minute bars into SPA/TAA decisions or earlier EOA actions (the env's future keys replaced); EOA weight sharing; `gru_step_pre` = M1's `gru_step`; the flat 5-minute PPO re-evaluation reproduces the rollout; EOA PPO subset; capacity control; a training step |
+| `test_agents.py` | trajectory and observation shapes of every arm and cadence; item C feasibility (w >= 0, sum w <= L_max, ineligible = 0, long-only positions, gross <= cap) under wide exploration; positions change only by fills and fills never exceed or reverse the parent, also for a partially executed rebalance above the cap and for holdings above the cap (review findings); `feasible_target` properties; directives complete at the deadline without caps (M1's invariant, with a no-fill mutation control); slot changes cancel only older directives; 5-minute completion decided inside the hour; unexecutable parents masked; ruin absorbing; no look-ahead from five-minute bars or future market arrays into SPA/TAA decisions or earlier EOA actions; EOA weight sharing and state by asset identity; `gru_step_pre` = M1's `gru_step`; the recurrent EOA's and the flat 5-minute agent's PPO re-evaluation reproduce the rollout; EOA PPO subset; capacity control; a training step |
 | `test_learning.py` | PPO beats the untrained policy on an easy multi-asset market (hrl2 and flat; M1's criterion) |
 | `test_eltra_xl.py` | metrics on known cases, switch delay, the filter (normalised, causal, informative), volume features removed, early stopping keeps the best epoch |
-| `test_campaign.py` | path sets deterministic and disjoint, conditions share paths, cache round trip (float16), sharding helpers |
-| `test_real.py` | (panel needed) episode starts only in the folds' test blocks, never the final test; slots = point-in-time top 20; baselines and a policy on the replay (cash constant, feasible allocations); positions change by fills |
+| `test_campaign.py` | path sets deterministic and disjoint, conditions share paths, cache round trip (float16), cache namespace by content and shape check, divergence counted as failure, run manifests and dependency checks, sharding helpers |
+| `test_real.py` | (panel needed) episode starts only in the folds' test blocks, never the final test; the source is cut before `unused`/`final_test` and starts are validated; slots = point-in-time ranks; a month boundary (no purchase of entering assets, rank swaps keep holdings); baselines and a policy on the replay (cash constant, feasible allocations); positions change by fills |

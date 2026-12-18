@@ -1,0 +1,6 @@
+{
+ "experiment": "xl1",
+ "scale": "smoke",
+ "nshards": 1,
+ "deps": {}
+}

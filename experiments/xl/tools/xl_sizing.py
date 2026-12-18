@@ -278,13 +278,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cpu", type=Path, default=None, help="run dir of `run_xl.py --experiment xl0` on CPU")
     ap.add_argument("--out", type=Path, default=HERE / "xl_sizing.txt")
+    ap.add_argument("--note", default="", help="free text recorded in the output (host, load)")
     a = ap.parse_args()
     sc = SCALES["full"]
     cpu = load_cpu(a.cpu)
     L: list[str] = []
     say = L.append
     say("PLANNING ESTIMATE of run_xl.py --scale full. GPU rates are NOT measured on this code.")
-    say(f"CPU input: {a.cpu} ({cpu.get('device')})")
+    say(f"CPU input: {a.cpu} ({cpu.get('device')}) {a.note}")
     say("")
     say("1. Rates per (arm, preset, cadence): ticks = simulated hours of one environment")
     say(f"{'arm':14s} {'cell':10s} {'FLOPs/tick':>11s} {'CPU t/s':>9s} {'(update':>9s} {'market)':>9s} "
@@ -312,32 +313,41 @@ def main():
                 f"infer {r['gpu_infer']:12,.0f} (flops {r['gpu_infer_flops']:,.0f})")
     say("")
     say("3. Work and GPU time per experiment (one RTX 4090; 300 s overhead per job group)")
+    say("   GPU-h: the slower of the two scalings everywhere (used for planning); GPU-h cpu-r: the "
+        "CPU-ratio scaling alone")
     say(f"{'experiment':44s} {'train ticks':>12s} {'eval ticks':>11s} {'ELTRA train':>12s} "
-        f"{'ELTRA infer':>12s} {'GPU-h':>7s} {'CPU-h':>8s}")
+        f"{'ELTRA infer':>12s} {'GPU-h':>7s} {'cpu-r':>7s} {'CPU-h':>8s}")
     rows = []
     for e in work(sc):
-        g = c = 0.0
+        g = c = gc = 0.0
         tt = sum(x[3] for x in e["train"])
         te = sum(x[3] for x in e["eval"])
         for arm, p, ex, n in e["train"] + e["eval"]:
             r = rates[(arm, p, ex)]
             g += n / r["gpu_ticks_per_s"]
+            gc += n / r.get("gpu_cpuratio_ticks_per_s", r["gpu_ticks_per_s"])
             c += n / r["cpu_ticks_per_s"] if "cpu_ticks_per_s" in r else float("nan")
         for h, T, n in e["eltra_train"]:
             g += n / er[(h, T)]["gpu_train"]
+            gc += n / er[(h, T)].get("gpu_train_cpuratio", er[(h, T)]["gpu_train"])
             c += n / er[(h, T)]["cpu_train"] if "cpu_train" in er[(h, T)] else float("nan")
         for h, T, n in e["eltra_infer"]:
             g += n / er[(h, T)]["gpu_infer"]
+            gc += n / er[(h, T)].get("gpu_infer_cpuratio", er[(h, T)]["gpu_infer"])
             ci = er[(h, T)].get("cpu_infer")
             c += n / ci if ci else float("nan")
         g_h = g / 3600 + e["groups"] * OVERHEAD_S / 3600
+        gc_h = gc / 3600 + e["groups"] * OVERHEAD_S / 3600
         ets = sum(x[2] for x in e["eltra_train"])
         eis = sum(x[2] for x in e["eltra_infer"])
-        rows.append(dict(e, gpu_h=g_h, cpu_h=c / 3600, train_ticks=tt, eval_ticks=te, eltra_t=ets,
-                         eltra_i=eis))
-        say(f"{e['name']:44s} {tt:12.3g} {te:11.3g} {ets:12.3g} {eis:12.3g} {g_h:7.2f} {c / 3600:8.1f}")
+        rows.append(dict(e, gpu_h=g_h, gpu_h_cpuratio=gc_h, cpu_h=c / 3600, train_ticks=tt,
+                         eval_ticks=te, eltra_t=ets, eltra_i=eis))
+        say(f"{e['name']:44s} {tt:12.3g} {te:11.3g} {ets:12.3g} {eis:12.3g} {g_h:7.2f} {gc_h:7.2f} "
+            f"{c / 3600:8.1f}")
     tot = sum(r["gpu_h"] for r in rows)
-    say(f"{'total (incl. XL-0 pilot 2.0 GPU-h)':44s} {'':12s} {'':11s} {'':12s} {'':12s} {tot + 2.0:7.2f}")
+    totc = sum(r["gpu_h_cpuratio"] for r in rows)
+    say(f"{'total (incl. XL-0 pilot 2.0 GPU-h)':44s} {'':12s} {'':11s} {'':12s} {'':12s} "
+        f"{tot + 2.0:7.2f} {totc + 2.0:7.2f}")
     say(f"ceiling {CEILING / PRICE:.1f} GPU-h (${CEILING:.0f} at ${PRICE}/h); target {CEILING / PRICE / 2:.1f}; "
         f"estimate ${(tot + 2.0) * PRICE:.2f}")
     say("")

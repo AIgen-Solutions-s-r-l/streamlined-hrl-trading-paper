@@ -149,7 +149,8 @@ def run_xl0(ctx: C.Ctx, args) -> None:
             if args.bench_presets and p not in args.bench_presets:
                 continue
             rcb = run_cfg(sc, p, ex, n_envs=n_envs, horizon=H, eoa_assets=0)
-            rcb = dataclasses.replace(rcb, eoa_assets=C_eoa(rcb))
+            # the EOA's PPO subset of the campaign (its episode length), not of the shorter bench
+            rcb = dataclasses.replace(rcb, eoa_assets=C_eoa(rcb, sc.horizon))
             r = _bench_train(rcb, A.ARMS[arm], args.bench_updates or 1)
             res["train"].append(dict(arm=arm, preset=p, mode=rcb.mode, n_envs=n_envs, horizon=H, **r))
             ctx.log(f"xl0 train {arm} {p}/{rcb.mode}: {r['ticks_per_s']:,.0f} ticks/s, market "
@@ -164,9 +165,9 @@ def run_xl0(ctx: C.Ctx, args) -> None:
     C.write_json(ctx.out / "raw" / f"xl0{ctx.tag}.json", res)
 
 
-def C_eoa(rc) -> int:
+def C_eoa(rc, horizon: int | None = None) -> int:
     from xl.config import eoa_assets_for  # noqa: PLC0415
-    return eoa_assets_for(rc.preset, rc.execution, rc.n_envs, rc.horizon)
+    return eoa_assets_for(rc.preset, rc.execution, rc.n_envs, horizon or rc.horizon)
 
 
 def _mem(compiled) -> float:

@@ -75,11 +75,16 @@ def n_assets(preset: str) -> int:
     return PRESETS[preset][0]
 
 
+EOA_PPO_BUDGET = 2_000_000  # EOA decisions per PPO update (bounds the recurrent update's memory)
+
+
 def eoa_assets_for(preset: str, execution: bool, n_envs: int, horizon: int,
-                   budget: int = 8_000_000) -> int:
+                   budget: int = EOA_PPO_BUDGET) -> int:
     """Assets per environment in the EOA's PPO batch: all of them unless the batch would exceed
-    `budget` decisions per update (5-minute cells of presets m and l). A random subset of assets
-    is drawn per environment and update; every asset still acts in the environment."""
+    `budget` decisions per update. A random subset of assets is drawn per environment and update;
+    every asset still acts in the environment. The recurrent EOA's update back-propagates through
+    whole episodes (12 x 720 steps at 5 minutes), so its cost and memory grow with the number of
+    asset sequences (docs/decisions/XL.md)."""
     n = n_assets(preset)
     per_asset = n_envs * horizon * (12 if execution else 1)
     return int(min(n, max(1, budget // per_asset)))

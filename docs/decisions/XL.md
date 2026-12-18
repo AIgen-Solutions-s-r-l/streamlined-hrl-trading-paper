@@ -251,10 +251,16 @@ read (envs_real refuses it; only the folds' development `test` blocks are replay
   |remaining|/|parent|`, with IS against the issuing decision's mid (own impact included) and the
   speed weight divided by 12 per slice. In 5-minute mode the policy mask includes the deadline hour
   (the policy's share still acts above the TWAP floor).
-- **EOA PPO batch:** all assets unless the update would exceed 8M EOA decisions; then a random
-  subset of assets per environment and update (at full scale: 86 of 100 for preset l hourly, 7 of
-  20/100 for the 5-minute cells of m and l, all assets otherwise). Every
-  asset acts in the environment; the subset only bounds the memory of the update.
+- **EOA PPO batch:** all assets unless the update would exceed 2M EOA decisions; then a random
+  subset of assets per environment and update (at full scale: 21 of 100 for preset l hourly, one
+  asset per environment in every 5-minute cell, all assets otherwise). Every asset acts in the
+  environment; the subset only bounds the update. The recurrent EOA back-propagates through whole
+  episodes (8,640 steps at 5 minutes), so the update's cost and memory grow with the number of
+  sequences. A first budget of 8M was lowered to 2M on 2026-12-17, before any full-scale run, to
+  bound that cost: XL-0 on CPU measured 5.2 GB (m) and 8.1 GB (l) of program memory with 20 and
+  31 sequences per environment and 168-hour episodes
+  (`experiments/xl/runs/bench-cpu-2026-12-17-eoa-budget-8M.txt`); one sequence per environment
+  still gives 1.1M EOA decisions per update at 5 minutes, 12 times M1's 92,160.
 - **Flat agent:** hourly, item C's target weights filled at once (M1). At the finest cadence
   (5-minute XL-4/XL-5 cells) it sets a new target at every slice, sent as market orders (the
   remaining parent is replaced before each slice); its reward per slice is the slice return minus
@@ -325,6 +331,12 @@ read (envs_real refuses it; only the folds' development `test` blocks are replay
   set (seed 0).
 - **Smoke scale:** 2 seeds, 4 environments, 48-hour episodes, 2 PPO iterations per fit, tiny
   ELTRA banks: it checks that every experiment runs end to end; its numbers are not results.
+- **Sizing** (`docs/xl-sizing.md`): CPU rates measured with `xl0` on this host; GPU time estimated
+  by scaling M1's RTX 4090 rates in two ways (FLOPs, CPU ratio), the slower one used for
+  planning (26.0 GPU-h with XL-0, within the plan's 33.7). The protocol's compute table is not
+  amended here: XL-0 must measure the rates first, as the plan says. The suggestion to run XL-1's
+  diagonal seed 0 first and the rest of XL-1 last is left to that amendment.
+- **XL-3(c)** is wired (the protocol marked it blocked until `envs_real` exposed an interface).
 
 ### Independent review of this code (Codex, reasoning effort xhigh), 2026-12-17
 

@@ -1,0 +1,16 @@
+{
+ "experiment": "xl0",
+ "scale": "smoke",
+ "nshards": 1,
+ "deps": {},
+ "bench": {
+  "bench_envs": null,
+  "bench_horizon": null,
+  "bench_updates": null,
+  "bench_eltra_steps": null,
+  "bench_arms": null,
+  "bench_presets": null,
+  "bench_infer_windows": null,
+  "no_rbg": false
+ }
+}
