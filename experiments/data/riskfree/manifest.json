@@ -1,0 +1,395 @@
+{
+ "source": "U.S. Department of the Treasury, Daily Treasury Bill Rates",
+ "page": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_bill_rates",
+ "column": "13 WEEKS COUPON EQUIVALENT",
+ "unit": "percent a year, coupon equivalent (actual/365)",
+ "accessed": "2026-12-18",
+ "checksum_note": "SHA-256 of the file as downloaded; the source publishes no checksum",
+ "files": {
+  "202112.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202112?type=daily_treasury_bill_rates&field_tdr_date_value_month=202112&page&_format=csv",
+   "sha256": "8b50f054aacbbfd2dcdfaac1b2879e572062a2ec7caf8a1d5e3fffa509f1353c",
+   "rows": 22,
+   "first": "2021-12-01",
+   "last": "2021-12-31"
+  },
+  "202201.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202201?type=daily_treasury_bill_rates&field_tdr_date_value_month=202201&page&_format=csv",
+   "sha256": "ae61f96c9404ad49c9353b1fca8eb3ce63681d28a5ac225b2bfa174095098d23",
+   "rows": 20,
+   "first": "2022-01-03",
+   "last": "2022-01-31"
+  },
+  "202202.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202202?type=daily_treasury_bill_rates&field_tdr_date_value_month=202202&page&_format=csv",
+   "sha256": "49ee94103ef33d2366f6ef381731a0a1148124b4cfa1772b0856cef5ee1b1e63",
+   "rows": 19,
+   "first": "2022-02-01",
+   "last": "2022-02-28"
+  },
+  "202203.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202203?type=daily_treasury_bill_rates&field_tdr_date_value_month=202203&page&_format=csv",
+   "sha256": "b86f066b6fdc05dfeef4c978e0969d638b255b083def871404389af5a9083ef0",
+   "rows": 23,
+   "first": "2022-03-01",
+   "last": "2022-03-31"
+  },
+  "202204.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202204?type=daily_treasury_bill_rates&field_tdr_date_value_month=202204&page&_format=csv",
+   "sha256": "9f81622454c8aec87f1d15b8f7fe748ce05237c08a42fd0a6d83a8107ac94027",
+   "rows": 20,
+   "first": "2022-04-01",
+   "last": "2022-04-29"
+  },
+  "202205.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202205?type=daily_treasury_bill_rates&field_tdr_date_value_month=202205&page&_format=csv",
+   "sha256": "7e9c6ec20cb31c8598670c09c4339a46a4f04b92b0cacc289396ee7f4fcda9ab",
+   "rows": 21,
+   "first": "2022-05-02",
+   "last": "2022-05-31"
+  },
+  "202206.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202206?type=daily_treasury_bill_rates&field_tdr_date_value_month=202206&page&_format=csv",
+   "sha256": "1397678fa4c2982dd57dd40ada60e33a131e3027f7052fb3fb252720f8a88b9f",
+   "rows": 21,
+   "first": "2022-06-01",
+   "last": "2022-06-30"
+  },
+  "202207.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202207?type=daily_treasury_bill_rates&field_tdr_date_value_month=202207&page&_format=csv",
+   "sha256": "665387e8d46a29758ca700da370a6ebf870d43c71aea87269134766745dc3cdc",
+   "rows": 20,
+   "first": "2022-07-01",
+   "last": "2022-07-29"
+  },
+  "202208.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202208?type=daily_treasury_bill_rates&field_tdr_date_value_month=202208&page&_format=csv",
+   "sha256": "03c2750509e37cb6b870e385ce2a3e2b0ca4d97bc9719ff50fd503d13071b887",
+   "rows": 23,
+   "first": "2022-08-01",
+   "last": "2022-08-31"
+  },
+  "202209.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202209?type=daily_treasury_bill_rates&field_tdr_date_value_month=202209&page&_format=csv",
+   "sha256": "bdc157000c6107a42aeba870a1f30613c64e6b2842841b81007d60cd18fc1435",
+   "rows": 21,
+   "first": "2022-09-01",
+   "last": "2022-09-30"
+  },
+  "202210.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202210?type=daily_treasury_bill_rates&field_tdr_date_value_month=202210&page&_format=csv",
+   "sha256": "dcc1fa90b92e365abd495c51f05972a48690ba36c20d0655fc87d6920954b685",
+   "rows": 20,
+   "first": "2022-10-03",
+   "last": "2022-10-31"
+  },
+  "202211.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202211?type=daily_treasury_bill_rates&field_tdr_date_value_month=202211&page&_format=csv",
+   "sha256": "6e67491a80daaa7b141f07859b86e4f74b8d15e7541957f192b23da74bd2d534",
+   "rows": 20,
+   "first": "2022-11-01",
+   "last": "2022-11-30"
+  },
+  "202212.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202212?type=daily_treasury_bill_rates&field_tdr_date_value_month=202212&page&_format=csv",
+   "sha256": "671a2cc6de82fe433905bab72e10898fc06fa8f08a179affe5f08fccb24447f9",
+   "rows": 21,
+   "first": "2022-12-01",
+   "last": "2022-12-30"
+  },
+  "202301.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202301?type=daily_treasury_bill_rates&field_tdr_date_value_month=202301&page&_format=csv",
+   "sha256": "b618616c38d37b93df807dcc0713ac65d35405defef59206a82a1e30d2f0b0af",
+   "rows": 20,
+   "first": "2023-01-03",
+   "last": "2023-01-31"
+  },
+  "202302.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202302?type=daily_treasury_bill_rates&field_tdr_date_value_month=202302&page&_format=csv",
+   "sha256": "55b150fc7de3fded6971d397a8edf9a2e3550086421219733d2ebea20b1a268e",
+   "rows": 19,
+   "first": "2023-02-01",
+   "last": "2023-02-28"
+  },
+  "202303.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202303?type=daily_treasury_bill_rates&field_tdr_date_value_month=202303&page&_format=csv",
+   "sha256": "a2ad0429cf6f43bb770a4470904f32e7fd82d141599defcdae94f132b4fa6e23",
+   "rows": 23,
+   "first": "2023-03-01",
+   "last": "2023-03-31"
+  },
+  "202304.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202304?type=daily_treasury_bill_rates&field_tdr_date_value_month=202304&page&_format=csv",
+   "sha256": "9662425d0112b5a72dc19a76c87f5dd150c53146d9ded9483cbddcdc3a78b153",
+   "rows": 20,
+   "first": "2023-04-03",
+   "last": "2023-04-28"
+  },
+  "202305.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202305?type=daily_treasury_bill_rates&field_tdr_date_value_month=202305&page&_format=csv",
+   "sha256": "ac3efc5dc5dd493f6af44bb8c73ac8fb5ba4e37d3b30e77dde218ab692cb2376",
+   "rows": 22,
+   "first": "2023-05-01",
+   "last": "2023-05-31"
+  },
+  "202306.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202306?type=daily_treasury_bill_rates&field_tdr_date_value_month=202306&page&_format=csv",
+   "sha256": "c5c5c4623963f5ac16619df3adafa16b77ff85428c5e70831b437f2877df56d0",
+   "rows": 21,
+   "first": "2023-06-01",
+   "last": "2023-06-30"
+  },
+  "202307.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202307?type=daily_treasury_bill_rates&field_tdr_date_value_month=202307&page&_format=csv",
+   "sha256": "32c6780d618a1d6d122c3720790897e5c634618de943c190e7f360068563cf82",
+   "rows": 20,
+   "first": "2023-07-03",
+   "last": "2023-07-31"
+  },
+  "202308.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202308?type=daily_treasury_bill_rates&field_tdr_date_value_month=202308&page&_format=csv",
+   "sha256": "f3cb83ccb4b36802d3907d153f330f87b8a104cd215573c217815422f1278242",
+   "rows": 23,
+   "first": "2023-08-01",
+   "last": "2023-08-31"
+  },
+  "202309.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202309?type=daily_treasury_bill_rates&field_tdr_date_value_month=202309&page&_format=csv",
+   "sha256": "323549530bebb74d821426bab8f8e383dc4f9ab3347da6c4fb2b93363d9cf25d",
+   "rows": 20,
+   "first": "2023-09-01",
+   "last": "2023-09-29"
+  },
+  "202310.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202310?type=daily_treasury_bill_rates&field_tdr_date_value_month=202310&page&_format=csv",
+   "sha256": "29e05c649496d5952cd3e5a5dcd33fac0512cb1e70c276f720f0bfb4da9ede51",
+   "rows": 21,
+   "first": "2023-10-02",
+   "last": "2023-10-31"
+  },
+  "202311.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202311?type=daily_treasury_bill_rates&field_tdr_date_value_month=202311&page&_format=csv",
+   "sha256": "a524e665a0680a38c6b172d4d65d18f78432bf07d8bff3292e4f949a4ce273b0",
+   "rows": 21,
+   "first": "2023-11-01",
+   "last": "2023-11-30"
+  },
+  "202312.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202312?type=daily_treasury_bill_rates&field_tdr_date_value_month=202312&page&_format=csv",
+   "sha256": "ca19dec71ab0630255819d1a6a77a5c168ea90c47f05bcb95683d6421f352e96",
+   "rows": 20,
+   "first": "2023-12-01",
+   "last": "2023-12-29"
+  },
+  "202401.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202401?type=daily_treasury_bill_rates&field_tdr_date_value_month=202401&page&_format=csv",
+   "sha256": "85ec1932e6818ff7176cedb96051ea717119d5d57ad9b63d1cbfdb6a6b4f1ccc",
+   "rows": 21,
+   "first": "2024-01-02",
+   "last": "2024-01-31"
+  },
+  "202402.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202402?type=daily_treasury_bill_rates&field_tdr_date_value_month=202402&page&_format=csv",
+   "sha256": "62eedf1a2815e88a7ee202043c1e5124d67a5ad232a1d7c1f09143b744d8267e",
+   "rows": 20,
+   "first": "2024-02-01",
+   "last": "2024-02-29"
+  },
+  "202403.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202403?type=daily_treasury_bill_rates&field_tdr_date_value_month=202403&page&_format=csv",
+   "sha256": "f21ce9621ea7b4b945d9213e9390a5e5fe85a1e1fd1d9025b30c0cf9f530bdb4",
+   "rows": 20,
+   "first": "2024-03-01",
+   "last": "2024-03-28"
+  },
+  "202404.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202404?type=daily_treasury_bill_rates&field_tdr_date_value_month=202404&page&_format=csv",
+   "sha256": "5f9ec21477fac8912bf881dcd18b343106c72d7797265ffee9ac633256de1ccc",
+   "rows": 22,
+   "first": "2024-04-01",
+   "last": "2024-04-30"
+  },
+  "202405.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202405?type=daily_treasury_bill_rates&field_tdr_date_value_month=202405&page&_format=csv",
+   "sha256": "4455d44d50b9d389d97dad32a2ff12afb70b3d4d1fb7faf74b2fe9339581ba27",
+   "rows": 22,
+   "first": "2024-05-01",
+   "last": "2024-05-31"
+  },
+  "202406.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202406?type=daily_treasury_bill_rates&field_tdr_date_value_month=202406&page&_format=csv",
+   "sha256": "d4820659086b972491e52b55931dea54711308f8e8e581471dda928ad81ed322",
+   "rows": 19,
+   "first": "2024-06-03",
+   "last": "2024-06-28"
+  },
+  "202407.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202407?type=daily_treasury_bill_rates&field_tdr_date_value_month=202407&page&_format=csv",
+   "sha256": "c3933783336184774a2d9b1ce81890b9e837c868adb5cc9b84fca7ed673d8951",
+   "rows": 22,
+   "first": "2024-07-01",
+   "last": "2024-07-31"
+  },
+  "202408.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202408?type=daily_treasury_bill_rates&field_tdr_date_value_month=202408&page&_format=csv",
+   "sha256": "5f75daff7d12d655ab6ee5bbf142f6a4d571d14782ebd36e990f6eabb103266a",
+   "rows": 22,
+   "first": "2024-08-01",
+   "last": "2024-08-30"
+  },
+  "202409.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202409?type=daily_treasury_bill_rates&field_tdr_date_value_month=202409&page&_format=csv",
+   "sha256": "170fbddb89b29a765b97122aa739fda8e2fa59720f464246a00ef36bbb603d31",
+   "rows": 20,
+   "first": "2024-09-03",
+   "last": "2024-09-30"
+  },
+  "202410.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202410?type=daily_treasury_bill_rates&field_tdr_date_value_month=202410&page&_format=csv",
+   "sha256": "a30924c1e24830b576714b70fbeedddd89af4dd1347cd9104e7d39feeea73cc7",
+   "rows": 22,
+   "first": "2024-10-01",
+   "last": "2024-10-31"
+  },
+  "202411.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202411?type=daily_treasury_bill_rates&field_tdr_date_value_month=202411&page&_format=csv",
+   "sha256": "938066d3ae5332b9daa2f93e281acab661655e734b44f680c3ecb03bd6580f16",
+   "rows": 19,
+   "first": "2024-11-01",
+   "last": "2024-11-29"
+  },
+  "202412.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202412?type=daily_treasury_bill_rates&field_tdr_date_value_month=202412&page&_format=csv",
+   "sha256": "b4b67f0311520bca877925a471a42044ca88671e4933f3340641093755697c39",
+   "rows": 21,
+   "first": "2024-12-02",
+   "last": "2024-12-31"
+  },
+  "202501.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202501?type=daily_treasury_bill_rates&field_tdr_date_value_month=202501&page&_format=csv",
+   "sha256": "c97bc7fb461dbd7779693c331ed31cbcdb2a6f4e8463cd46aad5d4f299b5adc9",
+   "rows": 21,
+   "first": "2025-01-02",
+   "last": "2025-01-31"
+  },
+  "202502.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202502?type=daily_treasury_bill_rates&field_tdr_date_value_month=202502&page&_format=csv",
+   "sha256": "44c23d64aa0fc7028cd3541d61d9dfdc95d8df0614cfc473166b9d3a84b132c2",
+   "rows": 19,
+   "first": "2025-02-03",
+   "last": "2025-02-28"
+  },
+  "202503.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202503?type=daily_treasury_bill_rates&field_tdr_date_value_month=202503&page&_format=csv",
+   "sha256": "02ae97c749209e06e85ebfb903aba5c6bf66dfd32c726d9076b6b49687047597",
+   "rows": 21,
+   "first": "2025-03-03",
+   "last": "2025-03-31"
+  },
+  "202504.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202504?type=daily_treasury_bill_rates&field_tdr_date_value_month=202504&page&_format=csv",
+   "sha256": "21055e07beb1d436f50abaa3d0e8e42efa2a4a13aa0453ea3fda9bdbf6bbfa4f",
+   "rows": 21,
+   "first": "2025-04-01",
+   "last": "2025-04-30"
+  },
+  "202505.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202505?type=daily_treasury_bill_rates&field_tdr_date_value_month=202505&page&_format=csv",
+   "sha256": "f7d024973318a9d7b5d6f926b0ef0fef3d00eb34a6c27e65210e6272675aef17",
+   "rows": 21,
+   "first": "2025-05-01",
+   "last": "2025-05-30"
+  },
+  "202506.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202506?type=daily_treasury_bill_rates&field_tdr_date_value_month=202506&page&_format=csv",
+   "sha256": "984673f642ee68de587f7e2156105f2584d7a2987efe3e2cad81289700b22c98",
+   "rows": 20,
+   "first": "2025-06-02",
+   "last": "2025-06-30"
+  },
+  "202507.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202507?type=daily_treasury_bill_rates&field_tdr_date_value_month=202507&page&_format=csv",
+   "sha256": "fcbbeaa18c74c7c851eaacf6a9919b1b85cd8ed344fe11c2eaba28323387e8ac",
+   "rows": 22,
+   "first": "2025-07-01",
+   "last": "2025-07-31"
+  },
+  "202508.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202508?type=daily_treasury_bill_rates&field_tdr_date_value_month=202508&page&_format=csv",
+   "sha256": "551033ddc593042adbabc20282a56a8e2062cb8bcd5be828ebb3e9ca2a76a2e9",
+   "rows": 21,
+   "first": "2025-08-01",
+   "last": "2025-08-29"
+  },
+  "202509.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202509?type=daily_treasury_bill_rates&field_tdr_date_value_month=202509&page&_format=csv",
+   "sha256": "f2f35cc96b9c15229536e8ecad77cb67fe36d686e1fda52fa0559ff59f82d336",
+   "rows": 21,
+   "first": "2025-09-02",
+   "last": "2025-09-30"
+  },
+  "202510.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202510?type=daily_treasury_bill_rates&field_tdr_date_value_month=202510&page&_format=csv",
+   "sha256": "9ce8b325c39f697b2e0519e8e781af059a713806eafb346cae527a44505139af",
+   "rows": 22,
+   "first": "2025-10-01",
+   "last": "2025-10-31"
+  },
+  "202511.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202511?type=daily_treasury_bill_rates&field_tdr_date_value_month=202511&page&_format=csv",
+   "sha256": "15dc3d76f02d41d5a8cf8973b6393127d7a34c515a03c68f2eaf6e3ee0531ae8",
+   "rows": 18,
+   "first": "2025-11-03",
+   "last": "2025-11-28"
+  },
+  "202512.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202512?type=daily_treasury_bill_rates&field_tdr_date_value_month=202512&page&_format=csv",
+   "sha256": "54c414f5f3741da6aa7face86a5728d33c8e9212e9210e88eeb4caf8a186fd5e",
+   "rows": 22,
+   "first": "2025-12-01",
+   "last": "2025-12-31"
+  },
+  "202601.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202601?type=daily_treasury_bill_rates&field_tdr_date_value_month=202601&page&_format=csv",
+   "sha256": "2e2e4f47a7c41cab9baa29296efaea426fc7ea3991ea02517aecc6b9f1203cf8",
+   "rows": 20,
+   "first": "2026-01-02",
+   "last": "2026-01-30"
+  },
+  "202602.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202602?type=daily_treasury_bill_rates&field_tdr_date_value_month=202602&page&_format=csv",
+   "sha256": "1da17cbf2a73ab7deabac73495035369ab9cc1156fd6c667940b3fa6459e4fac",
+   "rows": 19,
+   "first": "2026-02-02",
+   "last": "2026-02-27"
+  },
+  "202603.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202603?type=daily_treasury_bill_rates&field_tdr_date_value_month=202603&page&_format=csv",
+   "sha256": "f3036ba3bbf498418c85002ae046664902fb7ed89c4d0d20b5e66d521e56e79b",
+   "rows": 22,
+   "first": "2026-03-02",
+   "last": "2026-03-31"
+  },
+  "202604.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202604?type=daily_treasury_bill_rates&field_tdr_date_value_month=202604&page&_format=csv",
+   "sha256": "f2fc731c8ec7c563544f798345531316e9780179683ea7c74255e447ad417db0",
+   "rows": 22,
+   "first": "2026-04-01",
+   "last": "2026-04-30"
+  },
+  "202605.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202605?type=daily_treasury_bill_rates&field_tdr_date_value_month=202605&page&_format=csv",
+   "sha256": "aac317171b7d191a9fc757e4405bc0afcef69b7985b7a00e427455e3fc6075ef",
+   "rows": 20,
+   "first": "2026-05-01",
+   "last": "2026-05-29"
+  },
+  "202606.csv": {
+   "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/all/202606?type=daily_treasury_bill_rates&field_tdr_date_value_month=202606&page&_format=csv",
+   "sha256": "029df9dee83d1e55f7ab7ecbf4509e4621d099be7733327fb8971887d0fbdc8c",
+   "rows": 21,
+   "first": "2026-06-01",
+   "last": "2026-06-30"
+  }
+ }
+}

@@ -153,3 +153,19 @@ asset-hours; inside them 8,670 hourly perp bars and 3,396 spot bars are missing 
 21.8% negative (a description of the data, not a strategy result); 269,731 zero-trade hourly perp
 bars, almost all from 28 contracts after they stopped trading (no price in dense arrays); funding times at most 47 ms off the hour; no
 duplicate or misaligned rows.
+
+### Gap audit and risk-free rate (autoresearch, 2026-12-18)
+
+```sh
+uv run python audit_gaps.py        # -> gap_audit.json (counts only; rows before 2026-07-01)
+uv run python riskfree.py verify   # 3-month T-bill CSVs against riskfree/manifest.json
+```
+
+- `audit_gaps.py` counts every gap kind (mark, premium, spot and perp bars, funding events) over
+  the development panel, the test blocks, the hours a book may hold, and BTCUSDT and ETHUSDT. The
+  rule for each gap kind is in `docs/protocol-real-e5.md` §2 and `docs/decisions/DATA.md`. The
+  counts in the paragraph above come from `build_report_perp.json` and include 2026-H2; those in
+  `gap_audit.json` stop at 2026-06.
+- `riskfree.py` holds the U.S. Treasury's Daily Treasury Bill Rates (13-week coupon equivalent),
+  2021-12 to 2026-06, one committed CSV per month with its SHA-256. The rate for UTC day D is the
+  last one dated D − 2 or earlier.
