@@ -151,3 +151,14 @@ published. Batch E5 is preregistered (`docs/protocol-real-e5.md`) as one trial: 
 corrected marks, judged by its Sharpe in excess of the 3-month T-bill at K = 17, under fixed
 stresses. No strategy return was computed. These are development data, so no paper text changes.
 Details: `docs/decisions/EDGE.md`, "Programme and batch E5".
+
+## 2026-12-18: M1, the failed attempts' logs are on v2 (amendment A8)
+
+The docs, protocol A7 and the paper said that the logs of the failed campaign attempts were not
+kept and that the causes of the failures rested on the incident record. The logs of all 14 failed
+rerun pods were on branch `data/m1-campaign` and are now in
+`results/m1/campaign-launch-logs/failed-attempts/`. They show `cuInit(0)` failing and JAX falling
+back to the CPU in 9 of the 12 timeouts, no error for the other 3 (cause unknown), and that the
+failed `scp` of cost 0.5x seed 3 was the upload, before any test ran. Protocol amendment A8 records
+this; A6 and A7 are left as written. No M1 number changes. Details: `docs/decisions/M1.md`, "the
+failed attempts' logs are brought to v2".

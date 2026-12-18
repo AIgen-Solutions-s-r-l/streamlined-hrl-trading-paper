@@ -433,6 +433,56 @@ element.** A6 is left as written. Two of its statements were wrong, and this ame
 Outcomes seen before this amendment: all test outcomes of the three campaigns. This amendment
 changes records and a launcher only.
 
+**A8, 2026-12-18: the failed attempts' logs exist; correction of A7 items 2-4 (causes and
+records); no change to any frozen element.** A6 and A7 are left as written. A7 said that the failed
+attempts' own logs were not kept and that the causes of their failures were in the incident record
+and in no log. The logs of the 14 failed rerun pods (7 in phase A, 7 in phase B) had been kept on
+the launching machine. They are on branch `data/m1-campaign` (commits `5ac07f5`, `660c9cd`) and in
+`results/m1/campaign-launch-logs/failed-attempts/` of v2: for each pod the launcher output
+(`*.launcher.log`); what came back from the pod (`*.stdout.log`, 12 pods; none for primary phase-B
+seed 6 and cost 0.5x phase-B seed 3); and, for the packed 0.5x pod of seeds 15-17, the per-seed
+program logs (`*.seed15.log`, `*.seed16.log`, `*.seed17.log`). This amendment states what they
+show and replaces the corresponding statements of A7 items 2, 3 and 4.
+
+1. *How each attempt ended* (A7 item 2). Twelve pods print `command exit 124`, the exit status of
+   `timeout` (limits set by `--max-minutes`: 50 for primary phase A in `tools/campaign.sh`, 100 for
+   packed phase A in `tools/campaign_packed.sh`, 30 for phase B). Their launcher logs give the pod
+   times: 50.3 min for each of the six primary phase-A pods, 100.9 min for 0.5x seeds 15-17, and
+   35.3-36.6 min for the five phase-B timeouts (setup included). Primary phase-B seed 6:
+   `FAILED TimeoutError: pod e8qx93tsx1sqjx has no ssh after 600s`. Cost 0.5x phase-B seed 3:
+   `FAILED CalledProcessError` on the `scp` of `upload.tar` to the pod, which the launcher does
+   before the command, so the command never ran on that pod. The record's "no file came back" is
+   therefore imprecise: the transfer that failed was the upload, and no test was evaluated.
+2. *Cause of the timeouts* (A7 item 3). In 9 of the 12 timed-out pods the logs show
+   `operation cuInit(0) failed: CUDA_ERROR_UNKNOWN` followed by "Falling back to cpu.": in the
+   stderr of the six primary phase-A pods (seeds 4, 6, 7, 8, 10, 11) and of cost 2x phase-B seeds 0
+   and 2, and in the three per-seed logs of 0.5x seeds 15-17 (that pod's own stderr is empty). In
+   every pod that returned output, `nvidia-smi` listed the RTX 4090 (first line of `stdout.log`).
+   Where the logs give a rate, the jobs ran far slower than their successful reruns: ELTRA of 0.5x
+   seeds 15-17 at 2,910-2,919 samples/s, against 69,508-70,535 in the second attempt
+   (`results/m1/m1-campaign-2026-12-18-cost0.5/logs/stdout_a_shard1{5,6,7}.log`); in cost 2x phase
+   B, single test arms took minutes (seed 0: `hrl3` 04:07:08 to 04:14:25), against 5-8 s per arm in
+   the reruns. The six primary phase-A pods print no line before the timeout, so for them the
+   fallback is shown but the speed is not. For primary phase-B seeds 1, 3 and 5 stderr is empty and
+   no test arm finished within 30 minutes: the logs do not show the cause, and it is unknown.
+3. *No outcome in the logs* (A7 items 2 and 4). On the timed-out cost 2x phase-B pods the test had
+   been partly evaluated in memory: seed 0 logs `test hrl2: done`, `test hrl3: done`,
+   `test flat: done`, and seed 2 the same plus `hrl2_no_eltra` and `hrl2_no_skb`. These lines carry
+   no value. No test value appears in any failed-attempt log, and primary phase-B seeds 1, 3 and 5
+   log no finished arm. This is consistent with A7's statement that no outcome of a failed attempt
+   was seen.
+4. *Section 12* (A7 item 4). Point (a) of A7 item 4 no longer holds for the logs: the failed
+   attempts' logs are kept. Their outputs are not. Point (b) stands. The per-seed logs of 0.5x seeds
+   15-17 show ELTRA training finished at 04:26 and no RL arm. They do not show that the encoder files
+   were written: `run_campaign.py` saves them after the ELTRA validation diagnostics, so that part
+   rests on the record. `failed-attempts/README.md` states that the encoders were not inspected and
+   that the script reran the seeds automatically. `runA` in `tools/campaign_packed.sh` reruns a seed
+   when its training files are missing, which is not an outcome. No log shows whether anyone looked
+   at the discarded files.
+
+Outcomes seen before this amendment: all test outcomes of the three campaigns (all M1 results were
+already published in `docs/m1-results.md` and the paper). This amendment changes records only.
+
 ## 15. Reproduction
 
 ```bash

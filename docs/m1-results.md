@@ -1,7 +1,7 @@
 # M1 results: the three campaigns of the frozen protocol (2026-12-18)
 
 Review item M1 (issue #1). Protocol: `docs/protocol-m1.md`, frozen on 2026-12-18 (tag
-`m1-protocol-frozen`, commit `a171847`), 20 seeds (amendment A5). Incidents: amendments A6 and A7.
+`m1-protocol-frozen`, commit `a171847`), 20 seeds (amendment A5). Incidents: amendments A6, A7 and A8.
 Every number below is in `checks/m1_results.out` (an independent recomputation) or in the original
 files under `results/m1/<run>/` (Provenance, below). pp = percentage points of 30-day net return.
 
@@ -57,10 +57,11 @@ Only the latency per level depends on the part that differs, and it is now taken
 (Compute, below). `config.json` and the logs exist only in the originals.
 
 **Verification of the incident record.** The launcher logs agree with `CAMPAIGN-2026-12-18.md` on
-the counts of reruns (Infrastructure incidents, below). They do not contain the causes (exit 124,
-`cuInit` failure, ssh and scp errors) or the timings of the failed attempts: those are in the
-record only, written by the person who ran the campaigns, and are not independently confirmed by
-any file kept. The per-seed logs of the failed attempts were not kept.
+the counts of reruns (Infrastructure incidents, below). The logs of the 14 failed attempts are in
+`results/m1/campaign-launch-logs/failed-attempts/` (amendment A8). They show how each attempt
+ended (exit 124, ssh, scp), its pod time, and the `cuInit` failure in 9 of the 12 timeouts. A
+previous version of this write-up said these logs were not kept and the causes rested on the record
+alone; that was wrong.
 
 | run | cost scale | role | seeds | test episodes per seed | raw (release asset) |
 |---|---|---|---|---|---|
@@ -285,9 +286,10 @@ Only H2 and H5 are supported. H1 is not, and is discussed here only to describe 
 ## Infrastructure incidents
 
 The record is `results/m1/CAMPAIGN-2026-12-18.md`; protocol amendments A6 (first version) and A7
-(correction). None changes a frozen element (code, constants, seeds, splits, hypotheses, margins,
-selection rule, analysis). Counts below are confirmed by the launcher logs
-(`results/m1/campaign-launch-logs/`); causes are from the record.
+(correction), A8 (the failed attempts' logs). None changes a frozen element (code, constants,
+seeds, splits, hypotheses, margins, selection rule, analysis). Counts below are confirmed by the
+launcher logs (`results/m1/campaign-launch-logs/`), causes by the failed attempts' logs
+(`results/m1/campaign-launch-logs/failed-attempts/`, "logs" below) where they show one.
 
 1. **RunPod's 16-GPU account cap.** Pod deployment fails with `GPU_CONCURRENCY_EXCEEDED` when the
    cap is reached. In the first primary attempt 20 pods were requested; the launcher terminated all of
@@ -297,21 +299,28 @@ selection rule, analysis). Counts below are confirmed by the launcher logs
    The launcher was changed to wait for a free slot.
 2. **Reruns, exactly** (log: `no-output` followed by an `ok` attempt):
    - Phase A: 7 pods, 9 seeds. Primary seeds 4, 6, 7, 8, 10, 11 (one pod each) and cost 0.5x seeds
-     15, 16, 17 (one pod). The record says all ended by `timeout` (exit 124), after 50 minutes
-     (primary) and 100 minutes (0.5x) without writing a result, except that for 0.5x seeds 15-17 the
-     ELTRA encoders had been written and no policy; they were discarded and the seeds rerun from the
-     start. A phase-A rerun is a fresh training draw (A3).
+     15, 16, 17 (one pod). All ended by `timeout` (logs: `command exit 124`; limits 50 minutes for
+     primary and 100 for 0.5x; pod times 50.3 and 100.9 min) without writing a result, except that
+     for 0.5x seeds 15-17 ELTRA training had finished (logs: `ELTRA: 12800000 samples in
+     4391.5s` for seed 15, 4384.5 s and 4399.4 s for seeds 16 and 17) and no policy had; the record says the encoders were written, which the logs
+     do not show. They were discarded and the seeds rerun from the start. A phase-A rerun is a fresh
+     training draw (A3).
    - Phase B (test): 7 pods, none of which wrote a test result. Primary seeds 1, 3, 5 and cost 2x
-     seeds 0, 2: `timeout` after 30 minutes (the test may have been partly evaluated in memory;
-     nothing was written or seen). Primary seed 6: no SSH after 600 s, the command never ran. Cost
-     0.5x seed 3: `scp` failed, no file came back.
+     seeds 0, 2: `timeout` after 30 minutes (logs: `command exit 124`). On cost 2x seeds 0 and 2
+     some arms had been evaluated in memory (logs: `test hrl2: done` etc., 3 and 5 arms, no value
+     printed); on primary seeds 1, 3, 5 no arm finished. Nothing was written or seen. Primary
+     seed 6: no SSH after 600 s, the command never ran. Cost 0.5x seed 3: the `scp` of the upload to
+     the pod failed before the command (logs: `FAILED CalledProcessError`), so no test ran.
    - The cost 2x campaign had no phase-A rerun.
-3. **Cause of the slow pods, partly shown.** The record says that on the 0.5x pod of seeds 15-17
-   `cuInit(0)` failed with `CUDA_ERROR_UNKNOWN` and JAX fell back to the CPU, and that the other
-   timeouts left no program output, so the same cause is likely but not shown. The kept logs of
-   seeds 15-17 are those of the successful second attempt (115,496 env-steps/s for hrl2, a GPU
-   rate) and say nothing about the first. The launcher now checks `cuInit` on each pod before the
-   command and replaces pods that fail (`tools/runpod_run.py`, A7).
+3. **Cause of the timeouts: CUDA fell back to the CPU in 9 of 12; unknown in 3.** The logs show
+   `operation cuInit(0) failed: CUDA_ERROR_UNKNOWN` and "Falling back to cpu." for all 7 phase-A
+   pods (primary seeds 4, 6, 7, 8, 10, 11; 0.5x seeds 15-17, in the per-seed logs) and for cost 2x
+   phase-B seeds 0 and 2, although `nvidia-smi` listed the GPU. Where a rate is logged the jobs were
+   far slower than their reruns: ELTRA of 0.5x seeds 15-17 at about 2,900 samples/s against about
+   70,000; cost 2x test arms in minutes against 5-8 s. For primary phase-B seeds 1, 3 and 5 stderr
+   is empty and no arm finished in 30 minutes: the cause is not in the logs and is unknown. The
+   launcher now checks `cuInit` on each pod before the command and replaces pods that fail
+   (`tools/runpod_run.py`, A7).
 4. **Packed seeds in the cost campaigns.** Phase A ran three seeds per GPU, with the last pod
    running seeds 18 and 19. The throughput files confirm this: the per-seed training wall-clock is
    about 3 times the primary's, and about 2 times for seeds 18-19 (hrl2 about 115k against 323k
@@ -321,16 +330,17 @@ selection rule, analysis). Counts below are confirmed by the launcher logs
 6. **Tag object id recorded as the commit in `config.json`.** The launcher resolved the annotated
    tag `m1-protocol-frozen` to the tag object `325a846`, not to commit `a171847` (it does resolve to
    it: `git rev-parse 325a846^{commit}`). The code is the same, but the field did not hold a commit id.
-7. **Records.** Nothing is lost except the program logs of the failed attempts and the discarded
-   outputs of the failed attempts. Section 12's "the log keeps both attempts" is met at the level
-   of the launcher logs (every attempt and its outcome), and not for the failed attempts' own logs
-   and outputs. Section 12 is assessed in amendment A7.
+7. **Records.** Nothing is lost except the discarded outputs of the failed attempts (the 0.5x
+   seeds 15-17 encoders, if written). The failed attempts' logs are kept (`failed-attempts/`), so
+   Section 12's "the log keeps both attempts" is met for the logs, not for those outputs. Section 12
+   is assessed in amendments A7 and A8.
 
 ## Not done or not available
 
-- The program logs and partial outputs of the failed attempts (9 phase-A and 7 phase-B jobs). The
-  launcher logs record each attempt and its outcome; the causes rest on the record alone.
-- The per-attempt timings of the failed jobs.
+- The partial outputs of the failed attempts (their logs are kept, amendment A8).
+- The cause of the timeouts of primary phase-B seeds 1, 3 and 5 (no error in their logs).
+- Start and end times of the failed jobs: the launcher logs give pod durations, and only some
+  program lines carry a timestamp.
 - ELTRA diagnostics (exploratory under §1) are in the release's `eltra_shard*.pkl` and are not
   reported here.
 - Real-data evaluation: outside this protocol (item B, issue #8).
