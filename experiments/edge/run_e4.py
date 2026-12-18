@@ -185,7 +185,8 @@ def funding_context(P: e4.Panel) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------
-def run(cells: list[str] | None, folds: list[int], out: Path = OUT) -> None:
+def run(cells: list[str] | None, folds: list[int], out: Path = OUT, mark_fill: bool = False
+        ) -> None:
     grid = e4.load_grid()
     prereg = prereg_commit()
     runner = git("rev-parse", "HEAD")
@@ -198,8 +199,11 @@ def run(cells: list[str] | None, folds: list[int], out: Path = OUT) -> None:
     t09, timing = run_t09(folds, grid)
     t09_key = t09_configs(grid)
 
-    host, meta = e4.load_panel()
+    host, meta = e4.load_panel(mark_fill=mark_fill)
     P = e4.Panel(host, meta)
+    if mark_fill:
+        print(f"DIAGNOSTIC mark_fill: {meta['mark_fill_hours']} perp mark hours filled from the "
+              "trade close", flush=True)
     print(f"carry panel {host['feat'].shape} loaded ({time.time() - t0:.0f}s)", flush=True)
     data_base = CD.to_device(host)
     delayed = None
@@ -225,7 +229,8 @@ def run(cells: list[str] | None, folds: list[int], out: Path = OUT) -> None:
             block = tuple(sp["folds"][fold]["test"])
             base = {"type": "run", "prereg_commit": prereg, "runner_commit": runner,
                     "runner_dirty": bool(dirty), "data_id": ck["data_id"], "fold": fold,
-                    "cell": cell["id"], "cell_changes": cell}
+                    "cell": cell["id"], "cell_changes": cell,
+                    "diagnostic": "mark_fill" if mark_fill else None}
             for attempt in (1, 2):
                 t = time.time()
                 try:
@@ -329,6 +334,7 @@ def run(cells: list[str] | None, folds: list[int], out: Path = OUT) -> None:
         "data": ck, "n_rows": len(rows), "ledger": path.name,
         "ledger_sha256": sha(path), "uncompressed_bytes": len(raw), "timing": timing,
         "funding_context_descriptive": funding_context(P),
+        "diagnostic": ({"mark_fill_hours": meta["mark_fill_hours"]} if mark_fill else None),
         "wall_seconds": time.time() - t0, "jax": jax.__version__,
         "device": str(jax.devices()[0])}, indent=1) + "\n")
     print(f"wrote {path} ({path.stat().st_size / 1e6:.1f} MB), {len(rows)} rows, "
@@ -340,8 +346,13 @@ def main() -> None:
     ap.add_argument("--cells", nargs="*", default=None)
     ap.add_argument("--folds", nargs="*", type=int, default=list(range(9)))
     ap.add_argument("--out", type=Path, default=OUT, help="smoke runs: write elsewhere")
+    ap.add_argument("--diag-mark-fill", action="store_true",
+                    help="post-hoc diagnostic (amendment 1): fill missing perp marks from the "
+                         "trade close; use with --out results/edge/e4/diag_markfill")
     a = ap.parse_args()
-    run(a.cells, a.folds, a.out)
+    if a.diag_mark_fill and a.out == OUT:
+        raise SystemExit("the diagnostic must not overwrite the preregistered ledger")
+    run(a.cells, a.folds, a.out, a.diag_mark_fill)
 
 
 if __name__ == "__main__":

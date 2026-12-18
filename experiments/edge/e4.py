@@ -78,20 +78,37 @@ def truncate(host: dict, t_hours: int) -> dict:
     return out
 
 
-def load_panel() -> tuple[dict, dict]:
+def load_panel(mark_fill: bool = False) -> tuple[dict, dict]:
     """envs_carry host arrays for the grid's universe, cut at 2026-07-01 00:00 UTC, plus the
-    funding event mask and the joined-segment ids (for the funding_delay stress)."""
+    funding event mask and the joined-segment ids (for the funding_delay stress).
+
+    mark_fill (post-hoc diagnostic only, docs/protocol-real-e4.md amendment 1; never used by the
+    preregistered run): where the archive has no mark-price kline for an hour in which the perp
+    traded, use that hour's perp trade close (and trade high/low for the liquidation path)
+    instead of the forward-filled mark."""
     g = load_grid()["data"]
     host, meta = CD.load_host(assets="pit20_union", eligibility="pit20", pit_k=g["pit_k"])
     t_cut = hour_index(CUTOFF)
     pd_ = RD.data_dir() / "panel" / "perp" / "dense"
     allsyms = json.loads((pd_ / "meta.json").read_text())["symbols"]
     cols = np.array([allsyms.index(s) for s in meta["columns"]])
-    fr = np.load(pd_ / "p_funding_rate.npy", mmap_mode="r")[:t_cut][:, cols]
-    seg = np.load(pd_ / "p_segment.npy", mmap_mode="r")[:t_cut][:, cols]
+    ld = lambda n: np.asarray(np.load(pd_ / f"{n}.npy", mmap_mode="r")[:t_cut][:, cols])
+    fr = ld("p_funding_rate")
+    seg = ld("p_segment")
     host = truncate(host, t_cut)
-    host["p_event"] = np.isfinite(np.asarray(fr))
-    host["p_seg"] = np.asarray(seg).astype(np.int32)
+    host["p_event"] = np.isfinite(fr)
+    host["p_seg"] = seg.astype(np.int32)
+    if mark_fill:
+        mk = ld("p_mark_close").astype(np.float64)
+        pc, ph, pl, pv = (ld(n).astype(np.float64) for n in ("p_close", "p_high", "p_low",
+                                                             "p_volume"))
+        gap = (seg >= 0) & ~np.isfinite(mk) & np.isfinite(pc) & (pv > 0)
+        mk = np.where(gap, pc, mk)
+        pm = np.nan_to_num(RD.ffill_within(mk, seg), nan=0.0)
+        host["p_mark"] = pm.astype(np.float32)
+        host["p_mark_high"] = np.where(gap, ph, host["p_mark_high"]).astype(np.float32)
+        host["p_mark_low"] = np.where(gap, pl, host["p_mark_low"]).astype(np.float32)
+        meta = dict(meta, mark_fill_hours=int(gap.sum()))
     meta = dict(meta, n_hours=t_cut, cutoff=CUTOFF)
     return host, meta
 

@@ -209,4 +209,15 @@ data is allowed after results are seen. K becomes 16 + k for a later batch of k 
 
 ## Amendments
 
-None.
+**A1 (2026-12-18, after all preregistered outcomes had been seen; the decision is unchanged).**
+The preregistered run is the result, and the decision rule is applied to it alone. After the
+results were read, the largest daily moves of the hedged books came in offsetting pairs on
+consecutive days (C1: −1.41% on 2023-02-24, +1.44% on 2023-02-25). The cause is four whole days
+with no mark-price kline in the archive for BTCUSDT (2022-07-31, 2022-10-02, 2023-02-24,
+2026-06-29) and three for ETHUSDT. The perp kept trading on those days. `envs_carry` forward-fills
+the mark within the segment, so the perp leg was valued at a stale mark for up to 24 hours. Over
+all joined columns, 0.27% of the hours with perp trades in 2022-2026H1 have no mark. One
+**post-hoc diagnostic** is added, and it is not part of the rule: the base and `cost_x2` cells
+are rerun with a missing mark replaced by the perp trade close of that hour (trade high and low for
+the liquidation path), `run_e4.py --diag-mark-fill`, written to `results/edge/e4/diag_markfill/`.
+It cannot promote or demote a trial.
