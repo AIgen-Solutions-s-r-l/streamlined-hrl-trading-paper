@@ -29,7 +29,7 @@ tests' `conftest.py` puts `experiments/` and `experiments/data/` on `sys.path`.
 ## Data (`data.py`)
 
 `load_host(assets="matched" | "top60" | "pit20_union" | [symbols], eligibility="listed" |
-"pit20")`. Columns are spot pairs; the perpetual of a column is the contract joined to it on
+"pit20", mark_rule="trade_fill" | "ffill", end_hour=None)`. Columns are spot pairs; the perpetual of a column is the contract joined to it on
 that hour (`experiments/data/perp_universe.json`; LUNA is Terra's `LUNAUSDT` until May 2022 and
 `LUNA2USDT` from September 2022). Perp prices are per unit of the spot token (contract price /
 multiplier, e.g. `1000SHIBUSDT` / 1000), so a hedge of `q` spot units is a perp position of
@@ -47,6 +47,16 @@ multiplier, e.g. `1000SHIBUSDT` / 1000), so a hedge of `q` spot units is a perp 
 | `p_funding` | [T, N] | rate settled at the close of hour h (0 if none) |
 | `p_exit`, `p_ok` | [T, N] | first hour after a joined segment ended; perp leg eligible |
 | `known`, `half_spread` | [T, N], [N] | as `envs_real` |
+| `p_mark_src`, `s_mark_src` | [T, N] int8 | host only: source of the mark / spot value used (`MARK_SRC`, `SPOT_SRC`) |
+| `p_funding_missing` | [T, N] int16 | host only: funding events implied by the published interval but absent, booked at the hour after the earlier event (not paid) |
+
+**Missing marks** (`mark_rule`, decision 2026-12-18 in `docs/decisions/DATA.md`). The default,
+`"trade_fill"`, values an hour of a joined segment that has no mark-price kline at that hour's
+perp trade close, with the trade high and low as the liquidation range, when the perp traded.
+Otherwise it carries the segment's last mark. `"ffill"` carries the last mark in every case. It is
+the rule of E4's preregistered run, and `experiments/edge/e4.py` requests it. `end_hour=h` reads
+only rows `< h` from disk; the edge search passes 2026-07-01 00:00 UTC. The audit of every gap
+kind is `experiments/data/gap_audit.json`.
 
 `pair_starts(host, n_hours, episode_hours, lookback, segment, fold, require="perp")` returns
 `(asset, start)` pairs whose whole episode lies in the split segment (`envs_real` rule, same

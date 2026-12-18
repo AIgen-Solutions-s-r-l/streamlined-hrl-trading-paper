@@ -18,8 +18,22 @@ import numpy as np
 from envs_real.data import (FORBIDDEN_SEGMENTS, HALF_SPREAD_BPS_MAJOR, HALF_SPREAD_BPS_OTHER,
                             MAJORS, data_dir, episode_starts, exit_flags, ffill_within)
 
-__all__ = ["CarryData", "FORBIDDEN_SEGMENTS", "load_host", "to_device", "pair_starts",
-           "episode_starts"]
+__all__ = ["CarryData", "FORBIDDEN_SEGMENTS", "MARK_RULES", "MARK_SRC", "SPOT_SRC", "fill_mark",
+           "load_host", "missing_funding_events", "to_device", "pair_starts", "episode_starts"]
+
+# Rules for an hour of a joined segment whose mark-price kline is missing from the archive
+# (docs/autoresearch.md section 2; docs/decisions/DATA.md, 2026-12-18).
+#   "trade_fill" (default): use that hour's perp trade close as the mark, and the trade high / low
+#       as the mark high / low of the liquidation path, when the perp traded in that hour; else
+#       carry the last mark of the segment. Causal: the trade kline of hour h is published at the
+#       close of h, like the mark kline it replaces.
+#   "ffill" (legacy, as published for E4's preregistered run, commit 823c2dd): carry the last
+#       mark of the segment for every missing hour, even when the perp traded.
+MARK_RULES = ("trade_fill", "ffill")
+# p_mark_src per (hour, column): where the mark used at that hour comes from.
+MARK_SRC = {"outside_segment": -1, "published": 0, "trade_close": 1, "carried": 2, "unknown": 3}
+# s_mark_src per (hour, column): spot close of this hour, or the last close of the episode.
+SPOT_SRC = {"outside_episode": -1, "traded": 0, "carried": 2, "unknown": 3}
 
 
 class CarryData(NamedTuple):
@@ -66,9 +80,57 @@ def select_columns(meta: dict, pmeta: dict, assets: str | Sequence[str]) -> list
     return pool
 
 
+def fill_mark(mark: np.ndarray, high: np.ndarray, low: np.ndarray, seg: np.ndarray,
+              p_close: np.ndarray, p_high: np.ndarray, p_low: np.ndarray, p_volume: np.ndarray,
+              rule: str = "trade_fill") -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Mark close / high / low used by the environment and the per-row source flag (MARK_SRC).
+
+    Uses only row h of the inputs for row h (and earlier rows of the same segment for the carry),
+    so the result at h is known at the close of h. Returns float64 arrays, NaN where no mark is
+    known yet in the segment or outside a segment."""
+    if rule not in MARK_RULES:
+        raise ValueError(f"mark rule {rule!r} not in {MARK_RULES}")
+    inseg = seg >= 0
+    has = inseg & np.isfinite(mark)
+    gap = inseg & ~np.isfinite(mark) & np.isfinite(p_close) & (np.nan_to_num(p_volume) > 0)
+    if rule == "ffill":
+        gap = np.zeros_like(gap)
+    m = np.where(gap, p_close, np.where(has, mark, np.nan))
+    m = ffill_within(m.astype(np.float64), seg)
+    m = np.where(inseg, m, np.nan)
+    hi = np.where(gap, p_high, np.where(has & np.isfinite(high), high, m))
+    lo = np.where(gap, p_low, np.where(has & np.isfinite(low), low, m))
+    src = np.full(mark.shape, MARK_SRC["outside_segment"], dtype=np.int8)
+    src[inseg] = MARK_SRC["unknown"]
+    src[inseg & np.isfinite(m)] = MARK_SRC["carried"]
+    src[gap] = MARK_SRC["trade_close"]
+    src[has] = MARK_SRC["published"]
+    return m, hi.astype(np.float64), lo.astype(np.float64), src
+
+
+def missing_funding_events(fr: np.ndarray, iv: np.ndarray, seg: np.ndarray) -> np.ndarray:
+    """[T, N] number of funding events absent from the archive, booked at the hour after the
+    earlier of the two published events that bracket them (same joined segment). Expected
+    spacing is the interval published with the later event; a gap of g hours at interval i holds
+    round(g / i) - 1 missing events. Not filled: a missing event pays nothing (DATA.md)."""
+    out = np.zeros(fr.shape, dtype=np.int16)
+    for j in range(fr.shape[1]):
+        ev = np.nonzero(np.isfinite(fr[:, j]) & (seg[:, j] >= 0))[0]
+        if ev.size < 2:
+            continue
+        a, b = ev[:-1], ev[1:]
+        ivb = iv[b, j]
+        ok = (seg[a, j] == seg[b, j]) & np.isfinite(ivb) & (ivb > 0)
+        k = np.where(ok, np.rint((b - a) / np.where(ok, ivb, 1)) - 1, 0).astype(np.int64)
+        for h, n in zip(a[k > 0] + 1, k[k > 0]):
+            out[h, j] += n
+    return out
+
+
 def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "matched",
               n_assets: int | None = None, eligibility: str = "listed",
-              pit_k: int = 20) -> tuple[dict, dict]:
+              pit_k: int = 20, mark_rule: str = "trade_fill",
+              end_hour: int | None = None) -> tuple[dict, dict]:
     """Numpy arrays for the chosen spot columns and meta.
 
     `assets="matched"` (default): every spot pair of the panel with at least one joined perpetual
@@ -76,6 +138,13 @@ def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "matched",
     inside its listing episode with known ADV, volatility and price; `"pit20"` also requires the
     monthly point-in-time top `pit_k` (as envs_real). The perp leg additionally needs a joined
     segment with a known mark and perp ADV.
+
+    `mark_rule` (MARK_RULES): how an hour without a mark-price kline is valued; "trade_fill" by
+    default, "ffill" reproduces the arrays of E4's preregistered run. `end_hour`: read only rows
+    < end_hour from disk (the edge search passes 2026-07-01 00:00 UTC, so later rows are never
+    loaded). Every array is causal, so rows < end_hour equal the first end_hour rows of a full
+    load. Flags (host only, not on device): `p_mark_src` (MARK_SRC), `s_mark_src` (SPOT_SRC),
+    `p_funding_missing` (missing_funding_events).
     """
     root = ddir or data_dir()
     sd, pd_ = root / "panel" / "dense", root / "panel" / "perp" / "dense"
@@ -86,7 +155,10 @@ def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "matched",
     syms = select_columns(meta, pmeta, assets)
     syms = syms[:n_assets] if n_assets else syms
     cols = np.array([meta["symbols"].index(s) for s in syms])
-    ld = lambda d, n: np.asarray(np.load(d / f"{n}.npy", mmap_mode="r")[:, cols])
+    t_end = meta["n_hours"] if end_hour is None else int(end_hour)
+    if not 0 < t_end <= meta["n_hours"]:
+        raise ValueError(f"end_hour {end_hour} outside the panel")
+    ld = lambda d, n: np.asarray(np.load(d / f"{n}.npy", mmap_mode="r")[:t_end, cols])
     names, pnames = meta["features"], pmeta["features"]
     sfeat = ld(sd, "h_features").astype(np.float32)
     pfeat = ld(pd_, "p_features").astype(np.float32)
@@ -105,10 +177,12 @@ def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "matched",
         seen = rank >= 1
     elif eligibility != "listed":
         raise ValueError(eligibility)
-    p_mark = ffill_within(ld(pd_, "p_mark_close").astype(np.float64), seg)
-    mh, ml = ld(pd_, "p_mark_high"), ld(pd_, "p_mark_low")
-    p_adv = ffill_within(pfeat[:, :, pnames.index("perp_adv_30d")], seg)
     pvol, pqv = ld(pd_, "p_volume"), ld(pd_, "p_quote_volume")
+    p_mark, mh, ml, p_src = fill_mark(
+        ld(pd_, "p_mark_close").astype(np.float64), ld(pd_, "p_mark_high"),
+        ld(pd_, "p_mark_low"), seg, ld(pd_, "p_close").astype(np.float64), ld(pd_, "p_high"),
+        ld(pd_, "p_low"), pvol, mark_rule)
+    p_adv = ffill_within(pfeat[:, :, pnames.index("perp_adv_30d")], seg)
     p_ok = (seg >= 0) & s_ok & np.isfinite(p_mark) & np.isfinite(p_adv)
     with np.errstate(invalid="ignore", divide="ignore"):
         s_vwap = np.where(vol > 0, qv / vol, np.nan)
@@ -126,6 +200,13 @@ def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "matched",
         "p_mark": pm0.astype(np.float32),
         "p_mark_high": np.where(np.isfinite(mh) & (seg >= 0), mh, pm0).astype(np.float32),
         "p_mark_low": np.where(np.isfinite(ml) & (seg >= 0), ml, pm0).astype(np.float32),
+        "p_mark_src": p_src,
+        "s_mark_src": np.select([ep < 0, np.isfinite(close) & (np.nan_to_num(vol) > 0),
+                                 np.isfinite(s_mark)],
+                                [SPOT_SRC["outside_episode"], SPOT_SRC["traded"],
+                                 SPOT_SRC["carried"]], SPOT_SRC["unknown"]).astype(np.int8),
+        "p_funding_missing": missing_funding_events(
+            ld(pd_, "p_funding_rate"), ld(pd_, "p_funding_interval"), seg),
         "p_vwap": np.where(seg >= 0, p_vwap, np.nan).astype(np.float32),
         "p_qv": np.where(seg >= 0, np.nan_to_num(pqv, nan=0.0), 0.0).astype(np.float32),
         "p_adv": np.nan_to_num(p_adv, nan=0.0).astype(np.float32),
@@ -137,7 +218,8 @@ def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "matched",
         "half_spread": np.array([(HALF_SPREAD_BPS_MAJOR if s in MAJORS else HALF_SPREAD_BPS_OTHER)
                                  * 1e-4 for s in syms], dtype=np.float32),
     }
-    meta = dict(meta, columns=syms, eligibility=eligibility, pit_k=pit_k,
+    meta = dict(meta, columns=syms, eligibility=eligibility, pit_k=pit_k, mark_rule=mark_rule,
+                n_hours_loaded=t_end,
                 features=list(names) + list(pnames), perp_segments=pmeta["segments"])
     return host, meta
 

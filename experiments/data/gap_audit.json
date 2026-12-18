@@ -1,0 +1,155 @@
+{
+ "generated_by": "experiments/data/audit_gaps.py",
+ "cutoff": "2026-07-01T00:00:00+00:00",
+ "note": "counts of hours (column x hour) unless stated; no prices, no returns; rows at or after 2026-07-01 00:00 UTC were not loaded",
+ "spot_meta_sha256": "db5c9a3d334de47d57ed6e4d8f7febb8384e9da23f9cc7492deeb8d5009f8c54",
+ "perp_meta_sha256": "a56d5f60b82d255b80a3f543e0c70b5c5d630776502fd715518b26577c5820cf",
+ "definitions": {
+  "spot_bar_missing": "no spot hourly kline with volume > 0 in an hour of the column's causal listing episode",
+  "perp_bar_missing": "no perp hourly kline with trades in an hour of a joined segment (zero-trade bars count as missing, build_perp.py)",
+  "mark_missing": "no mark-price kline close in an hour of a joined segment",
+  "premium_missing": "no premium-index kline close in an hour of a joined segment",
+  "funding_events_missing": "events implied by the published interval between two published events of the same joined segment but absent",
+  "test_blocks_held": "hours of a joined segment in a month the spot pair is in the point-in-time top 20 (where E4/E5 books may hold both legs)"
+ },
+ "scopes": {
+  "all_dev": {
+   "hours_in_spot_episodes": 6609530,
+   "hours_in_joined_segments": 5327984,
+   "spot_bar_missing_in_spot_episode": 10303,
+   "spot_bar_missing_in_joined_segment": 3613,
+   "spot_bar_missing_while_perp_traded": 2485,
+   "perp_bar_missing_in_joined_segment": 8502,
+   "perp_bar_missing_while_spot_traded": 7374,
+   "mark_missing_in_joined_segment": 17482,
+   "mark_missing_perp_traded": 17458,
+   "mark_missing_perp_not_traded": 24,
+   "mark_high_or_low_missing_close_present": 0,
+   "premium_missing_in_joined_segment": 19684,
+   "premium_missing_perp_traded": 19648,
+   "funding_events_published": 778834,
+   "funding_events_missing": 70
+  },
+  "test_blocks": {
+   "hours_in_spot_episodes": 4830461,
+   "hours_in_joined_segments": 4404653,
+   "spot_bar_missing_in_spot_episode": 4477,
+   "spot_bar_missing_in_joined_segment": 1873,
+   "spot_bar_missing_while_perp_traded": 862,
+   "perp_bar_missing_in_joined_segment": 8333,
+   "perp_bar_missing_while_spot_traded": 7322,
+   "mark_missing_in_joined_segment": 12106,
+   "mark_missing_perp_traded": 12082,
+   "mark_missing_perp_not_traded": 24,
+   "mark_high_or_low_missing_close_present": 0,
+   "premium_missing_in_joined_segment": 10769,
+   "premium_missing_perp_traded": 10733,
+   "funding_events_published": 664638,
+   "funding_events_missing": 68
+  },
+  "test_blocks_held": {
+   "hours_in_scope": 783797,
+   "spot_bar_missing_in_spot_episode": 260,
+   "spot_bar_missing_in_joined_segment": 260,
+   "spot_bar_missing_while_perp_traded": 40,
+   "perp_bar_missing_in_joined_segment": 1483,
+   "perp_bar_missing_while_spot_traded": 1263,
+   "mark_missing_in_joined_segment": 2352,
+   "mark_missing_perp_traded": 2328,
+   "mark_missing_perp_not_traded": 24,
+   "mark_high_or_low_missing_close_present": 0,
+   "premium_missing_in_joined_segment": 2050,
+   "premium_missing_perp_traded": 2016,
+   "funding_events_published": 110654,
+   "funding_events_missing": 3
+  }
+ },
+ "per_symbol_test_blocks": {
+  "BTCUSDT": {
+   "hours_in_spot_episodes": 39408,
+   "hours_in_joined_segments": 39408,
+   "spot_bar_missing_in_spot_episode": 2,
+   "spot_bar_missing_in_joined_segment": 2,
+   "spot_bar_missing_while_perp_traded": 2,
+   "perp_bar_missing_in_joined_segment": 1,
+   "perp_bar_missing_while_spot_traded": 1,
+   "mark_missing_in_joined_segment": 96,
+   "mark_missing_perp_traded": 96,
+   "mark_missing_perp_not_traded": 0,
+   "mark_high_or_low_missing_close_present": 0,
+   "premium_missing_in_joined_segment": 72,
+   "premium_missing_perp_traded": 72,
+   "funding_events_published": 4926,
+   "funding_events_missing": 0
+  },
+  "ETHUSDT": {
+   "hours_in_spot_episodes": 39408,
+   "hours_in_joined_segments": 39408,
+   "spot_bar_missing_in_spot_episode": 2,
+   "spot_bar_missing_in_joined_segment": 2,
+   "spot_bar_missing_while_perp_traded": 2,
+   "perp_bar_missing_in_joined_segment": 1,
+   "perp_bar_missing_while_spot_traded": 1,
+   "mark_missing_in_joined_segment": 72,
+   "mark_missing_perp_traded": 72,
+   "mark_missing_perp_not_traded": 0,
+   "mark_high_or_low_missing_close_present": 0,
+   "premium_missing_in_joined_segment": 72,
+   "premium_missing_perp_traded": 72,
+   "funding_events_published": 4926,
+   "funding_events_missing": 0
+  }
+ },
+ "whole_days_test_blocks": {
+  "BTCUSDT": {
+   "mark_missing_in_joined_segment": [
+    "2022-07-31",
+    "2022-10-02",
+    "2023-02-24",
+    "2026-06-29"
+   ],
+   "mark_missing_perp_not_traded": [],
+   "spot_bar_missing_in_joined_segment": [],
+   "perp_bar_missing_in_joined_segment": [],
+   "premium_missing_in_joined_segment": [
+    "2022-10-02",
+    "2023-02-24",
+    "2026-06-29"
+   ],
+   "funding_events_missing_at": []
+  },
+  "ETHUSDT": {
+   "mark_missing_in_joined_segment": [
+    "2022-10-02",
+    "2023-02-24",
+    "2026-06-29"
+   ],
+   "mark_missing_perp_not_traded": [],
+   "spot_bar_missing_in_joined_segment": [],
+   "perp_bar_missing_in_joined_segment": [],
+   "premium_missing_in_joined_segment": [
+    "2022-10-02",
+    "2023-04-09",
+    "2026-06-29"
+   ],
+   "funding_events_missing_at": []
+  }
+ },
+ "top_columns_mark_missing_perp_traded_test_blocks": {
+  "\u5e01\u5b89\u4eba\u751fUSDT": 4186,
+  "BNBUSDT": 96,
+  "AXSUSDT": 96,
+  "BANDUSDT": 96,
+  "AVAXUSDT": 96,
+  "DOTUSDT": 96,
+  "CRVUSDT": 96,
+  "BTCUSDT": 96,
+  "ENJUSDT": 96,
+  "GALAUSDT": 96,
+  "RUNEUSDT": 96,
+  "LINKUSDT": 96,
+  "IOSTUSDT": 96,
+  "JASMYUSDT": 96,
+  "KAVAUSDT": 96
+ }
+}
