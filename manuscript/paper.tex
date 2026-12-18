@@ -135,12 +135,12 @@ We propose a streamlined architecture. It is a design choice, not a conclusion f
 
 \subsection{Enhanced LSTM-based Market Intelligence Agent}
 
-The core analytical component consolidates multiple intelligence functions into a unified, efficient architecture:
+The core analytical component combines several functions in one network:
 
 \begin{itemize}
 \item \textbf{Enhanced LSTM-based Time-Series and Regime Agent (ELTRA)}
 \begin{itemize}
-\item \textbf{Role:} Provides comprehensive market intelligence including price forecasting, volatility prediction, and market regime classification.
+\item \textbf{Role:} Provides market intelligence: price forecasting, volatility prediction, and market regime classification.
 \item \textbf{Responsibilities:} Ingest and process multi-modal market data, generate forecasts and regime probabilities, provide confidence-weighted signals to HRL agents.
 \item \textbf{Input Data:} Historical and streaming OHLCV data, volume patterns, technical indicators, macroeconomic variables, volatility surfaces.
 \item \textbf{Internal Model Logic:} Multi-task LSTM architecture with shared encoder and specialized heads for: (1) Price/volatility forecasting, (2) Market regime classification, (3) Confidence estimation. Uses attention mechanisms to focus on relevant market patterns and regime-specific features.
@@ -177,7 +177,7 @@ We propose a two-level HRL architecture without a tactical level, to reduce the 
 
 \subsection{Streamlined Communication and Coordination}
 
-The simplified architecture enables more efficient coordination with reduced communication overhead:
+With one level fewer there are fewer interfaces between agents. Whether this makes coordination more efficient was not measured. The design uses:
 
 \begin{itemize}
 \item \textbf{Enhanced Shared Knowledge Base (SKB):} Centralized repository where ELTRA publishes market intelligence (price forecasts, volatility predictions, regime probabilities) with timestamps, confidence levels, and regime-specific indicators. Both HRL agents access this information synchronously, ensuring consistent market view.
@@ -344,7 +344,7 @@ The simplified system operates with a two-level HRL architecture in which both a
     where $\operatorname{IS}_t$ is implementation shortfall, $c_{fees}$ are transaction costs, and $\text{FillRate}_t$ rewards execution speed.
 
 \textbf{Hierarchical Coordination Mechanism:}
-The SPA generates strategic directives $\mathbf{d}_t = [\mathbf{w}^{target},$ $\rho_{limits},$ $\text{urgency}]$ that serve as binding constraints for EOA. True hierarchical enforcement is achieved through:
+The SPA generates strategic directives $\mathbf{d}_t = [\mathbf{w}^{target},$ $\rho_{limits},$ $\text{urgency}]$ that serve as binding constraints for EOA. The hierarchy is enforced through:
 
 
 \begin{equation}
@@ -366,7 +366,7 @@ where $\mathcal{W}_{LO}$ is the long-only feasible set defined in Section~\ref{s
 \pi_{SPA}(\mathbf{d}_t|\mathbf{s}_{SPA}) \quad \text{where} \quad \mathbf{d}_t \in \mathcal{D}_{feasible}
 \end{equation}
 
-\textbf{Learning Objective with Mathematical Rigor:}
+\textbf{Learning Objective:}
 
 \textbf{Probability Space:} $(\Omega, \mathcal{F}, P)$ where $\Omega$ is the space of all possible market scenarios, $\mathcal{F}$ is the $\sigma$-algebra of measurable events, and $P$ is the probability measure.
 
@@ -404,7 +404,7 @@ subject to:
 \item with $T < \infty$ the sum has at most $T+1$ terms, so the previous condition makes the expectation finite for any $\gamma > 0$. With $T = \infty$ it is not enough: one needs $\gamma < 1$ and $\sup_t \mathbb{E}[|R_{SPA,t}|] < \infty$ (for example bounded rewards). v1 listed the condition $\sum_{t=0}^T \gamma^t < \infty$, which holds trivially for finite $T$ and does not by itself make the expectation finite when $T = \infty$
 
 \end{itemize}
-This formulation ensures true hierarchical control where SPA directives are binding constraints, not merely conditioning variables.
+In this formulation SPA directives are binding constraints, not only conditioning variables.
 
 \textbf{Decision Model and Conventions (v2):}\label{sec:decision-conventions} The following conventions apply here and in Section~\ref{sec:hrl-mdp}.
 \begin{itemize}
@@ -464,14 +464,14 @@ To reduce non-stationarity and leakage, supervised targets favor returns (e.g., 
 
 \subsection{Streamlined Risk Management Integration}
 
-The simplified architecture integrates risk management directly into the two-agent framework, eliminating the need for separate risk overlay systems while maintaining comprehensive risk control:
+The architecture places risk management inside the two agents. This is a design choice; its effect on risk was not tested on its own:
 
 \begin{itemize}
 \item \textbf{Integrated Strategic-Execution Risk Control:}
 \begin{itemize}
 \item The \textbf{Strategic Portfolio Agent (SPA)} serves as the primary risk controller, establishing portfolio-level risk parameters including maximum drawdown, VaR constraints, target volatility, and dynamic position limits. Risk constraints are embedded directly in SPA's reward function and action space, ensuring risk-aware decision making at the strategic level.
 \item The \textbf{Execution Optimization Agent (EOA)} focuses on execution risk minimization, including slippage, market impact, and liquidity risk. Rather than operating as a separate layer, execution risk management is integrated into EOA's optimization objective, with risk limits passed directly from SPA as constraints.
-\item This direct integration eliminates coordination overhead while ensuring consistent risk management across strategic and execution decisions.
+\item This integration is meant to reduce coordination overhead and keep risk limits consistent across strategic and execution decisions. Neither was measured.
 \end{itemize}
 \item \textbf{Risk-Aware Reward Structures:}
 \begin{itemize}
@@ -493,12 +493,12 @@ The simplified architecture integrates risk management directly into the two-age
 \item \textbf{Dedicated Portfolio Safeguards and Resilience:}
 \begin{itemize}
 \item The architecture can incorporate modular risk layers, potentially including specialized agents for tasks like real-time volatility forecasting (e.g., an ``Early Alert Module'') or dynamic downside protection strategies (e.g., a ``Safety Action Module'').
-\item Resilience is further enhanced through multi-agent knowledge sharing, where insights regarding liquidity crunches or heightened volatility in one part of the portfolio can be communicated to inform stress testing or pre-emptive actions in others (doi:\url{10.1145/3677052.3698688}).
+\item Multi-agent knowledge sharing could add resilience: a liquidity crunch or a rise in volatility seen in one part of the portfolio can inform stress tests or early action in others. (Fatemi and Hu (2024) [56] describe a multi-agent framework, for stock prediction; they are not cited as evidence for this use.)
 \item Automated circuit breaker mechanisms can be implemented, triggered by real-time VaR calculations or other critical risk indicators from dedicated monitoring agents, leading to systematic position unwinding or hedging actions if predefined thresholds are breached.
 \end{itemize}
 \end{itemize}
 
-This comprehensive approach aims to create a system that not only seeks profit but actively and intelligently manages risk across all operational facets.
+The aim is a system that manages risk as well as return. The experiments of this paper do not show that it does.
 
 \section{Practical Implementation Concepts}
 
@@ -555,7 +555,7 @@ P_{exec} = P_{mid} + \tfrac{1}{2}\,\text{spread}\,\operatorname{sgn}(q) + \opera
 \end{equation}
 
 \begin{itemize}
-\item \textbf{Benchmarks:} Evaluate EMAs against Implementation Shortfall and VWAP/TWAP; report slippage, fill rate, and queue-jump penalties.
+\item \textbf{Benchmarks:} Evaluate the EOA against Implementation Shortfall and VWAP/TWAP; report slippage, fill rate, and queue-jump penalties.
 
 \item \textbf{Backtesting and Simulation Strategy:} A rigorous backtesting and simulation strategy is crucial for validating the HRL trading system.
 \begin{itemize}
@@ -619,7 +619,7 @@ P_{exec} = P_{mid} + \tfrac{1}{2}\,\text{spread}\,\operatorname{sgn}(q) + \opera
 
 \subsection{Experimental Design and Methodology}
 
-The empirical validation employs a comprehensive backtesting framework with synthetic market data generated using regime-switching jump diffusion processes. The evidence is limited to this synthetic setting: one simulated instrument, no real market data, no train/validation/test split and no out-of-sample test (see the scope statement in the experimental setup). Sections~\ref{sec:m1-results} and~\ref{sec:real-data} report later experiments with their own designs.
+The baseline study of v1 backtests simple rules on synthetic market data from a regime-switching jump diffusion. The evidence is limited to this synthetic setting: one simulated instrument, no real market data, no train/validation/test split and no out-of-sample test (see the scope statement in the experimental setup). Sections~\ref{sec:m1-results} and~\ref{sec:real-data} report later experiments with their own designs.
 
 \textbf{Data Generation:} We utilize the MarketDataSimulator (AlphaPulse, \path{src/alpha_pulse/research/empirical_validation/simulation/market_simulator.py}, commit \texttt{7e29554d}, the version that produced the v1 results). This subsection states the model that the code implements; v1 described a different model (a continuous-time chain with a $6\times6$ generator and compensated small jumps), which the code does not implement (see the errata, item M2).
 
@@ -953,7 +953,7 @@ Successful algorithmic strategies are expected to lose part of their excess retu
 \subsection{Technical Research Challenges}
 
 \begin{itemize}
-\item \textbf{Model Interpretability and Explainability (XAI):} Understanding why the HRL agents make certain strategic or tactical decisions is crucial for trust and debugging, especially with complex deep learning components. Research in XAI for RL is ongoing.
+\item \textbf{Model Interpretability and Explainability (XAI):} Understanding why the HRL agents make certain strategic or execution decisions is crucial for trust and debugging, especially with complex deep learning components. Research in XAI for RL is ongoing.
 \item \textbf{Non-Stationarity and Adaptability:} Financial markets are constantly evolving. Ensuring the system remains adaptive and robust to regime changes and rapid market fluctuations is a major, persistent challenge. Continual learning and adaptive model components are key.
 \end{itemize}
 \subsection{Computational Complexity Analysis}
@@ -1087,11 +1087,11 @@ The v1 totals (800 KB per sequence, 3.2 GB for training, 100 MB of workspace, 4 
 \end{itemize}
 \end{itemize}
 
-\section{Empirical Validation}\label{sec:empirical-validation}
+\section{Baseline Study of v1 on Synthetic Data}\label{sec:empirical-validation}
 
 \subsection{Experimental Setup}
 
-To validate the proposed hierarchical reinforcement learning trading system, we conducted comprehensive empirical experiments across multiple market scenarios and time horizons. The validation framework consists of:
+This section keeps the baseline study of v1, corrected. v1 presented it as a validation of the proposed system, which it is not.
 
 \textbf{Scope of the evidence.} All results in this section come from synthetic data; no real market data were used. There is one simulated instrument (initial price \$50,000, hourly bars); its calendar dates are labels, not a historical period. No train/validation/test split, frozen test set, walk-forward or out-of-sample evaluation exists, and no transaction cost or slippage is charged. The four market conditions of a horizon are linear rescalings of one seeded price path (their hourly returns have correlation $1.000000$), so the 12 runs rest on three paths, one per horizon, and are not independent. ELTRA was not trained or used; the HRL variants received mock signals built from the simulator's true regime label and all 36 returned exactly zero. The results therefore describe how six fixed rules behaved in this simulator. They are not evidence about real markets or about the proposed architecture. The trained architectures are compared, with costs and a frozen test set, in Section~\ref{sec:m1-results}. The components listed below are the intended design.
 
@@ -1099,10 +1099,10 @@ To validate the proposed hierarchical reinforcement learning trading system, we 
 \begin{itemize}
 \item \textbf{Enhanced LSTM-based Time-Series and Regime Agent (ELTRA):} Multi-task architecture for price forecasting, volatility prediction, and regime classification
 \item \textbf{Streamlined HRL Framework:} Two-level hierarchy with Strategic Portfolio Agent (SPA) and Execution Optimization Agent (EOA)
-\item \textbf{Market Environment:} Sophisticated synthetic market data generator with regime switching and jump diffusion
+\item \textbf{Market Environment:} Synthetic market data generator with regime switching and jump diffusion
 
 \end{itemize}
-\textbf{Comprehensive Testing Framework:}
+\textbf{Scenarios:}
 \begin{itemize}
 \item \textbf{3 Time Horizons:} Short-term (7 days), Medium-term (30 days), Long-term (90 days)
 \item \textbf{4 Market Conditions:} Bull market, Bear market, Sideways market, High volatility
@@ -1122,12 +1122,12 @@ To validate the proposed hierarchical reinforcement learning trading system, we 
 \subsection{Data Generation and Market Scenarios}
 \label{sec:data-generation}
 
-We utilized a sophisticated synthetic market data generator implementing:
+The synthetic market data generator implements:
 \begin{itemize}
 \item \textbf{Regime Switching:} Five distinct market regimes (bull, bear, sideways, high-volatility, low-volatility) following the discrete-time Markov chain of eq.~(\ref{eq:regime-chain}), one transition per hourly step with matrix $P$ (eq.~(\ref{eq:regime-P})); mean regime durations are 2.5--6.7 hours (Section~\ref{sec:regime-process})
 \item \textbf{Jump Diffusion Process:} Sudden price movements with configurable intensity and magnitude
 \item \textbf{Microstructure Simulation:} Bid and ask columns (0.1\% relative spread) and random volumes are generated, but no strategy or fill uses them
-\item \textbf{Hourly Resolution:} High-frequency data generation with 24 observations per day
+\item \textbf{Hourly Resolution:} 24 observations per day
 
 \end{itemize}
 \textbf{Dataset Statistics Across All Scenarios:}
@@ -1158,14 +1158,14 @@ v1 stated $\sup_{f \in \mathcal{F}} \inf_{\hat{f} \in \mathcal{H}_h} \|f - \hat{
 \end{itemize}
 The closest verified result is for a different architecture. Barron (1993, Theorem 1) considers networks with one hidden layer of $n$ sigmoidal units, $f_n(x) = \sum_{k=1}^n c_k \phi(a_k \cdot x + b_k) + c_0$. Let $B$ be a bounded set containing $0$, $\mu$ any probability measure on $B$, and $f$ a function with a Fourier representation on $B$ such that $\int |\omega|_B\, F(d\omega) \leq C$, where $|\omega|_B = \sup_{x \in B} |\omega \cdot x|$. Then some $f_n$ with $c_0 = f(0)$ and $\sum_k |c_k| \leq 2C$ satisfies $\int_B (f - f_n)^2\, d\mu \leq (2C)^2/n$. On a ball of radius $r$, $C = r C_f$ with $C_f = \int |\omega|\, |\tilde{f}(\omega)|\, d\omega$. We found no published theorem with an $O(h^{-1/2})$ rate for LSTMs or RNNs on inputs in $\mathbb{R}^{T \times d}$. Known rates for recurrent networks concern other target classes and norms; for example, Li, Han, E and Li (2022) give rates for linear functionals approximated by linear continuous-time RNNs.
 
-\emph{Hypothesis H1 (to be studied; nothing in this paper depends on it).} Make the following assumptions:
+\emph{Approximation hypothesis (to be studied; nothing in this paper depends on it).} Make the following assumptions:
 \begin{itemize}
 \item Inputs are standardized windows restricted to the domain $B_r = \{x \in \mathbb{R}^{T \times d}: \|x\|_F \leq r\}$.
 \item $\mu$ is the distribution of these windows, a probability measure on $B_r$.
 \item Each output coordinate $f_j$ of the target belongs to Barron's class on $B_r$, with $\int |\omega|_{B_r} F_j(d\omega) \leq C$.
 \item $\mathcal{H}_h(K)$ is the set of LSTMs with $h$ hidden units whose read-out weights have $\ell_1$ norm at most $K$.
 \end{itemize}
-H1 states that for some $K$ and $C'$ depending on $C$, $r$ and $T$, $\inf_{\hat{f} \in \mathcal{H}_h(K)} \big(\sum_{j=1}^3 \|f_j - \hat{f}_j\|^2_{L^2(\mu)}\big)^{1/2} \leq C' h^{-1/2}$. Barron's theorem gives this bound with $C' = 2\sqrt{3}\,C$ and $K = 2C$ for one-hidden-layer networks on the flattened window with $h$ hidden units per output coordinate, not for LSTMs.
+The hypothesis states that for some $K$ and $C'$ depending on $C$, $r$ and $T$, $\inf_{\hat{f} \in \mathcal{H}_h(K)} \big(\sum_{j=1}^3 \|f_j - \hat{f}_j\|^2_{L^2(\mu)}\big)^{1/2} \leq C' h^{-1/2}$. Barron's theorem gives this bound with $C' = 2\sqrt{3}\,C$ and $K = 2C$ for one-hidden-layer networks on the flattened window with $h$ hidden units per output coordinate, not for LSTMs.
 
 \textbf{Rademacher Complexity (v1 eq. 46, removed):}
 v1 bounded $\mathcal{R}_S(\mathcal{H}_h)$ by $\frac{2\sqrt{2\log 2}}{\sqrt{n}}\allowbreak\sqrt{P \log(P/\delta)}$, with $P \approx 35{,}000$ parameters. No source was found for this bound. It is also ill-formed: the Rademacher complexity of a class on a sample does not depend on a confidence level $\delta$. Verified bounds in terms of the number of hypotheses or the growth function (Mohri, Rostamizadeh and Talwalkar, 2018, Theorem 3.7 and Corollary 3.8) have a different form. The parameter count is also inconsistent with the architecture specified above: a 2-layer LSTM with $d = 50$ and $h = 64$ has 62,464 parameters (one bias vector per gate) or 62,976 (two, as in PyTorch) in the encoder alone, before the output heads (\path{checks/m6_theory.out}, part A).
@@ -1347,7 +1347,7 @@ where $g_k(w)$ represent constraint violations.
 \text{Risk Budget}_t = \text{VaR}_{\max} \times \exp\left(-\frac{\text{Drawdown}_t}{\text{DD}_{\max}}\right)
 \end{equation}
 
-\subsection{Comprehensive Experimental Results}
+\subsection{Results of the Baseline Study}
 \label{sec:m5-results}
 
 The returns of the six rules differ across the 12 scenarios. The tables are descriptive: there is one run per scenario and no test.
@@ -1446,7 +1446,7 @@ Results come from a single run (seed 42) per scenario; the statement in v1 that 
 
 \item \textbf{Moving Averages:} The two moving-average rules had mean returns of $-2.23\%$ and $-3.71\%$. Two parameter choices in one simulator say nothing general about trend following.
 
-\item \textbf{Random Walk Benchmark:} Random trading ranked 3rd of six by mean return ($-0.92\%$), ahead of both moving-average strategies and Buy and Hold, which provides a baseline for strategy evaluation.
+\item \textbf{Random Trading Benchmark:} Random trading ranked 3rd of six by mean return ($-0.92\%$), ahead of both moving-average strategies and Buy and Hold, which provides a baseline for strategy evaluation.
 
 \item \textbf{Risk-Return Trade-offs:} Mean reversion had the highest mean per-run Sharpe ratio, with drawdowns of 4.2\% (mean) and 8.9\% (worst run). It has no risk control beyond its exit rule, so this is not evidence about risk management.
 
@@ -1483,7 +1483,7 @@ This preliminary study on synthetic data offers the following:
 
 \textbf{Methodological Contributions:}
 \begin{enumerate}
-\item \textbf{Comprehensive Baseline Framework:} A comparison script covering 12 scenarios, 4 market conditions, and 3 time horizons
+\item \textbf{Baseline Comparison:} A comparison script covering 12 scenarios, 4 market conditions, and 3 time horizons
 \item \textbf{Regime-Aware Performance Analysis:} Not established: no strategy used regime detection
 \item \textbf{Statistical Robustness:} Not established: no significance test or confidence interval was computed
 
@@ -1562,7 +1562,7 @@ The script used here is a starting point for that work; it is not yet a validati
 
 \subsection{Reproducibility and Implementation Details}
 
-To facilitate replication and extension of this research, we provide comprehensive implementation specifications:
+This subsection gives the settings of the v1 baseline study.
 
 \textbf{Market Simulator Configuration:}
 \begin{itemize}
@@ -2012,6 +2012,8 @@ The paper therefore claims neither that the hierarchy improves on a flat agent n
 
 \item Bailey, D. H., Borwein, J. M., L{\'o}pez de Prado, M., \& Zhu, Q. J. (2016). The probability of backtest overfitting. The Journal of Computational Finance. doi:\url{10.21314/JCF.2016.322}
 
+\item Fatemi, S., \& Hu, Y. (2024). FinVision: A multi-agent framework for stock market prediction. In Proceedings of the 5th ACM International Conference on AI in Finance, 582--590. doi:\url{10.1145/3677052.3698688}
+
 \end{enumerate}
 \appendix
 
@@ -2096,7 +2098,7 @@ where:
 \end{aligned}
 \end{equation}
 
-Turnover constraints can be imposed as $\|w-w^{\text{prev}}\|_1 \le \tau_{\max}$. These constraints are enforced by the L1 risk layer and propagated as directives and penalties to L2/L3 agents.
+Turnover constraints can be imposed as $\|w-w^{\text{prev}}\|_1 \le \tau_{\max}$. These constraints are enforced by the SPA and propagated as directives and penalties to the EOA.
 
 \subsection{Numerical Example: Empirical VaR and CVaR}
 \label{app:var-example}
@@ -2142,7 +2144,7 @@ A_{group} = \begin{bmatrix}
 \end{bmatrix},\quad b_{group} = \begin{bmatrix}0.40\\0.30\\0.50\end{bmatrix}.
 \end{equation}
 
-This is an instance of the long-short set $\mathcal{W}_{LS}$ (Appendix~\ref{app:feasible-set}; it allows $w_i\ge-0.1$), not of the long-only set used by the SPA action space (Section~\ref{sec:risk-portfolio-conventions}). In the liquidity row $q_i$ is in units of asset $i$, $V$ is portfolio value and $P_i$ the price, so the weight change is converted before the comparison with ADV. These constraints define $\mathcal{W}$ (Section~\ref{sec:risk-portfolio-conventions}) and are enforced in L1 optimization and propagated as directives/penalties to L2/L3.
+This is an instance of the long-short set $\mathcal{W}_{LS}$ (Appendix~\ref{app:feasible-set}; it allows $w_i\ge-0.1$), not of the long-only set used by the SPA action space (Section~\ref{sec:risk-portfolio-conventions}). In the liquidity row $q_i$ is in units of asset $i$, $V$ is portfolio value and $P_i$ the price, so the weight change is converted before the comparison with ADV. These constraints define $\mathcal{W}$ (Section~\ref{sec:risk-portfolio-conventions}) and are enforced in the SPA's optimization and propagated as directives and penalties to the EOA.
 
 \section{Execution Benchmarks and Metrics}
 \label{app:execution}
@@ -2159,7 +2161,7 @@ Implementation Shortfall (Perold, 1988) in return terms, for a completely filled
 \mathrm{IS} = \operatorname{sgn}(Q)\,\frac{\mathrm{VWAP}_{exec}-P_{arr}}{P_{arr}}.
 \end{equation}
 
-Additional metrics: slippage $= \mathrm{VWAP}_{exec}-\mathrm{VWAP}_{mkt}$ (price units per share, sign as for a buy order), fill rate $= \sum_k q_k/|Q|$, price improvement vs. midpoint, queue-jump penalties, and cancel/replace counts. These feed L3 rewards and TCA.
+Additional metrics: slippage $= \mathrm{VWAP}_{exec}-\mathrm{VWAP}_{mkt}$ (price units per share, sign as for a buy order), fill rate $= \sum_k q_k/|Q|$, price improvement vs. midpoint, queue-jump penalties, and cancel/replace counts. These feed the EOA's reward and TCA.
 
 \subsection{Numerical Example: Implementation Shortfall and Slippage}
 
@@ -2175,7 +2177,7 @@ Implementation Shortfall (return terms):
 \mathrm{IS} = +\frac{100.125-100}{100} = 0.00125 = 0.125\% = 12.5\ \text{bps}.
 \end{equation}
 
-If the market VWAP over the window is $\mathrm{VWAP}_{mkt}=100.09$, the slippage vs. market is $100.125-100.09=0.035$ per share (3.5 bps of the arrival price), while price improvement vs. midpoint depends on the mid available at fill times. These metrics feed the L3 reward (Section~\ref{sec:hrl-formulation}) [18]. The example is illustrative: the baseline backtests fill every order at the bar close, with no spread, fees or slippage, so no reported experimental return is computed with these formulas.
+If the market VWAP over the window is $\mathrm{VWAP}_{mkt}=100.09$, the slippage vs. market is $100.125-100.09=0.035$ per share (3.5 bps of the arrival price), while price improvement vs. midpoint depends on the mid available at fill times. These metrics feed the EOA's reward (Section~\ref{sec:hrl-formulation}) [18]. The example is illustrative: the baseline backtests fill every order at the bar close, with no spread, fees or slippage, so no reported experimental return is computed with these formulas.
 
 \subsection{TCA Metrics Summary (Backtest)}
 
@@ -2260,9 +2262,9 @@ x_t = \begin{cases} X_0\,\dfrac{T-t}{T}, & \phi = 0,\\[2ex] X_0\,\dfrac{\sinh\bi
 \label{eq:ac-solution}
 \end{equation}
 
-For $\phi=0$ the optimum is the uniform schedule $v_t=X_0/T$ for any $\eta$ and $\kappa_p$ with $a>0$: positive permanent impact alone does not justify front-loading. For $\phi>0$ the schedule is front-loaded (orders strictly decreasing in $t$), more so for larger $\phi\sigma^2$ and for smaller $a=\eta+\kappa_p/2$; as $\phi\to 0$ it converges to the uniform schedule. In continuous time the profile has the same hyperbolic-sine form [14]. This provides an L3 benchmark: the reward can penalize deviations from the predicted optimal cost and from Implementation Shortfall [14, 15].
+For $\phi=0$ the optimum is the uniform schedule $v_t=X_0/T$ for any $\eta$ and $\kappa_p$ with $a>0$: positive permanent impact alone does not justify front-loading. For $\phi>0$ the schedule is front-loaded (orders strictly decreasing in $t$), more so for larger $\phi\sigma^2$ and for smaller $a=\eta+\kappa_p/2$; as $\phi\to 0$ it converges to the uniform schedule. In continuous time the profile has the same hyperbolic-sine form [14]. This provides a benchmark for the EOA: the reward can penalize deviations from the predicted optimal cost and from Implementation Shortfall [14, 15].
 
-Practical extensions: nonlinear impact $g(v)=k\,|v|^\alpha\,\mathrm{sgn}(v)$ with $\alpha\in(0,1]$ (cf. no-dynamic-arbitrage and empirical impact curves) [19]; spread and queue position as additive costs; TIF constraints and ADV limits. The EMA can approximate the optimal policy with RL by choosing $v_t$ given book state and operational limits.
+Practical extensions: nonlinear impact $g(v)=k\,|v|^\alpha\,\mathrm{sgn}(v)$ with $\alpha\in(0,1]$ (cf. no-dynamic-arbitrage and empirical impact curves) [19]; spread and queue position as additive costs; TIF constraints and ADV limits. The EOA can approximate the optimal policy with RL by choosing $v_t$ given book state and operational limits.
 
 \subsection{Numerical Example: Optimal Schedule and Cost/Risk}
 
