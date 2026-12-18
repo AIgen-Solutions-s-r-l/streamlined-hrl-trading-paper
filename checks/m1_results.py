@@ -1,12 +1,15 @@
 #!/usr/bin/env python
-"""M1 results: recompute the selection and the merge outputs of the three frozen campaigns of
-2026-12-18 from their raw outputs (GitHub release `m1-campaign-2026-12-18`), with the frozen code.
+"""M1 results: an independent recomputation of the selection and the merge outputs of the three
+frozen campaigns of 2026-12-18 from their raw outputs (GitHub release `m1-campaign-2026-12-18`),
+with the frozen code, compared with the campaigns' original files.
 
-Why: the campaign's merge outputs (selection.json, per_seed.json, analysis.json, accounting.json,
-summary.md, config.json) and its record CAMPAIGN-2026-12-18.md were never committed: branch
-`data/m1-campaign` (tag `m1-campaign-2026-12-18`, commit badeef6) holds only the launch scripts,
-and the release holds only `raw/`. Both steps recomputed here are deterministic functions of the
-raw files:
+The originals (selection.json, per_seed.json, analysis.json, accounting.json, summary.md,
+config.json, logs) are in `results/m1/` (branch `data/m1-campaign`, commit 90d88e8, restored in
+v2; `results/m1/CAMPAIGN-2026-12-18.md`). They were first left out of the repository by
+`results/.gitignore`, and PR #37 recomputed them with this script; they are not lost. The script is
+kept as a check: it never writes into `results/m1/`; its output goes to a separate directory
+(default `checks/m1_recomputed/`, not committed) and it then compares each file with the original.
+Both steps recomputed here are deterministic functions of the raw files:
 
   selection  `run_campaign.select_configs`: reads only the validation rows of train_<arm>*.pkl.
   merge      `run_campaign.merge_and_summarize`: reads the test outputs already in test_shard*.pkl
@@ -16,7 +19,9 @@ raw files:
 
 The one non-deterministic part of the merge, the batch-1 latency microbenchmark on the campaign
 GPU (protocol Sec. 7, 9), cannot be reproduced on another device and is not re-measured: it is
-replaced by NaN and reported as not available.
+replaced by NaN. Expected comparison with the originals: analysis.json, per_seed.json,
+selection.json and throughput.json identical; accounting.json equal except the latency fields;
+summary.md equal except the `commit` and `devices` lines and the latency column.
 
 No phase of the campaign (A, B) is run: nothing is trained and the test split is not evaluated.
 
@@ -24,7 +29,7 @@ usage (from the repository root, CPU only, any directory outside experiments/ fo
     UV_PROJECT_ENVIRONMENT=/tmp/m1venv uv sync --project experiments/m1
     gh release download m1-campaign-2026-12-18 -D <release-dir>
     UV_PROJECT_ENVIRONMENT=/tmp/m1venv uv run --project experiments/m1 python -I \
-        checks/m1_results.py <release-dir> results/m1 > checks/m1_results.out
+        checks/m1_results.py <release-dir> [<recompute-dir>] > checks/m1_results.out
 """
 from __future__ import annotations
 
@@ -78,8 +83,23 @@ def pp(x: float, nd: int = 3) -> str:
     return "nan" if not np.isfinite(x) else f"{100 * x:+.{nd}f}"
 
 
+def compare_with_original(run: str, new: Path, orig: Path) -> None:
+    """Report, file by file, whether the recomputation equals the original byte for byte."""
+    print(f"\ncomparison with the originals in {orig}:")
+    for f in OUTPUTS:
+        o, n = orig / f, new / f
+        if not o.exists():
+            print(f"  {f:16s} original not present")
+        else:
+            print(f"  {f:16s} " + ("identical" if o.read_bytes() == n.read_bytes() else "DIFFERS"))
+
+
 def main() -> None:
-    release, dest = Path(sys.argv[1]), Path(sys.argv[2])
+    release = Path(sys.argv[1])
+    dest = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "checks" / "m1_recomputed"
+    originals = ROOT / "results" / "m1"
+    if dest.resolve() == originals.resolve():
+        raise SystemExit("refusing to write over the original campaign files in results/m1")
     sums = verify(release)
     print("# M1 results recomputed from release m1-campaign-2026-12-18 (frozen code)")
     print(f"release SHA256 verified: {sorted(sums)}")
@@ -107,6 +127,7 @@ def main() -> None:
             d.mkdir(parents=True, exist_ok=True)
             for f in OUTPUTS:
                 shutil.copy(out / f, d / f)
+            compare_with_original(run, d, originals / run)
 
             # ---- report -------------------------------------------------------------------
             an = json.loads((out / "analysis.json").read_text())
