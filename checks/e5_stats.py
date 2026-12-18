@@ -242,9 +242,10 @@ def main() -> None:
 
     # 7 -----------------------------------------------------------------------------------------
     emit("7. Cells: excess net SR, zero-based SR (USD), mean excess/yr, cumulative excess "
-         "(A1 item 2), liquidations; fragile by the cell's own condition")
-    emit(f"{'cell':<20}{'id':<7}{'exSR':>7}{'zeroSR':>8}{'ex/yr':>9}{'cum ex':>9}{'liq':>5}"
-         f"  fragile")
+         "prod(1+r) - prod(1+rf) (A1 item 2), wealth ratio prod(1+r)/prod(1+rf) - 1 (A1 item 11), "
+         "liquidations; fragile by the cell's own condition")
+    emit(f"{'cell':<20}{'id':<7}{'exSR':>7}{'zeroSR':>8}{'ex/yr':>9}{'cum ex':>9}{'ratio':>9}"
+         f"{'liq':>5}  fragile")
     cellres = {}
     for c in cells:
         for s in sids:
@@ -263,8 +264,12 @@ def main() -> None:
                     c == "outage" and lq > 0)
             cellres[(c, s)] = dict(sr=sr, cum=cum, liq=lq, fragile=frag,
                                    mean=xe.mean() * 365, srz=ann(S.sharpe_d(xu)))
+            ratio = float(np.prod(1 + xu) / np.prod(1 + rf) - 1)
+            cellres[(c, s)]["ratio"] = ratio
+            if s == "D1" and (ratio > 0) != (cum > 0):
+                emit(f"   NOTE: {c} wealth ratio {ratio:.6f} and difference {cum:.6f} disagree")
             emit(f"{c:<20}{s:<7}{fmt(sr):>7}{fmt(ann(S.sharpe_d(xu))):>8}"
-                 f"{pct(xe.mean() * 365):>9}{pct(cum):>9}{lq:>5d}  "
+                 f"{pct(xe.mean() * 365):>9}{pct(cum):>9}{pct(ratio):>9}{lq:>5d}  "
                  f"{'' if frag is None or s != 'D1' else ('FRAGILE' if frag else 'no')}")
     ls = float(1.0 - np.prod(1 + rf) / np.prod(1 + ser(rows, "base", "D1")))
     emit(f"   L* (base, A1 item 2) = {ls:.4f}  [(1 - L*) prod(1 + r_base) = prod(1 + rf)]; "

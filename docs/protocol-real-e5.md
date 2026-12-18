@@ -376,3 +376,21 @@ where the text leaves a choice; where there was a choice, the reading harder for
 10. *Ledger field "p_mark_src 1 and 2 hours used".* Per run: the name-hours in which the book
     held a perp position valued at a mark of that source. Per block, in the context row: the
     rows of BTCUSDT and ETHUSDT with each source.
+11. *Checked against the adversarial review* (`docs/autoresearch-review-1.md` §5, merged on `v2`
+    before the run; no outcome seen):
+    - The review's wealth ratio ∏(1 + r_D) / ∏(1 + rf_D) − 1 has the same sign as item 2's
+      difference, so it gives the same fragility verdicts. Both are reported.
+    - The exchange-loss veto uses the simulated `exchange_loss` cell (cumulative excess ≤ 0, or
+      excess SR < 1.0), not L\*, so a loss exactly at break-even counts as fragile.
+    - The loss is charged on the balances held at 00:00 UTC of D0, and the shorts are scaled
+      too (item 7).
+    - No depeg recovery is booked at a block reset (item 3).
+    - The ADL re-hedge overrides the band (item 6).
+    - Funding is mapped by calendar date (item 8).
+    - D0 is one date for all blocks, as the grid states; H\* and H_adl are per block.
+    - In `funding_2022`, fill prices, the fill rules and eligibility are unchanged. The books
+      follow their rule on their own NAV, so the funding cash changes later targets and top-ups,
+      as it would in a replay.
+    - rf_D = rate / 100 / 365 on every calendar day, as preregistered. The review notes that
+      Treasury quotes on a 365- or 366-day basis. A 366-day year (2024) would lower rf by
+      0.3%, which favours no one materially; it is not changed.
