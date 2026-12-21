@@ -1285,3 +1285,211 @@ protocol allows two cycles, no third external cycle was run.
 | N18 | MAJOR | Causality and campaign tests leave paths untested | Partly: the equal-weight tape reconstructed independently, pace invariance, the remap, six more merge mutations. Not added: perturbations inside an hour, a multi-fold selection-poisoning test (the cross-fold rate check now stops), hand-computed fortnight results with unequal notionals |
 | N19 | MINOR | The leakage note misstated the overlaps | Applied: `rate_leak` lists the actual overlaps of the rate fold's blocks with each test block |
 | N20 | MINOR | The bench omits FLOPs | Applied: reported (XLA counts a loop body once, so they are not used for sizing) |
+## 2026-12-21: HRL search, review 3 of the mandate implementation applied; attribution controls
+
+Review 3 (`docs/hrl-search-review-impl-3.md`, Codex, 12 findings, verdict "do not freeze") is
+applied in code, and the programme's rules are tightened by amendment A3 (`docs/hrl-search.md`).
+Issues #1, #8. CPU only: no GPU was used, nothing was trained beyond smoke scale, and the outcomes
+of cycle `mandate-sim-01` (which ran on the code as reviewed) were not read; nothing here uses
+them. `envs_xl` is unchanged.
+
+### Findings and what was done
+
+Every defect fix has a test in `experiments/xl/tests/test_review3.py` that fails on the code as
+reviewed (`6f8cca0`) and passes after (or, for a new field, raises there).
+
+| # | Severity | Finding (short) | Done | Test |
+|---:|---|---|---|---|
+| 1 | BLOCKER | resume and merge can assign the wrong policy to a result | applied: every artifact carries the manifest digest and its identity (arm, seed, rate and its index, updates, checkpoints, budget, environments, pool and validation set, role); a checkpoint resumes only if its identity is the caller's; the manifest's artifact check covers every pickle, checkpoints included; the merge verifies both manifests, the exact planned inventory (unplanned files are defects), each fit's identity, the rate selection recomputed from the tuning fits, and each evaluation's identity against its fit's selected and final parameter digests; failure history is read from the final fit files, never from an evaluation's cache | `test_a_checkpoint_of_another_fit_is_never_resumed`, `test_the_manifest_covers_checkpoints`, `test_inconsistent_evidence_is_never_certified[ident, failed_fit, no_selection, fit_manifest, extra_artifact, missing_eval]` |
+| 2 | BLOCKER | a complete summary can contain missing or non-finite shortfalls | applied: `check_result` verifies fields and shapes, finiteness of every number, the planned episode keys in order (coverage, order, no duplicate block), the tape's schedule (issue hours, deadlines, settlement slices), per parent `filled + settled = q`, sides, `unfilled = |r| B`, `S = cost + timing`, the stored denominator against `|q| B`, market + passive = filled and positive prices, and per episode the account (cash out = Σ q B + Σ S; holdings = the reference's); the denominator of every measure is recomputed from `q` and `B` in float64 | `test_inconsistent_evidence_is_never_certified[nan_shortfall, denominator, duplicate_block]` |
+| 3 | BLOCKER | failure history lost between validation and eligibility | applied: sticky counts by reason at the initial validation, every update and every checkpoint, kept across resumes; raw actions, log-probabilities, values and hidden states are checked before the sigmoid (a non-finite raw output makes the share NaN, so the episode fails); every level's losses, parameters and optimizer state after each update; a fit with any count is failed: ineligible at rate selection and never a complete unit; no eligible rate stops the run (no fallback). Initial-validation failures count as the fit's; a rejected rate's failures are recorded in `lr_selection.json` and do not touch the assessment fits | `test_non_finite_raw_actions_fail_the_episode`, `test_a_non_finite_update_is_counted`, `test_rate_selection_rejects_failed_fits_and_aborts_without_an_eligible_rate`, `test_val_check_counts_every_reason`, `[failed_fit]` |
+| 4 | MAJOR | the gross detector can invent and miss binding | applied: `mtask.gross_legs` applies envs_xl's own `_gross_scale` to the very inputs `_slice` gives it, per leg and asset; a leg is scaled when its factor is below 1, with no tolerance and no proximity test; nearness to the cap is a separate diagnostic (`near_cap`); `xl.confirm.decide` requires explicit counts (`n_gross_scaled_episodes`, `n_price_violation_episodes`) and refuses a bare `gross_bound` flag | `test_a_tiny_real_gross_reduction_is_flagged_and_proximity_alone_is_not`, `test_no_false_gross_alarm_with_an_unreachable_cap_in_compiled_batches` (the review's 16 weeks, compiled), `tests/test_confirm.py::test_decision_rule_needs_every_condition` |
+| 5 | MAJOR | initial pace alone produces a gap of the order sought | applied: matched initial pace (below), default from A3 | `test_matched_pace_*`; `checks/hrl_pace_probe.out` |
+| 6 | MAJOR | the upper level has a much longer credit horizon | applied: common hourly clock for lambda (default), undiscounted-shortfall option, compute-matched F, optimizer steps per batch and level in every summary | `test_the_advantage_clock_and_the_discount`, `test_stronger_flat_challengers` |
+| 7 | MAJOR | the validation decision has no validation control | applied: every control on validation; final and selected checkpoints evaluated and reported separately, with each fit's final and selected validation IS minus validation TWAP; tuning seed apart from the assessment seeds; the frozen candidate's checkpoint fixed in advance (A3, item 3) | `test_tuning_seed_is_never_an_assessment_seed`, `test_the_tiny_run_is_complete_and_reports_every_control` |
+| 8 | MAJOR | incomplete pairs can reverse the headline; weak flat check | applied: primary aggregates and every gate are null with `withheld` unless every planned artifact passes; units that pass are reported apart under `survivor_diagnostics`, labelled; the flat record needs every planned F seed, an eligible rate and valid controls (`flat_record.complete`); strict JSON (nulls, with reasons) for every summary, curve and selection file | `[ident … missing_eval]` (all assert aggregates and gates withheld), strict-JSON parse in `_merge` |
+| 9 | MAJOR | passive fills and settlement offer shortcuts; negative settlement price | applied: the positive-price domain check on every fill and settlement (`mtask.positive_prices`), fail-closed (a failed episode, never repriced; A3 fixes the response); per parent: market and passive units, queue resets, the settlement's timing and cost, the lowest execution price over B, the settled residual over expected slice volume; disclosures by deadline and size tercile; passive orders off and a queue reset on repricing as shared settings | `test_a_negative_settlement_price_is_detected` (the review's state: −11.2), `test_a_non_positive_price_fails_the_episode_and_the_per_leg_record_adds_up`, `test_passive_off_and_queue_reset_are_shared_settings` |
+| 10 | MAJOR | source, shard and reservation identity incomplete | applied: untracked files hashed by content; the manifest adds backend, x64, PRNG, matmul precision, installed versions, the `uv.lock` digest, the normaliser's digest, the ELTRA file's digest from the very bytes loaded, the plan and the pace offsets; an ELTRA cache hit is refused (inputs always computed in place, float32); shard indices validated, one exclusive lease per shard and launch, a launch id that was used is refused, an unfinished launch's lease is never taken over; barrier files are checked for identity; temporary pickle names are unique per writer; the run's seeds and plan are checked against its reservation at start and again at close (`ledger.check_plan`) | `test_untracked_files_are_hashed_by_content`, `test_shard_leases_and_fresh_launch_ids`, `test_the_plan_is_bound_to_the_reservation`, `test_an_eltra_cache_hit_is_refused` |
+| 11 | MAJOR | the parity check can certify an asset subset | applied: `slice_assets` is an integer in [0, N]; parity only for 0 or N; minibatch divisibility checked at trace time | `test_slice_assets_is_validated` |
+| 12 | MINOR | implementation choices need a binding definition | applied: ratified in A3, item 1, with the deadline market floor specific to the learned arms; tercile margins, active decisions and end-to-end fit time reported; FLOPs labelled not measured | A3 |
+
+### Attribution controls (A3), as shared configuration
+
+Each is one value applied to both arms by construction, printed in the change-parity list, with
+tests (`test_review3.py`).
+
+1. **Matched initial pace** (`shared.init_pace`, default `matched`). `checks/hrl_pace_calibration.py`
+   chooses H's actor-bias offsets (hour level; slice-level market and passive) so that untrained H
+   realises, in expectation over its exploration noise, the same market and passive fills as
+   untrained F in each directive's first hour, by deadline (2, 6, 12, 24 h) and ADV tercile (ADV
+   at arrival in currency, N1's terciles): a coarse scan of the hour-level offset, then a pattern
+   search, offsets within [−8, 8], on 128 episodes of the new stream `pace_calib` (index 171, used
+   for nothing else), the initial parameters of seeds 800-803 (neither assessment nor tuning
+   seeds), common random numbers. F keeps zero offsets: it is the reference. Offsets are stored
+   per configuration (asset count, network, inputs, H's structure, F's embedding and width,
+   passive and queue settings) in `xl/pace_calibration.json`; a configuration without one, or
+   whose check failed, is refused. Four are calibrated: the default, passive off, queue reset and
+   the split-embedding F. Each was then checked, with an acceptance fixed before the check ran,
+   on 128 episodes of `pace_check` (index 172) with the initialisations of seeds 804-807: H − F per
+   leg within 0.25 pp pooled and 1 pp per (deadline, tercile) cell. Results
+   (`checks/hrl_pace_calibration.out`): every configuration's optimum is the hour-level bound
+   +8.0 with slice-level offsets 0 (passive off: +0.03 on the market leg); on `pace_check` the
+   largest pooled gap is 0.044 pp and the largest cell gap 0.074 pp (split F), against 29.1 pp
+   (market) without the offsets; all four passed. The optimum saturates H's hour-level share at
+   initialisation: F at zero bias fills about 99.5 % of the top ADV tercile's parents in their
+   first hour, which H can match only by giving that hour almost the whole remainder. That is the
+   price of the matched start, and it is H's: its hour level starts where its exploration barely
+   changes the share.
+2. **Common advantage clock** (`shared.lambda_clock`, default `hour`; `shared.discount`, `gamma`
+   or `none`). Lambda 0.95 per hour at every level (`0.95^(1/12)` per slice, `0.95^c` per c-hour
+   decision); gamma unchanged, or 1 everywhere.
+3. **Passive orders off** (`shared.passive`) for both arms, and a **queue reset on repricing**
+   (`shared.queue_reset`). The second needed no change to `envs_xl`: before a slice, the task sets
+   the queue in front of a resting order back to the slice's depth when the mid moved since the
+   last slice, which envs_xl's own requeue rule then uses. With no tick grid in envs_xl, the touch
+   reprices whenever the mid moves, so this is a reset at almost every slice.
+4. **Stronger flat challengers** (`f.embedding = "split"`: per-asset local and global hourly
+   embeddings, half of the hidden width each; `f.compute_matched`: F's PPO epochs times H's number
+   of levels, so as many optimizer steps per batch as H's levels together). Both within ±5 % of
+   H's parameters (split: hidden 103, 141,121 parameters, −0.03 %; compute-matched: 32 optimizer
+   steps per batch against 16 for the joint F and 16 for each of H's two levels).
+5. **Fixed-pace control family** (`shared.fixed_pace`; `mtask.FIXED_PACE`): constant market
+   (`1 − 0.5^(1/48)`, `1 − 0.5^(1/24)`, `1 − 0.5^(1/12)`) and passive (0, `1 − 0.5^(1/24)`, 0.5)
+   shares of the whole remainder at every slice, with the learned arms' deadline floor; nine
+   members, one compiled program. Its best member is chosen on validation and reported on the
+   development set next to the mandatory controls; the summary computes `beats_fixed_pace`.
+6. **Validation controls** (`shared.validation_controls`): every control on the validation set;
+   the final and the selected checkpoints evaluated on the development set and summarised apart.
+7. **Tuning apart from assessment** (`shared.tuning_seed`, default 900; −1 restores the reviewed
+   procedure): the rate check's fits are the tuning seed's only, and every assessment seed is
+   trained once at the chosen rate.
+
+### CPU runs of cycle `mandate-review3` (no trained arm evaluated, nothing compared)
+
+- **Untrained pace, before and after matched initialisation** (`checks/hrl_pace_probe.out`;
+  untrained policies and fixed rules only). On the review's 16 weeks the probe reproduces the
+  review's table to the last printed digit (untrained H 13.43 % / 41.88 % filled after the first
+  slice / hour, IS 47.419 bp; untrained F 17.67 % / 71.31 %, 50.421 bp; the fixed rows and TWAP's
+  42.156 bp). With the matched offsets, untrained H fills 17.66 % / 71.29 % (deterministic). The
+  untrained arms' IS(F) − IS(H):
+
+  | Path set | deterministic, before | after | stochastic, before | after |
+  |---|---:|---:|---:|---:|
+  | review's 16 weeks | +3.001 | +0.011 | +1.684 | +0.010 |
+  | `pace_calib`, 128 episodes | +3.012 | +0.012 | +1.750 | +0.007 |
+  | `pace_check`, 128 episodes | +2.621 | +0.012 | +1.219 | +0.007 |
+
+  The residual has a sign: the matched H is still about 0.01 bp cheaper untrained, from a market
+  pace 0.04 pp slower in the first hour (H − F on `pace_check`, stochastic: pooled −0.038 pp
+  market, +0.007 pp passive; largest cell 0.064 pp, against 42.3 pp before). It is three orders
+  of magnitude below the minimum relevant effect and is reported, not assumed away. A slower fixed
+  flat rule still beats both untrained arms (both shares `1 − 0.5^(1/24)`: 31.85 bp on
+  `pace_check` against 39.07 and 39.08 for the matched H and F); that rule is in the fixed-pace family, which
+  a pass must now beat.
+- **Committed controls** (`--stage controls` at full scale, the development set of `mandate-build`).
+  Every one of the twelve committed IS values (four controls × base, doubled costs, equal-weight)
+  reproduces to the last digit when computed with the stored float32 denominator; with the
+  denominator recomputed as `|q| B` in float64 (finding 2's fix, now the only one used) each moves
+  by 0.4 to 3.2 × 10⁻⁸ bp (TWAP 37.279112941866785 → 37.27911295524962; `MRE_dev` 3.7279112941866788
+  → 3.7279112955249625). No gross scaling, no price violation, no failed episode in any control.
+  The controls' outputs are in `results/hrl-search/cpu-controls-review3-2026-12-21/`.
+- **Smoke run** (`results/hrl-search/cpu-smoke-review3-2026-12-21/`): end to end, complete, every
+  gate computed. NOT A RESULT (4 episodes, 2 PPO iterations per fit).
+- **Cost of a cycle** (CPU, `--stage bench`, 16 environments, median of 3 PPO iterations at the full
+  scale's shapes; the host was shared, so the ratios are indicative): H 19.5 s per iteration
+  (136 simulated hours/s), F 24.4 s (108), compute-matched F 45.9 s (58; 32 optimizer calls per
+  batch against 16), split-embedding F 30.9 s (86). A cycle that runs the compute-matched F as its
+  flat arm therefore costs about 1.9 times as much F training on CPU; its GPU rate is not measured
+  (the GPU rates of A2 are bound by the sequential rollout, so the ratio there is likely smaller,
+  unverified). The tuning seed adds one fit per arm (8 instead of 7 fit budgets per arm); the
+  validation controls and the final checkpoints' evaluations add evaluation time only. Nothing was
+  re-measured on a GPU.
+
+### Reservations of mandate cycles from now on
+
+A mandate cycle's reservation names its plan, which the run checks at start and the close checks
+against the outcome (B25). The documented command of 2026-12-21 becomes, for example:
+
+```bash
+uv run python tools/hrl_ledger.py reserve --run-id <run> --cycle <cycle> --estimate-usd <x> \
+    --gpus 3 --seeds 0 1 2 3 4 \
+    --config '{"script": "experiments/xl/run_mandate.py", "scale": "full", "tuning_seed": 900,
+               "lrs": [0.0001, 0.0003, 0.001], "rate_check": true, "arms_config_sha": "<sha>"}'
+```
+
+with `<sha>` the `arms_config_sha` the runner prints in `config.json` for the cycle's arms
+configuration. A bench or controls run names its stage (`"stage": "bench"`) and no plan.
+
+### Adversarial review of this revision (Codex, reasoning xhigh), 2026-12-21
+
+Neutral brief, read-only, with the programme's sections, review 3, this section, the diffs and
+full revised files, the tests, the calibration and probe outputs and the unchanged simulator and
+PPO excerpts inlined (the review sandbox cannot run commands here). Asked for a finding-by-finding
+verdict on review 3, any way the new controls could favour H, and new defects. Result: 2 FIXED,
+10 PARTIAL, 0 NOT_FIXED on review 3; 30 new findings (10 BLOCKER, 17 MAJOR, 3 MINOR), confidence
+94; verdict "do not freeze this revision or use its current summary to establish a flat champion".
+Every finding is answered below; "applied" means code or text changed, with a test.
+
+| id | Severity | Finding (short) | Answer |
+|---|---|---|---|
+| B01 | BLOCKER | checkpoints allowlisted, never verified; resume trusts the saved update | applied: a resume checks that the checkpoint's update, logs and curve agree; the merge requires every planned checkpoint and verifies identity, last update, parameters (digest equal to the fit's final), logs and failures against the fit (`verify_fit`); tests `no_checkpoint`, `checkpoint_update` |
+| B02 | BLOCKER | merge trusts `failed` and `best` | applied: failure counts and the earliest best checkpoint are re-derived from the logs and the validation curve and must agree with the stored ones; `failed` must equal "any failure"; rate selection uses verified fits only; test `contradictory_history` |
+| B03 | BLOCKER | results not bound to executor, checkpoint or condition | applied: every result carries its identity (executor, seed, checkpoint, parameter digest, condition, tape, cost multiplier, set), checked at merge; tests `swapped_condition`, `selected_as_final` |
+| B04 | BLOCKER | controls manifest not recomputed; no all-control tape check | applied: the merge recomputes the controls manifest; every control, set and condition must have TWAP's tape and its own identity; tests `controls_manifest`, `control_condition` |
+| B05 | BLOCKER | NaN `v0` bypasses cash reconciliation | applied: `v0` must equal the task's; every reconciliation fails closed on a non-finite operand; test `nan_v0` |
+| B06 | BLOCKER | finite fields, non-finite measures; dtypes | applied: float32 per-parent fields required, a positive scored notional and finite derived measures (every `summary` field) per result; test `float64` |
+| B07 | BLOCKER | a pickled `None` removes the fixed-pace gate | applied: artifacts must be dicts with their planned keys, the control inventory exact; a missing fixed-pace best member withholds everything when `fixed_pace` is on; test `none_ext` |
+| B08 | MAJOR | gross flags and counts inconsistent; flat record after a late control defect | applied: per-episode `gross_bound` must equal "a scaled leg or a settlement at the cap", counts non-negative integers, flags boolean; control validity computed after every control check; test `gross_legs` |
+| B09 | MAJOR | invalid results consumed before withholding; stale summary left | applied: only fully validated results enter any measure; the merge deletes the previous summary first; test `missing_condition` (no crash, withheld) |
+| — | (B1 note) | leg signs; cost moved to timing | applied: every leg's side is checked (test `leg_signs`); a cost/timing transfer that keeps S and cash is not detectable from the stored parts alone: limit, stated (a full re-pricing of every fill would need the per-slice prices) |
+| B10 | BLOCKER | champion on selected checkpoints, freeze on final | applied: `flat_record` ranks on the final checkpoint (selected reported alongside); gates and disclosures are computed for both checkpoints; the ledger outcome carries both D; A3 item 4 says so |
+| B11 | MAJOR | defaults can be disabled while the record is complete | applied: `a3_departures` lists every departure (defaults, fixed rules, legacy tuning, no rate check, subsampling); `flat_record.eligible` needs none; A3 item 4 defines "eligible" |
+| B12 | MAJOR | the champion rule can select a forbidden configuration | applied: only eligible records rank; a variant found under a sensitivity is re-run under eligible settings first (A3 item 4) |
+| B13 | MAJOR | pace cells by ADV in units | applied: terciles of ADV at arrival in currency, N1's helper and tie rule; recalibrated and re-probed |
+| B14 | MAJOR | calibration key omits F's embedding and width | applied: the key includes both; the split-embedding pair is calibrated and checked separately |
+| B15 | MAJOR | calibration on assessment initialisations; no acceptance; empty offsets accepted; residual direction claimed | applied: calibration seeds 800-803, check seeds 804-807 (neither assessment nor tuning seeds); a predeclared acceptance on `pace_check` (0.25 pp pooled, 1 pp per cell, per leg) recorded in the calibration file and required by the runner; offsets validated (levels, lengths, bound); failed episodes abort the calibration; A3 reports the residual with its sign |
+| B16 | MAJOR | lambda equal only at decision boundaries | applied as text: A3 and this section narrow the claim; lambda = 1 at every level is a reported sensitivity (`shared.ppo.gae_lambda = 1`); test of the level values |
+| B17 | MAJOR | passive-off still trains the unused passive head | applied: with passive orders off the passive coordinate's mean and log-std are fixed (0, 0) in the rollout and in re-evaluation, so it adds nothing to the ratio and gets no gradient; test `test_passive_off_marginalises_the_unused_head` |
+| B18 | MAJOR | compute control matches optimizer calls only; diagnostics discarded | applied: per-level PPO statistics and policy/value mask mass are logged every update and reported; the claim is narrowed to optimizer calls per batch (A3 item 6); actual Adam step counts tested |
+| B19 | MAJOR | queue reset misses the current market leg's repricing | applied: the reset compares the order's quote (post-market mid) with the one it rested against, the current market leg's displacement included; test at constant prices |
+| B20 | MINOR | `+inf` passes the price check | applied (`isfinite` and `> 0`); tested |
+| B21 | MINOR | passive share denominator; first placement counted as requeue; active upper decisions | applied: passive share of the filled notional; requeues only of existing resting orders (tested); active upper decisions need something left at the hour's start |
+| B22 | MAJOR | settlement gross no longer a failure | applied: a settlement that ends at the cap is a failed episode (`settle_cap`, inside `gross_bound`), as in the reviewed code; A3 item 5 says so; tested |
+| B23 | MAJOR | `decide` lacks failed-fit evidence | applied: `n_failed_fits`, `n_planned_fits`, `n_completed_fits` required; a failed fit or a missing fit is invalid; tested |
+| — | (B2 note) | attribution criterion does not require gates to pass | applied: A3 item 6 requires each attribution check to be complete and to pass every §5.5 gate as point values, D ≥ MRE included |
+| B24 | BLOCKER | local ledger path raised (`scale`, `arms_config_sha` twice) | applied; end-to-end test with a local ledger (`test_a_local_ledger_run_records_its_plan`) |
+| B25 | BLOCKER | plan validation optional at close; units not checked | applied: a mandate cycle's reservation must name its plan (seeds and the plan keys); its outcome must carry the plan; a complete outcome's units must be the planned seeds; tested. Reservations made before A3 (no plan keys) keep the old rule, so that they can still be closed |
+| B26 | MAJOR | bare barrier markers; lease race; late shard refused | applied: barrier markers are JSON records (manifest, launch, shard, shard count) checked before release; lease transitions under an exclusive lock; a late shard of a live launch joins it, a finished shard's launch id is refused; tested |
+| B27 | MAJOR | `SOURCE_COMMIT` trusted; reservation not in the manifest | applied: a content digest of the imported code (runner, `xl`, `envs_xl`, M1) in both manifests on every host; the reservation id in the manifest; tested |
+| B28 | MAJOR | `--scale learn` unusable with the matched default | applied: the learn scale (preset s, an engineering check) runs with uncalibrated pace, a labelled departure; tested |
+| B29 | MAJOR | tests do not establish several claims | applied: tamper tests for checkpoints, histories, conditions and final-vs-selected; Adam step counts; an end-to-end abort with no eligible rate; the pace check per cell and per leg (in the calibration's predeclared check). Not added: a two-checkpoint fixture with a forced earlier winner (the selection is re-derived from the curve at merge instead) |
+| B30 | MINOR | two test descriptions overstate | applied: the negative-price test now covers the settlement and an ordinary fill separately; queue reset is asserted to reach both learned policies |
+
+Table A's PARTIAL verdicts on review 3 are covered by the rows above (findings 1-3, 8 by B01-B09;
+5 by B13-B15; 6 by B16-B18; 7 by B10-B12; 9 by B17, B19-B21; 10 by B24-B27; 12 by B21). What
+remains open after this table is listed in the next section.
+
+### What remains open
+
+- **No freeze from this code yet.** The confirmation runner, the §5.2 rehearsal design (per-seed
+  evaluation sets `2s + 1`) and the power and size checks are not written; the attribution checks
+  of A3 item 6 need cycles that have not run.
+- **Matched pace saturates H's hour level** at initialisation (offset +8, the bound). Whether that
+  start slows H's learning is unmeasured; it is a handicap on H, disclosed.
+- **Lambda inside an upper period** still differs between levels (B16); lambda = 1 is available
+  as a sensitivity, not run.
+- **Cost and timing.** A transfer between a parent's stored cost and timing parts that keeps S and
+  cash cannot be detected from the stored parts; detecting it would need every fill's price,
+  which the results do not keep (B1 note).
+- **GPU rates** of the compute-matched and split-embedding F are not measured.
+- **The replay's mandate task** (`run_mandate_real.py`, replay counterparts of `mtask.py`) was not on
+  `v2` when this revision was rebased (no pull request open). When it lands it needs the same
+  fixes: artifact and result identities, `check_result`/`verify_fit` at merge, sticky failure
+  history and raw-output checks, the positive-price check, per-leg records, the tuning seed apart,
+  validation controls, final and selected checkpoints, a market-only fixed-pace family (the
+  replay has no passive orders) and its own matched-pace calibration.
+- **Reservations made before A3** (no plan keys) close under the old rule (B25).
+- Not added: a two-checkpoint fixture with a forced earlier winner (B29); the selection is
+  re-derived from the curve at merge instead.
+- Note: `docs/decisions.md` contains a leftover merge marker (`||||||| parent of 38ef8fc`, line
+  313) from an earlier pull request; not touched here.

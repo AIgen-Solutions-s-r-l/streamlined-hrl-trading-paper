@@ -41,7 +41,9 @@ def _stats(**over):
     s = dict(complete=True, n_units=N_SIM, n_failed_episodes=0, p_value=0.001, mean_d=2.0,
              mre=1.0, n1_completion=True, n2_beats_controls=True, n3_flat_competent=True,
              n4_tail=True, n5_cost_not_timing=True, mean_d_cost2x=0.5,
-             both_quarters_positive=True)
+             both_quarters_positive=True, beats_fixed_pace=True, n_gross_scaled_episodes=0,
+             n_price_violation_episodes=0, n_failed_fits=0, n_planned_fits=2 * N_SIM,
+             n_completed_fits=2 * N_SIM)
     s.update(over)
     return s
 
@@ -65,12 +67,27 @@ def test_decision_rule_needs_every_condition():
     assert d() == "pass" and d("real") == "pass"
     for k, v in [("p_value", 0.02), ("mean_d", 0.9), ("n1_completion", False),
                  ("n2_beats_controls", False), ("n4_tail", False), ("n5_cost_not_timing", False),
-                 ("mean_d_cost2x", 0.0)]:
+                 ("mean_d_cost2x", 0.0), ("beats_fixed_pace", False)]:
         assert d(**{k: v}) == "fail", k
     assert d("real", both_quarters_positive=False) == "fail"
     assert d(n3_flat_competent=False) == "invalid"
     assert d(n_units=N_SIM - 1) == "invalid"
     assert d(n_failed_episodes=1) == "invalid"  # no imputation: any failed episode invalidates
+    # explicit gross and price evidence (review 3, findings 4 and 9): a positive count is invalid
+    # even when the caller says complete; a record without the counts is malformed
+    assert d(n_gross_scaled_episodes=1) == "invalid"
+    assert d(n_price_violation_episodes=2) == "invalid"
+    # a failed fit with no failed episode (e.g. a non-finite optimizer state), or a missing fit
+    assert d(n_failed_fits=1) == "invalid"
+    assert d(n_completed_fits=2 * N_SIM - 1) == "invalid"
+    for k in ("n_gross_scaled_episodes", "n_price_violation_episodes", "beats_fixed_pace",
+              "n_failed_fits", "n_planned_fits", "n_completed_fits"):
+        s = _stats()
+        del s[k]
+        with pytest.raises(ValueError):
+            CF.decide(s, "sim", 0.01, N_SIM)
+    with pytest.raises(ValueError):  # the reviewed counterexample: an extra flag is not evidence
+        CF.decide(_stats(gross_bound=True), "sim", 0.01, N_SIM)
     assert CF.decide({"complete": False, "n_units": 0}, "sim", 0.01, N_SIM) == "invalid"
     with pytest.raises(ValueError):
         CF.decide({"complete": True, "p_value": 0.0}, "sim", 0.01, N_SIM)

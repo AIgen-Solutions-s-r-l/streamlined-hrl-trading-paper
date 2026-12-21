@@ -44,7 +44,13 @@ def run(pol, ep, be, pe, mkt_fn=None, tape="mandate", key=0):
 
 
 def small_cfg(**sh):
-    return MA.ArmsCfg(MA.Shared(ppo=PPOConfig(epochs=1, minibatches=2), n_envs=2, **sh))
+    """Small shapes; no matched initial pace (calibrated for preset m only)."""
+    sh = dict(dict(ppo=PPOConfig(epochs=1, minibatches=2), n_envs=2, init_pace="default"), **sh)
+    return MA.ArmsCfg(MA.Shared(**sh))
+
+
+def nopace(over: dict) -> dict:
+    return dict(over, shared=dict(over.get("shared", {}), init_pace="default"))
 
 
 def first(tree, i=0):
@@ -439,7 +445,7 @@ def test_f_never_sees_less_than_h():
                                   dict(shared=dict(net="mlp")), dict(shared=dict(inputs="none"))])
 @pytest.mark.parametrize("n", [4, 20])
 def test_parameter_counts_within_five_percent(over, n):
-    cfg = MA.cfg_from_dict(over)
+    cfg = MA.cfg_from_dict(nopace(over))
     h, f, info = MA.make_arms(cfg, n)
     ch = MA.n_params(h.init(jax.random.PRNGKey(0)))
     cf = MA.n_params(f.init(jax.random.PRNGKey(0)))
@@ -494,7 +500,7 @@ def test_ppo_re_evaluation_matches_the_rollout(over):
     give the rollout's log-probabilities and values, for every level."""
     rc, pe, be = cell()
     ep = first(eps(rc, pe, 1))
-    cfg = MA.cfg_from_dict(dict(over, shared=dict(over.get("shared", {}), n_envs=2,
+    cfg = MA.cfg_from_dict(dict(over, shared=dict(over.get("shared", {}), n_envs=2, init_pace="default",
                                                   ppo=dict(epochs=1, minibatches=2))))
     for arm in MA.make_arms(cfg, be.n)[:2]:
         p = arm.init(jax.random.PRNGKey(1))
@@ -609,7 +615,7 @@ def test_eltra_inputs_have_the_shape_the_arms_expect():
     rc, pe, be = cell()
     ep = eps(rc, pe, 1, feats=False)
     ep = ep._replace(skb=jnp.zeros(ep.close.shape + (8,), jnp.float32) + 0.1)
-    cfg = MA.cfg_from_dict(dict(shared=dict(inputs="eltra", n_envs=2)))
+    cfg = MA.cfg_from_dict(dict(shared=dict(inputs="eltra", n_envs=2, init_pace="default")))
     for arm in MA.make_arms(cfg, be.n)[:2]:
         p = arm.init(jax.random.PRNGKey(0))
         out, _, as_ = run(arm.policy(p, rc.horizon, be.L, True), ep, be, pe,

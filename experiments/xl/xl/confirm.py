@@ -56,12 +56,15 @@ REAL_SEEDS = 10  # per arm
 REAL_UNITS = 13  # fortnights of 2026-H2 (26 weekly episodes, paired)
 MRE_FLOOR_BP = 1.0
 
-# Statistics a result must carry (section 5.5); `decide` computes the status from them.
+# Statistics a result must carry (section 5.5, amendment A3); `decide` computes the status from
+# them. Gross and price evidence are explicit counts (review 3, findings 4 and 9): a record that
+# omits them is malformed, and a positive count makes the attempt invalid whatever `complete` says.
 BOOL_KEYS = ("n1_completion", "n2_beats_controls", "n3_flat_competent", "n4_tail",
-             "n5_cost_not_timing")
+             "n5_cost_not_timing", "beats_fixed_pace")
 REAL_BOOL_KEYS = ("both_quarters_positive",)
 FLOAT_KEYS = ("p_value", "mean_d", "mre", "mean_d_cost2x")
-INT_KEYS = ("n_units", "n_failed_episodes")
+INT_KEYS = ("n_units", "n_failed_episodes", "n_gross_scaled_episodes", "n_price_violation_episodes",
+            "n_failed_fits", "n_planned_fits", "n_completed_fits")
 
 
 @dataclass(frozen=True)
@@ -374,13 +377,17 @@ def _finite(x) -> bool:
 
 
 def decide(stats: dict, venue: str, alpha: float, planned_units: int) -> str:
-    """Status of an attempt from its statistics (docs/hrl-search.md, section 5.5). Malformed
-    statistics raise; an incomplete attempt (`complete` is False) is invalid whatever else it
-    carries."""
+    """Status of an attempt from its statistics (docs/hrl-search.md, section 5.5 and amendment
+    A3). Malformed statistics raise; an incomplete attempt (`complete` is False) is invalid
+    whatever else it carries; so is one with a gross-scaled or a non-positive-price episode of any
+    executor, a failed fit, or fewer completed fits than planned (explicit counts, required). A
+    pass also needs H below the best fixed-pace member chosen on validation (`beats_fixed_pace`)."""
     if not isinstance(stats.get("complete"), bool):
         raise ValueError("`complete` must be a bool")
     if not stats["complete"]:
         return "invalid"
+    if "gross_bound" in stats and stats["gross_bound"] is not False:
+        raise ValueError("`gross_bound` is not evidence: give n_gross_scaled_episodes")
     bools = BOOL_KEYS + (REAL_BOOL_KEYS if venue == "real" else ())
     missing = [k for k in bools + FLOAT_KEYS + INT_KEYS if k not in stats]
     if missing:
@@ -394,7 +401,9 @@ def decide(stats: dict, venue: str, alpha: float, planned_units: int) -> str:
     if not 0.0 <= stats["p_value"] <= 1.0 or stats["mre"] < MRE_FLOOR_BP:
         raise ValueError("p_value must lie in [0, 1] and the MRE is at least 1 bp")
     if stats["n_units"] != planned_units or stats["n_failed_episodes"] > 0 \
-            or not stats["n3_flat_competent"]:
+            or stats["n_gross_scaled_episodes"] > 0 or stats["n_price_violation_episodes"] > 0 \
+            or stats["n_failed_fits"] > 0 or stats["n_completed_fits"] != stats["n_planned_fits"] \
+            or stats["n_planned_fits"] == 0 or not stats["n3_flat_competent"]:
         return "invalid"
     ok = (stats["p_value"] < alpha and stats["mean_d"] >= stats["mre"]
           and all(stats[k] for k in bools if k != "n3_flat_competent")

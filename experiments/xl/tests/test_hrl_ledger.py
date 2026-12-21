@@ -280,8 +280,12 @@ def test_gpu_estimate_counts_the_rate_check_barrier():
     import run_mandate as RM
     b = dict(arms={"H": dict(ticks_per_s_total=RM.M1_CPU_HRL2 * 9638.9 / RM.M1_GPU_HRL2 * 10),
                    "F": dict(ticks_per_s_total=RM.M1_CPU_HRL2 * 9638.9 / RM.M1_GPU_HRL2 * 10)})
-    g = RM.gpu_estimate(b, fit_hours=3600 * 9638, eval_overhead=0.0)
+    g = RM.gpu_estimate(b, fit_hours=3600 * 9638, eval_overhead=0.0, separate_tuning=False)
     one = 3600 * 9638 / g["rates"]["H"]["used"] / 3600  # about one hour per fit (latency ceiling)
     # 6 rate fits on 5 GPUs: 2 on the busiest; then seeds 1-4, H and F each, on 4 GPUs: 2
     assert g["pod_wall_h"] == pytest.approx(4 * one, rel=1e-6)
     assert g["gpu_hours_work"] == pytest.approx(14 * one, rel=1e-6)
+    # amendment A3: the rate check on a tuning seed of its own, then seeds 0-4 on 5 GPUs: 2
+    g = RM.gpu_estimate(b, fit_hours=3600 * 9638, eval_overhead=0.0)
+    assert g["pod_wall_h"] == pytest.approx(4 * one, rel=1e-6)
+    assert g["gpu_hours_work"] == pytest.approx(16 * one, rel=1e-6)

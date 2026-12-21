@@ -48,7 +48,7 @@ import numpy as np
 
 from . import paths  # noqa: F401
 from envs_xl.config import EnvParams  # noqa: E402
-from envs_xl.env import Info, _two_sum  # noqa: E402
+from envs_xl.env import Info, _gross_scale, _two_sum  # noqa: E402
 
 from . import mandate as M  # noqa: E402
 from .backend import SimBackend  # noqa: E402
@@ -60,10 +60,20 @@ TINY = 1e-12
 EPISODE_HOURS = M.DIRECTIVE_EVERY_H * M.DIRECTIVES_PER_EPISODE  # 168
 MAX_GROSS = 2.0
 RUIN_OFF = -1e30  # ruin_frac: value < -1e30 x v0 never happens
-GROSS_TOL = 1e-4  # the gross cap "binds" when gross / value reaches max_gross (1 - GROSS_TOL)
+GROSS_TOL = 1e-4  # near the cap (a diagnostic, never a failure): gross / value >= max_gross (1 - GROSS_TOL)
 TAPES = ("mandate", "equal_weight")
 _INFO0 = Info(*([jnp.float32(0.0)] * len(Info._fields)))
 CONTROLS = ("twap", "immediate", "hourly", "passive_first")
+# Fixed-pace control family (docs/hrl-search.md, amendment A3; review 3, finding 5): constant
+# market and passive shares of the whole remaining parent at every slice, with the learned arms'
+# deadline override. Reported next to the mandatory controls; its best member is chosen on
+# validation, never on the evaluation set. Per-slice shares as half-lives in slices: 48 (4 h),
+# 24 (2 h, the review's 1 - 0.5^(1/24)) and 12 (1 h) for the market leg; none, 24 slices and one
+# slice (0.5) for the passive leg.
+FIXED_MARKET = (1.0 - 0.5 ** (1 / 48), 1.0 - 0.5 ** (1 / 24), 1.0 - 0.5 ** (1 / 12))
+FIXED_PASSIVE = (0.0, 1.0 - 0.5 ** (1 / 24), 0.5)
+FIXED_PACE = {f"fixed_m{i}_p{j}": (m, p) for i, m in enumerate(FIXED_MARKET)
+              for j, p in enumerate(FIXED_PASSIVE)}
 
 
 # ------------------------------------------------------------------------------------------------
@@ -160,6 +170,12 @@ class Policy(NamedTuple):
     # slots at a month start; src[i] the slot that held slot i's asset, `new` an entrant). The
     # simulator's assets never move, so it never calls it.
     remap: Callable | None = None
+    passive: bool = True  # False: every passive share is 0 (market orders only; amendment A3)
+    queue_reset: bool = False  # True: a resting order loses its queue position whenever its quote
+    #                            (the post-market mid it executes against) changed since the slice
+    #                            at which it rested: a move of the fundamental or the displacement
+    #                            of the current market leg (envs_xl has no tick grid, so the touch
+    #                            reprices whenever these move; done here, envs_xl unchanged)
 
 
 # ------------------------------------------------------------------------------------------------
@@ -202,7 +218,18 @@ def control(name: str, n_sub: int = 12, catch_up: int = 3) -> Policy:
             return (jnp.broadcast_to(a, ms.rem.shape),
                     jnp.broadcast_to(jnp.where(late, 0.0, 1.0), ms.rem.shape), pc, None)
         return Policy(lambda n: (), _hourly_share, sl)
-    raise ValueError(f"unknown control {name!r}; one of {CONTROLS}")
+    if name in FIXED_PACE:
+        return fixed_pace(*FIXED_PACE[name])
+    raise ValueError(f"unknown control {name!r}; one of {CONTROLS + tuple(FIXED_PACE)}")
+
+
+def fixed_pace(m, p) -> Policy:
+    """A member of the fixed-pace family: market share m and passive share p of the whole
+    remaining parent at every slice, with the deadline override (m, p may be traced, so one
+    compiled program serves every member)."""
+    return Policy(lambda n: (), _ones_share,
+                  lambda pc, ms, key: (jnp.full_like(ms.rem, m), jnp.full_like(ms.rem, p), pc, None),
+                  override=True)
 
 
 # ------------------------------------------------------------------------------------------------
@@ -224,6 +251,12 @@ class Parents(NamedTuple):
     c_settle: jax.Array
     adv: jax.Array  # ADV at arrival (notional: ADV units x B)
     dev: jax.Array  # integrated |inventory - TWAP schedule| x B over the window's slices
+    mkt_filled: jax.Array  # units filled by market orders (signed)
+    pas_filled: jax.Array  # units filled by passive orders (signed)
+    requeues: jax.Array  # slices at which a resting order went to the back of the queue
+    t_settle: jax.Array  # the settlement's timing part (sgn(q) (P_settle - B) |r|)
+    min_px: jax.Array  # lowest execution price of the parent's fills and settlement / B (1: none)
+    rv_settle: jax.Array  # settled |r| / expected slice volume of the settlement's hour
     slices: jax.Array  # [K] slices in the window (12 D)
     v_ref: jax.Array  # [K]
     issue: jax.Array  # [K] issue hour
@@ -240,6 +273,8 @@ class Steps(NamedTuple):
     worked: jax.Array  # [H, L, N] bool: something of the hour's quantity left before the slice
     rem_pos: jax.Array  # [H, L, N] bool: something of the parent left before the slice
     done: jax.Array  # [H, L, N] bool: the parent ends at this slice (its deadline's last slice)
+    mkt: jax.Array  # [H, L, N] units filled by the market leg (signed)
+    pas: jax.Array  # [H, L, N] units filled by the passive leg (signed)
     is_dl: jax.Array  # [H] bool
     active_h: jax.Array  # [H] bool: inside a directive's window
     v_ref: jax.Array  # [H]
@@ -248,14 +283,22 @@ class Steps(NamedTuple):
 class EpOut(NamedTuple):
     parents: Parents
     steps: Steps
-    gross_bound: jax.Array  # [] bool: the gross cap bound at some slice or after a settlement
-    bad: jax.Array  # [] bool: a non-finite action, value or shortfall
+    gross_bound: jax.Array  # [] bool: envs_xl's gross check scaled a leg at some slice, or a
+    #                          settlement left gross / value at the cap (`settle_cap`)
+    bad: jax.Array  # [] bool: a non-finite action (raw or squashed), value or shortfall
     decisions: jax.Array  # [] policy evaluations (hour-level + slice-level per asset)
     value_end: jax.Array  # [] account value at the end
     cash_end: jax.Array  # [] account cash at the end
     pos_end: jax.Array  # [N]
     u_ref_end: jax.Array  # [N]
     max_gross: jax.Array  # [] largest gross / value seen (slices and settlements)
+    px_bad: jax.Array  # [] bool: a fill or a settlement at a non-positive (or non-finite) price
+    gross_legs: jax.Array  # [] legs (slice x asset x market/passive) scaled by the gross check
+    near_cap: jax.Array  # [] bool: an ordinary slice ended at gross / value >= max_gross (1 -
+    #                      GROSS_TOL) without a scaled leg (diagnostic, never a failure)
+    settle_cap: jax.Array  # [] bool: a settlement (uncapped, no gross check) left gross / value at
+    #                        max_gross (1 - GROSS_TOL) or above: a failure, as before review 3
+    decisions_active: jax.Array  # [] decisions in a window on an asset with something left
 
 
 class HX(NamedTuple):
@@ -285,36 +328,71 @@ def _same_side(x, q):
     return sg * jnp.maximum(sg * x, 0.0)
 
 
-def gross_scaled(s, aggr, passive, info, pe: EnvParams):
-    """Did envs_xl's gross-exposure check scale a fill of this slice? The slice's requests before
-    that check are rebuilt from the state before the slice with envs_xl's own formulas (market:
-    aggr x remaining, capped by participation; passive: queue, side flow and the room left by the
-    market fill) and compared with the fills (tested: equal whenever the cap cannot bind). This
-    detects actual scaling only, so it is the same rule for every executor whatever its hourly
-    allocation."""
+def gross_legs(s, aggr, passive, info, pf, v_before, pe: EnvParams):
+    """envs_xl's two gross-exposure decisions of this slice, per leg and asset: (market scaled [N],
+    passive scaled [N]). Each is envs_xl's own `_gross_scale` applied to the very inputs `_slice`
+    gives it (the market request after the participation cap; the passive request from the queue,
+    the side flow and the room the market fill left, with the market fill envs_xl made), with the
+    state before the slice and its pre-trade value. A leg is scaled when its factor is below 1:
+    no tolerance and no proximity test (review 3, finding 4), so an unreachable cap flags nothing
+    and a reduction of any size is flagged. Being near the cap is reported apart (`near_cap`)."""
     j = s.sub
     vol, fb = s.vol[j], s.flow_bid[j]
     cap = pe.participation * vol
+    pos_tot = s.pos + s.pos_lo
+    passive = jnp.clip(jnp.asarray(passive, F32), 0.0, 1.0)
     R = s.remaining
-    mreq = aggr * R
-    mpre = jnp.sign(mreq) * jnp.minimum(jnp.abs(mreq), cap)
-    mk, ps = info.mkt_fill, info.pas_fill
-    pt = passive * (R - mk)
-    requeue = jnp.abs(pt) > jnp.abs(s.resting) * (1.0 + 1e-6)
-    q0 = jnp.where(requeue, s.depth, s.queue)
-    flow = vol * jnp.where(pt > 0, fb, 1.0 - fb)
-    ppre = jnp.sign(pt) * jnp.minimum(jnp.minimum(jnp.abs(pt), jnp.maximum(flow - q0, 0.0)),
-                                      jnp.maximum(cap - jnp.abs(mk), 0.0))
-    short = lambda got, want: jnp.abs(got) < jnp.abs(want) * (1.0 - 1e-5) - 1e-6  # noqa: E731
-    at_cap = info.gross >= pe.max_gross * (1.0 - GROSS_TOL)
-    return jnp.any(short(mk, mpre)) | jnp.any(short(ps, ppre)) | at_cap
+    mkt0, a_m = market_leg(s, aggr, pf, v_before, pe)
+    mk = info.mkt_fill
+    p_target = passive * (R - mk)
+    requeue = jnp.abs(p_target) > jnp.abs(s.resting) * (1.0 + 1e-6)
+    queue0 = jnp.where(requeue, s.depth, s.queue)
+    side_flow = vol * jnp.where(p_target > 0, fb, 1.0 - fb)
+    avail = jnp.maximum(side_flow - queue0, 0.0)
+    room = jnp.maximum(cap - jnp.abs(mk), 0.0)
+    pas0 = jnp.sign(p_target) * jnp.minimum(jnp.minimum(jnp.abs(p_target), avail), room)
+    a_p = _gross_scale(pos_tot + mk, pas0, pf, v_before, pe.max_gross)
+    # a requeue sends an existing resting order to the back (a first placement is not one)
+    return ((a_m < 1.0) & (mkt0 != 0), (a_p < 1.0) & (pas0 != 0),
+            requeue & (p_target != 0) & (jnp.abs(s.resting) > 0))
+
+
+def market_leg(s, aggr, pf, v_before, pe: EnvParams):
+    """envs_xl's market request of this slice after the participation cap, and its gross-check
+    factor (`_slice`'s own formulas on its own inputs): the fill is their product."""
+    vol = s.vol[s.sub]
+    cap = pe.participation * vol
+    aggr = jnp.clip(jnp.asarray(aggr, F32), 0.0, 1.0)
+    mkt_req = aggr * s.remaining
+    mkt0 = jnp.sign(mkt_req) * jnp.minimum(jnp.abs(mkt_req), cap)
+    return mkt0, _gross_scale(s.pos + s.pos_lo, mkt0, pf, v_before, pe.max_gross)
+
+
+def gross_scaled(s, aggr, passive, info, pe: EnvParams):
+    """Did envs_xl's gross check scale a leg of this slice (any asset)? See `gross_legs`."""
+    v, pf = _value_of(s, pe)
+    m, p, _ = gross_legs(s, aggr, passive, info, pf, v, pe)
+    return jnp.any(m) | jnp.any(p)
+
+
+def _value_of(s, pe: EnvParams):
+    """envs_xl's `XLEnv._value` (it uses no attribute of the environment)."""
+    pf = pe.p0 * jnp.exp(s.x)
+    return s.cash + (jnp.sum(s.pos * pf) + (s.cash_lo + jnp.sum(s.pos_lo * pf))), pf
+
+
+def positive_prices(x, px) -> jax.Array:
+    """True unless a leg with a nonzero quantity x executed at a non-positive or non-finite price
+    px (the positive-price domain check of amendment A3; review 3, finding 9)."""
+    return ~jnp.any((x != 0) & ~(jnp.isfinite(px) & (px > 0)))
 
 
 def settle(env, s, r, B, side, pe: EnvParams):
     """Settlement of remainders r [N] (signed like their parents, side = sgn(q)) at the current
     moment: one uncapped market order of |r| per asset at the worst-of price, from envs_xl's
     execution-price identity with P_settle in place of the fundamental. Returns the new state and
-    the parts {p_settle, c_settle, timing, fee, cash_out} per asset."""
+    the parts {p_settle, px_exec, c_settle, timing, fee, cash_out, rv} per asset (rv: |r| over the
+    hour's expected slice volume)."""
     _, pf = env._value(s, pe)
     khat = pe.kappa_perm / pe.adv
     ehat = s.eta_eff / s.ev
@@ -331,7 +409,8 @@ def settle(env, s, r, B, side, pe: EnvParams):
     d2 = d + khat * r
     s = s._replace(cash=cash, cash_lo=cash_lo, pos=pos, pos_lo=pos_lo, d=d2,
                    last_sub_ret=s.last_sub_ret + jnp.log((1.0 + d2) / (1.0 + d)))
-    return s, dict(p_settle=p_set, c_settle=c_set, timing=timing, fee=fee, cash_out=cash_out)
+    return s, dict(p_settle=p_set, px_exec=px_exec, c_settle=c_set, timing=timing, fee=fee,
+                   cash_out=cash_out, rv=jnp.abs(r) / jnp.maximum(s.ev, TINY))
 
 
 def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvParams,
@@ -359,19 +438,28 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
     khat = pe.kappa_perm / pe.adv
     zN = jnp.zeros(N, F32)
     zK = jnp.zeros((Kd, N), F32)
-    parents0 = Parents(*([zK] * 13), slices=jnp.zeros(Kd, F32), v_ref=jnp.zeros(Kd, F32),
+    parents0 = Parents(**{f: zK for f in Parents._fields
+                          if f not in ("slices", "v_ref", "issue", "deadline")},
+                       slices=jnp.zeros(Kd, F32), v_ref=jnp.zeros(Kd, F32),
                        issue=jnp.zeros(Kd, F32), deadline=jnp.zeros(Kd, F32))
     pc0 = pol.init(N)
+    inf = jnp.full(N, jnp.inf, F32)
 
     # directive state: k, q, B, rem, issue hour, deadline end hour, v_ref, D
     dir0 = (jnp.int32(-1), zN, jnp.ones(N, F32), zN, jnp.int32(-1), jnp.int32(-1), jnp.float32(0.0),
             jnp.int32(0))
-    acc0 = (zN, zN, zN, zN, zN)  # cost, timing, fee, filled, dev of the current parents
+    # cost, timing, fee, filled, dev, market, passive, requeues, lowest price / B of the parents
+    acc0 = (zN, zN, zN, zN, zN, zN, zN, zN, inf)
     ref0 = (zN, jnp.asarray(pe.v0, F32), jnp.float32(0.0))  # u_ref, cash_ref (hi, lo)
+    # gross_bound, bad, max gross, decisions, px_bad, scaled legs, near cap, active decisions,
+    # settlement at the cap
+    flags0 = (jnp.bool_(False), jnp.bool_(False), jnp.float32(0.0), jnp.float32(0.0),
+              jnp.bool_(False), jnp.float32(0.0), jnp.bool_(False), jnp.float32(0.0),
+              jnp.bool_(False))
 
     def hour(carry, x: HX):
         s, pc, ref, drv, acc, par, flags, key = carry
-        gross_bound, bad, gmax, ndec = flags
+        gross_bound, bad, gmax, ndec, px_bad, n_legs, near, nact, scap = flags
         h = x.h
         v0_, pf0 = env._value(s, pe)
         # ---- directive issue (hours 0, 24, ...): the tape, from the reference portfolio
@@ -392,7 +480,8 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             lambda a, b: jnp.where(issue_now, a, b),
             (k_new.astype(jnp.int32), q_new, pf0, q_new, h.astype(jnp.int32),
              (h + Dk - 1).astype(jnp.int32), v_ref_new, Dk.astype(jnp.int32)), drv)
-        acc = jax.tree_util.tree_map(lambda a: jnp.where(issue_now, jnp.zeros_like(a), a), acc)
+        acc = tuple(jnp.where(issue_now, jnp.full_like(a, a0), a) for a, a0 in
+                    zip(acc, (0.0,) * 8 + (jnp.inf,)))
         k, q, B, rem, iss, dl_end, v_ref, D = drv
         in_win = (h >= iss) & (h <= dl_end)
         act = in_win & (q != 0)
@@ -407,6 +496,7 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
                    weights=obs_pre.weights, cash_w=obs_pre.cash_w, half_spread=obs_pre.half_spread,
                    close=x.close, volume=x.volume, sigma=x.sigma, ret=x.ret, mkt=x.mkt)
         key, k_h, k_s = jax.random.split(key, 3)
+        live = jnp.any(act & (jnp.abs(rem) > 0))  # something left to work at the hour's start
         share, pc, aux_h = pol.hour(pc, mh, k_h)
         bad = bad | ~jnp.all(jnp.isfinite(share))
         share = jnp.where(is_dl, 1.0, jnp.clip(jnp.nan_to_num(share), 0.0, 1.0))
@@ -420,7 +510,7 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
         hs = s.hs
 
         def sl(c, j):
-            s, pc, key, bad, gb, gm, filled_h, dev = c
+            s, pc, key, bad, gb, gm, filled_h, dev, mk_h, ps_h, rq_h, mpx, pxb, nlg, nr, na, qprev = c
             o = env._obs(s, pe)
             o = jax.tree_util.tree_map(lambda a, b: jnp.where(j == 0, a, b), obs_pre, o)
             vv, pf = env._value(s, pe)
@@ -435,15 +525,27 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             bad = bad | ~jnp.all(jnp.isfinite(aggr)) | ~jnp.all(jnp.isfinite(passive))
             aggr = jnp.clip(jnp.nan_to_num(aggr), 0.0, 1.0)
             passive = jnp.clip(jnp.nan_to_num(passive), 0.0, 1.0)
+            if not pol.passive:
+                passive = jnp.zeros_like(passive)
             if pol.override:
                 aggr = jnp.where(is_dl, jnp.maximum(aggr, 1.0 / (L - j).astype(F32)), aggr)
             aggr = jnp.where(act, aggr, 0.0)
             passive = jnp.where(act, passive, 0.0)
             worked = act & (jnp.abs(s.remaining) > 0)
+            na = na + jnp.sum((act & (jnp.abs(rem_now) > 0)).astype(F32)) if pol.slice_level else na
+            forced = jnp.zeros(N, bool)
+            if pol.queue_reset:  # the quote moved: the resting order loses its place in the queue
+                m0, a_m = market_leg(s, aggr, pf, vv, pe)
+                quote = pf * (1.0 + s.d + khat * (m0 * a_m))
+                forced = (jnp.abs(s.resting) > 0) & (quote != qprev)
+                s = s._replace(queue=jnp.where(forced, s.depth, s.queue))
             d0 = s.d
             s_pre = s
             s, _, info = env._slice(s, aggr, passive, pe)
-            gb = gb | gross_scaled(s_pre, aggr, passive, info, pe)
+            g_m, g_p, rq = gross_legs(s_pre, aggr, passive, info, pf, vv, pe)
+            gb = gb | jnp.any(g_m) | jnp.any(g_p)
+            nlg = nlg + jnp.sum(g_m.astype(F32)) + jnp.sum(g_p.astype(F32))
+            nr = nr | (info.gross >= pe.max_gross * (1.0 - GROSS_TOL))
             s = s._replace(sub=jnp.minimum(s.sub + 1, L - 1))
             mk, ps = info.mkt_fill, info.pas_fill
             d1 = d0 + khat * mk
@@ -451,12 +553,18 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             # passive pf (1 + d1 - sgn hs + khat x); fees on the execution price
             pm = pf * (1.0 + d0 + _sgn(mk) * hs + (khat + ehat) * mk)
             pp = pf * (1.0 + d1 - _sgn(ps) * hs + khat * ps)
+            pxb = pxb | ~positive_prices(mk, pm) | ~positive_prices(ps, pp)
+            mpx = jnp.minimum(mpx, jnp.minimum(jnp.where(mk != 0, pm, jnp.inf),
+                                               jnp.where(ps != 0, pp, jnp.inf)) / B)
+            qprev = pf * (1.0 + d1)  # the quote this slice's passive order rested against
             fee = pe.taker_fee * jnp.abs(mk) * pm + pe.maker_fee * jnp.abs(ps) * pp
             cost = (mk * pf * (d0 + _sgn(mk) * hs + (khat + ehat) * mk)
                     + ps * pf * (d1 - _sgn(ps) * hs + khat * ps) + fee)
             fill = mk + ps
             timing = fill * (pf - B)
             filled_h = filled_h + fill
+            mk_h, ps_h = mk_h + mk, ps_h + ps
+            rq_h = rq_h + (rq | (forced & (passive * (s_pre.remaining - mk) != 0))).astype(F32)
             rem_after = _same_side(rem - qty_h + s.remaining, q)
             gm = jnp.maximum(gm, info.gross)
             # inventory against the TWAP schedule at the end of this slice
@@ -464,22 +572,26 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             n_tot = (D * L).astype(F32)
             dev = dev + jnp.where(act, jnp.abs(rem_after - q * (1.0 - e / n_tot)) * B, 0.0)
             rf = jnp.where(act, jnp.abs(rem_after) / jnp.maximum(jnp.abs(q), TINY), 0.0)
-            out = (cost, timing, fee, rf, act, worked, act & (jnp.abs(rem_now) > 0))
-            return (s, pc, key, bad, gb, gm, filled_h, dev), (out, aux)
+            out = (cost, timing, fee, rf, act, worked, act & (jnp.abs(rem_now) > 0), mk, ps)
+            return (s, pc, key, bad, gb, gm, filled_h, dev, mk_h, ps_h, rq_h, mpx, pxb, nlg, nr,
+                    na, qprev), (out, aux)
 
-        c0 = (s, pc, k_s, bad, gross_bound, gmax, zN, acc[4])
-        (s, pc, _, bad, gross_bound, gmax, filled_h, dev), (outs, aux_s) = jax.lax.scan(
-            sl, c0, jnp.arange(L), unroll=rc.unroll)
-        cost_s, tim_s, fee_s, rf_s, act_s, worked_s, rpos_s = outs
+        c0 = (s, pc, k_s, bad, gross_bound, gmax, zN, acc[4], zN, zN, zN, acc[8], px_bad, n_legs,
+              near, nact, zN)
+        (s, pc, _, bad, gross_bound, gmax, filled_h, dev, mk_h, ps_h, rq_h, mpx, px_bad, n_legs,
+         near, nact, _), (outs, aux_s) = jax.lax.scan(sl, c0, jnp.arange(L), unroll=rc.unroll)
+        cost_s, tim_s, fee_s, rf_s, act_s, worked_s, rpos_s, mk_s, ps_s = outs
         # ---- settlement at the end of the deadline hour's last slice
         rem_end = _same_side(rem - qty_h + s.remaining, q)
         r = jnp.where(act & is_dl, rem_end, 0.0)
         s, st = settle(env, s, r, B, sg, pe)
         c_set, tim_set, fee_set = st["c_settle"], st["timing"], st["fee"]
+        px_bad = px_bad | ~positive_prices(r, st["px_exec"])
+        mpx = jnp.minimum(mpx, jnp.where(r != 0, st["px_exec"], jnp.inf) / B)
         v_set, pf_set = env._value(s, pe)
         g_set = jnp.sum(jnp.abs(backend.pos(s)) * pf_set) / jnp.maximum(v_set, TINY)
         gmax = jnp.maximum(gmax, jnp.where(is_dl, g_set, 0.0))
-        gross_bound = gross_bound | (is_dl & (g_set >= pe.max_gross * (1.0 - GROSS_TOL)))
+        scap = scap | (is_dl & (g_set >= pe.max_gross * (1.0 - GROSS_TOL)))
         last = (jnp.arange(L) == L - 1)[:, None]
         cost_s = cost_s + jnp.where(last, c_set, 0.0)
         tim_s = tim_s + jnp.where(last, tim_set, 0.0)
@@ -488,17 +600,20 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
         # ---- the hour's end in envs_xl (clock, observed returns)
         s, _, _ = env._end_hour(s, _INFO0, pe)  # _end_hour only writes two fields of the Info
         # ---- per-parent accumulators and the record of the settled directive
-        c_acc, t_acc, f_acc, fl_acc, _ = acc
+        c_acc, t_acc, f_acc, fl_acc, _, m_acc, p_acc, q_acc, _ = acc
         c_acc = c_acc + cost_s.sum(0)
         t_acc = t_acc + tim_s.sum(0)
         f_acc = f_acc + fee_s.sum(0)
         fl_acc = fl_acc + filled_h
-        acc = (c_acc, t_acc, f_acc, fl_acc, dev)
+        acc = (c_acc, t_acc, f_acc, fl_acc, dev, m_acc + mk_h, p_acc + ps_h, q_acc + rq_h, mpx)
         S = c_acc + t_acc
         vals = Parents(q=q, B=B, notional=jnp.abs(q) * B, S=S, cost=c_acc, timing=t_acc, fee=f_acc,
                        filled=fl_acc, settled=r, unfilled=jnp.abs(r) * B, c_settle=c_set,
-                       adv=pe.adv * B, dev=dev, slices=(D * L).astype(F32), v_ref=v_ref,
-                       issue=iss.astype(F32), deadline=D.astype(F32))
+                       adv=pe.adv * B, dev=dev, mkt_filled=acc[5], pas_filled=acc[6],
+                       requeues=acc[7], t_settle=tim_set,
+                       min_px=jnp.where(jnp.isinf(mpx), 1.0, mpx), rv_settle=st["rv"],
+                       slices=(D * L).astype(F32), v_ref=v_ref, issue=iss.astype(F32),
+                       deadline=D.astype(F32))
         kk = jnp.clip(k, 0, Kd - 1)
         par = jax.tree_util.tree_map(lambda P, v: P.at[kk].set(jnp.where(is_dl, v, P[kk])), par, vals)
         rem = jnp.where(is_dl | ~act, 0.0, rem_end)
@@ -506,18 +621,22 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
         bad = bad | ~jnp.isfinite(v_set) | ~jnp.all(jnp.isfinite(S))
         ndec = ndec + sum(((h % c) == 0).astype(F32) for c in pol.cadences) \
             + (L * N if pol.slice_level else 0.0)
-        step = (cost_s, tim_s, rf_s, act_s, worked_s, rpos_s, done_s, is_dl, in_win, v_ref)
-        return (s, pc, ref, drv, acc, par, (gross_bound, bad, gmax, ndec), key), (step, aux_h, aux_s)
+        nact = nact + sum((((h % c) == 0) & live).astype(F32) for c in pol.cadences)
+        step = (cost_s, tim_s, rf_s, act_s, worked_s, rpos_s, done_s, mk_s, ps_s, is_dl, in_win,
+                v_ref)
+        return (s, pc, ref, drv, acc, par, (gross_bound, bad, gmax, ndec, px_bad, n_legs, near, nact,
+                                            scap), key), (step, aux_h, aux_s)
 
-    flags0 = (jnp.bool_(False), jnp.bool_(False), jnp.float32(0.0), jnp.float32(0.0))
     carry0 = (s0, pc0, ref0, dir0, acc0, parents0, flags0, key)
     (s, _, ref, _, _, par, flags, _), (steps, aux_h, aux_s) = jax.lax.scan(hour, carry0, hx)
-    gross_bound, bad, gmax, ndec = flags
+    gross_bound, bad, gmax, ndec, px_bad, n_legs, near, nact, scap = flags
+    gross_bound = gross_bound | scap
     bad = bad | jnp.any(par.slices == 0)  # a directive that never settled
     v_end, _ = env._value(s, pe)
     out = EpOut(parents=par, steps=Steps(*steps), gross_bound=gross_bound, bad=bad,
                 decisions=ndec, value_end=v_end, cash_end=s.cash + s.cash_lo,
-                pos_end=backend.pos(s), u_ref_end=ref[0], max_gross=gmax)
+                pos_end=backend.pos(s), u_ref_end=ref[0], max_gross=gmax, px_bad=px_bad,
+                gross_legs=n_legs, near_cap=near, decisions_active=nact, settle_cap=scap)
     return out, aux_h, aux_s
 
 
@@ -526,20 +645,26 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
 # ------------------------------------------------------------------------------------------------
 def parents_np(out) -> dict:
     """Per-parent arrays of a batch of episodes, float64, flattened over (episode, directive,
-    asset), with the scoring mask (q != 0) and directive / episode indices."""
+    asset), with the scoring mask (q != 0) and directive / episode indices. The denominator
+    `notional` is recomputed as |q| B in float64 from the tape's own q and B (review 3, finding 2):
+    a stored denominator never enters a measure; it is kept as `notional_stored` for the checks."""
     p = out.parents if hasattr(out, "parents") else out
+    has = (lambda f: f in p) if isinstance(p, dict) else (lambda f: hasattr(p, f))  # noqa: E731
     g = (lambda f: p[f]) if isinstance(p, dict) else (lambda f: getattr(p, f))  # noqa: E731
     q = np.asarray(g("q"), np.float64)
     E, K, N = q.shape
-    d = {f: np.asarray(g(f), np.float64).reshape(-1) for f in
-         ("q", "B", "notional", "S", "cost", "timing", "fee", "filled", "settled", "unfilled",
-          "c_settle", "adv", "dev")}
+    d = {f: np.asarray(g(f), np.float64).reshape(-1) for f in PER_PARENT if has(f)}
+    d["notional_stored"] = d["notional"]
+    d["notional"] = np.abs(d["q"]) * d["B"]
     d["slices"] = np.repeat(np.asarray(g("slices"), np.float64).reshape(E, K, 1), N, 2).reshape(-1)
     d["episode"] = np.repeat(np.arange(E), K * N)
     d["directive"] = np.repeat(np.arange(E * K), N)
     d["asset"] = np.tile(np.arange(N), E * K)
     d["scored"] = d["q"] != 0
     return d
+
+
+PER_PARENT = tuple(f for f in Parents._fields if f not in ("slices", "v_ref", "issue", "deadline"))
 
 
 def pooled_is(d: dict, mask=None, ex_fee: bool = False, part: str = "S") -> float:
@@ -609,7 +734,7 @@ def mre(is_ex_fee_twap_bp: float, floor: float = 1.0) -> float:
     return float(max(floor, 0.10 * is_ex_fee_twap_bp))
 
 
-__all__ = ["EPISODE_HOURS", "MAX_GROSS", "TAPES", "CONTROLS", "task_rc", "task_params",
+__all__ = ["EPISODE_HOURS", "MAX_GROSS", "TAPES", "CONTROLS", "FIXED_PACE", "task_rc", "task_params",
            "cost_scale", "n_directives", "MHour", "MSlice", "Policy", "control", "Parents", "Steps",
-           "EpOut", "HX", "hours_of", "settle", "run_episode", "parents_np", "pooled_is", "directive_is",
+           "EpOut", "HX", "hours_of", "settle", "fixed_pace", "gross_legs", "gross_scaled", "positive_prices", "run_episode", "parents_np", "pooled_is", "directive_is",
            "cvar95", "unfilled_frac", "adv_terciles", "summary", "mre"]
