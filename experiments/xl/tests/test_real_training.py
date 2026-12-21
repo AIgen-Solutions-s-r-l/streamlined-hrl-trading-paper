@@ -449,7 +449,8 @@ def test_eltra_cache_has_no_look_ahead_and_is_keyed_by_every_input(lookahead, tm
     with pytest.raises(ValueError, match="identity"):
         I().skb_table(bo["clean"], fe, tmp_path, **QUIET)
     rec.write_text(good_rec)
-    other = I().skb_table(bo["clean"], fe, tmp_path, (WARMUP, b), **QUIET)  # another key
+    other = I().skb_table(bo["clean"], fe, tmp_path, (WARMUP, b - 500), **QUIET)  # another key
+    assert np.asarray(other.values).tobytes() != good_arr.tobytes()
     of = tmp_path / f"skb-{other.key}.npy"
     f.write_bytes(of.read_bytes())  # its payload under this key, with this key's record
     with pytest.raises(ValueError, match="content"):
