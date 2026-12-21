@@ -1313,6 +1313,10 @@ reviewed (`6f8cca0`) and passes after (or, for a new field, raises there).
 | 11 | MAJOR | the parity check can certify an asset subset | applied: `slice_assets` is an integer in [0, N]; parity only for 0 or N; minibatch divisibility checked at trace time | `test_slice_assets_is_validated` |
 | 12 | MINOR | implementation choices need a binding definition | applied: ratified in A3, item 1, with the deadline market floor specific to the learned arms; tercile margins, active decisions and end-to-end fit time reported; FLOPs labelled not measured | A3 |
 
+Also with this change, as amendment A4 asks of the next code change: `xl.confirm` refuses every
+real-data opening and the seal (`WITHDRAWN`), so no real-data attempt can exist
+(`tests/test_confirm.py::test_the_real_data_venue_is_withdrawn`).
+
 ### Attribution controls (A3), as shared configuration
 
 Each is one value applied to both arms by construction, printed in the change-parity list, with
@@ -1489,14 +1493,30 @@ remains open after this table is listed in the next section.
   cash cannot be detected from the stored parts; detecting it would need every fill's price,
   which the results do not keep (B1 note).
 - **GPU rates** of the compute-matched and split-embedding F are not measured.
-- **The replay's mandate task** (`run_mandate_real.py`, replay counterparts of `mtask.py`) was not on
-  `v2` when this revision was rebased (no pull request open). When it lands it needs the same
-  fixes: artifact and result identities, `check_result`/`verify_fit` at merge, sticky failure
-  history and raw-output checks, the positive-price check, per-leg records, the tuning seed apart,
-  validation controls, final and selected checkpoints, a market-only fixed-pace family (the
-  replay has no passive orders) and its own matched-pace calibration.
+- **The replay's mandate task** (`run_mandate_real.py`, `xl/mtask_real.py`) reached `v2` while this
+  revision was open (#57), and amendment A4 then withdrew the real-data venue: no mandate cycle runs
+  on the replay. Its code is kept, and this revision keeps it working (its tests pass): the shared
+  arms carry the raw-output guard, the hourly lambda clock, the passive-off marginalisation and the
+  non-finite-update counts automatically; its runner keeps the uncalibrated initial pace
+  (`run_mandate_real.py:197`, a labelled departure); `claim_manifest` accepts its glob. Not applied
+  there, since no cycle will use it (each would be needed before any replay cycle under a new
+  protocol):
+  - per-result identities (executor, checkpoint, parameters) beyond the condition and starts that
+    `check_record` checks (`run_mandate_real.py:983`); no account reconciliation or holdings check
+    per episode there;
+  - the fit's failure history ignores the new `nonfinite_update` and per-level logs
+    (`run_mandate_real.py:577`, `:591`), and the merge re-derives no failure counts from them;
+  - no fixed-pace family, no validation controls, no final-checkpoint evaluation (`run_controls`,
+    `:459`; `run_all`, `:720`);
+  - the rate check's seed is the first assessment seed (`:730`, `:1101`), not a tuning seed apart;
+  - bare timestamp barrier markers and no shard leases (`:794`), no code digest in its manifest
+    (`manifest_of`, `:1427`), no plan bound to its reservation (`check_reservation`, `:1414`);
+  - no positive-price check is needed there: the replay's fills and settlements execute at the
+    data's marks and costs are charged apart (`xl/mtask_real.py:258`).
 - **Reservations made before A3** (no plan keys) close under the old rule (B25).
+- **Ledger rows of cycle `mandate-review3`.** The first six runs recorded commits `1530c69` and
+  `8ab4938`: this revision before it was rebased onto `v2` (the same changes on base `327e0b0`).
+  Those commits are not on any branch after the rebase; the rows stay, and the runs were repeated
+  at the rebased commit (rows `mandate-review3-*-rebased`).
 - Not added: a two-checkpoint fixture with a forced earlier winner (B29); the selection is
   re-derived from the curve at merge instead.
-- Note: `docs/decisions.md` contains a leftover merge marker (`||||||| parent of 38ef8fc`, line
-  313) from an earlier pull request; not touched here.

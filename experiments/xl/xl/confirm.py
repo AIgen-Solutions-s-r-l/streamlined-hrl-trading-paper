@@ -42,6 +42,9 @@ CONFIRM_SEED_LO = 1_000_000
 CONFIRM_SEED_HI = 2_000_000
 
 VENUES = ("sim", "real")
+# Amendment A4 (docs/hrl-search.md, 2026-12-21): the real-data venue is withdrawn; no real-data
+# opening, registration or seal is accepted any more (the code paths stay, unreachable)
+WITHDRAWN = ("real",)
 # Alpha of each attempt, in order, per venue (one-sided tests). Sum over all allowed attempts: 0.05.
 ALPHA = {"sim": (0.01, 0.01, 0.01), "real": (0.01, 0.01)}
 MAX_ATTEMPTS = {v: len(a) for v, a in ALPHA.items()}
@@ -151,6 +154,9 @@ def open_confirmation(candidate: str, venue: str, seeds, config: dict, *, spend_
                               "spends part of the programme's 5% and is published, pass or fail")
     if venue not in VENUES:
         raise ValueError(f"venue must be one of {VENUES}")
+    if venue in WITHDRAWN:
+        raise PermissionError(f"the {venue} venue is withdrawn from this programme "
+                              "(docs/hrl-search.md, amendment A4)")
     if not isinstance(candidate, str) or not candidate.strip():
         raise ValueError("candidate must be a non-empty identifier")
     seeds = [int(s) for s in seeds]
@@ -354,6 +360,9 @@ def seal_real_data(*, author_opens_2026h2: bool = False, ledger: Path | str | No
     be written (and, in production, merged on v2) before any 2026-H2 row is read."""
     if author_opens_2026h2 is not True:
         raise PermissionError("only the author opens 2026-H2: pass author_opens_2026h2=True")
+    if "real" in WITHDRAWN:
+        raise PermissionError("the real-data venue is withdrawn (docs/hrl-search.md, amendment A4): "
+                              "2026-H2 is not opened for this programme")
     path = _path(ledger)
     commit = _commit_for(path, commit)
     with LG.locked(path):
@@ -436,7 +445,7 @@ def record_result(auth: ConfirmAuth, stats: dict, gpu_hours: float | None,
                               attempt=auth.attempt, alpha=auth.alpha), path)
 
 
-__all__ = ["CONFIRM_SEED_LO", "CONFIRM_SEED_HI", "VENUES", "ALPHA", "MAX_ATTEMPTS", "SIM_SEEDS",
+__all__ = ["CONFIRM_SEED_LO", "CONFIRM_SEED_HI", "VENUES", "WITHDRAWN", "ALPHA", "MAX_ATTEMPTS", "SIM_SEEDS",
            "REAL_SEEDS", "REAL_UNITS", "key_root",
            "FAMILY_ALPHA", "PROD_REF", "ConfirmAuth", "open_confirmation", "confirm_key",
            "check_seeds", "check_fit", "check_eval", "check_eval_baseline", "check_exploration", "seal_real_data",

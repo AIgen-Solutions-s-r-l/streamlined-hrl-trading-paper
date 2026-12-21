@@ -1777,9 +1777,13 @@ def claim_manifest(out: Path, man: dict, shard: int, timeout_s: float = 3600,
     once (written to a temporary file, then hard-linked into place, which fails if it exists);
     any later invocation, and every other shard, must match it exactly (code, scale, arms
     configuration, plan, inputs, environment), so a resume never reuses another experiment's
-    controls, fits, checkpoints or evaluations. `artifacts(name) -> bool` says which files of
-    raw/ the manifest covers (default: every pickle, checkpoints included)."""
+    controls, fits, checkpoints or evaluations. `artifacts(name) -> bool` (or a glob) says which
+    files of raw/ the manifest covers (default: every pickle, checkpoints included)."""
     f = out / name
+    if isinstance(artifacts, str):  # a glob (the replay's runner)
+        import fnmatch  # noqa: PLC0415
+        pattern = artifacts
+        artifacts = lambda nm: fnmatch.fnmatch(nm, pattern)  # noqa: E731
     pick = artifacts or _is_artifact
     if shard == 0 and not f.exists():
         if any(pick(p.name) for p in (out / "raw").glob("*")):

@@ -388,4 +388,5 @@ A3 (`docs/hrl-search.md`). Details, tests and the answers to the review of this 
 - **Not relaxed:** endpoint, controls, MRE, α spending, stop rules.
 - **Cycle `mandate-sim-01`** ran on the code as reviewed: kept in the ledger, diagnostics only.
   Its outcome was not read for this change.
-- CPU only; nothing trained beyond smoke scale.
+- CPU only; nothing trained beyond smoke scale. `xl.confirm` now refuses the real-data venue, as
+  amendment A4 asks of the next code change.

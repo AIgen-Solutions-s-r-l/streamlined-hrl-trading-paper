@@ -273,11 +273,12 @@ class Steps(NamedTuple):
     worked: jax.Array  # [H, L, N] bool: something of the hour's quantity left before the slice
     rem_pos: jax.Array  # [H, L, N] bool: something of the parent left before the slice
     done: jax.Array  # [H, L, N] bool: the parent ends at this slice (its deadline's last slice)
-    mkt: jax.Array  # [H, L, N] units filled by the market leg (signed)
-    pas: jax.Array  # [H, L, N] units filled by the passive leg (signed)
     is_dl: jax.Array  # [H] bool
     active_h: jax.Array  # [H] bool: inside a directive's window
     v_ref: jax.Array  # [H]
+    # the simulator's per-leg fills (the replay's task, `mtask_real`, has no legs: None there)
+    mkt: jax.Array | None = None  # [H, L, N] units filled by the market leg (signed)
+    pas: jax.Array | None = None  # [H, L, N] units filled by the passive leg (signed)
 
 
 class EpOut(NamedTuple):
@@ -292,13 +293,19 @@ class EpOut(NamedTuple):
     pos_end: jax.Array  # [N]
     u_ref_end: jax.Array  # [N]
     max_gross: jax.Array  # [] largest gross / value seen (slices and settlements)
-    px_bad: jax.Array  # [] bool: a fill or a settlement at a non-positive (or non-finite) price
-    gross_legs: jax.Array  # [] legs (slice x asset x market/passive) scaled by the gross check
-    near_cap: jax.Array  # [] bool: an ordinary slice ended at gross / value >= max_gross (1 -
-    #                      GROSS_TOL) without a scaled leg (diagnostic, never a failure)
-    settle_cap: jax.Array  # [] bool: a settlement (uncapped, no gross check) left gross / value at
-    #                        max_gross (1 - GROSS_TOL) or above: a failure, as before review 3
-    decisions_active: jax.Array  # [] decisions in a window on an asset with something left
+    # the simulator's evidence of review 3 (defaults for the replay's task, `mtask_real`, which
+    # has neither a gross check nor passive legs)
+    px_bad: jax.Array = jnp.bool_(False)  # [] bool: a fill or a settlement at a non-positive (or
+    #                                         non-finite) price
+    gross_legs: jax.Array = jnp.float32(0.0)  # [] legs (slice x asset x leg) scaled by the gross check
+    near_cap: jax.Array = jnp.bool_(False)  # [] bool: an ordinary slice ended at gross / value
+    #                                           >= max_gross (1 - GROSS_TOL) without a scaled leg
+    #                                           (diagnostic, never a failure)
+    decisions_active: jax.Array = jnp.float32(0.0)  # [] decisions in a window on an asset with
+    #                                                 something left
+    settle_cap: jax.Array = jnp.bool_(False)  # [] bool: a settlement (uncapped, no gross check)
+    #                                           left gross / value at max_gross (1 - GROSS_TOL) or
+    #                                           above: a failure, as before review 3
 
 
 class HX(NamedTuple):
@@ -622,8 +629,8 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
         ndec = ndec + sum(((h % c) == 0).astype(F32) for c in pol.cadences) \
             + (L * N if pol.slice_level else 0.0)
         nact = nact + sum((((h % c) == 0) & live).astype(F32) for c in pol.cadences)
-        step = (cost_s, tim_s, rf_s, act_s, worked_s, rpos_s, done_s, mk_s, ps_s, is_dl, in_win,
-                v_ref)
+        step = (cost_s, tim_s, rf_s, act_s, worked_s, rpos_s, done_s, is_dl, in_win, v_ref, mk_s,
+                ps_s)
         return (s, pc, ref, drv, acc, par, (gross_bound, bad, gmax, ndec, px_bad, n_legs, near, nact,
                                             scap), key), (step, aux_h, aux_s)
 
