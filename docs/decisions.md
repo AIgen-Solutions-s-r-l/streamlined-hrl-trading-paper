@@ -326,8 +326,9 @@ the arms H and F (`xl/marms.py`), the campaign script (`run_mandate.py`) and the
   the deadline hour works the whole remainder for every executor; the last directive settles at
   its own deadline; the secondary tape's deadlines; "mean IS on validation" as pooled IS; ADV as
   quote notional at arrival.
-- **Sizing.** The CPU-based GPU estimate of one simulator cycle is about 63 billed GPU-h (56 USD),
-  about 11 times the plan's: the first GPU pilot measures it before any cycle is planned on it.
+- **Sizing.** The GPU estimate of one simulator cycle, scaled from this CPU's rates, is 63 to 234
+  billed GPU-h (56 to 208 USD), 11 to 42 times the plan's 5.6: a GPU pilot measures the arms'
+  rates, and §8.2's cut rules are applied in an amendment, before any simulator cycle.
 - **Adversarial review.** Codex, two cycles (xhigh, then high): 30 and 25 findings; every one
   applied or answered, the partial ones stated as limits (launcher-side enforcement of
   reservations, the initial-pace difference between H and F, provider reconciliation).

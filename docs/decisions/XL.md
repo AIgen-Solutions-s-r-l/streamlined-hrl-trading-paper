@@ -868,15 +868,28 @@ All at commit `c102ec6`, on one 64-core CPU host, nothing billed; summaries in
   FLOPs count a loop body once and are not used.
 - **GPU estimate of one simulator cycle** (§8.2 row 3: H and F x 5 seeds x 10M hours, the
   three-rate check on seed 0, whose selected fit is seed 0's main fit; evaluation and overhead
-  +15 %), with `docs/xl-sizing.md`'s ceilings: CPU ratio (M1's 0.347M env-steps/s x this rate /
-  45,591) H 1.1k and F 0.94k simulated hours/s per GPU, against a latency ceiling of 9.6k; the CPU
-  ratio binds. Work 44 GPU-h; on one 5-GPU pod, phase by phase (6 rate fits on 5 GPUs, then
-  seeds 1-4 on GPUs 1-4), 12.6 h of wall time, **62.9 billed GPU-h, about 56 USD**. Not measured
-  on a GPU. This is about 11 times the plan's 5.6 GPU-h per cycle: if the GPU pilots of row 2
-  confirm it, row 3's 40 cycles cost about 2,500 GPU-h, and the cycles are cut under §8.2's rules
-  (an amendment with the measured rates) before any simulator cycle beyond the first.
+  +15 %; one 5-GPU pod, phase by phase: 6 rate fits on 5 GPUs, then seeds 1-4 on GPUs 1-4). Not
+  measured on a GPU. XL-0 (merged the same day, `docs/xl-sizing.md` Section 6) measured XL's
+  5-minute cells at about 12k simulated hours/s on an RTX 4090, latency-bound. The mandate arms do
+  about 40 times more CPU work per simulated hour than XL's hrl2 at m/5min (5,945/s on this CPU):
+  every asset's sequence in the slice level's PPO batch instead of one, and F's 1,287 inputs. So
+  they are likely compute-bound on the GPU, and two scalings bracket the rate:
+  - *M1's GPU/CPU ratio* (`docs/xl-sizing.md`'s CPU-ratio ceiling, 0.347M / 45,591 = 7.6): H 1.1k,
+    F 0.94k simulated hours/s; work 44 GPU-h, 12.6 h of pod time, **62.9 billed GPU-h, 56 USD**;
+  - *XL-0's measured ratio for hrl2 m/5min* (12,174 / 5,945 = 2.05, a latency-bound cell, so
+    pessimistic here): H 297, F 253; 164 GPU-h of work, 46.7 h of pod time, **234 billed GPU-h,
+    208 USD**.
+
+  Either is far above the plan's 5.6 GPU-h per cycle (row 3's 40 cycles would cost 2,500 to 9,300
+  GPU-h). So the first GPU use of the mandate task is a pilot of row 2 that measures the two arms'
+  rates (`run_mandate.py --stage bench` on one GPU, minutes), and §8.2's cut rules are applied in
+  an amendment with the measured rates before any simulator cycle is reserved.
 
 ### One simulator cycle on one pod with 5 GPUs
+
+After the rate pilot (above), with the estimate it gives in place of the 56 USD used here (at
+the pessimistic rate the cycle needs about 47 hours of pod time, so a 56 USD reservation's
+24-hour timeout would stop it; fits resume from their checkpoints on the next pod):
 
 ```bash
 cd experiments/xl
@@ -898,5 +911,7 @@ cd experiments/xl && uv run python tools/hrl_ledger.py close --reservation <R> \
     --outcome ~/runpod/mandate-sim-c01/mandate-sim-c01/summary.json
 ```
 
-`tools/runpod_job.py` is on branch `tools/runpod-job`, not yet on `v2`. A cycle needs its plan
-committed first (`docs/hrl-search-cycles.md`).
+The rate pilot: the same three steps with `--gpu-count 1`, a reservation of a few USD, and
+`--cmd 'cd experiments/xl && uv sync --extra cuda -q && uv run python run_mandate.py --scale full
+--stage bench --bench-envs 128 --bench-reps 3 --out ../../results/hrl-search/runs/mandate-rates-gpu
+--reservation <R>'`. A cycle needs its plan committed first (`docs/hrl-search-cycles.md`).
