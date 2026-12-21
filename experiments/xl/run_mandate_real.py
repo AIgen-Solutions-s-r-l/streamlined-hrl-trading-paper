@@ -68,6 +68,7 @@ from xl import paths  # noqa: E402,F401
 from xl import campaign as C  # noqa: E402
 from xl import confirm as CF  # noqa: E402
 from xl import ledger as LG  # noqa: E402
+from xl import mandate as MD  # noqa: E402
 from xl import marms as MA  # noqa: E402
 from xl import mtask as T  # noqa: E402
 from xl import mtask_real as MR  # noqa: E402
@@ -236,8 +237,9 @@ class Sources:
     """Replay sources bounded at a block's end, built on demand; `keep` frees the others (a
     source of a late fold holds about 5 GiB)."""
 
-    def __init__(self, log):
+    def __init__(self, log, registry: Path | None = None):
         self.log, self.cache, self.digests, self.listeners = log, {}, {}, []
+        self.registry = registry
 
     def get(self, fold: int, block: str):
         k = (int(fold), block)
@@ -246,6 +248,8 @@ class Sources:
             src, info = R.build_source(N_SLOTS, end_hour=end_row(block, fold), log=lambda *_: None)
             self.cache[k] = (src, info)
             self.digests[k] = source_digest(src)
+            if self.registry is not None:
+                register_source(self.registry, fold, block, self.digests[k], info["symbols"])
             self.log(f"source fold {fold} {block}: {info['hours']} hours x {info['columns']} "
                      f"columns, digest {self.digests[k]} ({time.perf_counter() - t0:.0f}s)")
         return self.cache[k][0]
@@ -265,6 +269,24 @@ class Sources:
         for f in self.listeners:
             f(live)
         gc.collect()
+
+
+def register_source(path: Path, fold: int, block: str, digest: str, symbols) -> None:
+    """The run's record of the data of every (fold, block) it read (raw/sources.json): the first
+    build writes it; every later build (another shard, a resume) must find the same digest and
+    columns, so artifacts computed on other data are never mixed in."""
+    with file_lock(path.with_suffix(".lock")):
+        reg = json.loads(path.read_text()) if path.exists() else {}
+        key = f"{int(fold)}/{block}"
+        ent = dict(digest=digest, symbols=list(symbols), panel=check_dev_only())
+        if key in reg and reg[key] != ent:
+            raise SystemExit(f"fold {fold} {block}: the data differ from those this run read before "
+                             f"({path}): use a new --out")
+        if key not in reg:
+            reg[key] = ent
+            tmp = path.with_suffix(f".{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(reg, indent=1, sort_keys=True))
+            os.replace(tmp, path)
 
 
 def source_digest(src) -> str:
@@ -400,8 +422,14 @@ def evaluate(srcs, inputs, sc, fold: int, block: str, starts, evs=EVALS, arm=Non
             fl["decisions"] += float(np.asarray(out.decisions).sum())
             fl["episodes"] += int(np.asarray(out.bad).shape[0])
         res[ev] = dict(parents=_concat(parts), starts=np.asarray(starts, np.int64),
-                       source=srcs.digest(fold, block), **fl)
+                       source=srcs.digest(fold, block), cond=cond_of(ev),
+                       inputs=None if control is not None else inputs.digest(fold),
+                       executor=control if control is not None else arm.name, **fl)
     return res
+
+
+def cond_of(ev: str) -> dict:
+    return dict(ev=ev, tape=tape_for(ev), cost_scale=float(cfg_for(ev).cost_scale))
 
 
 _EVAL_FNS: dict = {}
@@ -510,6 +538,10 @@ def fit(ctx, srcs, inputs, sc, label, arm, fold, seed, lr, n_updates, ckpts, blo
         st = C.load(cf)
         if st.get("ident") != ident:
             raise SystemExit(f"{cf} belongs to another fit: use a new --out")
+        why = history_problems(st["curve"], st["logs"], st["update"], ckpts, st["bad_val"],
+                               st["best"])
+        if why:
+            raise SystemExit(f"{cf}: {why[0]}: use a new --out")
         params = jax.tree_util.tree_map(jnp.asarray, st["params"])
         opt = jax.tree_util.tree_map(jnp.asarray, st["opt"])
         start, curve, best, logs = st["update"], st["curve"], st["best"], st["logs"]
@@ -568,9 +600,42 @@ def fit(ctx, srcs, inputs, sc, label, arm, fold, seed, lr, n_updates, ckpts, blo
                 inputs=inputs.digest(fold), ident=ident)
 
 
+def history_problems(curve, logs, update, ckpts, bad_val, best) -> list[str]:
+    """A fit's record must be its whole history: one log per update 0 .. update - 1, the initial
+    validation and one per checkpoint passed, the invalid ones counted, and the best checkpoint the
+    first lowest valid validation IS among them."""
+    why = []
+    if [lg.get("update") for lg in logs] != list(range(update)):
+        why.append("its training log is not one entry per update")
+    want = [0] + [c for c in ckpts if c <= update]
+    if [c.get("update") for c in curve] != want or (update and update not in ckpts):
+        why.append("its validation history does not match the checkpoints")
+    if sum(bool(c.get("invalid")) for c in curve) != bad_val:
+        why.append("its count of invalid validation checkpoints does not match its history")
+    valid = [c for c in curve[1:] if not c.get("invalid") and math.isfinite(c.get("val_is", float("inf")))]
+    if valid:
+        b = min(valid, key=lambda c: (c["val_is"], c["update"]))
+        if best.get("update") != b["update"] or best.get("val_is") != b["val_is"]:
+            why.append("its selected checkpoint is not the best valid one")
+    return why
+
+
 def fit_valid(f: dict) -> tuple[bool, list[str]]:
     """A fit is usable only if every one of these holds (no field defaults to success)."""
     why = []
+    ident = f.get("ident") or {}
+    try:
+        CF.check_exploration([ident.get("seed", -1)], [])
+    except PermissionError:
+        why.append("not an exploration seed")
+    if f.get("params") is None:
+        why.append("no selected parameters")
+    elif not RM._finite_tree(f["params"]):
+        why.append("selected parameters not finite")
+    if f.get("n_updates") != ident.get("n_updates"):
+        why.append("its number of updates differs from its identity")
+    why += history_problems(f.get("curve", []), f.get("logs", []), f.get("n_updates", -1),
+                            ident.get("ckpts", []), f.get("bad_val"), f.get("best", {}))
     if f.get("selected_finite") is not True:
         why.append("no finite selected checkpoint")
     if f.get("final_finite") is not True:
@@ -582,6 +647,23 @@ def fit_valid(f: dict) -> tuple[bool, list[str]]:
     if f.get("params") is not None and RM.digest(f["params"]) != f.get("params_digest"):
         why.append("selected parameters differ from their digest")
     return not why, why
+
+
+def expected_fit_identity(f: dict, cfg: MA.ArmsCfg, sc: RScale, arm: str, fold: int, seed: int,
+                          lr: float, reg: dict) -> list[str]:
+    """What the fit of (arm, fold, seed) must be, from the campaign's configuration and the run's
+    data registry (not from the fit itself)."""
+    ident = f.get("ident") or {}
+    n_up = n_updates_for(cfg.shared, sc.horizon)
+    h, fa, _ = MA.make_arms(cfg, N_SLOTS, skb_dim_of(cfg))
+    a = dict(H=h, F=fa)[arm]
+    want = dict(arm=arm, arms_sha=RM.cfg_sha(cfg), f_hidden=a.f_hidden, skb_dim=a.skb_dim,
+                fold=int(fold), seed=int(seed), lr=float(np.float32(lr)), n_updates=n_up,
+                ckpts=ckpt_updates(sc, n_up), horizon=sc.horizon,
+                train_source=(reg.get(f"{fold}/train") or {}).get("digest"),
+                val_source=(reg.get(f"{fold}/validation") or {}).get("digest"))
+    return [f"its {k} is {ident.get(k)!r}, not {v!r}" for k, v in want.items() if ident.get(k) != v
+            or v is None]
 
 
 def val_starts(srcs, sc, fold):
@@ -608,6 +690,10 @@ def select_rates(raw: Path, lrs, items, s0: int, rate_fold: int) -> dict:
     for both arms (run_mandate.run_all's, plus the validation failures)."""
     sel = {}
     for a in ("H", "F"):
+        if items and not all((raw / f"fit_{lr_label(a, rate_fold, i, s0)}.pkl").exists()
+                             for i in range(len(lrs))):
+            sel[a] = None  # this arm's rate fits are missing: the other arm is unaffected
+            continue
         if items:
             fits = [C.load(raw / f"fit_{lr_label(a, rate_fold, i, s0)}.pkl") for i in range(len(lrs))]
             v = [f["best"]["val_is"] for f in fits]
@@ -635,7 +721,7 @@ def run_all(ctx, sc, args, cfg, folds, seeds) -> None:
     n_up = n_updates_for(cfg.shared, sc.horizon)
     ck = ckpt_updates(sc, n_up)
     raw = ctx.out / "raw"
-    srcs = Sources(ctx.log)
+    srcs = Sources(ctx.log, raw / "sources.json")
     inputs = Inputs(ctx, cfg, srcs)
     lrs = list(cfg.shared.lrs)
     s0, rf = seeds[0], args.rate_fold
@@ -655,6 +741,8 @@ def run_all(ctx, sc, args, cfg, folds, seeds) -> None:
     RM._wait([raw / f"fit_{lr_label(a, rf, i, s0)}.pkl" for a, i in items], ctx.barrier_timeout_s,
              "learning-rate check")
     sel = select_rates(raw, lrs, items, s0, rf)
+    if any(v is None for v in sel.values()):
+        raise SystemExit("rate-check fits missing after the barrier")
     if ctx.shard == 0:
         C.write_json(ctx.out / "lr_selection.json", sel)
     # 3. fits and evaluations of this shard's (fold, seed) units, fold by fold (the rate fold
@@ -853,12 +941,44 @@ def conditions(hs: list[dict], fs: list[dict], ctl: dict, mre: float, hs2: list[
         mre_reached=dict(holds=D >= mre, mean_d=D, mre=mre))
 
 
+def rate_leak(folds, rate_fold: int, active: bool) -> dict:
+    """Which evaluated test blocks the rate fold's train and validation blocks overlap, or follow
+    (docs/decisions/XL.md, 2026-12-21, point A)."""
+    tr, va = D.segment_bounds("train", rate_fold), D.segment_bounds("validation", rate_fold)
+    day = lambda ms: dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).date().isoformat()  # noqa: E731
+    hits = []
+    for f in folds:
+        if f == rate_fold:
+            continue  # a fold's own train and validation blocks precede its test block
+        lo, hi = D.segment_bounds("test", f)
+        for name, (a, b) in (("train", tr), ("validation", va)):
+            if a < hi and lo < b:
+                hits.append(dict(fold=f, block=name, overlap=[day(max(a, lo)), day(min(b, hi))]))
+        if va[1] > lo and not (va[0] < hi and lo < va[1]):
+            hits.append(dict(fold=f, block="validation after the test block", overlap=None))
+    leaks = active and bool(hits)
+    return dict(rate_fold=rate_fold, active=active, leaks_across_folds=leaks, overlaps=hits if active else [],
+                note=(f"the rates were selected on fold {rate_fold}, whose train or validation block "
+                      f"overlaps or follows the test blocks of folds "
+                      f"{sorted({h['fold'] for h in hits})}: their evaluation depends on later data "
+                      "through the rate (H and F alike). Proposed amendment: the check on fold 0."
+                      if leaks else None))
+
+
 def planned_starts(sc: RScale, fold: int) -> np.ndarray:
     st = MR.tile_test_block(fold, sc.horizon)
     return st if sc.test_max is None else st[: sc.test_max]
 
 
-def check_record(x: dict, planned: np.ndarray, n_cols: int | None, what: str, reasons: list) -> bool:
+def planned_deadlines(planned: np.ndarray) -> np.ndarray:
+    """[E, K] the deadline draws of the planned episodes (they do not depend on eligibility)."""
+    K = T.n_directives(MR.EPISODE_HOURS)
+    return np.asarray([[int(MD.draw_directive(MD.directive_key_real(int(h0)), k, jnp.ones(1, bool))[2])
+                        for k in range(K)] for h0 in planned])
+
+
+def check_record(x: dict, planned: np.ndarray, n_cols: int | None, what: str, reasons: list,
+                 ev: str | None = None, deadlines: np.ndarray | None = None) -> bool:
     """One executor's result under one condition, checked from its own arrays: the planned starts
     in order, every parent array of shape [episodes, directives, columns], N_j = |q_j| B_j, finite
     scored measures with a positive notional, cost + timing = S, and no failed episode."""
@@ -871,8 +991,11 @@ def check_record(x: dict, planned: np.ndarray, n_cols: int | None, what: str, re
     if not np.array_equal(np.asarray(x.get("starts")), planned):
         bad.append("its episodes are not the planned starts")
     shp = np.shape(p["q"])
-    if len(shp) != 3 or shp[0] != E or (n_cols is not None and shp[2] != n_cols):
+    K = T.n_directives(MR.EPISODE_HOURS)
+    if len(shp) != 3 or shp[0] != E or shp[1] != K or (n_cols is not None and shp[2] != n_cols):
         bad.append(f"parent arrays of shape {shp}")
+    if ev is not None and x.get("cond") != cond_of(ev):
+        bad.append(f"its condition is {x.get('cond')}, not {cond_of(ev)}")
     else:
         for f in PARENT_FIELDS:
             want = shp[:2] if f in ("slices", "v_ref", "issue", "deadline") else shp
@@ -885,6 +1008,21 @@ def check_record(x: dict, planned: np.ndarray, n_cols: int | None, what: str, re
         q, B = np.asarray(p["q"], np.float32), np.asarray(p["B"], np.float32)
         if not np.array_equal(np.abs(q) * B, np.asarray(p["notional"], np.float32)):
             bad.append("its notionals are not |q| B")
+        if not np.array_equal(np.asarray(p["issue"]), np.broadcast_to(24.0 * np.arange(K), (E, K))):
+            bad.append("its directives are not issued at hours 0, 24, ...")
+        if deadlines is not None and not np.array_equal(np.asarray(p["deadline"]), deadlines):
+            bad.append("its deadlines are not the directive draws")
+        f64 = lambda f: np.asarray(p[f], np.float64)  # noqa: E731
+        qq, fl, se = f64("q"), f64("filled"), f64("settled")
+        if not (np.isfinite(fl).all() and np.isfinite(se).all() and np.isfinite(f64("dev")).all()
+                and np.isfinite(f64("unfilled")).all()):
+            bad.append("a completion measure is not finite")
+        elif (np.abs(fl + se - qq) > 1e-5 * np.abs(qq) + 1e-3).any() or (np.sign(fl) * np.sign(qq) < 0).any() \
+                or (np.abs(fl) > np.abs(qq) * (1 + 1e-5) + 1e-3).any():
+            bad.append("filled + settled is not the parent, or a fill exceeds or reverses it")
+        elif not np.array_equal(np.asarray(p["unfilled"], np.float32),
+                                np.abs(np.asarray(p["settled"], np.float32)) * B) or (f64("dev") < 0).any():
+            bad.append("its unfilled notional is not |settled| B, or a negative deviation")
         d = MR.parents_np(p)
         m = d["scored"]
         if not all(np.isfinite(d[f][m]).all() for f in ("S", "cost", "timing", "notional", "fee")):
@@ -893,6 +1031,9 @@ def check_record(x: dict, planned: np.ndarray, n_cols: int | None, what: str, re
             bad.append("a scored parent without notional")
         elif (np.abs(d["cost"][m] + d["timing"][m] - d["S"][m]) > 1e-4 * np.abs(d["S"][m]) + 1e-2).any():
             bad.append("cost + timing differs from the shortfall")
+        elif ev is not None and (np.abs(d["fee"][m] - cfg_for(ev).fee_bps * 1e-4 * cfg_for(ev).cost_scale
+                                        * d["traded"][m]) > 1e-4 * d["fee"][m] + 1e-3).any():
+            bad.append("its fees are not the condition's fee on its traded notional")
         if not m.any():
             bad.append("no scored parent")
     reasons += [f"{what}: {b}" for b in bad]
@@ -910,19 +1051,26 @@ def merge(out: Path, sc: RScale, cfg: MA.ArmsCfg | None, folds, seeds, rate_fold
     arms' records are. F's own record (the flat champion's evidence) depends on F alone."""
     raw = out / "raw"
     reasons: list[str] = []
+    reg = json.loads((raw / "sources.json").read_text()) if (raw / "sources.json").exists() else {}
     ctl, test_src, n_cols = {}, {}, {}
     planned = {f: planned_starts(sc, f) for f in folds}
+    dls = {f: planned_deadlines(planned[f]) for f in folds}
     for fold in folds:
         r = C.load(raw / f"controls_f{fold}.pkl")["results"]
         ctl[fold] = r
-        n_cols[fold] = int(np.shape(r["twap"]["base"]["parents"]["q"])[2])
-        test_src[fold] = r["twap"]["base"].get("source")
+        ent = reg.get(f"{fold}/test")
+        if ent is None:
+            reasons.append(f"fold {fold}: its test data are not in the run's registry")
+            ent = dict(digest=None, symbols=[])
+        n_cols[fold] = len(ent["symbols"])
+        test_src[fold] = ent["digest"]
         for c in MR.CONTROLS:
             for ev in EVALS:
                 x = r[c][ev]
-                check_record(x, planned[fold], n_cols[fold], f"control {c} fold {fold} {ev}", reasons)
-                if x.get("source") != test_src[fold]:
-                    reasons.append(f"control {c} fold {fold} {ev}: another source")
+                check_record(x, planned[fold], n_cols[fold], f"control {c} fold {fold} {ev}", reasons,
+                             ev, dls[fold])
+                if x.get("source") is None or x.get("source") != test_src[fold] or x.get("executor") != c:
+                    reasons.append(f"control {c} fold {fold} {ev}: another source or executor")
                 if not _same_tape(_tape(x), _tape(r["twap"][ev])):
                     reasons.append(f"control {c} fold {fold} {ev}: another tape")
         if not _same_tape(_tape(r["twap"]["cost2x"]), _tape(r["twap"]["base"])):
@@ -948,21 +1096,24 @@ def merge(out: Path, sc: RScale, cfg: MA.ArmsCfg | None, folds, seeds, rate_fold
     lrs = [float(x) for x in cfg.shared.lrs]
     items = rate_items(lrs, lr_check)
     s0 = seeds[0]
-    have = all((raw / f"fit_{lr_label(a, rate_fold, i, s0)}.pkl").exists() for a, i in items)
-    if not have:
-        reasons.append("rate-check fits missing")
-        sel = None
-    else:
-        sel = select_rates(raw, lrs, items, s0, rate_fold)
-        saved = json.loads((out / "lr_selection.json").read_text()) if (out / "lr_selection.json").exists() else None
-        if saved is None or any(saved[a]["index"] != sel[a]["index"] for a in ("H", "F")):
-            reasons.append("lr_selection.json differs from the rates the rate fits select")
-    arm_ok, arm_res, fold_src = {}, {}, {}
+    sel = select_rates(raw, lrs, items, s0, rate_fold)  # per arm (None: its rate fits missing)
+    saved = json.loads((out / "lr_selection.json").read_text()) if (out / "lr_selection.json").exists() else {}
+    for a in ("H", "F"):
+        if sel[a] is None:
+            reasons.append(f"{a}: rate-check fits missing")
+        elif (saved.get(a) or {}).get("index") != sel[a]["index"]:
+            reasons.append(f"{a}: lr_selection.json differs from the rate its rate fits select")
+        if sel[a] is not None:
+            for i in range(len(lrs)) if items else []:
+                fr = C.load(raw / f"fit_{lr_label(a, rate_fold, i, s0)}.pkl")
+                reasons += [f"{a} rate fit {i}: {w}" for w in
+                            expected_fit_identity(fr, cfg, sc, a, rate_fold, s0, lrs[i], reg)]
+    arm_ok, arm_res = {}, {}
     for fold in folds:
         for s in seeds:
             for a in ("H", "F"):
                 what = f"{a} fold {fold} seed {s}"
-                ok = sel is not None
+                ok = sel[a] is not None
                 if not ok:
                     arm_ok[(a, fold, s)] = False
                     continue
@@ -974,18 +1125,14 @@ def merge(out: Path, sc: RScale, cfg: MA.ArmsCfg | None, folds, seeds, rate_fold
                     continue
                 fr, r = C.load(ff), C.load(ef)
                 v_ok, why = fit_valid(fr)
+                why += expected_fit_identity(fr, cfg, sc, a, fold, s, sel[a]["lr"], reg)
                 reasons += [f"{what}: {w}" for w in why]
-                ok &= v_ok
+                ok &= v_ok and not why
                 if not sel[a]["any_eligible"]:
                     reasons.append(f"{what}: no eligible learning rate in the rate check")
                     ok = False
                 if r.get("ident") != eval_identity(fr, lab, sel[a]["index"]):
                     reasons.append(f"{what}: the evaluation is not of the selected checkpoint of {lab}")
-                    ok = False
-                fid = fr.get("ident") or {}
-                srcs_k = (fid.get("train_source"), fid.get("val_source"))
-                if fold_src.setdefault(fold, srcs_k) != srcs_k:
-                    reasons.append(f"{what}: its fit read other train or validation data")
                     ok = False
                 if r.get("diverged") is not False:
                     reasons.append(f"{what}: no finite checkpoint")
@@ -993,9 +1140,11 @@ def merge(out: Path, sc: RScale, cfg: MA.ArmsCfg | None, folds, seeds, rate_fold
                     continue
                 for ev in EVALS:
                     x = r["results"][ev]
-                    ok &= check_record(x, planned[fold], n_cols[fold], f"{what} {ev}", reasons)
-                    if x.get("source") != test_src[fold]:
-                        reasons.append(f"{what} {ev}: evaluated on another source than the controls")
+                    ok &= check_record(x, planned[fold], n_cols[fold], f"{what} {ev}", reasons, ev,
+                                       dls[fold])
+                    if x.get("source") is None or x.get("source") != test_src[fold] \
+                            or x.get("executor") != a or x.get("inputs") != fr.get("inputs"):
+                        reasons.append(f"{what} {ev}: another source, executor or fitted inputs")
                         ok = False
                     if not _same_tape(_tape(x), _tape(ctl[fold]["twap"][ev])):
                         reasons.append(f"{what} {ev}: its tape differs from the controls'")
@@ -1060,14 +1209,7 @@ def merge(out: Path, sc: RScale, cfg: MA.ArmsCfg | None, folds, seeds, rate_fold
                              for k in arm_res if k[0] == a and arm_ok[k]] or [float("nan")]))
            for a in ("H", "F")}
     _, _, pinfo = MA.make_arms(cfg, N_SLOTS, skb_dim_of(cfg))
-    leaks = bool(lr_check and items and any(f < rate_fold for f in folds))
-    rate_note = dict(
-        rate_fold=rate_fold, lr_check=bool(lr_check), leaks_across_folds=leaks,
-        note=("the rates were selected on fold %d, whose train block contains the test blocks of "
-              "folds %s and whose validation block follows them; the evaluation of those folds "
-              "depends on their own test data through the rate (H and F alike). Proposed "
-              "amendment: the check on fold 0 (docs/decisions/XL.md, 2026-12-21)."
-              % (rate_fold, [f for f in folds if f < rate_fold])) if leaks else None)
+    rate_note = rate_leak(folds, rate_fold, bool(lr_check and items))
     summ.update(complete=complete, invalid_reasons=reasons,
                 units_ok=[list(k) for k, v in unit_ok.items() if v], seeds_complete=ok_seeds,
                 pooled=pooled, by_fold=by_fold, flat_record=flat_record, decisions_per_day=dec,
@@ -1182,16 +1324,20 @@ def bench(ctx, sc, cfg, args) -> dict:
         pk = policy_key(0)
         lr = jnp.float32(3e-4)
         params, opt = jax.jit(MA.make_init(arm))(pk, lr)
-        upd = jax.jit(MA.make_update(arm, be, MR.task_cfg(), runner=MR.run_episode))
+        upd = MR.make_update(arm, be, MR.task_cfg(), "train", fold).inner
         ep = market(srcs, inputs, need, fold, "train", S.draw_starts(jax.random.PRNGKey(0), starts,
                                                                        args.bench_envs))
         t0 = time.perf_counter()
         comp = upd.lower(params, opt, ep, pk, jnp.int32(0), lr).compile()
         t_c = time.perf_counter() - t0
-        mem = None
+        mem, flops = None, None
         with contextlib.suppress(Exception):
             ma = comp.memory_analysis()
             mem = float(ma.temp_size_in_bytes + ma.argument_size_in_bytes + ma.output_size_in_bytes) / 2**20
+        with contextlib.suppress(Exception):  # XLA counts a loop body once: reported, not used
+            ca = comp.cost_analysis()
+            ca = ca[0] if isinstance(ca, (list, tuple)) else ca
+            flops = float(ca.get("flops")) if ca and ca.get("flops") is not None else None
         ts, tm = [], []
         for u in range(args.bench_reps):
             t0 = time.perf_counter()
@@ -1205,6 +1351,7 @@ def bench(ctx, sc, cfg, args) -> dict:
             ts.append(time.perf_counter() - t0)
         ticks = args.bench_envs * rc.horizon
         out["arms"][arm.name] = dict(compile_s=t_c, update_s=float(np.median(ts)), program_mb=mem,
+                                     flops_per_update=flops,
                                      market_s=float(np.median(tm)),
                                      ticks_per_s=ticks / float(np.median(ts)),
                                      ticks_per_s_total=ticks / float(np.median(ts) + np.median(tm)))
@@ -1252,10 +1399,23 @@ def gpu_estimate(b: dict, fit_hours: int = 10_000_000, seeds: int = 5, folds: in
 # ------------------------------------------------------------------------------------------------
 # Manifests and main
 # ------------------------------------------------------------------------------------------------
+def check_reservation(rid: str | None, sc: RScale) -> dict | None:
+    """run_mandate.check_reservation, and the reservation must pay for pod time of this script
+    (GPUs, a positive amount, the launcher's minutes)."""
+    r = RM.check_reservation(rid, sc)
+    if r is None:
+        return None
+    if not (r.get("gpus") and float(r.get("reserve_usd") or 0) > 0 and r.get("max_minutes")):
+        raise SystemExit(f"reservation {rid} reserves no pod time")
+    if (r.get("config") or {}).get("script") != "experiments/xl/run_mandate_real.py":
+        raise SystemExit(f"reservation {rid} is not for run_mandate_real.py")
+    return r
+
+
 def manifest_of(sc, cfg, folds, seeds, args, nshards) -> dict:
     return dict(scale=dataclasses.asdict(sc), arms=MA.cfg_to_dict(cfg), folds=list(folds),
                 seeds=list(seeds), lr_check=bool(args.lr_check), rate_fold=args.rate_fold,
-                nshards=nshards, source=RM.source_identity(), jax=jax.__version__,
+                cross_fold_rate_check=bool(args.allow_cross_fold_rate_check), nshards=nshards, source=RM.source_identity(), jax=jax.__version__,
                 costs=dataclasses.asdict(MR.task_cfg()), panel=check_dev_only(),
                 splits_sha256=SPLITS_SHA256)
 
@@ -1302,6 +1462,9 @@ def main(argv=None) -> int:
     ap.add_argument("--no-lr-check", dest="lr_check", action="store_false")
     ap.add_argument("--rate-fold", type=int, default=8,
                     help="fold of the three-rate check (section 8.2, row 4: fold 8)")
+    ap.add_argument("--allow-cross-fold-rate-check", action="store_true",
+                    help="run the rate check on a fold whose blocks overlap or follow earlier "
+                         "folds' test blocks (section 8.2 row 4 as written; leaks across folds)")
     ap.add_argument("--allow-asset-subsampling", action="store_true")
     ap.add_argument("--bench-envs", type=int, default=16)
     ap.add_argument("--bench-reps", type=int, default=3)
@@ -1322,12 +1485,18 @@ def main(argv=None) -> int:
         raise SystemExit(f"seeds must be a non-empty list of distinct exploration seeds: {seeds}")
     if args.stage == "all" and args.lr_check and args.rate_fold not in folds:
         raise SystemExit(f"the rate fold {args.rate_fold} must be one of the folds run")
+    if args.stage in ("all", "merge") and args.lr_check:
+        leak = rate_leak(folds, args.rate_fold, True)
+        if leak["leaks_across_folds"] and not args.allow_cross_fold_rate_check:
+            raise SystemExit(f"stopped: {leak['note']} The programme's text (section 8.2, row 4) "
+                             "asks for this; until its author amends it, pass "
+                             "--allow-cross-fold-rate-check to run it as written, or --rate-fold 0")
     if args.stage != "all" and shard != 0:
         raise SystemExit(f"--stage {args.stage} runs on shard 0 only (one writer)")
     if nshards > 1 and "LAUNCH_ID" not in os.environ:
         raise SystemExit("NSHARDS > 1 needs LAUNCH_ID (one value for every shard of a launch)")
     panel = check_dev_only()
-    RM.check_reservation(args.reservation, sc)
+    check_reservation(args.reservation, sc)
     lg = RM.ledger_path(args.ledger)
     if lg is not None:
         if jax.default_backend() != "cpu" or nshards != 1:
@@ -1370,7 +1539,7 @@ def main(argv=None) -> int:
                               costs=dataclasses.asdict(MR.task_cfg())))
             print("\n".join(MA.parity_lines(cfg, N_SLOTS, skb_dim_of(cfg))), flush=True)
         if args.stage == "controls":
-            srcs = Sources(ctx.log)
+            srcs = Sources(ctx.log, args.out / "raw" / "sources.json")
             inputs = None  # controls need no market inputs
             for fold in folds:
                 srcs.keep((fold, "test"))

@@ -281,6 +281,8 @@ def test_every_unit_is_filled_or_settled_exactly_once_and_holdings_follow_the_ta
         q = np.asarray(p.q, np.float64)
         np.testing.assert_allclose(np.asarray(p.filled) + np.asarray(p.settled), q, rtol=1e-5,
                                    atol=1e-3, err_msg=name)
+        # every account ends on the reference's units exactly (settlement to the target)
+        np.testing.assert_array_equal(np.asarray(out.pos_end), np.asarray(out.u_ref_end), err_msg=name)
         np.testing.assert_allclose(np.asarray(out.pos_end), np.asarray(out.u_ref_end), rtol=1e-5,
                                    atol=1e-2, err_msg=name)
         assert (np.sign(np.asarray(p.filled)) * np.sign(q) >= 0).all(), name
@@ -569,7 +571,7 @@ def test_one_ppo_iteration_of_each_arm_on_the_replay_is_finite_and_moves(panel):
     cfg = small_cfg()
     for arm in MA.make_arms(cfg, be.n)[:2]:
         params, opt = jax.jit(MA.make_init(arm))(jax.random.PRNGKey(0), jnp.float32(3e-4))
-        upd = jax.jit(MA.make_update(arm, be, MR.task_cfg(), runner=MR.run_episode))
+        upd = MR.make_update(arm, be, MR.task_cfg(), "train", 0)
         p2, _, log = upd(params, opt, ep, jax.random.PRNGKey(0), jnp.int32(0), jnp.float32(3e-4))
         assert all(np.isfinite(np.asarray(x)).all() for x in jax.tree_util.tree_leaves(p2))
         assert np.isfinite(float(log["train_is_bp"])) and float(log["bad"]) == 0
@@ -669,7 +671,7 @@ def test_no_look_ahead_after_the_training_end_fit_and_inputs_are_bit_identical(p
         res = []
         for arm in MA.make_arms(cfg, be.n)[:2]:
             params, opt = jax.jit(MA.make_init(arm))(jax.random.PRNGKey(0), jnp.float32(3e-4))
-            upd = jax.jit(MA.make_update(arm, be, MR.task_cfg(), runner=MR.run_episode))
+            upd = MR.make_update(arm, be, MR.task_cfg(), "train", 0).inner
             for u in range(2):
                 h0 = S.draw_starts(jax.random.PRNGKey(u), st, 2)
                 ep = R.make_market(h0, s, 168, Need(feats=True), norm=n, block="train", fold=0)
@@ -827,7 +829,8 @@ def test_compulsory_sale_follows_envs_reals_exit_pace_recomputed_independently(w
         for k in range(7):
             for c in np.flatnonzero(np.asarray(p.compulsory[e, k]) & (np.asarray(p.q[e, k]) != 0)):
                 q, Dk = float(p.q[e, k, c]), int(p.deadline[e, k])
-                rem = q
+                B = float(p.B[e, k, c])
+                rem, traded, timing = q, 0.0, 0.0
                 for hh in range(Dk):
                     for j in range(12):
                         jb = 12 * (h0 + 24 * k + hh + 1) + j
@@ -835,9 +838,17 @@ def test_compulsory_sale_follows_envs_reals_exit_pace_recomputed_independently(w
                             continue
                         want = rem / (12 - j)  # the hour's quantity is the whole remainder
                         cap = 0.01 * qv[jb, c] / vw[jb, c]
-                        rem -= max(want, -cap) if want < 0 else min(want, cap)
+                        x = max(want, -cap) if want < 0 else min(want, cap)
+                        rem -= x
+                        traded += abs(x) * vw[jb, c]
+                        timing += x * (vw[jb, c] - B)
+                p_dl = float(d.mark5[12 * (h0 + 24 * k + Dk + 1) - 1, c])
+                traded += abs(rem) * p_dl
+                timing += rem * (min(B, p_dl) - B)  # a sale settles at the worse (lower) price
                 np.testing.assert_allclose(float(p.filled[e, k, c]), q - rem, rtol=1e-4)
                 np.testing.assert_allclose(float(p.settled[e, k, c]), rem, rtol=1e-3, atol=1e-2)
+                np.testing.assert_allclose(float(p.traded[e, k, c]), traded, rtol=1e-5)  # bar by bar
+                np.testing.assert_allclose(float(p.timing[e, k, c]), timing, rtol=1e-4, atol=1e-3)
                 n += 1
     assert n >= 1
 
@@ -983,8 +994,13 @@ def test_the_replay_update_refuses_a_test_block_batch(world, panel):
     params, opt = jax.jit(MA.make_init(h))(jax.random.PRNGKey(0), jnp.float32(3e-4))
     with pytest.raises(PermissionError):
         upd(params, opt, ep, jax.random.PRNGKey(0), jnp.int32(0), jnp.float32(3e-4))
-    with pytest.raises(PermissionError):
-        MR.make_update(h, be, MR.task_cfg(), "test", 0)
+    for block, fold in (("test", 0), ("validation", 0), ("confirm_fit", None), ("train", None),
+                        ("train", 9)):
+        with pytest.raises(PermissionError):
+            MR.make_update(h, be, MR.task_cfg(), block, fold)
+    assert not hasattr(MA.make_update, "__wrapped__")
+    import inspect  # noqa: PLC0415
+    assert "runner" not in inspect.signature(MA.make_update).parameters  # no public bypass
 
 
 def test_slice_asset_subsets_and_negative_values_are_refused():
@@ -1119,3 +1135,168 @@ def test_a_checkpoint_of_another_fit_is_refused(campaign, tmp_path, panel, monke
     with pytest.raises(SystemExit):
         X.main(["--scale", "smoke", "--out", str(d), "--folds", "0", "--rate-fold", "0",
                 "--seeds", "0", "1"])
+
+
+# ------------------------------------------------------------------------------------------------
+# Review cycle 2
+# ------------------------------------------------------------------------------------------------
+def test_execution_pace_does_not_change_cost_at_constant_prices(world):
+    """Constant marks and VWAPs, no participation cap: whatever the pace (all at once, TWAP, hourly
+    slices), each parent's traded notional, fees and impact are the same (compensated sums and the
+    telescoped metaorder impact), so its cost is."""
+    src, be, ep, _ = world
+    d = src.data
+    const = jnp.where(d.mark5 > 0, 100.0, d.mark5)
+    src_c = src._replace(data=d._replace(mark5=const, vwap5=jnp.where(jnp.isfinite(d.vwap5), 100.0, d.vwap5)))
+    be_c = R.RealBackend(be.rc, src_c)
+    cfg = MR.task_cfg(participation=1.0)
+    outs = {c: MR.parents_np(run(T.control(c), ep, be_c, cfg)[0]) for c in MR.CONTROLS}
+    ref = outs["immediate"]
+    m = ref["scored"] & (np.abs(ref["settled"]) < 1e-6 * np.abs(ref["q"]))
+    assert m.sum() > 20
+    for c, x in outs.items():
+        m2 = m & (np.abs(x["settled"]) < 1e-6 * np.abs(x["q"]))
+        for f in ("traded", "fee", "cost"):
+            np.testing.assert_allclose(x[f][m2], ref[f][m2], rtol=2e-6, err_msg=f"{c}.{f}")
+
+
+def test_equal_weight_tape_is_its_reference_portfolio(world):
+    src, be, ep, _ = world
+    d = src.data
+    out = run(T.control("twap"), ep, be, tape="equal_weight")[0]
+    e = 0
+    p = first(out.parents, e)
+    h0 = int(ep.key[e, 0])
+    C = d.mark5.shape[1]
+    u, cash = np.zeros(C), 1e6
+    for k in range(7):
+        h = h0 + 24 * k
+        mark = np.asarray(d.mark5[12 * (h + 1) - 1], np.float64)
+        sl = np.asarray(src.slots[h])
+        elig = np.asarray(src.tradable[h]) & (sl >= 0)
+        wc = np.zeros(C)
+        wc[sl[elig]] = 1.0 / max(elig.sum(), 1)
+        v = cash + (u * mark).sum()
+        q = np.where(mark > 0, wc * v / np.where(mark > 0, mark, 1), 0) - u
+        np.testing.assert_allclose(np.asarray(p.q[k]), q, rtol=2e-4, atol=1e-2)
+        _, _, Dk = M.draw_directive(M.directive_key_real(h0), k, jnp.asarray(elig))
+        assert int(p.deadline[k]) == int(Dk)  # the primary tape's deadlines
+        u, cash = u + q, cash - (q * mark).sum()
+        for j in range(12 * (h + 1), 12 * (h + 25)):
+            ex = np.asarray(d.exit5[j]) & (u != 0)
+            cash += (u[ex] * np.asarray(d.mark5[j - 1], np.float64)[ex]).sum()
+            u[ex] = 0.0
+
+
+def test_per_asset_states_follow_the_asset_when_slots_change(world):
+    """Slots 0 and 1 swap their assets in the middle of a window: the executor's per-slot state
+    follows the asset (`Policy.remap`); H's and F's remaps gather their per-asset states and zero
+    entrants, H's portfolio-wide state is kept."""
+    src, be, ep, _ = world
+    e = first(ep)
+    t_star = 3
+    h_star = int(e.key[0]) + t_star
+    sl = np.asarray(src.slots).copy()
+    sl[h_star:, [0, 1]] = sl[h_star:, [1, 0]]
+    src2 = src._replace(slots=jnp.asarray(sl))
+    be2 = R.RealBackend(be.rc, src2)
+    e2 = first(R.make_market(np.asarray(ep.key[:1, 0]), src2, 168, Need(), block="test", fold=0))
+
+    def hour(pc, mh, k):
+        return jnp.ones_like(mh.rem), mh.q, (pc, mh.q)
+
+    def sl_(pc, ms, k):
+        return jnp.full_like(ms.rem, 0.2), jnp.zeros_like(ms.rem), pc, None
+    remap = lambda pc, src_, new: jnp.where(new, -7.0, pc[src_])  # noqa: E731
+    spy = T.Policy(lambda n: jnp.zeros(n), hour, sl_, remap=remap)
+    _, ah, _ = jax.jit(lambda x: MR.run_episode(spy, x, jax.random.PRNGKey(0), be2, MR.task_cfg()))(e2)
+    carried, q_now = np.asarray(ah[0]), np.asarray(ah[1])
+    np.testing.assert_array_equal(carried[t_star, :2], q_now[t_star, :2])  # followed the swap
+    assert not np.array_equal(carried[t_star, :2], carried[t_star - 1, :2])
+    # the arms' own remaps
+    cfg = small_cfg()
+    h, f, _ = MA.make_arms(cfg, be.n)
+    src_i, new = jnp.asarray([1, 0] + list(range(2, be.n))), jnp.zeros(be.n, bool).at[3].set(True)
+    ph = h.policy(h.init(jax.random.PRNGKey(0)), 168, 12, True)
+    pc = jax.tree_util.tree_map(lambda x: x + jnp.arange(x.shape[0]).reshape((-1,) + (1,) * (x.ndim - 1))
+                                if x.ndim and x.shape[0] == be.n else x + 0.5, ph.init(be.n))
+    r = ph.remap(pc, src_i, new)
+    np.testing.assert_array_equal(np.asarray(r[1][0]), np.asarray(pc[1][1]))
+    assert float(np.abs(np.asarray(r[1][3])).sum()) == 0.0
+    np.testing.assert_array_equal(np.asarray(r[0][0]), np.asarray(pc[0][0]))  # portfolio-wide
+    pf = f.policy(f.init(jax.random.PRNGKey(0)), 168, 12, True)
+    pcf = (jnp.arange(be.n, dtype=jnp.float32)[:, None] * jnp.ones((be.n, 4)), jnp.ones(3))
+    rf = pf.remap(pcf, src_i, new)
+    np.testing.assert_array_equal(np.asarray(rf[0][0]), np.asarray(pcf[0][1]))
+    assert float(np.abs(np.asarray(rf[0][3])).sum()) == 0.0
+
+
+def test_doubled_costs_are_observed_as_the_simulator_observes_them(world):
+    """Under cost_scale 2 the executors observe the doubled half spread (envs_xl doubles the
+    parameter its observations read)."""
+    _, be, ep, _ = world
+    seen = {}
+
+    def hour(pc, mh, k):
+        return jnp.ones_like(mh.rem), pc, mh.half_spread
+    pol = T.Policy(lambda n: (), hour, lambda pc, ms, k: (jnp.full_like(ms.rem, 0.2), jnp.zeros_like(ms.rem), pc, ms.half_spread))
+    for k in (1.0, 2.0):
+        _, ah, as_ = jax.jit(lambda x: MR.run_episode(pol, x, jax.random.PRNGKey(0), be,
+                                                      MR.cost_scale(MR.task_cfg(), k)))(first(ep))
+        seen[k] = (np.asarray(ah), np.asarray(as_))
+    np.testing.assert_allclose(seen[2.0][0], 2 * seen[1.0][0])
+    np.testing.assert_allclose(seen[2.0][1], 2 * seen[1.0][1])
+
+
+def test_the_campaign_stops_on_the_cross_fold_rate_check(tmp_path):
+    X = RMR()
+    with pytest.raises(SystemExit) as e:
+        X.main(["--scale", "full", "--out", str(tmp_path / "a")])
+    assert "stopped" in str(e.value)
+    assert not X.rate_leak(range(9), 0, True)["leaks_across_folds"]
+    assert X.rate_leak(range(9), 8, True)["leaks_across_folds"]
+
+
+def test_merge_rejects_cycle_2_mutations(campaign, tmp_path):
+    def drop_directive(d, Cm):
+        f = d / "raw" / "controls_f0.pkl"
+        r = Cm.load(f)
+        for c in r["results"].values():
+            for x in c.values():
+                x["parents"] = {k: v[:, :6] for k, v in x["parents"].items()}
+        Cm.save(r, f)
+
+    def swap_conditions(d, Cm):
+        _edit(d, Cm, "eval_F_f0_s0.pkl", lambda r: r["results"].update(
+            base=r["results"]["cost2x"], cost2x=r["results"]["base"]))
+
+    def neg_unfilled(d, Cm):
+        _edit(d, Cm, "eval_H_f0_s0.pkl", lambda r: r["results"]["base"]["parents"].__setitem__(
+            "unfilled", -np.abs(r["results"]["base"]["parents"]["unfilled"])))
+
+    def foreign_seed(d, Cm):
+        for f in (d / "raw").glob("fit_H_f0_r*_s1.pkl"):
+            _edit(d, Cm, f.name, lambda r: r["ident"].__setitem__("seed", 1_500_000))
+
+    def empty_history(d, Cm):
+        for f in (d / "raw").glob("fit_F_f0_r*_s1.pkl"):
+            _edit(d, Cm, f.name, lambda r: r.__setitem__("logs", []))
+
+    def stale_data(d, Cm):
+        reg = json.loads((d / "raw" / "sources.json").read_text())
+        reg["0/test"]["digest"] = "0" * 24
+        (d / "raw" / "sources.json").write_text(json.dumps(reg))
+
+    cases = dict(shape=drop_directive, condition=swap_conditions, unfilled=neg_unfilled,
+                 seed=foreign_seed, training=empty_history, source=stale_data)
+    for key, mutate in cases.items():
+        s = _remerge(campaign, tmp_path / key, mutate)
+        assert not s["complete"], key
+        assert any(key in r for r in s["invalid_reasons"]), (key, s["invalid_reasons"][:5])
+
+
+def test_flat_record_survives_missing_h_rate_fits(campaign, tmp_path):
+    def drop_h_rate(d, Cm):
+        next((d / "raw").glob("fit_H_f0_r*_s0.pkl")).unlink()
+    s = _remerge(campaign, tmp_path / "noh", drop_h_rate)
+    assert not s["complete"] and s["flat_record"]["seeds"] == [0, 1]

@@ -394,7 +394,13 @@ def policy_h(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool
         return (jax.nn.sigmoid(a[:, 0]), jax.nn.sigmoid(a[:, 1]), (hu, hl, allot, rp),
                 (obs, a, logp, v))
 
-    return T.Policy(init, hour, sl, override=True, cadences=tuple(cads), slice_level=True)
+    def remap(pc, src, new):
+        hu, hl, allot, rp = pc
+        g = lambda x: jnp.where(new.reshape((-1,) + (1,) * (x.ndim - 1)), 0.0, x[src])  # noqa: E731
+        return (hu, g(hl), tuple(g(a) for a in allot), g(rp))
+
+    return T.Policy(init, hour, sl, override=True, cadences=tuple(cads), slice_level=True,
+                    remap=remap)
 
 
 def policy_f(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool) -> T.Policy:
@@ -426,7 +432,11 @@ def policy_f(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool
         h, a, logp, v = jax.vmap(one)(h, pre, keys)
         return jax.nn.sigmoid(a[:, 0]), jax.nn.sigmoid(a[:, 1]), (h, pre_h), (x, a, logp, v)
 
-    return T.Policy(init, hour, sl, override=True, slice_level=True)
+    def remap(pc, src, new):
+        h, pre_h = pc
+        return (jnp.where(new[:, None], 0.0, h[src]), pre_h)
+
+    return T.Policy(init, hour, sl, override=True, slice_level=True, remap=remap)
 
 
 class Arm(NamedTuple):
@@ -559,12 +569,16 @@ def _take_assets(tr, sel):
     return jax.tree_util.tree_map(f, tr)
 
 
-def make_update(arm: Arm, backend, pe, tape: str = "mandate", runner=None):
+def make_update(arm: Arm, backend, pe, tape: str = "mandate"):
     """update(params, opt, ep [E], policy_key, u, lr) -> (params, opt, log): one PPO iteration of
-    every level on one batch of episodes (stochastic policies). `runner`: the task's episode
-    (`mtask.run_episode`, the default; `mtask_real.run_episode` on the replay, with `pe` its
-    cost configuration)."""
-    runner = T.run_episode if runner is None else runner
+    every level on one batch of episodes of the simulator (stochastic policies). The replay's
+    update is `mtask_real.make_update`, which validates every batch first."""
+    return _make_update(arm, backend, pe, tape, T.run_episode)
+
+
+def _make_update(arm: Arm, backend, pe, tape: str, runner):
+    """The update through a task's episode `runner` (unchecked: `make_update` for the simulator,
+    `mtask_real.make_update` for the replay wrap it)."""
     rc = backend.rc
     H, L, n = rc.horizon, backend.L, backend.n
     sh = arm.cfg.shared

@@ -277,6 +277,7 @@ class RefTape(NamedTuple):
     v_ref: jax.Array
     D: jax.Array
     comp: jax.Array
+    u_tgt: jax.Array  # [K, C] the reference's units after directive k (what every account settles to)
     u_ref_end: jax.Array  # [C] the reference's units at the episode's end
     bad: jax.Array  # [] a held column without a mark at an issue
 
@@ -317,6 +318,7 @@ def reference_tape(ep: MarketEp, backend, cfg: RealConfig, tape: str = "mandate"
         bad = bad | jnp.any((u_ref != 0) & ~live)
         c_hi, c_lo = _two_sum(c_hi, c_lo, -csum(q * Bn))
         u_ref = u_ref + q
+        u_tgt = u_ref
         # write-offs at a listing end during the directive's day (every bar of hours t .. t + 23)
         j0 = SUBS * (h + 1)
         ex = jax.lax.dynamic_slice(d.exit5, (j0, 0), (W, C))
@@ -325,12 +327,12 @@ def reference_tape(ep: MarketEp, backend, cfg: RealConfig, tape: str = "mandate"
         wo = ex.any(0) & (u_ref != 0)
         c_hi, c_lo = _two_sum(c_hi, c_lo, csum(jnp.where(wo, u_ref * mp[first, jnp.arange(C)], 0.0)))
         u_ref = jnp.where(wo, 0.0, u_ref)
-        return (u_ref, c_hi, c_lo, bad), (q, Bn, v_ref, Dk.astype(jnp.int32), (q != 0) & ~in_slot)
+        return (u_ref, c_hi, c_lo, bad), (q, Bn, v_ref, Dk.astype(jnp.int32), (q != 0) & ~in_slot, u_tgt)
 
     v0 = jnp.asarray(cfg.initial_value, F32)
-    (u_ref, _, _, bad), (q, B, v_ref, D_, comp) = jax.lax.scan(
+    (u_ref, _, _, bad), (q, B, v_ref, D_, comp, u_tgt) = jax.lax.scan(
         one, (jnp.zeros(C, F32), v0, jnp.float32(0.0), jnp.bool_(False)), jnp.arange(Kd))
-    return RefTape(q, B, v_ref, D_, comp, u_ref, bad)
+    return RefTape(q, B, v_ref, D_, comp, u_tgt, u_ref, bad)
 
 
 # ------------------------------------------------------------------------------------------------
@@ -384,11 +386,15 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
     v0 = jnp.asarray(cfg.initial_value, F32)
     acct0 = (zC, zC, v0, jnp.float32(0.0))  # units (hi, lo), cash (hi, lo)
     # directive: k, q, B, issue (t), deadline end (t), v_ref, D, adv0, sig0, comp, open, traded,
-    # exited, orphan, Q (notional so far), units at the issue (hi + lo)
+    # exited, orphan, Q (notional so far, hi, lo), the reference's units after the directive
     drv0 = (jnp.int32(-1), zC, jnp.ones(C, F32), jnp.int32(-1), jnp.int32(-1), jnp.float32(0.0),
-            jnp.int32(0), zC, zC, fC, fC, fC, fC, fC, zC, zC)
-    acc0 = (zC, zC, zC, zC, zC, zC)  # cost, timing, fee, filled (hi, lo), dev
+            jnp.int32(0), zC, zC, fC, fC, fC, fC, fC, zC, zC, zC)
+    # per parent (compensated): fee, spread, timing, filled (hi, lo each); impact charged
+    # (telescoped: I of the notional so far); dev
+    acc0 = (zC,) * 10
     pc0 = pol.init(N)
+    hs_obs = hs_c * cfg.cost_scale  # the effective half spread (doubled with the costs, as in envs_xl)
+    rate = cfg.fee_bps * 1e-4 * cfg.cost_scale
 
     def value(acct, j):
         u, ulo, c, clo = acct
@@ -397,13 +403,24 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
     def remaining(q, f_hi, f_lo):
         return _same_side((q - f_hi) - f_lo, q)
 
+    def cost_of(acc):
+        fe, fel, sp, spl, _, _, _, _, imp, _ = acc
+        return (fe + fel) + (sp + spl) + imp
+
     def write_rec(par, k, sel, vals):
         kk = jnp.clip(k, 0, Kd - 1)
         return par._replace(**{f: getattr(par, f).at[kk].set(jnp.where(sel, vals[f], getattr(par, f)[kk]))
                                for f in vals})
 
+    def record(acc, q, B, r, c_set, adv0, sig0, comp, orph, excl, Q):
+        fe, fel, _, _, ti, til, fl, fll, _, dev = acc
+        cost, tim = cost_of(acc), ti + til
+        return dict(q=q, B=B, notional=jnp.abs(q) * B, S=cost + tim, cost=cost, timing=tim,
+                    fee=fe + fel, filled=fl + fll, settled=r, unfilled=jnp.abs(r) * B, c_settle=c_set,
+                    adv=adv0, dev=dev, excluded=excl, compulsory=comp, orphan=orph, sigma=sig0, traded=Q)
+
     def hour(carry, x: RX):
-        acct, drv, acc, par, pc, flags, key = carry
+        acct, drv, acc, par, pc, flags, key, prev = carry
         gross_bound, bad, gmax, ndec = flags
         t = x.t
         h = h0 + t
@@ -416,18 +433,24 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
         in_slot = jnp.zeros(C, jnp.int32).at[ci].add(ok.astype(jnp.int32)) > 0
         g = lambda a, fill=0.0: jnp.where(ok, a[ci], fill)  # noqa: E731  column -> slot
         to_col = lambda a: jnp.zeros(C, F32).at[ci].add(jnp.where(ok, a, 0.0))  # noqa: E731
+        # ---- slots that changed asset (month starts): per-asset states follow the asset
+        if pol.remap is not None:
+            match = (slots[:, None] == prev[None, :]) & ok[:, None]
+            src, new = jnp.argmax(match, 1), ~match.any(1)
+            pc = jax.tree_util.tree_map(lambda a, b: jnp.where(jnp.any(slots != prev), a, b),
+                                        pol.remap(pc, src, new), pc)
         # ---- directive issue (t = 0, 24, ...): the tape (the reference portfolio's pass)
         issue_now = (t % M.DIRECTIVE_EVERY_H) == 0
         k_new = t // M.DIRECTIVE_EVERY_H
         kc = jnp.clip(k_new, 0, Kd - 1)
         q_new, Dk = ref.q[kc], ref.D[kc]
-        new = (k_new.astype(jnp.int32), q_new, ref.B[kc], t.astype(jnp.int32),
-               (t + Dk - 1).astype(jnp.int32), ref.v_ref[kc], Dk.astype(jnp.int32), d.adv[h],
-               d.sigma[h], ref.comp[kc], q_new != 0, fC, fC, fC, zC, acct[0] + acct[1])
-        drv = jax.tree_util.tree_map(lambda a, b: jnp.where(issue_now, a, b), new, drv)
+        new_d = (k_new.astype(jnp.int32), q_new, ref.B[kc], t.astype(jnp.int32),
+                 (t + Dk - 1).astype(jnp.int32), ref.v_ref[kc], Dk.astype(jnp.int32), d.adv[h],
+                 d.sigma[h], ref.comp[kc], q_new != 0, fC, fC, fC, zC, zC, ref.u_tgt[kc])
+        drv = jax.tree_util.tree_map(lambda a, b: jnp.where(issue_now, a, b), new_d, drv)
         acc = jax.tree_util.tree_map(lambda a: jnp.where(issue_now, jnp.zeros_like(a), a), acc)
-        (k, q, B, iss, dl_end, v_ref, Dd, adv0, sig0, comp, opn, traded, exited, orph, Qn,
-         u_iss) = drv
+        (k, q, B, iss, dl_end, v_ref, Dd, adv0, sig0, comp, opn, traded, exited, orph, Q_hi, Q_lo,
+         u_tgt) = drv
         in_win = (t >= iss) & (t <= dl_end)
         is_dl = in_win & (t == dl_end)
         hours_left = jnp.where(in_win, dl_end - t + 1, 0)
@@ -435,7 +458,7 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
         act_c = in_win & opn & (q != 0)
         orph = orph | (act_c & ~comp & ~in_slot)  # an open parent whose column has no slot
         act_s = g(act_c, False) & ok
-        rem = jnp.where(opn, remaining(q, acc[3], acc[4]), 0.0)
+        rem = jnp.where(opn, remaining(q, acc[6], acc[7]), 0.0)
         # ---- the hour's quantity, from the policy (slot view)
         u, _, cash, _ = acct
         v_s = jnp.where(v_dec > 0, v_dec, 1.0)
@@ -444,8 +467,8 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
         mh = T.MHour(h=t, fresh=issue_now, hours_left=hours_left, is_dl=is_dl, active=act_s,
                      q=g(q), B=g(B, 1.0), rem=g(rem), v_ref=v_ref, pos=pos_s, px=px_s, mid=px_s,
                      value=v_dec, weights=pos_s * px_s / v_s, cash_w=cash / v_s,
-                     half_spread=g(hs_c), close=x.close, volume=x.volume, sigma=x.sigma, ret=x.ret,
-                     mkt=x.mkt)
+                     half_spread=g(hs_obs), close=x.close, volume=x.volume, sigma=x.sigma,
+                     ret=x.ret, mkt=x.mkt)
         key, k_h, k_s = jax.random.split(key, 3)
         share, pc, aux_h = pol.hour(pc, mh, k_h)
         bad = bad | ~jnp.all(jnp.isfinite(share))
@@ -457,9 +480,9 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
         adv_h = d.adv[h]
 
         def bar(c, jj):
-            (acct, fh, opn, traded, exited, Qn, acc, par, pc, key, bad, gb, gm) = c
+            (acct, fh, opn, traded, exited, Q, acc, par, pc, key, bad, gb, gm) = c
             u, ulo, cash, clo = acct
-            c_acc, t_acc, f_acc, fl_hi, fl_lo, dev = acc
+            fe, fel, sp, spl, ti, til, fl_hi, fl_lo, imp_c, dev = acc
             jb = SUBS * (h + 1) + jj
             m1_, m0_ = d.mark5[jb - 1], d.mark5[jb - 2]
             vv = value(acct, jb - 1)
@@ -475,7 +498,7 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
                           sub_ret=jnp.where(good, jnp.log(jnp.where(good, m1_[ci] / jnp.where(good, m0_[ci], 1.0), 1.0)), 0.0),
                           volume=jnp.where(ok & (adv_h[ci] > 0),
                                            d.qv5[jb - 1][ci] / jnp.where(adv_h[ci] > 0, adv_h[ci] / 288.0, 1.0), 0.0),
-                          half_spread=g(hs_c))
+                          half_spread=g(hs_obs))
             key, kk = jax.random.split(key)
             aggr, passive, pc, aux = pol.slice(pc, ms, kk)
             bad = bad | ~jnp.all(jnp.isfinite(aggr)) | ~jnp.all(jnp.isfinite(passive))
@@ -499,7 +522,7 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
                 cfg, jnp.bool_(True), frac, u, rh0, vw, qv)
             want = jnp.where(act_now & ~ex, _sgn(want) * jnp.minimum(jnp.abs(want), jnp.abs(rem0)), 0.0)
             sells, buys = jnp.minimum(want, 0.0), jnp.maximum(want, 0.0)
-            fs, ss, is_, _ = fill_costs(cfg, sells, p, Qn, adv0, sig0, hs_c)
+            fs, ss, is_, _ = fill_costs(cfg, sells, p, Q[0] + Q[1], adv0, sig0, hs_c)
             wo = ex & (u != 0)  # write-off at a listing end (envs_real), at the last mark
             cash_s = cash + csum(-sells * p - fs - ss - is_) + csum(jnp.where(wo, u * m1_, 0.0))
             q_s = jnp.where(wo, 0.0, u + sells)
@@ -510,34 +533,44 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
             scale = jnp.where(need > room, room / jnp.maximum(need, 1e-12), 1.0)
             gb = gb | (scale < 1.0)
             fill = sells + buys * scale
-            fee, spr, imp, nt = fill_costs(cfg, fill, p, Qn, adv0, sig0, hs_c)
-            cf = fee + spr + imp
+            # costs on the fill's notional; impact telescoped on the compensated notional
+            nt = jnp.abs(fill) * p
+            Q = _two_sum(Q[0], Q[1], nt)
+            imp_n = impact(cfg, Q[0] + Q[1], adv0, sig0)
+            filled_now = nt > 0
+            f_fee, f_spr = rate * nt, hs_c * cfg.cost_scale * nt
+            f_imp = jnp.where(filled_now, imp_n - imp_c, 0.0)
+            cf = f_fee + f_spr + f_imp
             tim = fill * (p - B)
-            Qn = Qn + nt
             cash, clo = _two_sum(cash, clo, -csum(fill * p + cf))
             u, ulo = _two_sum(u, ulo, fill)
             fl_hi, fl_lo = _two_sum(fl_hi, fl_lo, fill)
             fh = _two_sum(fh[0], fh[1], fill)
+            fe, fel = _two_sum(fe, fel, f_fee)
+            sp, spl = _two_sum(sp, spl, f_spr)
+            imp_c = jnp.where(filled_now, imp_n, imp_c)
             rem_a = remaining(q, fl_hi, fl_lo)
-            # ---- a listing episode ends: the open parent is settled at the last mark (excluded)
+            # ---- a listing episode ends: the open parent is settled at the last mark (excluded),
+            #      with the settlement's cost identity; then the column is written off
             xs = act_now & ex
             r_x = jnp.where(xs, rem_a, 0.0)
-            sx = settle(cfg, r_x, B, m1_, Qn, adv0, sig0, hs_c, _sgn(q))
-            cx = jnp.where(xs, sx["c_settle"], 0.0)
-            fx = jnp.where(xs, sx["fee"], 0.0)
+            nx = jnp.abs(r_x) * m1_
+            Qx = _two_sum(Q[0], Q[1], nx)
+            ix = jnp.where(xs, impact(cfg, Qx[0] + Qx[1], adv0, sig0) - imp_c, 0.0)
+            x_fee, x_spr = rate * nx, hs_c * cfg.cost_scale * nx
+            cx = jnp.where(xs, x_fee + x_spr + ix, 0.0)
             cash, clo = _two_sum(cash, clo, -csum(r_x * m1_ + cx))
             u, ulo = _two_sum(u, ulo, r_x)
-            tim = tim + jnp.where(xs, r_x * (m1_ - B), 0.0)
-            c_acc, t_acc, f_acc = c_acc + cf + cx, t_acc + tim, f_acc + fee + fx
+            tx = jnp.where(xs, r_x * (m1_ - B), 0.0)
+            fe, fel = _two_sum(fe, fel, jnp.where(xs, x_fee, 0.0))
+            sp, spl = _two_sum(sp, spl, jnp.where(xs, x_spr, 0.0))
+            imp_c = imp_c + ix
+            ti, til = _two_sum(ti, til, tim + tx)
             e_ = ((t - iss) * L + jj + 1).astype(F32)
             dev = dev + jnp.where(act_now, jnp.abs(rem_a - q * (1.0 - e_ / (Dd * L).astype(F32))) * B, 0.0)
-            par = write_rec(par, k, xs, dict(
-                q=q, B=B, notional=jnp.abs(q) * B, S=c_acc + t_acc, cost=c_acc, timing=t_acc,
-                fee=f_acc, filled=fl_hi + fl_lo, settled=r_x, unfilled=jnp.abs(r_x) * B,
-                c_settle=cx, adv=adv0, dev=dev, excluded=xs, compulsory=comp, orphan=orph,
-                sigma=sig0, traded=Qn + jnp.where(xs, sx["notional"], 0.0)))
-            bad = bad | jnp.any(xs & (jnp.abs((u + ulo) - (u_iss + q)) > 1e-5 * jnp.abs(q) + 1e-6
-                                      * jnp.abs(u_iss)))
+            acc = (fe, fel, sp, spl, ti, til, fl_hi, fl_lo, imp_c, dev)
+            par = write_rec(par, k, xs, record(acc, q, B, r_x, cx, adv0, sig0, comp, orph, xs,
+                                               jnp.where(xs, Qx[0] + Qx[1], Q[0] + Q[1])))
             rem_a = jnp.where(xs, 0.0, rem_a)
             opn = opn & ~xs
             # ---- write-offs of every holding of an ended listing (as the reference's)
@@ -552,36 +585,39 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
             gb = gb | (gj >= G * (1.0 - GROSS_TOL))  # the cap reached at this bar's marks
             bad = bad | (vj <= 0)
             rf = jnp.where(act_ss, jnp.abs(g(rem_a)) / jnp.maximum(jnp.abs(g(q)), TINY), 0.0)
-            out = (g(cf + cx), g(tim), rf, act_ss, act_ss & (jnp.abs(rh_s) > 0),
+            out = (g(cf + cx), g(tim + tx), rf, act_ss, act_ss & (jnp.abs(rh_s) > 0),
                    act_ss & (jnp.abs(rem_s) > 0), g(xs, False) & ok)
-            acc = (c_acc, t_acc, f_acc, fl_hi, fl_lo, dev)
-            return (acct, fh, opn, traded, exited, Qn, acc, par, pc, key, bad, gb, gm), (out, aux)
+            return (acct, fh, opn, traded, exited, Q, acc, par, pc, key, bad, gb, gm), (out, aux)
 
-        c0 = (acct, (zC, zC), opn, traded, exited, Qn, acc, par, pc, k_s, bad, gross_bound, gmax)
-        (acct, _, opn, traded, exited, Qn, acc, par, pc, _, bad, gross_bound, gmax), \
+        c0 = (acct, (zC, zC), opn, traded, exited, (Q_hi, Q_lo), acc, par, pc, k_s, bad, gross_bound,
+              gmax)
+        (acct, _, opn, traded, exited, Q, acc, par, pc, _, bad, gross_bound, gmax), \
             (outs, aux_s) = jax.lax.scan(bar, c0, jnp.arange(L), unroll=rc.unroll)
         cost_s, tim_s, rf_s, act_s2, worked_s, rpos_s, done_x = outs
-        c_acc, t_acc, f_acc, fl_hi, fl_lo, dev = acc
-        # ---- settlement at the end of the deadline hour's last bar
+        fe, fel, sp, spl, ti, til, fl_hi, fl_lo, imp_c, dev = acc
+        # ---- settlement at the end of the deadline hour's last bar: every account ends on the
+        #      reference's units exactly (the remainder is the target minus the holdings)
         jl = SUBS * (h + 2) - 1
         p_dl = d.mark5[jl]
         p_last = jnp.where(p_dl > 0, p_dl, B)
         due = act_c & opn & is_dl
         excl = due & (~traded | exited)  # by market data: no trade in the window (exits settled)
-        r = jnp.where(due, remaining(q, fl_hi, fl_lo), 0.0)
-        st = settle(cfg, r, B, p_last, Qn, adv0, sig0, hs_c, sg)
-        # an excluded parent: at the last valid mark (no worst-of: it is not scored), same costs
-        p_use = jnp.where(excl, p_last, st["p_settle"])
-        c_set = jnp.where(due, st["c_settle"], 0.0)
-        cash_out = jnp.where(due, r * p_use + c_set, 0.0)
-        tim_set = jnp.where(due, r * (p_use - B), 0.0)
-        fee_set = jnp.where(due, st["fee"], 0.0)
         u, ulo, cash, clo = acct
-        cash, clo = _two_sum(cash, clo, -csum(cash_out))
-        u, ulo = _two_sum(u, ulo, r)
+        r = jnp.where(due, (u_tgt - u) - ulo, 0.0)
+        bad = bad | jnp.any(due & (jnp.abs(r - remaining(q, fl_hi, fl_lo)) > 1e-5 * jnp.abs(q)
+                                   + 1e-6 * jnp.abs(u_tgt)))  # the fills and the tape disagree
+        p_set = jnp.where(sg > 0, jnp.maximum(B, p_last), jnp.minimum(B, p_last))
+        p_use = jnp.where(excl, p_last, p_set)  # an excluded parent: the last valid mark
+        ns = jnp.abs(r) * p_last
+        Qs = _two_sum(Q[0], Q[1], ns)
+        i_s = jnp.where(due, impact(cfg, Qs[0] + Qs[1], adv0, sig0) - imp_c, 0.0)
+        s_fee = jnp.where(due, rate * ns, 0.0)
+        s_spr = jnp.where(due, hs_c * cfg.cost_scale * ns, 0.0)
+        c_set = s_fee + s_spr + i_s
+        tim_set = jnp.where(due, r * (p_use - B), 0.0)
+        cash, clo = _two_sum(cash, clo, -csum(jnp.where(due, r * p_use + c_set, 0.0)))
+        u, ulo = jnp.where(due, u_tgt, u), jnp.where(due, 0.0, ulo)
         acct = (u, ulo, cash, clo)
-        bad = bad | jnp.any(due & (jnp.abs((u + ulo) - (u_iss + q)) > 1e-5 * jnp.abs(q) + 1e-6
-                                   * jnp.abs(u_iss)))  # every account holds the tape's units
         v_set = value(acct, jl)
         g_set = csum(jnp.abs(u) * p_dl) / jnp.where(v_set > 0, v_set, TINY)
         gmax = jnp.maximum(gmax, jnp.where(is_dl, g_set, 0.0))
@@ -591,13 +627,12 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
         cost_s = cost_s + jnp.where(last, g(c_set), 0.0)
         tim_s = tim_s + jnp.where(last, g(tim_set), 0.0)
         done_s = done_x | (act_s2 & is_dl & last)
-        c_acc, t_acc, f_acc = c_acc + c_set, t_acc + tim_set, f_acc + fee_set
-        acc = (c_acc, t_acc, f_acc, fl_hi, fl_lo, dev)
-        par = write_rec(par, k, due, dict(
-            q=q, B=B, notional=jnp.abs(q) * B, S=c_acc + t_acc, cost=c_acc, timing=t_acc, fee=f_acc,
-            filled=fl_hi + fl_lo, settled=r, unfilled=jnp.abs(r) * B, c_settle=c_set, adv=adv0,
-            dev=dev, excluded=excl, compulsory=comp, orphan=orph, sigma=sig0,
-            traded=Qn + jnp.where(due, st["notional"], 0.0)))
+        fe, fel = _two_sum(fe, fel, s_fee)
+        sp, spl = _two_sum(sp, spl, s_spr)
+        ti, til = _two_sum(ti, til, tim_set)
+        acc = (fe, fel, sp, spl, ti, til, fl_hi, fl_lo, imp_c + i_s, dev)
+        par = write_rec(par, k, due, record(acc, q, B, r, c_set, adv0, sig0, comp, orph, excl,
+                                            jnp.where(due, Qs[0] + Qs[1], Q[0] + Q[1])))
         kk = jnp.clip(k, 0, Kd - 1)
         par = par._replace(
             slices=par.slices.at[kk].set(jnp.where(is_dl, (Dd * L).astype(F32), par.slices[kk])),
@@ -605,17 +640,18 @@ def run_episode(pol: T.Policy, ep: MarketEp, key, backend, cfg: RealConfig,
             issue=par.issue.at[kk].set(jnp.where(is_dl, iss.astype(F32), par.issue[kk])),
             deadline=par.deadline.at[kk].set(jnp.where(is_dl, Dd.astype(F32), par.deadline[kk])))
         opn = opn & ~due
-        drv = (k, q, B, iss, dl_end, v_ref, Dd, adv0, sig0, comp, opn, traded, exited, orph, Qn,
-               u_iss)
-        bad = bad | ~jnp.isfinite(v_set) | ~jnp.all(jnp.isfinite(c_acc + t_acc))
+        Q = (jnp.where(due, Qs[0], Q[0]), jnp.where(due, Qs[1], Q[1]))  # the settled notional too
+        drv = (k, q, B, iss, dl_end, v_ref, Dd, adv0, sig0, comp, opn, traded, exited, orph, Q[0],
+               Q[1], u_tgt)
+        bad = bad | ~jnp.isfinite(v_set) | ~jnp.all(jnp.isfinite(cost_of(acc) + ti + til))
         ndec = ndec + sum(((t % c) == 0).astype(F32) for c in pol.cadences) \
             + (L * N if pol.slice_level else 0.0)
         step = (cost_s, tim_s, rf_s, act_s2, worked_s, rpos_s, done_s, is_dl, in_win, v_ref)
-        return (acct, drv, acc, par, pc, (gross_bound, bad, gmax, ndec), key), (step, aux_h, aux_s)
+        return (acct, drv, acc, par, pc, (gross_bound, bad, gmax, ndec), key, slots), (step, aux_h, aux_s)
 
     flags0 = (jnp.bool_(False), jnp.bool_(False), jnp.float32(0.0), jnp.float32(0.0))
-    carry0 = (acct0, drv0, acc0, par0, pc0, flags0, key)
-    (acct, drv, _, par, _, flags, _), (steps, aux_h, aux_s) = jax.lax.scan(hour, carry0, hx)
+    carry0 = (acct0, drv0, acc0, par0, pc0, flags0, key, hx.slot[0])
+    (acct, drv, _, par, _, flags, _, _), (steps, aux_h, aux_s) = jax.lax.scan(hour, carry0, hx)
     gross_bound, bad, gmax, ndec = flags
     bad = bad | ref.bad
     bad = bad | jnp.any(par.slices == 0) | jnp.any(drv[10])  # a directive or parent never settled
@@ -636,8 +672,11 @@ def mask_excluded(st: T.Steps, par: Parents, slot) -> T.Steps:
     ex = par.excluded[k[:, None], jnp.where(ok, slot, 0)] & ok  # [H, N]
     m = ex[:, None, :] & st.active
     z = lambda a: jnp.where(m, jnp.zeros_like(a), a)  # noqa: E731
+    active = st.active & ~m
+    # the upper levels learn only from hours with a parent left to score (review cycle 2, N12)
     return st._replace(cost=z(st.cost), timing=z(st.timing), rem_frac=z(st.rem_frac),
-                       active=st.active & ~m, worked=st.worked & ~m, rem_pos=st.rem_pos & ~m)
+                       active=active, worked=st.worked & ~m, rem_pos=st.rem_pos & ~m,
+                       active_h=st.active_h & active.any((1, 2)))
 
 
 # ------------------------------------------------------------------------------------------------
@@ -659,15 +698,16 @@ def check_batch(ep, src, block: str, fold: int | None, horizon: int) -> None:
 def make_update(arm, backend, cfg: RealConfig, block: str, fold: int | None,
                 tape: str = "mandate"):
     """update(params, opt, ep [E], policy_key, u, lr): one PPO iteration of an arm of
-    `xl.marms` on a batch of replay episodes of one training block, through `run_episode`. Each
+    `xl.marms` on a batch of replay episodes of a development fold's `train` block (the only
+    block it accepts), through `run_episode`. Each
     batch is validated on the host first (`check_batch`), so a test-block batch is refused before
     the compiled update. `update.inner` is the compiled program (batches built by
     `xl.real.make_market(block=...)`, which validates them too)."""
     from . import marms as MA  # noqa: PLC0415
-    from . import real_sampler as S  # noqa: PLC0415
-    if block not in S.TRAIN_BLOCKS:
-        raise PermissionError(f"no training on block {block!r}: one of {S.TRAIN_BLOCKS}")
-    inner = jax.jit(MA.make_update(arm, backend, cfg, tape, runner=run_episode))
+    if block != "train" or type(fold) is not int or not 0 <= fold < 9:
+        raise PermissionError(f"the replay's mandate update trains on a development fold's train "
+                              f"block only, not {block!r} of fold {fold!r}")
+    inner = jax.jit(MA._make_update(arm, backend, cfg, tape, run_episode))
     H = backend.rc.horizon
 
     def update(params, opt_states, ep, policy_key, u, lr):
