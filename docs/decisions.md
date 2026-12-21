@@ -310,7 +310,6 @@ Built items 1, 2, 3 and 9 of `docs/hrl-search.md` §8.3. Details and reasons:
   in-sample calibration of ELTRA's confidence head.
 - A CPU smoke run trained through the replay on fold 8. It is not a result: no return was computed
   and no arms were compared.
-||||||| parent of 38ef8fc (HRL search mandate task: CPU runs of cycle mandate-build, ledger rows, decisions)
 
 ## 2026-12-21: HRL search, mandate task in the simulator, controls and ledger (issues #1, #8)
 
