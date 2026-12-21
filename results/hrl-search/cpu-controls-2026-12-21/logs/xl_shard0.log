@@ -1,0 +1,4 @@
+[2026-12-21T14:11:38] [shard 0] control twap: dev IS 37.279 bp (29.4s)
+[2026-12-21T14:12:05] [shard 0] control immediate: dev IS 44.890 bp (26.0s)
+[2026-12-21T14:12:30] [shard 0] control hourly: dev IS 41.332 bp (25.9s)
+[2026-12-21T14:12:57] [shard 0] control passive_first: dev IS 30.602 bp (26.1s)

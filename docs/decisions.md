@@ -310,3 +310,24 @@ Built items 1, 2, 3 and 9 of `docs/hrl-search.md` §8.3. Details and reasons:
   in-sample calibration of ELTRA's confidence head.
 - A CPU smoke run trained through the replay on fold 8. It is not a result: no return was computed
   and no arms were compared.
+||||||| parent of 38ef8fc (HRL search mandate task: CPU runs of cycle mandate-build, ledger rows, decisions)
+
+## 2026-12-21: HRL search, mandate task in the simulator, controls and ledger (issues #1, #8)
+
+The building step of the HRL search's simulator task (`docs/hrl-search.md` §4.3-4.6, §6, §8.2
+row 2): the execution account, settlement, shortfall and controls (`experiments/xl/xl/mtask.py`),
+the arms H and F (`xl/marms.py`), the campaign script (`run_mandate.py`) and the budget counter
+(`xl/ledger.py`, `tools/hrl_ledger.py`). Details, reasons and the review's answers:
+`docs/decisions/XL.md`, section of 2026-12-21.
+
+- **Exploratory only.** CPU runs of cycle `mandate-build`; nothing trained at full scale; no
+  confirmation data touched (the script refuses them).
+- **Proposed amendments, not made** (the programme changes only by its author's dated amendment):
+  the deadline hour works the whole remainder for every executor; the last directive settles at
+  its own deadline; the secondary tape's deadlines; "mean IS on validation" as pooled IS; ADV as
+  quote notional at arrival.
+- **Sizing.** The CPU-based GPU estimate of one simulator cycle is about 63 billed GPU-h (56 USD),
+  about 11 times the plan's: the first GPU pilot measures it before any cycle is planned on it.
+- **Adversarial review.** Codex, two cycles (xhigh, then high): 30 and 25 findings; every one
+  applied or answered, the partial ones stated as limits (launcher-side enforcement of
+  reservations, the initial-pace difference between H and F, provider reconciliation).

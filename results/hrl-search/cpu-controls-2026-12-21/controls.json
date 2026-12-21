@@ -1,0 +1,163 @@
+{
+ "status": "EXPLORATORY (docs/hrl-search.md, section 2.1): not a finding, not an effect size. Simulator parameters are illustrative and uncalibrated.",
+ "controls": {
+  "twap": {
+   "is_bp": {
+    "base": 37.279112941866785,
+    "cost2x": 72.33011332096541,
+    "ew": 17.337903638829737
+   },
+   "summary": {
+    "is_bp": 37.279112941866785,
+    "is_ex_fee_bp": 37.279112941866785,
+    "is_cost_bp": 35.05100050901415,
+    "is_timing_bp": 2.22811234703849,
+    "fee_bp": 0.0,
+    "unfilled_frac": 0.050443774059166,
+    "cvar95_directive_bp": 299.2666587123288,
+    "n_parents": 35840,
+    "n_directives": 1792,
+    "inventory_dev": 0.008441161047390226
+   },
+   "flags": {
+    "base": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    },
+    "cost2x": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    },
+    "ew": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    }
+   }
+  },
+  "immediate": {
+   "is_bp": {
+    "base": 44.88955488102836,
+    "cost2x": 87.85632626753,
+    "ew": 24.735563409512277
+   },
+   "summary": {
+    "is_bp": 44.88955488102836,
+    "is_ex_fee_bp": 44.88955488102836,
+    "is_cost_bp": 42.966771473269425,
+    "is_timing_bp": 1.922783388795438,
+    "fee_bp": 0.0,
+    "unfilled_frac": 0.04434280876213237,
+    "cvar95_directive_bp": 294.2956958975907,
+    "n_parents": 35840,
+    "n_directives": 1792,
+    "inventory_dev": 0.4308935673861047
+   },
+   "flags": {
+    "base": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    },
+    "cost2x": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    },
+    "ew": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    }
+   }
+  },
+  "hourly": {
+   "is_bp": {
+    "base": 41.33185123162263,
+    "cost2x": 80.69955783415833,
+    "ew": 21.422390813879158
+   },
+   "summary": {
+    "is_bp": 41.33185123162263,
+    "is_ex_fee_bp": 41.33185123162263,
+    "is_cost_bp": 39.36770670943853,
+    "is_timing_bp": 1.9641445009318512,
+    "fee_bp": 0.0,
+    "unfilled_frac": 0.046082685055245605,
+    "cvar95_directive_bp": 300.3839033618382,
+    "n_parents": 35840,
+    "n_directives": 1792,
+    "inventory_dev": 0.0391418290879952
+   },
+   "flags": {
+    "base": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    },
+    "cost2x": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    },
+    "ew": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    }
+   }
+  },
+  "passive_first": {
+   "is_bp": {
+    "base": 30.602249397925025,
+    "cost2x": 56.84273551052069,
+    "ew": 10.856665912478658
+   },
+   "summary": {
+    "is_bp": 30.602249397925025,
+    "is_ex_fee_bp": 30.602249397925025,
+    "is_cost_bp": 26.24048615684385,
+    "is_timing_bp": 4.3617632507624995,
+    "fee_bp": 0.0,
+    "unfilled_frac": 0.047158504892862954,
+    "cvar95_directive_bp": 293.0163467770888,
+    "n_parents": 35840,
+    "n_directives": 1792,
+    "inventory_dev": 0.038379322958860575
+   },
+   "flags": {
+    "base": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    },
+    "cost2x": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    },
+    "ew": {
+     "gross_bound": 0,
+     "bad": 0,
+     "episodes": 256
+    }
+   }
+  }
+ },
+ "complete": true,
+ "twap_is_ex_fee_bp": 37.279112941866785,
+ "mre_dev_bp": 3.7279112941866788,
+ "dev_set": {
+  "split": "eval",
+  "index": 141,
+  "sub": 0,
+  "root": 20261218,
+  "episodes": 256,
+  "horizon": 168,
+  "preset": "m",
+  "variant": "base",
+  "condition": "base"
+ }
+}

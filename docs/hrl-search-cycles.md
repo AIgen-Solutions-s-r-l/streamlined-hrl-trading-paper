@@ -29,3 +29,9 @@ cycles are exploratory: they are counted and listed, never reported as findings 
 - **What it can show.** That the code runs, that the controls' costs on the development set are
   what they are (fixed rules, not arms), and that PPO lowers the shortfall of both arms on a task
   where that is easy. It cannot show anything about H against F on the programme's task.
+
+**As run** (2026-12-21, commit `c102ec6`, CPU, nothing billed): 5 runs, 0 failed, 0 abandoned,
+0 GPU-hours (`mandate-build-smoke`, `-controls`, `-learn`, `-bench`, `-bench-alone`; the
+throughput measurement was repeated alone on the host because the first shared it with two other
+jobs, with the same rates). Outcomes: `docs/decisions/XL.md` (2026-12-21) and
+`results/hrl-search/cpu-*-2026-12-21/`.

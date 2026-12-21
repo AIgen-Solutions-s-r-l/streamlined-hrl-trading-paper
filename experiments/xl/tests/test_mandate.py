@@ -559,7 +559,7 @@ def test_the_hours_own_plan_never_reaches_its_first_decisions():
         hx2 = hx._replace(hkey=jnp.where(fut[:, None], jax.random.split(jax.random.PRNGKey(98),
                                                                         rc.horizon), hx.hkey))
         f = jax.jit(lambda h: T.run_episode(pol, ep, jax.random.PRNGKey(5), be, pe, None, "mandate", h))
-        (o1, ah1, as1), (o2, ah2, as2) = f(hx), f(hx2)
+        (_, ah1, as1), (_, ah2, as2) = f(hx), f(hx2)
         a1, a2 = np.asarray(as1[1]), np.asarray(as2[1])
         np.testing.assert_array_equal(a1[:t0 + 1, 0], a2[:t0 + 1, 0], err_msg=arm.name)
         assert not np.array_equal(a1[t0:, 1:], a2[t0:, 1:])

@@ -6,6 +6,7 @@ nothing it computes may be reported as an effect size (section 2.1).
     uv run python run_mandate.py --scale {smoke,full,learn} --out <dir> [--stage STAGE]
         [--arms-config cfg.json] [--seeds 0 1 2 3 4] [--no-lr-check]
         [--ledger {production,<path>} --run-id <id> --cycle <cycle>]   # local CPU runs only
+        [--reservation <row id>]          # required on a GPU: an open reservation merged on v2
 
 Stages:
     all       controls (shard 0), the three-rate learning-rate check on seed 0 (fits spread over
@@ -15,7 +16,7 @@ Stages:
     bench     CPU throughput of H and F (one PPO iteration at the full scale's shapes)
 
 Sharding as in XL: one process per GPU, `SHARD` = k, `NSHARDS` = n (`CUDA_VISIBLE_DEVICES=k`), one
-shared `--out`. Learning-rate fits are assigned i mod n, seeds s mod n; shards wait for each other
+shared `--out`, and one `LAUNCH_ID` for every shard of a launch (the barriers' namespace). Learning-rate fits are assigned i mod n, seeds s mod n; shards wait for each other
 through files. Every fit saves its state at each checkpoint and resumes from it.
 
 Data: pool of seed s = `rl_train` sub-stream 2s; validation = `validation`; development evaluation
