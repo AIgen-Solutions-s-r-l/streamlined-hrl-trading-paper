@@ -140,11 +140,10 @@ def build_source(n_slots: int = 20, ddir=None, log=print, end_hour: int | None =
     host, meta = D.load_host(ddir, assets="pit20_dev", eligibility="pit20", pit_k=n_slots,
                              end_hour=end_hour)
     T_cut = meta["n_hours"]
-    dense, _, index = D.open_panel(ddir, end_hour)
-    cols = np.array([index[s] for s in meta["columns"]])
-    ld = lambda name: np.asarray(D.read_rows(dense, name, T_cut, cols), np.float64)  # noqa: E731
+    P = D.open_panel(ddir, end_hour)
+    ld = lambda name: np.asarray(D.read_rows(P, name, meta["columns"]), np.float64)  # noqa: E731
     close, high, low, qv = ld("h_close"), ld("h_high"), ld("h_low"), ld("h_quote_volume")
-    ep = D.read_rows(dense, "h_episode", T_cut, cols).astype(np.int64)
+    ep = D.read_rows(P, "h_episode", meta["columns"]).astype(np.int64)
     c, h, lo, v, _, life, _, _ = _replay_arrays(close, high, low, qv, ep, 0.0)
     c, h, lo = _backfill(c), _backfill(h), _backfill(lo)
     v = np.nan_to_num(v, nan=0.0)
@@ -251,8 +250,17 @@ def make_market(starts, src: RealSource, horizon: int, need: Need, eltra: EltraS
         validate_train_starts(starts, src, horizon, block, fold)
     RI.check_inputs(src, starts, horizon, block, fold, norm if need.feats else None,
                     skb_table if need.skb else None)
-    if need.skb and skb_table is None and ecfg.window > T_MAX:
-        raise ValueError(f"ELTRA window {ecfg.window} > {T_MAX}: longer than the warm-up allows")
+    if need.skb and skb_table is None:
+        # in-place pass: an ELTRA fitted on real data (six classes) comes as a FoldEltra and is
+        # checked like the cached outputs; a simulator-trained state (five classes) passes
+        if isinstance(eltra, RI.FoldEltra):
+            RI.check_eltra(eltra, block, fold)
+            eltra, ecfg = eltra.state, eltra.ecfg
+        elif ecfg is None or ecfg.n_regimes == RI.REAL_REGIMES:
+            raise PermissionError("an ELTRA with the real-data classes must be a FoldEltra "
+                                  "(real_inputs.train_eltra_fold)")
+        if not 1 <= ecfg.window <= T_MAX:
+            raise ValueError(f"ELTRA window {ecfg.window} outside [1, {T_MAX}]")
     starts = jnp.asarray(starts, jnp.int32)
     E, H = starts.shape[0], horizon
     hrs = starts[:, None] + jnp.arange(H)[None]  # [E, H]

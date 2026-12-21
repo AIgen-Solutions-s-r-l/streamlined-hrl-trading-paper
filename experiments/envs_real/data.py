@@ -5,7 +5,7 @@ by index from the resulting device arrays. Every array is causal: listing episod
 panel's causal episode ids (features.episodes_from_presence), as-of values never cross them.
 
 Development cut (docs/hrl-search.md, section 8.3, item 9). Every read of the panel goes through
-`open_panel` and `read_rows`: rows at or after the first hour of the never-sampled segments
+`open_panel` and `read_rows` (which needs the opened panel): rows at or after the first hour of the never-sampled segments
 (`unused` from 2026-07-01, then `final_test`; `dev_end_hour`) are not read from disk, the panel's
 schema is checked from its headers, and the metadata returned are recomputed from the rows read
 (the monthly top-20 members before the end; only fields that do not depend on later rows). A
@@ -111,23 +111,26 @@ def _hours(n_hours, what: str = "n_hours") -> int:
     return n
 
 
-def _header(path: Path) -> tuple[tuple, np.dtype]:
-    """Shape and dtype of a .npy file from its header only (no payload byte is read)."""
+def _header(path: Path, with_offset: bool = False):
+    """Shape and dtype (and the payload's offset) of a .npy file from its header only (no payload
+    byte is read)."""
     with open(path, "rb") as f:
         major, _ = np.lib.format.read_magic(f)
         read = np.lib.format.read_array_header_1_0 if major == 1 else \
             np.lib.format.read_array_header_2_0
-        shape, _, dtype = read(f)
-    return tuple(shape), dtype
+        shape, _, dtype = read(f)  # either memory order; the payload's size is the same
+        offset = f.tell()
+    return (tuple(shape), dtype, offset) if with_offset else (tuple(shape), dtype)
 
 
-def read_rows(dense: Path, name: str, n_hours: int, cols=None, feature: int | None = None
-              ) -> np.ndarray:
+def _read(dense: Path, name: str, n_hours: int, cols=None, feature: int | None = None
+          ) -> np.ndarray:
     """Rows [0, n_hours) of an hourly array (12 n_hours rows of a 5-minute array `m5_*`), for the
-    columns `cols` (all if None) and, for `h_features`, one feature index if given. The file is
-    memory-mapped and only the slice is copied, so no row at or after the cut reaches an array of
-    this process. `n_hours` must be in [1, dev_end_hour()]; columns and feature must be valid
-    non-negative indices. The only `np.load` of the panel in envs_real and xl (tested)."""
+    disk columns `cols` (all if None) and, for `h_features`, one feature index if given. The file
+    is memory-mapped and only the slice is copied, so no row at or after the cut reaches an array
+    of this process. `n_hours` must be in [1, dev_end_hour()]; columns and feature must be valid
+    non-negative indices. Private: callers outside this module use `read_rows` with a validated
+    `Panel`. The only `np.load` of the panel in envs_real and xl (tested)."""
     n = _hours(n_hours)
     rows = 12 * n if name.startswith("m5_") else n
     m = np.load(dense / f"{name}.npy", mmap_mode="r")
@@ -152,10 +155,36 @@ def _month(hour: int) -> str:
     return (T0 + dt.timedelta(hours=int(hour))).strftime("%Y-%m")
 
 
-class Panel(NamedTuple):
-    dense: Path          # the panel's dense directory
-    meta: dict           # development metadata of the rows read (open_panel)
-    index: dict          # column on disk of every pair in meta["symbols"]
+class Panel:
+    """A panel opened by `open_panel`: its dense directory, its development metadata and, private,
+    the disk column of each development pair. Arrays are read only through `read_rows`."""
+
+    __slots__ = ("dense", "meta", "_cols")
+
+    def __init__(self, dense: Path, meta: dict, cols: dict):
+        self.dense, self.meta, self._cols = dense, meta, dict(cols)
+
+    def _columns(self, symbols) -> np.ndarray:
+        bad = [s for s in symbols if s not in self._cols]
+        if bad:
+            raise ValueError(f"not development pairs of this panel: {bad[:5]}")
+        return np.array([self._cols[s] for s in symbols], np.int64)
+
+
+def read_rows(panel: Panel, name: str, symbols=None, feature: int | None = None,
+              n_hours: int | None = None) -> np.ndarray:
+    """Rows [0, n_hours) (default: all the panel's development rows) of an array of an opened
+    panel, for the development pairs `symbols` (default: all of them, in the metadata's order).
+    `n_hours` may not exceed the panel's rows; the panel's schema and the cut were checked when it
+    was opened."""
+    if not isinstance(panel, Panel):
+        raise TypeError("read_rows needs a Panel from open_panel")
+    n = panel.meta["n_hours"] if n_hours is None else _hours(n_hours)
+    if n > panel.meta["n_hours"]:
+        raise PermissionError(f"{n} rows requested, the panel was opened for "
+                              f"{panel.meta['n_hours']}")
+    syms = panel.meta["symbols"] if symbols is None else list(symbols)
+    return _read(panel.dense, name, n, panel._columns(syms), feature)
 
 
 def _disk_meta(dense: Path) -> tuple[dict, bool]:
@@ -205,14 +234,14 @@ def open_panel(ddir: Path | None = None, end_hour: int | None = None) -> Panel:
     cut = dev_end_hour()
     end = min(cut if end_hour is None else _hours(end_hour, "end_hour"), int(disk["n_hours"]))
     syms = list(disk["symbols"])
-    pit = read_rows(dense, "h_features", end, feature=list(disk["features"]).index("pit_rank"))
+    pit = _read(dense, "h_features", end, feature=list(disk["features"]).index("pit_rank"))
     member = (pit >= 1).any(0)
     dev = [s for j, s in enumerate(syms) if member[j]]
     meta = {k: disk[k] for k in DEV_META_KEYS if k in disk}
     meta.update(symbols=dev, pit_top20_union=list(dev), n_hours=end, n_5m=12 * end,
                 last_month=_month(end - 1), dev_end_hour=end,
                 dev_source="dev_copy" if is_copy else "full_panel_cut")
-    return Panel(dense, meta, {s: j for j, s in enumerate(syms) if member[j]})
+    return Panel(dense, meta, {s: j for j, s in enumerate(syms) if member[j]})  # private
 
 
 def _as_built(dense: Path) -> tuple[list, dict, dict]:
@@ -263,23 +292,25 @@ def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "pit20_dev
     Rows stop at the development cut, or earlier at `end_hour` (`open_panel`): every array has
     `meta["n_hours"]` hourly rows and 12 times as many five-minute rows.
     """
-    dense, meta, index = open_panel(ddir, end_hour)
+    P = open_panel(ddir, end_hour)
+    meta = P.meta
     T = meta["n_hours"]
     if isinstance(assets, str) and assets == "pit20_union":  # E1's request: columns as built
-        built, prov, index = _as_built(dense)
+        built, prov, index = _as_built(P.dense)
         if len(set(built)) != len(built):
             raise ValueError("duplicate symbols in the union as built")
         syms = built[:n_assets] if n_assets else built
         meta = dict(meta, **prov)
+        cols = np.array([index[s] for s in syms])
+        ld = lambda name: _read(P.dense, name, T, cols)  # noqa: E731
     else:
         syms = select_columns(meta, assets, n_assets)
+        ld = lambda name: read_rows(P, name, syms)  # noqa: E731
     if eligibility == "pit20" and not allow_partial:
         missing = sorted(set(meta["pit_top20_union"]) - set(syms))
         if missing:
             raise ValueError(f"{len(missing)} monthly top-20 members are not columns "
                              f"(e.g. {missing[:3]}); pass allow_partial=True to accept")
-    cols = np.array([index[s] for s in syms])
-    ld = lambda name: read_rows(dense, name, T, cols)  # noqa: E731
     feat = np.ascontiguousarray(ld("h_features"))
     names = meta["features"]
     ep = np.asarray(ld("h_episode")).astype(np.int32)

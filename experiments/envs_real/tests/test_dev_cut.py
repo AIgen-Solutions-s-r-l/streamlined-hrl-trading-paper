@@ -10,6 +10,8 @@ import json
 import re
 from pathlib import Path
 
+import jax
+import jax.numpy as jnp
 import numpy as np
 import pytest
 
@@ -126,20 +128,29 @@ def test_nothing_at_or_after_the_cut_is_readable(panels):
     with pytest.raises(PermissionError):
         D.open_panel(clean, end_hour=CUT + 1)
     dense = clean / "panel" / "dense"
+    P = D.open_panel(clean)
     for name in ("h_close", "m5_close", "h_features"):
         with pytest.raises(PermissionError):
-            D.read_rows(dense, name, CUT + 1)
+            D.read_rows(P, name, n_hours=CUT + 1)
+        with pytest.raises(PermissionError):
+            D._read(dense, name, CUT + 1)
+    with pytest.raises(TypeError):  # arrays are read only through a validated panel
+        D.read_rows(dense, "h_close")
+    with pytest.raises(PermissionError):  # nor beyond the rows it was opened for
+        D.read_rows(D.open_panel(clean, end_hour=100), "h_close", n_hours=101)
     host, meta = D.load_host(clean, assets=["AUSDT"], eligibility="listed", end_hour=1000)
     assert host["feat"].shape[0] == 1000 and host["vwap5"].shape[0] == 12000
     # negative, zero, narrow-integer and non-integer counts cannot reach the file's end
     for n in (-1, 0, np.int64(-3)):
         with pytest.raises((ValueError, PermissionError)):
-            D.read_rows(dense, "m5_close", n)
-    assert D.read_rows(dense, "m5_close", np.int16(5461)).shape[0] == 12 * 5461  # no overflow
+            D.read_rows(P, "m5_close", n_hours=n)
+    assert D.read_rows(P, "m5_close", n_hours=np.int16(5461)).shape[0] == 12 * 5461  # no overflow
     with pytest.raises(TypeError):
-        D.read_rows(dense, "h_close", 10.0)
+        D.read_rows(P, "h_close", n_hours=10.0)
     with pytest.raises(ValueError):
-        D.read_rows(dense, "h_close", 10, cols=[-1])
+        D._read(dense, "h_close", 10, cols=[-1])
+    with pytest.raises(ValueError):  # a pair that is not a development pair of the panel
+        D.read_rows(P, "h_close", ["DUSDT"], n_hours=10)
     with pytest.raises(ValueError):
         D.open_panel(clean, end_hour=-5)
     for f in (-1, 9, 1.0):
@@ -152,6 +163,15 @@ def test_nothing_at_or_after_the_cut_is_readable(panels):
     b = (D.segment_bounds("train", 0)[1] - D.T0_MS) // D.HOUR_MS
     src, _ = ME.make_source(ME.EnvConfig(horizon=24, warmup=10), "train", 0, ddir=clean)
     assert np.asarray(src.close).shape[0] == b
+    # a source is used only with the configuration it was admitted for
+    env = ME.EnvConfig(horizon=24, warmup=10)
+    src, _ = ME.make_source(env, "train", 0, ddir=clean)
+    with pytest.raises(ValueError):
+        ME.make_episodes(jax.random.PRNGKey(0), 2, jnp.zeros(2, jnp.int32),
+                         env=ME.EnvConfig(horizon=24, warmup=9), source=src)
+    with pytest.raises(ValueError):  # an ELTRA window reaching before the window's first bar
+        ME.make_episodes(jax.random.PRNGKey(0), 2, jnp.zeros(2, jnp.int32), env=env,
+                         ecfg=ME.EltraConfig(window=12), eltra=object(), source=src)
 
 
 def test_rows_after_the_cut_change_nothing(panels):
@@ -232,6 +252,25 @@ def test_copy_manifest_verifies_and_detects_changes(panels, tmp_path, monkeypatc
     (big / DC.MANIFEST).write_text(json.dumps(man))
     with pytest.raises(PermissionError):
         DC.verify_copy(big)
+    monkeypatch.undo()
+    # trailing bytes after a correct array, with a manifest rewritten to match: refused from
+    # the header's implied size; a file declared in the manifest but outside the inventory too
+    trail = fresh("trail")
+    f = trail / "panel" / "dense" / "h_close.npy"
+    f.write_bytes(f.read_bytes() + np.zeros(24 * 2, np.float32).tobytes())
+    man = json.loads((trail / DC.MANIFEST).read_text())
+    man["files"]["panel/dense/h_close.npy"]["bytes"] = f.stat().st_size
+    (trail / DC.MANIFEST).write_text(json.dumps(man))
+    with pytest.raises(ValueError, match="implies"):
+        DC.verify_copy(trail)
+    decl = fresh("declared")
+    (decl / "raw").mkdir()
+    (decl / "raw" / "backup.bin").write_bytes(b"x")
+    man = json.loads((decl / DC.MANIFEST).read_text())
+    man["files"]["raw/backup.bin"] = dict(bytes=1, sha256=DC.hashlib.sha256(b"x").hexdigest())
+    (decl / DC.MANIFEST).write_text(json.dumps(man))
+    with pytest.raises(ValueError, match="inventory"):
+        DC.verify_copy(decl)
 
 
 def test_dev_only_mode_refuses_the_full_panel(panels, monkeypatch, tmp_path):
@@ -295,11 +334,12 @@ def test_reads_never_reach_the_cut(panels, monkeypatch):
             raise AssertionError("whole-array read")
 
     def guarded(path, *a, **k):
-        out = real_load(path, *a, **k)
         p = Path(path)
         if p.suffix == ".npy" and clean in p.parents:
-            return Guard(out, CUT * (12 if p.stem.startswith("m5_") else 1))
-        return out
+            if k.get("mmap_mode") != "r":  # an eager load would read the whole file first
+                raise AssertionError(f"not memory-mapped: {p.name}")
+            return Guard(real_load(path, *a, **k), CUT * (12 if p.stem.startswith("m5_") else 1))
+        return real_load(path, *a, **k)
 
     monkeypatch.setattr(np, "load", guarded)
     D.load_host(clean, allow_partial=True)
@@ -311,9 +351,13 @@ def test_reads_never_reach_the_cut(panels, monkeypatch):
         m = np.load(dense / f"{name}.npy", mmap_mode="r")
         return np.array(m)[: (12 if name.startswith("m5_") else 1) * n_hours]
 
-    monkeypatch.setattr(D, "read_rows", full_then_slice)
-    with pytest.raises(AssertionError, match="whole-array"):
-        D.load_host(clean, allow_partial=True)
+    def eager(dense, name, n_hours, cols=None, feature=None):
+        return np.load(dense / f"{name}.npy")[: (12 if name.startswith("m5_") else 1) * n_hours]
+
+    for bad, msg in ((full_then_slice, "whole-array"), (eager, "not memory-mapped")):
+        monkeypatch.setattr(D, "_read", bad)
+        with pytest.raises(AssertionError, match=msg):
+            D.load_host(clean, allow_partial=True)
 
 
 def test_every_panel_read_goes_through_the_cut():
@@ -324,7 +368,7 @@ def test_every_panel_read_goes_through_the_cut():
     files = sorted((exp / "envs_real").glob("*.py")) + sorted((exp / "xl" / "xl").glob("real*.py"))
     assert any(p.name == "real.py" for p in files)
     allowed_open = {"data.py": "def _header", "dev_copy.py": "def sha256",
-                    "real_inputs.py": "def _file_sha"}
+                    "real_inputs.py": "def _keyed_sha"}
     for p in files:
         src = p.read_text()
         loads = [m.start() for m in re.finditer(r"np\.load\(", src)]
@@ -339,7 +383,7 @@ def test_every_panel_read_goes_through_the_cut():
         else:
             assert not opens, p.name
         if p.name == "data.py":
-            a, b = src.index("def read_rows"), src.index("def _month")
+            a, b = src.index("def _read("), src.index("def _month")
             assert len(loads) == 1 and a < loads[0] < b
             a, b = src.index("def _disk_meta"), src.index("def open_panel")
             assert metas and all(a < i < b for i in metas)
@@ -392,4 +436,5 @@ def test_real_copy_and_cut_loader_are_byte_identical(tmp_path_factory):
     for f in sa._fields:
         x, y = np.asarray(getattr(sa, f)), np.asarray(getattr(sb, f))
         assert x.tobytes() == y.tobytes(), f
-    assert np.asarray(sa.close).shape[0] == CUT
+    # the M1 adapter's fold source ends at the train block's end (2025-05-02)
+    assert np.asarray(sa.close).shape[0] == (D._ms("2025-05-02") - D.T0_MS) // D.HOUR_MS

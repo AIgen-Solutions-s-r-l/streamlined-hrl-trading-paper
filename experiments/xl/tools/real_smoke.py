@@ -17,7 +17,6 @@ compares no arms: the policies are trained for a few updates only and never eval
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import json
 import os
 import platform
@@ -43,12 +42,17 @@ from xl import real_sampler as S  # noqa: E402
 from xl import real_train as RT  # noqa: E402
 from xl.backend import SimBackend  # noqa: E402
 from xl.config import SCALES, eltra_cfg, run_cfg  # noqa: E402
-from xl.market import Need, env_params, episode_keys, make_market  # noqa: E402
+from xl.market import env_params, episode_keys, make_market  # noqa: E402
 
 LABEL = "NOT A RESULT: throughput and wiring of real-data training; no return, no comparison"
-GPU_PLAN = dict(  # docs/hrl-search.md section 8.2 row 4 and 8.3 (planning, not measured)
-    rate_5min=9_700.0, fit_ticks=10_000_000, fits=90, check_fits=6, eltra_fits=9,
-    eltra_s_each=57.0, eval_overhead_h=2.0, price_usd_per_h=0.89)
+# docs/hrl-search.md section 8.2 row 4 (planning) and XL-0 on an RTX 4090 (measured,
+# results/xl/xl0-2026-12-21: hrl2 m/5min 12,259 update ticks/s with a market pass of 1,751,770/s;
+# ELTRA 64/24 212,139 samples/s)
+GPU_PLAN = dict(
+    rate_5min_planning=9_700.0, rate_5min_xl0=1.0 / (1.0 / 12_259 + 1.0 / 1_751_770),
+    eltra_samples_per_s_xl0=212_139.0, eltra_samples=2_500 * 256, fit_ticks=10_000_000,
+    fits=90, check_fits=6, eltra_fits=9, eltra_s_each_planning=57.0, sources_per_cycle=27,
+    eval_overhead_h=2.0, price_usd_per_h=0.89)
 
 
 def commit() -> str:
@@ -190,21 +194,37 @@ def main(argv=None) -> None:
             f"{out['real_over_sim']:.2f}")
         fits.append(out)
     rep["fits"] = fits
-    # GPU estimate for one real-data cycle (section 8.2 row 4), corrected by the replay/simulator
-    # ratio measured here for hrl2 at 5 minutes (the executing level that sets the GPU's pace)
+    # GPU estimate for one real-data cycle (section 8.2 row 4): XL-0's measured GPU rate of the
+    # cell that sets the pace (hrl2, preset m, 5 minutes) times the replay/simulator ratio measured
+    # here on the CPU for the same arm (capped at 1: the replay is not assumed faster on the GPU),
+    # ELTRA at XL-0's training rate plus its banks at this CPU's time, the bounded sources and
+    # their ELTRA caches at this CPU's times, and the plan's evaluation and overhead
     g = GPU_PLAN
     r = next(f["real_over_sim"] for f in fits if f["arm"] == "hrl2" and f["mode"] == "5min")
-    rate = g["rate_5min"] * min(1.0, r)
-    fit_h = g["fit_ticks"] / rate / 3600
-    eltra_h = g["eltra_fits"] * g["eltra_s_each"] / 3600
-    total = (g["fits"] + g["check_fits"]) * fit_h + eltra_h + g["eval_overhead_h"]
+
+    def cycle(rate, eltra_s):
+        fit_h = g["fit_ticks"] / (rate * min(1.0, r)) / 3600
+        return dict(rate=rate * min(1.0, r), gpu_h_per_fit=fit_h,
+                    fits_h=(g["fits"] + g["check_fits"]) * fit_h,
+                    eltra_h=g["eltra_fits"] * eltra_s / 3600,
+                    sources_and_caches_h=g["sources_per_cycle"] * (
+                        st["build_source_train_s"] + st["skb_cache_s"]) / 3600,
+                    eval_overhead_h=g["eval_overhead_h"])
+
+    est = {}
+    for name, rate, eltra_s in (
+            ("planning", g["rate_5min_planning"], g["eltra_s_each_planning"]),
+            ("xl0_measured", g["rate_5min_xl0"],
+             g["eltra_samples"] / g["eltra_samples_per_s_xl0"] + st["eltra_banks_s"])):
+        c = cycle(rate, eltra_s)
+        c["gpu_h_cycle"] = sum(v for k, v in c.items() if k.endswith("_h") and k != "gpu_h_per_fit")
+        c["usd_cycle"] = c["gpu_h_cycle"] * g["price_usd_per_h"]
+        est[name] = c
     rep["gpu_estimate"] = dict(
-        planning=g, real_over_sim_hrl2_5min=r, rate_used=rate, gpu_h_per_fit=fit_h,
-        gpu_h_cycle=total, usd_cycle=total * g["price_usd_per_h"],
-        gpu_h_cycle_planned=30.0,
-        note="planning estimate: the simulator's GPU rate (latency-bound, not measured) times the "
-             "replay/simulator ratio measured on this CPU (capped at 1); the GPU rate of training "
-             "on the replay has not been measured")
+        inputs=g, real_over_sim_hrl2_5min=r, **est, gpu_h_cycle_in_plan=30.0,
+        note="estimate: GPU rates of the simulator (XL-0 measured; planning for comparison) "
+             "times the replay/simulator ratio measured on this CPU, capped at 1; the GPU rate of "
+             "training on the replay has not been measured")
     log(json.dumps(rep["gpu_estimate"], indent=1))
     (a.out / "report.json").write_text(json.dumps(rep, indent=1, default=float) + "\n")
     log(f"wrote {a.out / 'report.json'}")

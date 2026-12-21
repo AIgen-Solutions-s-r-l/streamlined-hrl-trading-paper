@@ -95,15 +95,16 @@ def block_rows(block: str, fold: int | None = None) -> tuple[int, int]:
 
 
 def check_source_bound(src, block: str, fold: int | None = None) -> None:
-    """Everything trained or fitted on a block uses a source that ends at the block's end, so no
-    array, column or mask of it depends on a later bar (the column set follows the monthly
-    members up to the source's end)."""
+    """Everything trained, fitted or evaluated per fold on a block uses a source that ends
+    exactly at the block's end: no array, column or mask of it depends on a later bar (the column
+    set follows the monthly members up to the source's end), and no fitted population is cut
+    short."""
     _, end = block_rows(block, fold) if block != "test" else (
         None, (D.segment_bounds("test", fold)[1] - D.T0_MS) // D.HOUR_MS)
     T = int(src.slots.shape[0])
     if int(src.data.feat.shape[0]) != T:
         raise ValueError("source arrays of different lengths")
-    if T > end:
+    if T != end:
         raise PermissionError(f"the source has {T} rows, block {block!r} (fold {fold}) ends at "
                               f"row {end}: build it with build_source(end_hour={end})")
 

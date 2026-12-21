@@ -110,3 +110,59 @@ def test_training_refusals_without_market_data(panels):
         RT.fit(spec, be, st, "train", 0, 1_500_000, 3e-4, 1, norm=n)
     with pytest.raises(PermissionError):  # a source longer than the block
         S.train_starts(R.build_source(ddir=clean, end_hour=b + 24, **QUIET)[0], 48, "train", 0)
+
+
+def test_eltra_arm_and_fitted_eltra_ignore_everything_after_the_training_end(panels):
+    """A trained ELTRA (fold 0, small), its cached outputs and an ELTRA arm's PPO fit are
+    bit-identical on the clean and the poisoned panel."""
+    clean, poisoned, b = panels
+    ecfg = I.real_eltra_cfg(8, 24, steps=10, conf_steps=4, batch=16)
+    fe = [I.train_eltra_fold(0, ecfg, jax.random.PRNGKey(3), 8, 4, 48, d, **QUIET)
+          for d in (clean, poisoned)]
+    assert leaves_equal(fe[0].state, fe[1].state)
+    srcs = [R.build_source(ddir=d, end_hour=b, **QUIET)[0] for d in (clean, poisoned)]
+    tabs = [I.skb_table(s, f, **QUIET) for s, f in zip(srcs, fe)]
+    assert tabs[0].key == tabs[1].key
+    starts = S.train_starts(srcs[0], 48, "train", 0)
+    rc = run_cfg(SCALES["smoke"], "m", True, n_envs=2, horizon=48)
+    out = [RT.fit(A.ARMS["hrl2"], R.RealBackend(rc, s), starts, "train", 0, 0, 3e-4, 2,
+                  skb_table=t, skb_dim=9, **QUIET) for s, t in zip(srcs, tabs)]
+    assert out[0]["params_finite"] and leaves_equal(out[0]["params"], out[1]["params"])
+
+
+def test_short_sources_are_refused_and_reads_stop_at_the_end(panels, monkeypatch):
+    clean, _, b = panels
+    short = R.build_source(ddir=clean, end_hour=b - 24, **QUIET)[0]
+    with pytest.raises(PermissionError):  # a fitted population may not be cut short
+        S.train_starts(short, 48, "train", 0)
+    with pytest.raises(PermissionError):
+        I.fit_normalizer(short, 0)
+    # instrumented: the replay's source builder only takes memory-mapped prefixes up to its end
+    real_load = np.load
+
+    class Guard:
+        def __init__(self, a, limit):
+            self.a, self.limit, self.shape, self.dtype, self.ndim = a, limit, a.shape, a.dtype, a.ndim
+
+        def __getitem__(self, key):
+            k0 = key[0] if isinstance(key, tuple) else key
+            if not (isinstance(k0, slice) and k0.start in (None, 0) and k0.step in (None, 1)
+                    and k0.stop is not None and 0 <= k0.stop <= self.limit):
+                raise AssertionError(f"read beyond the end: {key!r}")
+            return self.a[key]
+
+        def __array__(self, *a, **k):
+            raise AssertionError("whole-array read")
+
+    def guarded(path, *a, **k):
+        p = Path(path)
+        if p.suffix == ".npy" and clean in p.parents:
+            if k.get("mmap_mode") != "r":
+                raise AssertionError("not memory-mapped")
+            return Guard(real_load(path, *a, **k), b * (12 if p.stem.startswith("m5_") else 1))
+        return real_load(path, *a, **k)
+
+    monkeypatch.setattr(np, "load", guarded)
+    R.build_source(ddir=clean, end_hour=b, **QUIET)
+    with pytest.raises(AssertionError):
+        R.build_source(ddir=clean, end_hour=b + 1, **QUIET)

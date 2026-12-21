@@ -51,7 +51,7 @@ if str(M1_DIR) not in sys.path:
 
 from m1.config import EltraConfig, EnvConfig  # noqa: E402
 from m1.eltra import Bank, EltraState, make_bank  # noqa: E402
-from m1.features import compute_features, realized_vol  # noqa: E402
+from m1.features import FEATURE_LOOKBACK, compute_features, realized_vol  # noqa: E402
 from m1.market import Episodes, Normalizer, _rule_inputs, eltra_outputs, n_bars  # noqa: E402
 
 EPISODE_GAP_HOURS = 168
@@ -71,6 +71,24 @@ class RealSource(NamedTuple):
     table: jax.Array      # [K, 2] admissible (asset, p0), sorted by stratum
     offsets: jax.Array    # [S + 1] stratum s is table[offsets[s]:offsets[s+1]]
     window_bars: jax.Array  # bars per admissible window (n_bars of the EnvConfig used)
+    warmup: int = -1      # warm-up of the EnvConfig the windows were admitted with
+    first_row: int = -1   # first row of the segment (a fitted label or statistic starts there)
+
+
+def _static(x):
+    """A Python int, or None when traced (checks are then made by the host-side caller)."""
+    return None if isinstance(x, jax.core.Tracer) else int(x)
+
+
+def _check_config(source: RealSource, env: EnvConfig, n: int, exact: bool) -> None:
+    """The source's windows were admitted for this configuration: same warm-up, and n bars
+    (exactly, or at most for an ELTRA bank's longer windows)."""
+    wb, wu = _static(source.window_bars), _static(source.warmup)
+    if wb is not None and ((exact and wb != n) or wb < n):
+        raise ValueError(f"source windows have {wb} bars, this use needs {n}: build the source "
+                         "with the configuration that consumes it")
+    if wu is not None and wu >= 0 and wu != env.warmup:
+        raise ValueError(f"source admitted with warm-up {wu}, used with {env.warmup}")
 
 
 def _replay_arrays(close, high, low, qv, ep, haircut):
@@ -150,12 +168,10 @@ def make_source(env: EnvConfig, segment: str, fold: int | None = None,
     end_hour = seg_end if end_hour is None else min(int(end_hour), seg_end)
     host, meta = D.load_host(ddir, assets="pit20_dev", eligibility=eligibility, with_5m=False,
                              end_hour=end_hour)
-    dense, _, index = D.open_panel(ddir, end_hour)
-    cols = np.array([index[s] for s in meta["columns"]])
-    T = meta["n_hours"]
-    ld = lambda name: np.asarray(D.read_rows(dense, name, T, cols), np.float64)  # noqa: E731
+    P = D.open_panel(ddir, end_hour)
+    ld = lambda name: np.asarray(D.read_rows(P, name, meta["columns"]), np.float64)  # noqa: E731
     close, high, low, qv = ld("h_close"), ld("h_high"), ld("h_low"), ld("h_quote_volume")
-    ep = D.read_rows(dense, "h_episode", T, cols).astype(np.int64)
+    ep = D.read_rows(P, "h_episode", meta["columns"]).astype(np.int64)
     reg = host["feat"][:, :, meta["features"].index("regime")]
     regime = np.where(np.isfinite(reg), reg, -1).astype(np.int32)
     c, h, lo, v, vx, life, end_close, end_volume = _replay_arrays(close, high, low, qv, ep,
@@ -167,6 +183,8 @@ def make_source(env: EnvConfig, segment: str, fold: int | None = None,
                      life=jax.device_put(life.astype(np.int32)), end_close=f32(end_close),
                      end_volume=f32(end_volume), regime=jax.device_put(regime),
                      table=jax.device_put(table), offsets=jax.device_put(offsets),
+                     warmup=int(env.warmup),
+                     first_row=int((D.segment_bounds(segment, fold)[0] - D.T0_MS) // D.HOUR_MS),
                      window_bars=jnp.int32(n_bars(env)))
     counts = np.diff(offsets)
     summary = {"segment": segment, "fold": fold, "eligibility": eligibility, "strata": strata,
@@ -210,8 +228,13 @@ def make_episodes(key, n_envs: int, scenario_ids, sim=None, scen=None,
                   norm: Normalizer | None = None, eltra: EltraState | None = None,
                   need_feats: bool = False, need_rules: bool = False, eltra_chunk: int = 4096,
                   *, source: RealSource) -> Episodes:
-    """Drop-in for m1.market.make_episodes on real data (sim and scen are ignored)."""
+    """Drop-in for m1.market.make_episodes on real data (sim and scen are ignored). The source
+    must have been built with this `env` (same warm-up and window length), and an ELTRA window
+    may not reach before a window's first bar (window <= warm-up + 1)."""
     n = n_bars(env)
+    _check_config(source, env, n, exact=True)
+    if eltra is not None and not 1 <= ecfg.window <= env.warmup + 1:
+        raise ValueError(f"ELTRA window {ecfg.window} needs warm-up >= {ecfg.window - 1}")
     a, p0, used = sample_windows(key, n_envs, scenario_ids, source)
     close, high, low, vol, vx, reg = jax.vmap(lambda ai, pi: _window(source, ai, pi, n))(a, p0)
     raw = jax.vmap(compute_features)(close, high, low, vol)
@@ -239,9 +262,16 @@ def make_eltra_bank(key, n_paths: int, source: RealSource, env: EnvConfig,
     with horizon = env.horizon + ecfg.target_horizon, so that the targets stay inside the block
     (checked). Regime labels are the causal classes 0..5 (-1 undefined; ecfg.n_regimes = 6)."""
     n = n_bars(env) + ecfg.target_horizon
-    if not isinstance(source.window_bars, jax.core.Tracer) and int(source.window_bars) < n:
-        raise ValueError(f"source windows have {int(source.window_bars)} bars, the bank needs "
-                         f"{n}: build it with horizon + target_horizon")
+    _check_config(source, env, n, exact=False)
+    first = _static(source.first_row)
+    if first is not None and first >= 0 and not isinstance(source.table, jax.core.Tracer):
+        # every row ELTRA fits a statistic or a label on lies in the segment (from
+        # FEATURE_LOOKBACK of the window on); earlier bars are feature look-back only
+        tab = np.asarray(source.table)
+        tab = tab[tab[:, 1].astype(np.int64) + FEATURE_LOOKBACK >= first]
+        if tab.shape[0] == 0:
+            raise ValueError("no window fits only rows inside the segment")
+        source = source._replace(table=jnp.asarray(tab))
     k1, _ = jax.random.split(key)
     ids = jnp.zeros((n_paths,), jnp.int32)
     a, p0, _ = sample_windows(k1, n_paths, ids, source._replace(

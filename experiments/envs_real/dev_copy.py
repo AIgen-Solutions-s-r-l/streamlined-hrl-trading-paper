@@ -26,8 +26,8 @@ Contents:
   every file, the git commit of this tool. The SHA-256 of the source panel's meta.json is written
   to `<out>.source.json`, beside the copy, because it depends on rows after the cut.
 
-`data.load_host` on the copy and on the full panel return byte-identical arrays and metadata
-(tested). `--verify` checks a copy against its manifest (file tree, headers, sizes before any
+`data.load_host` on the copy and on the full panel return byte-identical arrays, and the same
+metadata except `dev_source`, which names the kind of panel (tested). `--verify` checks a copy against its manifest (file tree, headers, sizes before any
 payload is read; then SHA-256).
 """
 from __future__ import annotations
@@ -72,7 +72,7 @@ def _commit() -> str | None:
 
 
 def write_copy(out: Path, src: Path | None = None, end_hour: int | None = None,
-               symbols: list[str] | None = None, arrays=ARRAYS, log=print) -> dict:
+               symbols: list[str] | None = None, log=print) -> dict:
     """Write the copy to `out` (a new or empty directory). `end_hour` (at most the cut) and
     `symbols` (a subset, in the panel's order) exist for tests; the copy for pods uses neither.
     Columns: the monthly top-20 members before the end (`data.open_panel`), so the copy's column
@@ -82,18 +82,18 @@ def write_copy(out: Path, src: Path | None = None, end_hour: int | None = None,
     out = Path(out)
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(f"{out} is not empty")
-    dense, meta, index = D.open_panel(src, end_hour)
+    P = D.open_panel(src, end_hour)
+    dense, meta = P.dense, P.meta
     end = meta["n_hours"]
     keep = [s for s in meta["symbols"] if symbols is None or s in symbols]
     if symbols is not None and len(keep) != len(set(symbols)):
         raise ValueError(f"not a monthly member before hour {end}: "
                          f"{sorted(set(symbols) - set(keep))}")
-    cols = np.array([index[s] for s in keep])
     od = out / "panel" / "dense"
     od.mkdir(parents=True)
     files = {}
-    for name in arrays:
-        a = D.read_rows(dense, name, end, cols)
+    for name in ARRAYS:
+        a = D.read_rows(P, name, keep)
         np.save(od / f"{name}.npy", a)
         files[f"{name}.npy"] = dict(shape=list(a.shape), dtype=str(a.dtype))
         log(f"{name}: {a.shape} {a.dtype} {a.nbytes / 2**20:.0f} MiB")
@@ -102,7 +102,7 @@ def write_copy(out: Path, src: Path | None = None, end_hour: int | None = None,
     end_iso = (D.T0 + dt.timedelta(hours=end)).isoformat()
     disk_meta.update(symbols=keep, pit_top20_union=list(keep), n_hours=end, n_5m=12 * end,
                      last_month=meta["last_month"])
-    disk_meta[D.DEV_MARK] = dict(end_hour=end, end=end_iso, arrays=list(arrays))
+    disk_meta[D.DEV_MARK] = dict(end_hour=end, end=end_iso, arrays=list(ARRAYS))
     (od / "meta.json").write_text(json.dumps(disk_meta, indent=1) + "\n")
     files["meta.json"] = {}
     for f, rec in files.items():
@@ -126,35 +126,44 @@ def write_copy(out: Path, src: Path | None = None, end_hour: int | None = None,
 
 
 def verify_copy(root: Path) -> dict:
-    """Check a copy against its MANIFEST.json, refusing before any payload is read when:
-    the copy ends after the cut; any file of the tree is not MANIFEST.json or a manifest file;
-    a .npy header's shape or dtype differs from the manifest or has more rows than the end
-    (12 x for five-minute arrays); a file's size differs. Then re-hash every file. Raises on
-    any mismatch."""
+    """Check a copy, refusing before any payload byte is read when: the copy ends after the cut;
+    the tree holds anything but MANIFEST.json, panel/dense/meta.json and the arrays of ARRAYS (a
+    fixed inventory, whatever the manifest lists); a file is a symbolic link; a .npy file's size
+    is not exactly its header plus shape x itemsize (no trailing bytes), or its header's shape or
+    dtype differs from the manifest, or it has another row count than the end (12 x for
+    five-minute arrays). Then re-hash every file against the manifest. Raises on any mismatch."""
     root = Path(root)
     man = json.loads((root / MANIFEST).read_text())
     end = man.get("end_hour")
     if type(end) is not int or not 0 < end <= D.dev_end_hour():
         raise PermissionError(f"copy end_hour {end!r} is not in (0, {D.dev_end_hour()}]")
+    allowed = {f"panel/dense/{n}.npy" for n in ARRAYS} | {"panel/dense/meta.json"}
+    if set(man["files"]) != allowed:
+        raise ValueError(f"manifest inventory differs from the copy's: "
+                         f"{sorted(set(man['files']) ^ allowed)}")
     present = {str(p.relative_to(root)) for p in root.rglob("*") if not p.is_dir()}
-    extra = present - set(man["files"]) - {MANIFEST}
+    extra = present - allowed - {MANIFEST}
     if extra:
-        raise ValueError(f"files not in the manifest: {sorted(extra)}")
-    missing = set(man["files"]) - present
+        raise ValueError(f"files not in the copy's inventory: {sorted(extra)}")
+    missing = allowed - present
     if missing:
         raise ValueError(f"files missing: {sorted(missing)}")
     for f, rec in man["files"].items():
         p = root / f
         if p.is_symlink():
             raise ValueError(f"{f}: a symbolic link")
-        if p.stat().st_size != rec["bytes"]:
-            raise ValueError(f"{f}: {p.stat().st_size} bytes, manifest {rec['bytes']}")
+        size = p.stat().st_size
+        if size != rec["bytes"]:
+            raise ValueError(f"{f}: {size} bytes, manifest {rec['bytes']}")
         if f.endswith(".npy"):
-            shape, dtype = D._header(p)
+            shape, dtype, offset = D._header(p, with_offset=True)
             rows = 12 * end if Path(f).name.startswith("m5_") else end
             if list(shape) != rec["shape"] or str(dtype) != rec["dtype"] or shape[0] != rows:
                 raise ValueError(f"{f}: header {shape} {dtype}, manifest {rec['shape']} "
                                  f"{rec['dtype']}, end {end}")
+            if size != offset + int(np.prod(shape)) * dtype.itemsize:
+                raise ValueError(f"{f}: {size} bytes, its header implies "
+                                 f"{offset + int(np.prod(shape)) * dtype.itemsize}")
     for f, rec in man["files"].items():
         got = sha256(root / f)
         if got != rec["sha256"]:

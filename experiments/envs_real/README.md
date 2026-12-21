@@ -42,8 +42,9 @@ eligibility="pit20" | "listed", pit_k=20, allow_partial=False, with_5m=True, end
 
 **Development cut** (`docs/hrl-search.md`, section 8.3, item 9; `docs/decisions/DATA.md`,
 2026-12-21). Rows at or after 2026-07-01 00:00 UTC (`dev_end_hour()`, the first hour of `unused`)
-are never read from disk: every read goes through `read_rows`, which slices the memory-mapped file
-before copying, and `end_hour` can only stop earlier. Rows from 2018-01-01 are read (the warm-up
+are never read from disk: every read goes through `read_rows(panel, name, pairs)`, which needs a
+panel opened by `open_panel` and slices the memory-mapped file before copying, and `end_hour` can
+only stop earlier. Rows from 2018-01-01 are read (the warm-up
 year is feature look-back). `open_panel` checks the panel's schema from its headers and
 recomputes the metadata from the rows read: `symbols` and `pit_top20_union` are the monthly top-20
 members before the end, and only fields that do not depend on later rows pass (`DEV_META_KEYS`).

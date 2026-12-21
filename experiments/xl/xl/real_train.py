@@ -53,9 +53,31 @@ def env_params(backend: R.RealBackend) -> RealEnvParams:
     return RealEnvParams(jnp.float32(backend.cfg.initial_value))
 
 
-def make_update(spec: A.ArmSpec, backend: R.RealBackend):
-    """update(params, opt_states, ep [E], policy_key, u, lr) -> (params, opt_states, stats).
-    `xl.arms.make_update` without its episode-return log."""
+def make_update(spec: A.ArmSpec, backend: R.RealBackend, block: str, fold: int | None):
+    """update(params, opt_states, ep [E], policy_key, u, lr) -> (params, opt_states, stats), for
+    episodes of one training block. Before the compiled update, the batch's starts (ep.key[:, 0],
+    set by `make_market`) are validated for that block (`validate_train_starts`) and its slots
+    checked against the source's at those hours, so a test-block batch is refused."""
+    if block not in TRAIN_BLOCKS:
+        raise PermissionError(f"no training on block {block!r}: one of {TRAIN_BLOCKS}")
+    inner = jax.jit(_make_update(spec, backend))
+    H = backend.rc.horizon
+    slots = np.asarray(backend.src.slots)
+
+    def update(params, opt_states, ep, policy_key, u, lr):
+        st = np.asarray(ep.key[:, 0]).astype(np.int64)
+        validate_train_starts(st, backend.src, H, block, fold)
+        if not np.array_equal(np.asarray(ep.slot), slots[st[:, None] + np.arange(H)[None]]):
+            raise PermissionError("the batch's slots are not the source's at its starts")
+        return inner(params, opt_states, ep, policy_key, u, lr)
+
+    update.inner = inner
+    return update
+
+
+def _make_update(spec: A.ArmSpec, backend: R.RealBackend):
+    """The unchecked update: `xl.arms.make_update` without its episode-return log. Private:
+    `fit` builds its batches with `make_market(block=...)`, which validates them."""
     rc = backend.rc
     levels = A.level_names(spec)
     pe = env_params(backend)
@@ -109,7 +131,7 @@ def fit(spec: A.ArmSpec, backend: R.RealBackend, starts: np.ndarray, block: str,
     data_key = jax.random.fold_in(jax.random.PRNGKey(20261221), data_seed)
     lr = jnp.float32(lr)
     params, opt = jax.jit(A.make_init(spec, rc, backend.n, skb_dim))(policy_key, lr)
-    upd = jax.jit(make_update(spec, backend))
+    upd = make_update(spec, backend, block, fold).inner  # batches built and validated below
     stats, t_mkt, t_upd, t_comp, comp = [], 0.0, 0.0, 0.0, None
     for u in range(n_updates):
         t0 = time.perf_counter()

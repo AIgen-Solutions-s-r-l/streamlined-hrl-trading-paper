@@ -6,9 +6,9 @@
   Every raw feature at hour h uses bars <= h (`xl.real.window_rows`).
 - `train_eltra_fold(fold, ecfg, key, ...)`: M1's ELTRA (`m1.eltra.train`, both phases) trained on
   windows of fold k's `train` block built by `envs_real.m1_episodes`, which reads the panel only
-  up to the block's end. Every row ELTRA fits a statistic or a label on (from FEATURE_LOOKBACK of
-  the window to its last target bar) lies inside the block; only feature look-back may precede
-  it. Labels are the causal six classes of `m1_episodes` (`ecfg.n_regimes = REAL_REGIMES = 6`, so
+  up to the block's end. Every bar of a window lies inside the block; only the feature look-back of
+  its first rows (BANK_PAD bars, same listing life) may precede
+  it, and the targets' reference close is inside too. Labels are the causal six classes of `m1_episodes` (`ecfg.n_regimes = REAL_REGIMES = 6`, so
   2 + 6 + 1 = 9 outputs, `skb_dim`); windows with an undefined label (less than 90 days of
   history) are left out, because `m1.eltra.train` would read the label -1 as the last class.
   Bank features are computed per row on FEATURE_WINDOW bars, as on the replay. The calibration
@@ -16,9 +16,11 @@
   calibrated in-sample, as stated in docs/decisions/XL.md.
 - `skb_table(src, feltra, ...)`: the cache of the replay's ELTRA outputs per (hour, slot),
   [T, N, skb_dim], 0 where a slot is empty or the hour is not covered. Files are named by a
-  SHA-256 computed here over the source's raw features and slots, every leaf of the ELTRA state
-  with its place in the state, the ELTRA configuration, the hours computed and a code version,
-  and their content is checked against a recorded SHA-256 when read.
+  SHA-256 computed here over the source's raw features and slots of the rows the outputs read
+  (before the last hour covered), every leaf of the ELTRA state with its place in the state, the
+  ELTRA configuration, block and fold, the hours computed and a code version. A record written
+  with each file holds that identity and a SHA-256 of key and payload together; a read checks
+  both. The table carries the digest of its rows, checked against the source at every use.
 
 Provenance. The fitted objects carry the block and fold they were fitted on (`FoldNormalizer`,
 `FoldEltra`, `SkbTable`). `check_inputs` (called by `xl.real.make_market`) refuses inputs of
@@ -52,6 +54,8 @@ from .real_sampler import block_rows, check_source_bound  # noqa: E402
 REAL_REGIMES = 6  # envs_real.m1_episodes: causal trend x volatility classes 0..5
 SKB_CACHE_VERSION = "real-skb-v2"  # bump when the computation of the table changes
 FIT_BLOCKS = ("train", "confirm_fit")
+# bars before a bank window that complete its first rows' 64-bar feature windows
+BANK_PAD = 64 - 1 - FEATURE_LOOKBACK
 
 
 def real_eltra_cfg(h: int = 64, T: int = 24, **kw) -> EltraConfig:
@@ -95,12 +99,32 @@ class SkbTable(NamedTuple):
     hours: tuple[int, int]  # [lo, hi): hours computed (lo >= window - 1)
     n_hours: int  # T of the source
     slots_sha256: str  # SHA-256 of the source's slots
+    rows_sha256: str  # SHA-256 of the source's raw features and slots of rows [0, hours[1])
     block: str  # of the ELTRA
     fold: int | None
 
 
 def _slots_sha(src) -> str:
     return hashlib.sha256(np.ascontiguousarray(np.asarray(src.slots)).tobytes()).hexdigest()
+
+
+_ROWS_SHA: dict = {}  # (id(raw), id(slots), hi) -> (raw, slots, digest); the refs keep ids unique
+
+
+def rows_digest(src, hi: int) -> str:
+    """SHA-256 of what ELTRA outputs of hours < hi read from the source: its raw features and
+    slots of rows [0, hi). Rows after hi do not enter it. Memoised per source object."""
+    k = (id(src.raw), id(src.slots), int(hi))
+    hit = _ROWS_SHA.get(k)
+    if hit is not None and hit[0] is src.raw and hit[1] is src.slots:
+        return hit[2]
+    h = hashlib.sha256(b"real-source-rows-v1")
+    _h(h, np.asarray(src.raw)[:hi])
+    _h(h, np.asarray(src.slots)[:hi])
+    if len(_ROWS_SHA) > 16:
+        _ROWS_SHA.clear()
+    _ROWS_SHA[k] = (src.raw, src.slots, h.hexdigest())
+    return _ROWS_SHA[k][2]
 
 
 def _matches(obj, block: str, fold: int | None, what: str) -> None:
@@ -116,6 +140,10 @@ def _matches(obj, block: str, fold: int | None, what: str) -> None:
                               f"{block}/fold {fold}")
 
 
+def check_eltra(feltra: FoldEltra, block: str, fold: int | None) -> None:
+    _matches(feltra, block, fold, "the ELTRA")
+
+
 def check_inputs(src, starts, horizon: int, block: str, fold: int | None, norm=None,
                  table=None) -> None:
     """Refuse real-data inputs of another fold or block, and a cached table that belongs to
@@ -129,7 +157,8 @@ def check_inputs(src, starts, horizon: int, block: str, fold: int | None, norm=N
         _matches(table, block, fold, "the ELTRA table")
         T, N = (int(x) for x in src.slots.shape)
         if table.n_hours != T or tuple(table.values.shape[:2]) != (T, N) \
-                or table.slots_sha256 != _slots_sha(src):
+                or table.slots_sha256 != _slots_sha(src) \
+                or table.rows_sha256 != rows_digest(src, table.hours[1]):
             raise ValueError("the ELTRA table belongs to another source")
         st = np.asarray(starts, np.int64).ravel()
         if st.size and (st.min() < table.hours[0] or st.max() + horizon > table.hours[1]):
@@ -180,10 +209,11 @@ def bank_env(horizon: int) -> M1Env:
 
 def labelled_table(src: ME.RealSource, n_bars_: int, ecfg: EltraConfig, first_row: int
                    ) -> np.ndarray:
-    """Rows of `src.table` whose window (n_bars_ bars from p0) fits ELTRA only on rows inside the
-    block (p0 + FEATURE_LOOKBACK >= first_row: the first row of m1.eltra's input statistics;
-    labels start later, targets end inside the block by the source's admission), with a defined
-    label and one listing life at every bar ELTRA trains on (lo .. hi of m1.eltra.make_bank)."""
+    """Rows of `src.table` whose window (n_bars_ bars from p0) lies inside the block from its
+    first bar (p0 >= first_row: every row m1.eltra fits a statistic, a label or a target on, and
+    the targets' reference close; targets end inside the block by the source's admission), with a
+    defined label and one listing life at every bar ELTRA trains on (lo .. hi of
+    m1.eltra.make_bank) and over the BANK_PAD bars before p0."""
     lo = FEATURE_LOOKBACK + ecfg.window - 1
     hi = n_bars_ - ecfg.target_horizon - 1
     table = np.asarray(src.table)
@@ -193,8 +223,13 @@ def labelled_table(src: ME.RealSource, n_bars_: int, ecfg: EltraConfig, first_ro
     a, p0 = table[:, 0].astype(np.int64), table[:, 1].astype(np.int64)
     n_undef = undefined[p0 + hi + 1, a] - undefined[p0 + lo, a]
     same_life = life[p0 + hi, a] == life[p0, a]
-    inside = p0 + FEATURE_LOOKBACK >= first_row
-    return table[(n_undef == 0) & same_life & inside]
+    # the whole window, its reference close (bar p0) included, lies in the block, and the
+    # BANK_PAD bars before it are of the same listing life (they complete the per-row feature
+    # windows of the first rows)
+    inside = p0 - BANK_PAD >= 0
+    inside &= p0 >= first_row
+    pre_life = np.where(inside, life[np.maximum(p0 - BANK_PAD, 0), a], -2) == life[p0, a]
+    return table[(n_undef == 0) & same_life & inside & pre_life]
 
 
 def eltra_sources(fold: int | None, ecfg: EltraConfig, horizon: int = 720, ddir=None,
@@ -223,12 +258,16 @@ def _bank(key, n_paths: int, src: ME.RealSource, env: M1Env, ecfg: EltraConfig) 
     ids = jnp.zeros((n_paths,), jnp.int32)
     a, p0, _ = ME.sample_windows(key, n_paths, ids, src._replace(
         offsets=jnp.array([0, src.table.shape[0]], jnp.int32)))
-    close, high, low, vol, _, reg = jax.vmap(lambda ai, pi: ME._window(src, ai, pi, n))(a, p0)
-    pairs = np.stack(np.meshgrid(np.arange(n), np.arange(n_paths), indexing="ij"), -1)
+    P = BANK_PAD
+    # each path with its BANK_PAD earlier bars (same life, labelled_table), so that every row's
+    # feature window is 64 real bars, as on the replay; the earlier bars are then dropped
+    close, high, low, vol, _, reg = jax.vmap(lambda ai, pi: ME._window(src, ai, pi - P, n + P))(
+        a, p0)
+    pairs = np.stack(np.meshgrid(np.arange(P, n + P), np.arange(n_paths), indexing="ij"), -1)
     pairs = jnp.asarray(pairs.reshape(-1, 2).astype(np.int32))  # (row, path)
     f = window_rows(compute_features, (close, high, low, vol), pairs)
     feats = jnp.swapaxes(f.reshape(n, n_paths, -1), 0, 1)
-    return E.make_bank(feats, close, reg, ecfg)
+    return E.make_bank(feats, close[:, P:], reg[:, P:], ecfg)
 
 
 def eltra_banks(fold: int, ecfg: EltraConfig, key, n_train: int = 256, n_calib: int = 64,
@@ -242,8 +281,9 @@ def eltra_banks(fold: int, ecfg: EltraConfig, key, n_train: int = 256, n_calib: 
     tab = labelled_table(src, n, ecfg, first_row)
     if tab.shape[0] == 0:
         raise ValueError(f"fold {fold}: no labelled window")
-    if (tab[:, 1].astype(np.int64) + n > end_row).any():
-        raise AssertionError("a window ends after the block")
+    p0 = tab[:, 1].astype(np.int64)
+    if (p0 + n > end_row).any() or (p0 < first_row).any():
+        raise AssertionError("a window is not inside the block")
     src = src._replace(table=jnp.asarray(tab), offsets=jnp.asarray([0, tab.shape[0]], jnp.int32))
     k_tr, k_ca = jax.random.split(key)
     bank = _bank(k_tr, n_train, src, env, ecfg)
@@ -278,14 +318,6 @@ def _h(h, a) -> None:
     a = np.ascontiguousarray(np.asarray(a))
     h.update(str((a.shape, str(a.dtype))).encode())
     h.update(a.tobytes())
-
-
-def source_digest(src) -> str:
-    """SHA-256 of what the ELTRA outputs read from the source: raw features and slots."""
-    h = hashlib.sha256(b"real-source-v1")
-    _h(h, src.raw)
-    _h(h, src.slots)
-    return h.hexdigest()
 
 
 def skb_key(src_digest: str, feltra: FoldEltra, hours: tuple[int, int]) -> str:
@@ -342,8 +374,10 @@ def compute_skb(src, feltra: FoldEltra, hours: tuple[int, int], batch: int = 409
     return out
 
 
-def _file_sha(path: Path) -> str:
-    h = hashlib.sha256()
+def _keyed_sha(path: Path, key: str) -> str:
+    """SHA-256 of the key and the file's bytes: binds a payload to the identity it was stored
+    under (a payload copied under another key does not match its record)."""
+    h = hashlib.sha256(key.encode())
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 24), b""):
             h.update(chunk)
@@ -359,15 +393,20 @@ def skb_table(src, feltra: FoldEltra, cache_dir: Path | None = None,
         raise TypeError("skb_table needs a FoldEltra (train_eltra_fold)")
     T, N = (int(x) for x in src.slots.shape)
     lo, hi = _hours(src, hours, feltra.ecfg.window)
-    key = skb_key(source_digest(src), feltra, (lo, hi))
+    digest = rows_digest(src, hi)
+    key = skb_key(digest, feltra, (lo, hi))
     shape = (T, N, skb_dim(feltra.ecfg))
+    want = dict(version=SKB_CACHE_VERSION, key=key, rows_sha256=digest, ecfg=repr(feltra.ecfg),
+                block=feltra.block, fold=feltra.fold, hours=[lo, hi], shape=list(shape))
     tab = None
     if cache_dir is not None:
         f = Path(cache_dir) / f"skb-{key}.npy"
         rec = Path(cache_dir) / f"skb-{key}.json"
         if f.exists() and rec.exists():
             meta = json.loads(rec.read_text())
-            if _file_sha(f) != meta.get("sha256"):
+            if {k: meta.get(k) for k in want} != want:
+                raise ValueError(f"{rec}: its identity differs from the request")
+            if _keyed_sha(f, key) != meta.get("sha256_keyed"):
                 raise ValueError(f"{f}: content differs from its record")
             tab = np.load(f)
             if tab.shape != shape:
@@ -380,10 +419,8 @@ def skb_table(src, feltra: FoldEltra, cache_dir: Path | None = None,
             tmp = Path(cache_dir) / f"skb-{key}.tmp.npy"
             np.save(tmp, tab)
             tmp.rename(f)
-            rec.write_text(json.dumps(dict(
-                version=SKB_CACHE_VERSION, ecfg=repr(feltra.ecfg), block=feltra.block,
-                fold=feltra.fold, hours=[lo, hi], shape=list(shape), sha256=_file_sha(f)),
-                indent=1) + "\n")
+            rec.write_text(json.dumps(dict(want, sha256_keyed=_keyed_sha(f, key)),
+                                      indent=1) + "\n")
             log(f"skb cache stored {key[:12]}")
-    return SkbTable(jnp.asarray(tab), key, (lo, hi), T, _slots_sha(src), feltra.block,
+    return SkbTable(jnp.asarray(tab), key, (lo, hi), T, _slots_sha(src), digest, feltra.block,
                     feltra.fold)

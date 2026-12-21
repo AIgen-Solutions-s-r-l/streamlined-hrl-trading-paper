@@ -267,6 +267,20 @@ def test_fit_runs_and_refuses_test_blocks_other_folds_and_confirmation_seeds(src
         RT().fit(A.ARMS["hrl2"], be, st, "validation", 0, 0, 3e-4, 1)
     with pytest.raises(PermissionError):  # the normaliser needs a source ending at its block
         I().fit_normalizer(src0v, 0)
+    # the update itself refuses a batch of another block (a test-block batch built for
+    # evaluation), and cannot be made for a test block
+    upd = RT().make_update(spec, be, "validation", 0)
+    params, opt = jax.jit(A.make_init(spec, rc, be.n))(jax.random.PRNGKey(0), jnp.float32(3e-4))
+    ep = R().make_market(st[:4], src0v, 48, Need(feats=True), norm=norm, block="validation", fold=0)
+    upd(params, opt, ep, jax.random.PRNGKey(0), 0, jnp.float32(3e-4))
+    src0t = R().build_source(end_hour=(D.segment_bounds("test", 0)[1] - D.T0_MS) // D.HOUR_MS,
+                             **QUIET)[0]
+    ep_test = R().make_market(test_st[:4], src0t, 48, Need(feats=True), norm=norm, block="test",
+                              fold=0)
+    with pytest.raises(PermissionError):
+        upd(params, opt, ep_test, jax.random.PRNGKey(0), 0, jnp.float32(3e-4))
+    with pytest.raises(PermissionError):
+        RT().make_update(spec, be, "test", 0)
 
 
 # ------------------------------------------------------------------------------------------------
@@ -368,7 +382,7 @@ def test_eltra_has_no_look_ahead_six_classes_and_rows_inside_the_block(lookahead
     tab = I().labelled_table(msrc, int(msrc.window_bars), fe.ecfg, first)
     p0 = tab[:, 1].astype(np.int64)
     assert tab.shape[0] > 0
-    assert (p0 + FEATURE_LOOKBACK >= first).all() and (p0 + int(msrc.window_bars) <= end).all()
+    assert (p0 >= first).all() and (p0 + int(msrc.window_bars) <= end).all()
     with pytest.raises(ValueError):
         I().train_eltra_fold(0, dataclasses.replace(fe.ecfg, n_regimes=5), jax.random.PRNGKey(5),
                              ddir=lookahead["dirs"]["clean"], **QUIET)
@@ -377,18 +391,19 @@ def test_eltra_has_no_look_ahead_six_classes_and_rows_inside_the_block(lookahead
 
 
 def test_bank_features_are_the_replays_rows(lookahead):
-    """ELTRA's bank and the replay compute a row from the same 64 bars ending at it: a path cut
-    out of a series gives the series' rows, bit for bit, from its 64th bar on."""
+    """ELTRA's bank and the replay compute a row from the same 64 bars ending at it: a bank path
+    (with its BANK_PAD earlier bars, which are then dropped) gives the series' rows, bit for bit,
+    on every row, the first rows that m1.eltra fits statistics on included."""
     s = lookahead["bounded"]["clean"]
-    c, p0, n = 2, 20000, 400
+    c, p0, n, P = 2, 20000, 400, I().BANK_PAD
+    assert P == R().FEATURE_WINDOW - 1 - FEATURE_LOOKBACK
     cols = [s.close.T, s.close.T * 1.001, s.close.T * 0.999, s.volume.T]
-    path = [a[c: c + 1, p0: p0 + n] for a in cols]
-    mine = R().window_rows(compute_features, path,
-                           jnp.asarray(np.stack([np.arange(n), np.zeros(n)], 1).astype(np.int32)))
+    path = [a[c: c + 1, p0 - P: p0 + n] for a in cols]
+    mine = R().window_rows(compute_features, path, jnp.asarray(
+        np.stack([P + np.arange(n), np.zeros(n)], 1).astype(np.int32)))
     ref = R().window_rows(compute_features, cols, jnp.asarray(
         np.stack([p0 + np.arange(n), np.full(n, c)], 1).astype(np.int32)))
-    k = R().FEATURE_WINDOW - 1
-    assert np.asarray(mine)[k:].tobytes() == np.asarray(ref)[k:].tobytes()
+    assert np.asarray(mine)[FEATURE_LOOKBACK:].tobytes() == np.asarray(ref)[FEATURE_LOOKBACK:].tobytes()
 
 
 def test_eltra_cache_has_no_look_ahead_and_is_keyed_by_every_input(lookahead, tmp_path):
@@ -400,11 +415,18 @@ def test_eltra_cache_has_no_look_ahead_and_is_keyed_by_every_input(lookahead, tm
     assert np.abs(v["clean"][WARMUP: b // 2]).sum() > 0  # early hours are computed too
     assert v["clean"].tobytes() == v["pert"].tobytes() == v["trunc"].tobytes()
     assert t["clean"].key == t["pert"].key == t["trunc"].key  # same inputs, same key
+    # an unbounded source: hours before the end read only rows before it, so later values leave
+    # the key and the outputs unchanged. Later membership (the perturbed panel shuffles ranks)
+    # changes the column set and slots before the end, hence the key: why training uses
+    # bounded sources
     tc = I().skb_table(full["clean"], fe, None, (0, b), **QUIET)
+    later = full["clean"]._replace(raw=full["clean"].raw.at[b + 100:].multiply(1.5))
+    tl = I().skb_table(later, fe, None, (0, b), **QUIET)
+    assert tl.key == tc.key and np.asarray(tl.values).tobytes() == np.asarray(tc.values).tobytes()
     tp = I().skb_table(full["pert"], fe, None, (0, b), **QUIET)
-    assert tc.key != tp.key  # different later rows: another key, never a stale hit
-    dig = I().source_digest(bo["clean"])
+    assert tp.key != tc.key
     hours = t["clean"].hours
+    dig = I().rows_digest(bo["clean"], hours[1])
     st = fe.state
     swapped = st._replace(feat_mu=st.feat_sd, feat_sd=st.feat_mu)
     keys = {t["clean"].key,
@@ -413,12 +435,26 @@ def test_eltra_cache_has_no_look_ahead_and_is_keyed_by_every_input(lookahead, tm
             I().skb_key(dig, fe._replace(ecfg=dataclasses.replace(fe.ecfg, window=12)), hours),
             I().skb_key(dig, fe._replace(fold=1), hours),
             I().skb_key(dig, fe, (hours[0], hours[1] - 1)),
-            I().skb_key(I().source_digest(bo["clean"]._replace(
-                slots=bo["clean"].slots.at[b - 1, 0].set(-1))), fe, hours)}
+            I().skb_key(I().rows_digest(bo["clean"]._replace(
+                slots=bo["clean"].slots.at[b - 1, 0].set(-1)), hours[1]), fe, hours)}
     assert len(keys) == 7
-    # a tampered cache file is refused; bad ranges and windows are refused
-    f = tmp_path / f"skb-{t['clean'].key}.npy"
-    arr = np.load(f)
+    # a tampered cache file, a record relabelled to another identity, or a payload stored under
+    # another key are refused; bad ranges and windows are refused
+    key = t["clean"].key
+    f, rec = tmp_path / f"skb-{key}.npy", tmp_path / f"skb-{key}.json"
+    good_rec, good_arr = rec.read_text(), np.load(f)
+    meta = json.loads(good_rec)
+    meta["fold"] = 1
+    rec.write_text(json.dumps(meta))
+    with pytest.raises(ValueError, match="identity"):
+        I().skb_table(bo["clean"], fe, tmp_path, **QUIET)
+    rec.write_text(good_rec)
+    other = I().skb_table(bo["clean"], fe, tmp_path, (WARMUP, b), **QUIET)  # another key
+    of = tmp_path / f"skb-{other.key}.npy"
+    f.write_bytes(of.read_bytes())  # its payload under this key, with this key's record
+    with pytest.raises(ValueError, match="content"):
+        I().skb_table(bo["clean"], fe, tmp_path, **QUIET)
+    arr = good_arr.copy()
     arr[WARMUP + 5, 0, 0] += 1.0
     np.save(f, arr)
     with pytest.raises(ValueError):
@@ -440,6 +476,10 @@ def test_eltra_cache_has_no_look_ahead_and_is_keyed_by_every_input(lookahead, tm
         I().check_inputs(bo["clean"], st0, 48, "train", 0, None, short)
     with pytest.raises(TypeError):
         I().check_inputs(bo["clean"], st0, 48, "train", 0, None, t["clean"].values)
+    # same slots, one raw feature changed before the end: the table no longer fits the source
+    changed = bo["clean"]._replace(raw=bo["clean"].raw.at[9000, 2, 0].add(1.0))
+    with pytest.raises(ValueError):
+        I().check_inputs(changed, st0, 48, "train", 0, None, t["clean"])
 
 
 def test_eltra_cache_equals_the_in_place_pass(src0):
@@ -451,7 +491,12 @@ def test_eltra_cache_equals_the_in_place_pass(src0):
     fe = I().FoldEltra(st, ecfg, "train", 0, {})
     starts = S().draw_starts(jax.random.PRNGKey(1), S().train_starts(src0, 48, "train", 0), 3)
     tab = I().skb_table(src0, fe, None, (int(starts.min()), int(starts.max()) + 48), **QUIET)
-    a = R().make_market(starts, src0, 48, Need(skb=True), st, ecfg, block="train", fold=0)
+    a = R().make_market(starts, src0, 48, Need(skb=True), fe, block="train", fold=0)
+    with pytest.raises(PermissionError):  # a real-data ELTRA state without its provenance
+        R().make_market(starts, src0, 48, Need(skb=True), st, ecfg, block="train", fold=0)
+    with pytest.raises(PermissionError):  # an ELTRA of another fold, in place
+        R().make_market(starts, src0, 48, Need(skb=True), fe._replace(fold=8), block="train",
+                        fold=0)
     b = R().make_market(starts, src0, 48, Need(skb=True), block="train", fold=0, skb_table=tab)
     assert a.skb.shape[-1] == 9
     np.testing.assert_allclose(np.asarray(a.skb), np.asarray(b.skb), rtol=1e-5, atol=1e-6)
