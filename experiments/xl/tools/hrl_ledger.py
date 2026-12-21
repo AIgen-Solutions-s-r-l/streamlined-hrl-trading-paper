@@ -6,10 +6,15 @@
         --gpus 5 [--usd-per-gpu-hour 0.89] [--config cfg.json] [--seeds 0 1 2 3 4] [--data '{...}']
         # before a pod starts: admission against the 1,000 USD cap, a `running` row reserving twice
         # the estimate; prints the row id and the launcher's --max-minutes for that reservation
+        # production: the local ledger must equal origin/v2's; merge the row on v2 before the pod
+    uv run python tools/hrl_ledger.py launch-check --reservation <row_id>
+        # the reservation is open and merged on origin/v2; prints the launcher's --max-minutes
     uv run python tools/hrl_ledger.py close --reservation <row_id> --spend-file <out>/spend.jsonl \\
         [--outcome <run dir>/summary.json] [--status ok|failed|abandoned] [--reason "..."]
         # after the pod ends: billed GPU-hours and USD of every pod of the run (rejected, failed,
         # idle and timed-out pods included) from tools/runpod_job.py's spend file
+    uv run python tools/hrl_ledger.py cancel --reservation <row_id> --reason "..."
+        # a reservation whose pod never started (nothing billed)
     uv run python tools/hrl_ledger.py enter-billed --run-id <id> --cycle <c> --spend-file <f> \\
         [--run <launcher --name>] --status ok|failed|abandoned [--outcome f.json] [--reason "..."]
         # hand entry of pods already billed before the ledger existed (no reservation)
@@ -79,6 +84,11 @@ def main(argv=None) -> int:
     e.add_argument("--seeds", type=int, nargs="*", default=[])
     e.add_argument("--data", default=None)
     e.add_argument("--commit", default=None)
+    lc = sub.add_parser("launch-check")
+    lc.add_argument("--reservation", required=True)
+    cn = sub.add_parser("cancel")
+    cn.add_argument("--reservation", required=True)
+    cn.add_argument("--reason", required=True)
     k = sub.add_parser("correct")
     k.add_argument("--corrects", required=True)
     k.add_argument("--usd-delta", type=float, required=True)
@@ -98,6 +108,15 @@ def main(argv=None) -> int:
                               max_minutes=row.get("max_minutes"),
                               pod_timeout_min=row.get("pod_timeout_min"))))
         return 0
+    if a.cmd == "launch-check":
+        r = LG.check_launch(a.reservation, path)
+        print(json.dumps(dict(row_id=r["row_id"], run_id=r["run_id"], reserve_usd=r["reserve_usd"],
+                              max_minutes=r.get("max_minutes"), gpus=r.get("gpus"))))
+        return 0
+    if a.cmd == "cancel":
+        row = LG.cancel(a.reservation, a.reason, path=path)
+        print(json.dumps(dict(row_id=row["row_id"], status=row["status"])))
+        return 0
     if a.cmd == "close":
         res = [r for r in LG.budget_rows(path) if r.get("row_id") == a.reservation]
         if not res:
@@ -106,7 +125,7 @@ def main(argv=None) -> int:
         if a.spend_file is not None:
             b = LG.billed_from_spend(LG.spend_rows(a.spend_file, a.run or res[0]["run_id"]))
             gh, usd, st = b["gpu_hours"], b["usd"], b["status"]
-            extra["pods"] = b["pods"]
+            extra.update(pods=b["pods"], pod_hours=b["pod_hours"])
         else:
             if a.gpu_hours is None or a.usd is None:
                 raise SystemExit("give --spend-file, or --gpu-hours and --usd (billed)")
@@ -118,13 +137,11 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "enter-billed":
         b = LG.billed_from_spend(LG.spend_rows(a.spend_file, a.run or a.run_id))
-        if not b["pods"]:
-            raise SystemExit(f"no pod of run {a.run or a.run_id} in {a.spend_file}")
         row = LG.enter_billed(a.run_id, a.cycle, a.status, gpu_hours=b["gpu_hours"], usd=b["usd"],
                               outcome=_json(a.outcome, None), commit=_commit(a.commit),
                               config=_json(a.config, {}), seeds=a.seeds, data=_json(a.data, {}),
                               reason=a.reason, path=path, pods=b["pods"],
-                              source=str(a.spend_file))
+                              pod_hours=b["pod_hours"], source=str(a.spend_file))
         print(json.dumps(dict(row_id=row["row_id"], gpu_hours=b["gpu_hours"], usd=b["usd"])))
         return 0
     if a.cmd == "correct":

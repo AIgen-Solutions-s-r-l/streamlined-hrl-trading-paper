@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import hashlib
 import datetime as dt
 import json
 import math
@@ -56,7 +57,7 @@ from xl import ledger as LG  # noqa: E402
 from xl import marms as MA  # noqa: E402
 from xl import mtask as T  # noqa: E402
 from xl.backend import SimBackend  # noqa: E402
-from xl.config import EOA_PPO_BUDGET, PPOConfig  # noqa: E402
+from xl.config import PPOConfig  # noqa: E402
 from xl.market import Need, env_config, env_params, market_path, raw_features  # noqa: E402
 from m1.market import Normalizer  # noqa: E402
 
@@ -99,22 +100,23 @@ SCALES = {
 # ------------------------------------------------------------------------------------------------
 # Setup
 # ------------------------------------------------------------------------------------------------
-def slice_assets_for(sc: MScale, n: int) -> int:
-    """Asset sequences per environment in the slice level's PPO batch (XL's rule: at most
-    EOA_PPO_BUDGET decisions per update); the same for H and F."""
-    return int(min(n, max(1, EOA_PPO_BUDGET // (sc.n_envs * sc.horizon * 12))))
-
-
-def arms_cfg(sc: MScale, n: int, path: Path | None) -> MA.ArmsCfg:
+def arms_cfg(sc: MScale, path: Path | None) -> MA.ArmsCfg:
+    """The arms' configuration of a run: the programme's defaults (`xl/marms.py`), the scale's
+    shapes, and a JSON file of changes. Every asset's sequence enters the slice level's PPO batch
+    (`slice_assets` = 0): a subset would let H's upper level learn from every asset while F learns
+    from a subset (review finding 20)."""
     d = json.loads(path.read_text()) if path else {}
     sh = d.setdefault("shared", {})
     sh.setdefault("n_envs", sc.n_envs)
     sh.setdefault("fit_hours", sc.fit_hours)
-    sh.setdefault("slice_assets", slice_assets_for(sc, n))
     if sc.lrs is not None:
         sh.setdefault("lrs", list(sc.lrs))
     sh.setdefault("ppo", dataclasses.asdict(PPOConfig(epochs=sc.epochs, minibatches=sc.minibatches)))
-    return MA.cfg_from_dict(d)
+    cfg = MA.cfg_from_dict(d)
+    lrs = cfg.shared.lrs
+    if not lrs or len(set(lrs)) != len(lrs) or not all(math.isfinite(x) and x > 0 for x in lrs):
+        raise ValueError(f"the tuning grid must be distinct, finite, positive rates: {lrs}")
+    return cfg
 
 
 def variant_params(pe, variant: str):
@@ -126,19 +128,22 @@ def variant_params(pe, variant: str):
     raise ValueError(variant)
 
 
-def setup(sc: MScale):
-    rc = T.task_rc(sc.preset, n_envs=sc.n_envs, horizon=sc.horizon)
+def setup(sc: MScale, n_envs: int | None = None):
+    """Run shape, task parameters and backend; the number of environments is the arms
+    configuration's, so the backend, the pools and the update schedule agree on it."""
+    rc = T.task_rc(sc.preset, n_envs=n_envs or sc.n_envs, horizon=sc.horizon)
     pe = variant_params(T.task_params(env_params(rc)), sc.variant)
     return rc, pe, SimBackend(rc)
 
 
-def data_sets(sc: MScale, seeds, n_updates: int) -> dict:
+def data_sets(sc: MScale, seeds, n_updates: int, n_envs: int | None = None) -> dict:
+    n_envs = n_envs or sc.n_envs
     ch = lambda n: C._chunk(n, sc)  # noqa: E731
     sets = {"val": C.DataSet("val", "validation", None, "base", sc.val_episodes, ch(sc.val_episodes)),
             "dev": C.DataSet("dev", "eval", 0, "base", sc.eval_episodes, ch(sc.eval_episodes))}
     for s in seeds:
         sets[f"pool{s}"] = C.DataSet(f"train_s{s}", "rl_train", 2 * int(s), "base",
-                                     n_updates * sc.n_envs, sc.n_envs)
+                                     n_updates * n_envs, n_envs)
     return sets
 
 
@@ -283,10 +288,11 @@ def fit(ctx, label, arm, rc, pe, be, pool, val, seeds, lr, n_updates, ckpts, nee
         params = jax.tree_util.tree_map(jnp.asarray, st["params"])
         opt = jax.tree_util.tree_map(jnp.asarray, st["opt"])
         start, curve, best, logs = st["update"], st["curve"], st["best"], st["logs"]
+        wall0, comp0 = st.get("wall_s", 0.0), st.get("compile_s", 0.0)
         ctx.log(f"  {label}: resuming at update {start}")
     else:
         params, opt = jax.jit(jax.vmap(MA.make_init(arm)))(pkeys, lrs)
-        start, curve, logs = 0, [], []
+        start, curve, logs, wall0, comp0 = 0, [], [], 0.0, 0.0
         best = {s: dict(val_is=float("inf"), update=0, params=None) for s in seeds}
     if start == 0 and not curve:  # the initial policies, for reference (never selected)
         v = val_is(ctx, rc, pe, be, arm, params, seeds, val, need, norm, eref)
@@ -312,17 +318,23 @@ def fit(ctx, label, arm, rc, pe, be, pool, val, seeds, lr, n_updates, ckpts, nee
                 if v[s] < best[s]["val_is"]:
                     best[s] = dict(val_is=v[s], update=u + 1,
                                    params=C.to_np(jax.tree_util.tree_map(lambda a: a[i], params)))
-            C.save(dict(params=params, opt=opt, update=u + 1, curve=curve, best=best, logs=logs), cf)
+            C.save(dict(params=params, opt=opt, update=u + 1, curve=curve, best=best, logs=logs,
+                        wall_s=wall0 + wall, compile_s=comp0 + t_comp), cf)
             ctx.log(f"  {label} checkpoint {u + 1}/{n_updates}: validation IS "
                     + ", ".join(f"s{s} {v[s]:.3f}" for s in seeds) + " bp")
     finite = {s: best[s]["params"] is not None for s in seeds}
-    ticks = (n_updates - start) * rc.n_envs * rc.horizon * S
+    final_ok = {s: bool(all(np.isfinite(np.asarray(x)[i]).all()
+                            for x in jax.tree_util.tree_leaves(params))) for i, s in enumerate(seeds)}
+    bad_train = {s: float(np.sum([lg["bad"][i] for lg in logs])) for i, s in enumerate(seeds)}
+    wall, t_comp = wall0 + wall, comp0 + t_comp
+    ticks = n_updates * rc.n_envs * rc.horizon * S
     ctx.add_stat("fit", label=label, arm=arm.name, seeds=list(seeds), lr=lr, updates=n_updates,
                  wall_s=wall, compile_s=t_comp, ticks=ticks, ticks_per_s=ticks / max(wall, 1e-9))
     ctx.log(f"fit {label}: {ticks:,} simulated hours in {wall:.1f}s, compile {t_comp:.1f}s")
     return dict(label=label, arm=arm.name, seeds=list(seeds), lr=lr, curve=curve,
                 best={s: dict(val_is=best[s]["val_is"], update=best[s]["update"]) for s in seeds},
-                params={s: best[s]["params"] for s in seeds}, selected_finite=finite, logs=logs,
+                params={s: best[s]["params"] for s in seeds}, selected_finite=finite,
+                final_finite=final_ok, bad_train_episodes=bad_train, logs=logs,
                 n_updates=n_updates, wall_s=wall, compile_s=t_comp)
 
 
@@ -337,17 +349,17 @@ def _wait(files, timeout_s: float, what: str) -> None:
         time.sleep(5)
 
 
-def lr_label(arm: str, lr: float, seed: int) -> str:
-    return f"{arm}_lr{lr:g}_s{seed}"
+def lr_label(arm: str, i: int, seed: int) -> str:
+    """Fit label: the arm, the index of its rate in the tuning grid, the seed."""
+    return f"{arm}_r{i}_s{seed}"
 
 
-def run_all(ctx, sc, args, cfg, rc, pe, be, norm, eref) -> None:
-    seeds = list(args.seeds if args.seeds is not None else sc.seeds)
+def run_all(ctx, sc, args, cfg, rc, pe, be, norm, eref, seeds) -> None:
     h_arm, f_arm, _ = MA.make_arms(cfg, be.n)
     arms = {"H": h_arm, "F": f_arm}
     n_up = n_updates_for(cfg.shared, rc)
     ck = ckpt_updates(sc, n_up)
-    sets = data_sets(sc, seeds, n_up)
+    sets = data_sets(sc, seeds, n_up, cfg.shared.n_envs)
     CF.check_exploration(seeds, list(sets.values()))
     need = need_of(cfg)
     raw = ctx.out / "raw"
@@ -356,29 +368,33 @@ def run_all(ctx, sc, args, cfg, rc, pe, be, norm, eref) -> None:
     lrs = list(cfg.shared.lrs)
     s0 = seeds[0]
     # learning-rate check: every (arm, rate) on the first seed, spread over shards
-    items = [(a, lr) for a in ("H", "F") for lr in lrs] if args.lr_check and len(lrs) > 1 else []
-    for i, (a, lr) in enumerate(items):
-        lab = lr_label(a, lr, s0)
-        if ctx.mine(i) and not (raw / f"fit_{lab}.pkl").exists():
-            r = fit(ctx, lab, arms[a], rc, pe, be, sets[f"pool{s0}"], sets["val"], [s0], lr, n_up,
-                    ck, need, norm, eref)
+    items = [(a, i) for a in ("H", "F") for i in range(len(lrs))] \
+        if args.lr_check and len(lrs) > 1 else []
+    for j, (a, i) in enumerate(items):
+        lab = lr_label(a, i, s0)
+        if ctx.mine(j) and not (raw / f"fit_{lab}.pkl").exists():
+            r = fit(ctx, lab, arms[a], rc, pe, be, sets[f"pool{s0}"], sets["val"], [s0], lrs[i],
+                    n_up, ck, need, norm, eref)
             C.save(r, raw / f"fit_{lab}.pkl")
-    _wait([raw / f"fit_{lr_label(a, lr, s0)}.pkl" for a, lr in items], ctx.barrier_timeout_s,
+    _wait([raw / f"fit_{lr_label(a, i, s0)}.pkl" for a, i in items], ctx.barrier_timeout_s,
           "learning-rate check")
     sel = {}
     for a in ("H", "F"):
         if items:
-            v = {lr: C.load(raw / f"fit_{lr_label(a, lr, s0)}.pkl")["best"][s0]["val_is"] for lr in lrs}
-            sel[a] = dict(lr=min(lrs, key=lambda x: (v[x], x)), val_is=v)
+            v = [C.load(raw / f"fit_{lr_label(a, i, s0)}.pkl")["best"][s0]["val_is"]
+                 for i in range(len(lrs))]
+            i_best = min(range(len(lrs)), key=lambda i: (v[i], lrs[i]))  # ties: the smaller rate
+            sel[a] = dict(index=i_best, lr=lrs[i_best], val_is=dict(zip(map(str, lrs), v)))
         else:
-            sel[a] = dict(lr=lrs[len(lrs) // 2], val_is=None)
+            i_best = len(lrs) // 2
+            sel[a] = dict(index=i_best, lr=lrs[i_best], val_is=None)
     if ctx.shard == 0:
         C.write_json(ctx.out / "lr_selection.json", sel)
     # fits and evaluation of this shard's seeds
     for s in ctx.my_seeds(seeds):
         for a in ("H", "F"):
-            lr = sel[a]["lr"]
-            lab = lr_label(a, lr, s)
+            lr, i = sel[a]["lr"], sel[a]["index"]
+            lab = lr_label(a, i, s)
             ff = raw / f"fit_{lab}.pkl"
             if not ff.exists():
                 r = fit(ctx, lab, arms[a], rc, pe, be, sets[f"pool{s}"], sets["val"], [s], lr, n_up,
@@ -388,21 +404,31 @@ def run_all(ctx, sc, args, cfg, rc, pe, be, norm, eref) -> None:
             if ef.exists():
                 continue
             r = C.load(ff)
+            fit_ok = dict(selected_finite=bool(r["selected_finite"][s]),
+                          final_finite=bool(r["final_finite"][s]),
+                          bad_train_episodes=float(r["bad_train_episodes"][s]))
             p = r["params"][s]
             if p is None:  # no finite checkpoint: the fit diverged; recorded as such
-                C.save(dict(arm=a, seed=s, lr=lr, diverged=True), ef)
+                C.save(dict(arm=a, seed=s, lr=lr, diverged=True, fit=fit_ok), ef)
                 continue
             params = jax.tree_util.tree_map(lambda x: jnp.asarray(x)[None], p)
             t0 = time.perf_counter()
             res = evaluate(ctx, rc, pe, be, sets["dev"], need, norm, eref, arm=arms[a],
                            params=params, seeds=[s])
-            C.save(dict(arm=a, seed=s, lr=lr, diverged=False, results=res,
+            C.save(dict(arm=a, seed=s, lr=lr, diverged=False, results=res, fit=fit_ok,
                         wall_s=time.perf_counter() - t0, best=r["best"][s]), ef)
             ctx.log(f"eval {a} seed {s}: dev IS {T.pooled_is(T.parents_np(_wrap(res[(s, 'base')]))):.3f} bp")
-    (raw / f"done_shard{ctx.shard}").write_text(dt.datetime.now().isoformat())
+    (raw / f"done_shard{ctx.shard}_{launch_id()}").write_text(dt.datetime.now().isoformat())
     if ctx.shard == 0:
-        _wait([raw / f"done_shard{k}" for k in range(ctx.nshards)], ctx.barrier_timeout_s, "shards")
+        _wait([raw / f"done_shard{k}_{launch_id()}" for k in range(ctx.nshards)],
+              ctx.barrier_timeout_s, "shards")
         merge(ctx.out, sc, cfg, seeds, be.n)
+
+
+def launch_id() -> str:
+    """Barrier namespace of one launch (every shard of a launch gets the same LAUNCH_ID), so a
+    marker left by an earlier launch never releases the merge."""
+    return os.environ.get("LAUNCH_ID", "local")
 
 
 # ------------------------------------------------------------------------------------------------
@@ -412,32 +438,69 @@ def _d(r) -> dict:
     return T.parents_np(_wrap(r))
 
 
+TAPE_FIELDS = ("q", "B", "v_ref", "deadline", "issue", "slices", "adv")
+
+
+def _tape(r: dict) -> dict:
+    return {f: r["parents"][f] for f in TAPE_FIELDS}
+
+
 def merge(out: Path, sc: MScale, cfg: MA.ArmsCfg, seeds, n: int) -> dict:
+    """The descriptive summary. Every planned unit (seed) is accounted for: a unit is complete
+    only if both arms' fits kept finite parameters and every evaluation condition (base, doubled
+    costs, equal-weight tape) of both arms has all planned episodes, no non-finite episode and no
+    gross-cap binding. Aggregates use the complete units and say so (`complete`)."""
     raw = out / "raw"
     ctrl = C.load(raw / "controls.pkl")["results"]
     cd = {c: {ev: _d(ctrl[c][(0, ev)]) for ev in EVALS} for c in T.CONTROLS}
     is_c = {c: {ev: T.pooled_is(cd[c][ev]) for ev in EVALS} for c in T.CONTROLS}
     twap_ex = T.pooled_is(cd["twap"]["base"], ex_fee=True)
     mre = T.mre(twap_ex)
+    reasons: list[str] = []
+    for c in T.CONTROLS:
+        for ev in EVALS:
+            x = ctrl[c][(0, ev)]
+            if x["episodes"] != sc.eval_episodes or x["bad"] or x["gross_bound"]:
+                reasons.append(f"control {c}/{ev}: episodes {x['episodes']}, non-finite {x['bad']}, "
+                               f"gross cap {x['gross_bound']}")
     arm_res = {a: {} for a in ("H", "F")}
-    diverged = []
-    for a in ("H", "F"):
-        for s in seeds:
+    unit_ok = {}
+    for s in seeds:
+        good = True
+        for a in ("H", "F"):
             r = C.load(raw / f"eval_{a}_s{s}.pkl")
             if r.get("diverged"):
-                diverged.append((a, s))
+                reasons.append(f"{a} seed {s}: no finite checkpoint")
+                good = False
                 continue
+            if not r["fit"]["final_finite"]:
+                reasons.append(f"{a} seed {s}: parameters non-finite at the end of the fit")
+                good = False
+            for ev in EVALS:
+                x = r["results"][(s, ev)]
+                if x["episodes"] != sc.eval_episodes or x["bad"] or x["gross_bound"]:
+                    reasons.append(f"{a} seed {s} {ev}: episodes {x['episodes']}, non-finite "
+                                   f"{x['bad']}, gross cap {x['gross_bound']}")
+                    good = False
             arm_res[a][s] = r
-    ok = [s for s in seeds if s in arm_res["H"] and s in arm_res["F"]]
-    # one tape for everyone (checked, not assumed)
-    ref = cd["twap"]
+        unit_ok[s] = good and s in arm_res["H"] and s in arm_res["F"]
+    ok = [s for s in seeds if unit_ok[s]]
+    # one tape for everyone and every cost condition (checked, not assumed)
     tape_ok = True
+    ref = _tape(ctrl["twap"][(0, "base")])
     for ev in EVALS:
-        for x in [cd[c][ev] for c in T.CONTROLS] + [_d(arm_res[a][s]["results"][(s, ev)])
-                                                   for a in ("H", "F") for s in ok]:
-            tape_ok &= bool(np.array_equal(x["q"], ref[ev]["q"]) and np.array_equal(x["B"], ref[ev]["B"]))
+        tapes = [_tape(ctrl[c][(0, ev)]) for c in T.CONTROLS]
+        tapes += [_tape(arm_res[a][s]["results"][(s, ev)]) for a in ("H", "F") for s in seeds
+                  if s in arm_res[a]]
+        want = ref if ev != "ew" else _tape(ctrl["twap"][(0, "ew")])
+        for t in tapes:
+            tape_ok &= all(np.array_equal(t[f], want[f]) for f in TAPE_FIELDS)
+    if not tape_ok:
+        reasons.append("the tape differs between executors or cost conditions")
     unit = {}
-    for s in ok:
+    for s in seeds:
+        if s not in arm_res["H"] or s not in arm_res["F"]:
+            continue
         u = {}
         for ev in EVALS:
             h = _d(arm_res["H"][s]["results"][(s, ev)])
@@ -447,31 +510,41 @@ def merge(out: Path, sc: MScale, cfg: MA.ArmsCfg, seeds, n: int) -> dict:
                          d_cost=T.pooled_is(f, part="cost") - T.pooled_is(h, part="cost"),
                          d_timing=T.pooled_is(f, part="timing") - T.pooled_is(h, part="timing"),
                          h=T.summary(h), f=T.summary(f))
-        unit[s] = u
+        unit[s] = dict(u, complete=unit_ok[s])
     mean = lambda xs: float(np.mean(xs)) if len(xs) else float("nan")  # noqa: E731
     sd = lambda xs: float(np.std(xs, ddof=1)) if len(xs) > 1 else float("nan")  # noqa: E731
     D = [unit[s]["base"]["d"] for s in ok]
-    agg = dict(n_units=len(ok), mean_d=mean(D), sd_d=sd(D), d_by_seed={s: unit[s]["base"]["d"] for s in ok},
+    complete = (len(ok) == len(seeds)) and tape_ok and not reasons
+    agg = dict(complete=complete, n_planned=len(seeds), n_units=len(ok), mean_d=mean(D), sd_d=sd(D),
+               d_by_seed={s: unit[s]["base"]["d"] for s in ok},
                mean_d_cost=mean([unit[s]["base"]["d_cost"] for s in ok]),
                mean_d_timing=mean([unit[s]["base"]["d_timing"] for s in ok]),
                mean_d_cost2x=mean([unit[s]["cost2x"]["d"] for s in ok]),
                mean_d_ew=mean([unit[s]["ew"]["d"] for s in ok]),
                mean_is_h=mean([unit[s]["base"]["is_h"] for s in ok]),
                mean_is_f=mean([unit[s]["base"]["is_f"] for s in ok]))
-    # N1-N5 (section 5.5), descriptively
+    # the flat variant's own record (flat champion, section 4.4): every seed with a valid F
+    f_valid = [s for s in seeds if s in arm_res["F"] and all(
+        not (x["bad"] or x["gross_bound"]) and x["episodes"] == sc.eval_episodes
+        for x in arm_res["F"][s]["results"].values()) and arm_res["F"][s]["fit"]["final_finite"]]
+    flat_record = dict(seeds=f_valid, is_by_seed={s: T.pooled_is(_d(arm_res["F"][s]["results"][(s, "base")]))
+                                                  for s in f_valid})
+    flat_record["mean_is"] = mean(list(flat_record["is_by_seed"].values()))
+    # N1-N5 (section 5.5), descriptively, over the complete units
     n_conds = {}
     if ok:
         hb = _concat([_d(arm_res["H"][s]["results"][(s, "base")]) for s in ok])
         fb = _concat([_d(arm_res["F"][s]["results"][(s, "base")]) for s in ok])
-        tw = cd["twap"]["base"]
-        hb["directive"] = np.concatenate([_d(arm_res["H"][s]["results"][(s, "base")])["directive"]
-                                          + i * (tw["directive"].max() + 1) for i, s in enumerate(ok)])
-        fb["directive"] = hb["directive"].copy()
-        terc = T.adv_terciles(tw)
+        tw1 = cd["twap"]["base"]
+        tw = _concat([tw1] * len(ok))  # the controls' parents, aligned with the units' copies
+        nd = int(tw1["directive"].max()) + 1
+        off = np.concatenate([np.full(tw1["directive"].shape, i * nd) for i in range(len(ok))])
+        for x in (hb, fb, tw):
+            x["directive"] = x["directive"] + off
+        terc = T.adv_terciles(tw)  # once, over every scored parent of the units (ties: asset index)
         n1 = dict(all=T.unfilled_frac(hb) <= T.unfilled_frac(tw) + 0.01)
         for t in range(3):
-            n1[f"tercile{t}"] = (T.unfilled_frac(hb, np.tile(terc == t, len(ok)))
-                                 <= T.unfilled_frac(tw, terc == t) + 0.01)
+            n1[f"tercile{t}"] = T.unfilled_frac(hb, terc == t) <= T.unfilled_frac(tw, terc == t) + 0.01
         cv_h, cv_f = T.cvar95(T.directive_is(hb)), T.cvar95(T.directive_is(fb))
         n_conds = dict(
             n1_completion=dict(holds=all(n1.values()), parts=n1,
@@ -485,27 +558,42 @@ def merge(out: Path, sc: MScale, cfg: MA.ArmsCfg, seeds, n: int) -> dict:
                                     mean_d_cost=agg["mean_d_cost"], mean_d=agg["mean_d"]),
             doubled_costs=dict(holds=agg["mean_d_cost2x"] > 0, mean_d_cost2x=agg["mean_d_cost2x"]),
             mre_reached=dict(holds=agg["mean_d"] >= mre, mean_d=agg["mean_d"], mre=mre))
-    flags = {f"{a}_s{s}": dict(gross_bound=arm_res[a][s]["results"][(s, "base")]["gross_bound"],
-                                bad=arm_res[a][s]["results"][(s, "base")]["bad"])
-             for a in ("H", "F") for s in ok}
-    flags.update({c: dict(gross_bound=ctrl[c][(0, "base")]["gross_bound"],
-                          bad=ctrl[c][(0, "base")]["bad"]) for c in T.CONTROLS})
+    flags = {f"{a}_s{s}_{ev}": dict(gross_bound=arm_res[a][s]["results"][(s, ev)]["gross_bound"],
+                                     bad=arm_res[a][s]["results"][(s, ev)]["bad"],
+                                     episodes=arm_res[a][s]["results"][(s, ev)]["episodes"])
+             for a in ("H", "F") for s in seeds if s in arm_res[a] for ev in EVALS}
+    flags.update({f"{c}_{ev}": dict(gross_bound=ctrl[c][(0, ev)]["gross_bound"],
+                                    bad=ctrl[c][(0, ev)]["bad"], episodes=ctrl[c][(0, ev)]["episodes"])
+                  for c in T.CONTROLS for ev in EVALS})
     dec = {a: mean([arm_res[a][s]["results"][(s, "base")]["decisions"]
-                    / (arm_res[a][s]["results"][(s, "base")]["episodes"] * sc.horizon / 24) for s in ok])
-           for a in ("H", "F")}
+                    / (arm_res[a][s]["results"][(s, "base")]["episodes"] * sc.horizon / 24)
+                    for s in seeds if s in arm_res[a]]) for a in ("H", "F")}
     _, _, pinfo = MA.make_arms(cfg, n)
     summ = dict(status=STATUS + (" SMOKE RUN: NOT A RESULT." if sc.name == "smoke" else ""),
-                scale=sc.name, variant=sc.variant, seeds=list(seeds), units_ok=ok, diverged=diverged,
-                tape_identical=tape_ok, mre_dev=mre, twap_is_ex_fee=twap_ex,
+                scale=sc.name, variant=sc.variant, seeds=list(seeds), units_ok=ok,
+                complete=complete, invalid_reasons=reasons, tape_identical=tape_ok, mre_dev=mre,
+                twap_is_ex_fee=twap_ex, dev_set=dev_identity(sc, cfg),
                 controls={c: dict(is_bp=is_c[c], summary=T.summary(cd[c]["base"])) for c in T.CONTROLS},
-                aggregate=agg, units=unit, conditions=n_conds, flags=flags, decisions_per_day=dec,
-                params=pinfo, parity=MA.parity_list(cfg, n),
+                aggregate=agg, units=unit, conditions=n_conds, flat_record=flat_record, flags=flags,
+                decisions_per_day=dec, params=pinfo, parity=MA.parity_list(cfg, n),
+                arms_config_sha=cfg_sha(cfg),
                 lr_selection=json.loads((out / "lr_selection.json").read_text())
                 if (out / "lr_selection.json").exists() else None,
                 fits=_fits(raw))
     C.write_json(out / "summary.json", summ)
     (out / "summary.md").write_text("\n".join(summary_md(summ)) + "\n")
     return summ
+
+
+def cfg_sha(cfg: MA.ArmsCfg) -> str:
+    return hashlib.sha256(json.dumps(MA.cfg_to_dict(cfg), sort_keys=True).encode()).hexdigest()[:16]
+
+
+def dev_identity(sc: MScale, cfg: MA.ArmsCfg | None = None) -> dict:
+    """What fixes the development evaluation set (the flat champion's common set)."""
+    from xl.config import SPLITS, XL_SEED  # noqa: PLC0415
+    return dict(split="eval", index=SPLITS["eval"], sub=0, root=XL_SEED, episodes=sc.eval_episodes,
+                horizon=sc.horizon, preset=sc.preset, variant=sc.variant, condition="base")
 
 
 def _fits(raw: Path) -> dict:
@@ -525,8 +613,10 @@ def summary_md(s: dict) -> list[str]:
     a = s["aggregate"]
     L = [f"# Mandate task, simulator: exploration summary ({s['scale']}, variant {s['variant']})", "",
          f"**{s['status']}**", "",
-         f"Tape identical for every arm and control: {s['tape_identical']}. "
-         f"Units (seeds) complete: {s['units_ok']}; diverged fits: {s['diverged']}.", "",
+         f"Tape identical for every arm, control and cost condition: {s['tape_identical']}. "
+         f"Complete: {s['complete']}; units (seeds) complete: {s['units_ok']} of {s['seeds']}.", ""]
+    L += [f"- invalid: {r}" for r in s["invalid_reasons"]] + ([""] if s["invalid_reasons"] else [])
+    L += [
          "## Controls on the development evaluation set (bp of arrival notional)", "",
          "| control | IS | IS ex-fee | cost | timing | unfilled before settlement | IS, costs x 2 | IS, equal-weight tape |",
          "|---|---:|---:|---:|---:|---:|---:|---:|"]
@@ -567,8 +657,8 @@ def bench(ctx, sc, cfg, args) -> dict:
     (`--bench-envs`), after compilation; median of `--bench-reps`."""
     full = SCALES["full"]
     b_sc = dataclasses.replace(full, n_envs=args.bench_envs)
-    rc, pe, be = setup(b_sc)
-    cfgb = arms_cfg(full, be.n, args.arms_config)
+    rc, pe, be = setup(b_sc, args.bench_envs)
+    cfgb = arms_cfg(full, args.arms_config)
     cfgb = dataclasses.replace(cfgb, shared=dataclasses.replace(cfgb.shared, n_envs=args.bench_envs))
     norm = Normalizer(jnp.zeros(50), jnp.ones(50))
     pool = C.DataSet("bench", "rl_train", 999, "base", args.bench_envs * (args.bench_reps + 1),
@@ -587,6 +677,18 @@ def bench(ctx, sc, cfg, args) -> dict:
         t0 = time.perf_counter()
         comp = upd.lower(params, opt, ep, pk, jnp.int32(0), lr).compile()
         t_c = time.perf_counter() - t0
+        mem, flops = None, None
+        try:
+            ma = comp.memory_analysis()
+            mem = float(ma.temp_size_in_bytes + ma.argument_size_in_bytes + ma.output_size_in_bytes) / 2**20
+        except Exception:  # noqa: BLE001  (not every backend reports it)
+            pass
+        try:
+            ca = comp.cost_analysis()
+            ca = ca[0] if isinstance(ca, (list, tuple)) else ca
+            flops = float(ca.get("flops")) if ca and ca.get("flops") is not None else None
+        except Exception:  # noqa: BLE001
+            pass
         ts, tm = [], []
         for u in range(args.bench_reps):
             t0 = time.perf_counter()
@@ -599,6 +701,7 @@ def bench(ctx, sc, cfg, args) -> dict:
             ts.append(time.perf_counter() - t0)
         ticks = args.bench_envs * rc.horizon
         out["arms"][arm.name] = dict(compile_s=t_c, update_s=float(np.median(ts)),
+                                     program_mb=mem, flops_per_update=flops,
                                      market_s=float(np.median(tm)),
                                      ticks_per_s=ticks / float(np.median(ts)),
                                      ticks_per_s_total=ticks / float(np.median(ts) + np.median(tm)))
@@ -627,16 +730,17 @@ def gpu_estimate(b: dict, fit_hours: int = 10_000_000, seeds: int = 5, n_rates: 
         lat = M1_GPU_HRL2 * (128 / 384) / 12
         rates[a] = dict(cpu_ratio=cpu, latency=lat, used=min(cpu, lat))
     fits = {a: (seeds - 1) + n_rates for a in rates}  # seed 0's main fit is its rate-check fit
-    gpu_h = sum(fits[a] * fit_hours / rates[a]["used"] / 3600 for a in rates) * (1 + eval_overhead)
-    # wall time on one pod: every GPU runs its share in parallel (rate fits i mod G, seeds s mod G)
-    per_gpu = [0.0] * gpus
-    items = [(a, i) for a in rates for i in range(n_rates)]
-    for i, (a, _) in enumerate(items):
-        per_gpu[i % gpus] += fit_hours / rates[a]["used"] / 3600
-    for s in range(1, seeds):
-        for a in rates:
-            per_gpu[s % gpus] += fit_hours / rates[a]["used"] / 3600
-    wall = max(per_gpu) * (1 + eval_overhead)
+    one = {a: fit_hours / rates[a]["used"] / 3600 for a in rates}  # hours per fit on one GPU
+    gpu_h = sum(fits[a] * one[a] for a in rates) * (1 + eval_overhead)
+    # wall time on one pod, phase by phase (the rate check is a barrier): rate fits i mod G, then
+    # seeds 1.. on GPU s mod G; each phase lasts as long as its busiest GPU
+    lr_gpu = [0.0] * gpus
+    for i, a in enumerate([a for a in rates for _ in range(n_rates)]):
+        lr_gpu[i % gpus] += one[a]
+    seed_gpu = [0.0] * gpus
+    for s_ in range(1, seeds):
+        seed_gpu[s_ % gpus] += sum(one.values())
+    wall = (max(lr_gpu) + max(seed_gpu)) * (1 + eval_overhead)
     return dict(rates=rates, fits=fits, gpu_hours_work=gpu_h, pod_wall_h=wall,
                 pod_billed_gpu_h=wall * gpus, usd=wall * gpus * usd_per_gpu_h,
                 assumptions=f"fit {fit_hours:,} h, {seeds} seeds, {n_rates} rates on seed 0, "
@@ -653,17 +757,81 @@ def ledger_path(arg):
     return LG.DEFAULT_LEDGER if arg == "production" else Path(arg)
 
 
-def outcome_of(out: Path, stage: str) -> dict:
+def outcome_of(out: Path, stage: str, sc: MScale) -> dict:
     if stage == "controls":
-        r = C.load(out / "raw" / "controls.pkl")["results"]
-        d = {c: _d(r[c][(0, "base")]) for c in T.CONTROLS}
-        twap_ex = T.pooled_is(d["twap"], ex_fee=True)
-        return dict(controls_is_bp={c: T.pooled_is(d[c]) for c in T.CONTROLS},
-                    twap_is_ex_fee_bp=twap_ex, mre_dev_bp=T.mre(twap_ex),
-                    summary=str(out / "controls.json"))
+        c = json.loads((out / "controls.json").read_text())
+        return dict(controls_is_bp={k: v["is_bp"] for k, v in c["controls"].items()},
+                    twap_is_ex_fee_bp=c["twap_is_ex_fee_bp"], mre_dev_bp=c["mre_dev_bp"],
+                    dev_set=c["dev_set"], summary=str(out / "controls.json"))
+    if stage == "bench":
+        b = json.loads((out / "bench.json").read_text())
+        return dict(ticks_per_s={a: v["ticks_per_s_total"] for a, v in b["arms"].items()},
+                    gpu_estimate=b["gpu_estimate"], summary=str(out / "bench.json"))
     s = json.loads((out / "summary.json").read_text())
-    return dict(mean_d=s["aggregate"]["mean_d"], mre_dev=s["mre_dev"], units=s["units_ok"],
+    a = s["aggregate"]
+    return dict(complete=s["complete"], invalid_reasons=s["invalid_reasons"],
+                mean_d=a["mean_d"], d_by_seed=a["d_by_seed"], mean_is_h=a["mean_is_h"],
+                mean_is_f=a["mean_is_f"], mre_dev=s["mre_dev"], units=s["units_ok"],
+                flat_record=s["flat_record"], dev_set=s["dev_set"],
+                arms_config_sha=s["arms_config_sha"], controls_is_bp={k: v["is_bp"]["base"] for k, v
+                                                                      in s["controls"].items()},
+                label="SMOKE RUN: NOT A RESULT" if sc.name == "smoke" else "exploratory",
                 summary=str(out / "summary.json"))
+
+
+def commit_id() -> str:
+    """The code's commit: SOURCE_COMMIT on a pod (tools/runpod_job.py ships `git archive`, no
+    .git), else HEAD."""
+    return os.environ.get("SOURCE_COMMIT") or LG.git_commit(require_clean=False)
+
+
+def manifest_of(sc: MScale, cfg: MA.ArmsCfg, seeds, args, nshards: int) -> dict:
+    return dict(scale=dataclasses.asdict(sc), arms=MA.cfg_to_dict(cfg), seeds=list(seeds),
+                lr_check=bool(args.lr_check), xl1=str(args.xl1) if args.xl1 else None,
+                nshards=nshards, commit=commit_id(), dev_set=dev_identity(sc, cfg))
+
+
+def claim_manifest(out: Path, man: dict, shard: int, timeout_s: float = 3600) -> None:
+    """Every artifact of a directory belongs to one experiment: shard 0 writes the manifest once
+    (O_EXCL); any later invocation, and every other shard, must match it exactly (code commit,
+    scale, arms configuration, seeds, options), so a resume never reuses another experiment's
+    controls, fits or evaluations."""
+    f = out / "manifest.json"
+    if shard == 0 and not f.exists():
+        if any((out / "raw").glob("*.pkl")):
+            raise SystemExit(f"{out} has artifacts but no manifest: use a new --out")
+        try:
+            fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+            with os.fdopen(fd, "w") as h:
+                json.dump(man, h, indent=1, sort_keys=True, default=str)
+        except FileExistsError:
+            pass
+    t0 = time.perf_counter()
+    while not f.exists():
+        if time.perf_counter() - t0 > timeout_s:
+            raise TimeoutError("no manifest from shard 0")
+        time.sleep(2)
+    old = json.loads(f.read_text())
+    new = json.loads(json.dumps(man, sort_keys=True, default=str))
+    if old != new:
+        diff = sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))
+        raise SystemExit(f"{out} belongs to another experiment (differs in {diff}): use a new --out")
+
+
+def check_reservation(rid: str | None, sc: MScale) -> dict | None:
+    """A run on an accelerator needs its reservation (tools/hrl_ledger.py reserve, merged on v2
+    before the pod starts): open in the ledger this code ships with, for this scale."""
+    if jax.default_backend() == "cpu":
+        return None
+    if not rid:
+        raise SystemExit("a GPU run needs --reservation <row id> (tools/hrl_ledger.py reserve, "
+                         "merged on v2 before the pod starts)")
+    run = [r for r in LG.open_reservations(LG.read()) if r["row_id"] == rid]
+    if not run:
+        raise SystemExit(f"{rid} is not an open reservation in {LG.DEFAULT_LEDGER}")
+    if run[0].get("config", {}).get("scale") not in (None, sc.name):
+        raise SystemExit(f"reservation {rid} is for scale {run[0]['config'].get('scale')}")
+    return run[0]
 
 
 def main(argv=None) -> int:
@@ -677,6 +845,7 @@ def main(argv=None) -> int:
     ap.add_argument("--xl1", type=Path, default=None, help="XL-1 run (ELTRA inputs)")
     ap.add_argument("--bench-envs", type=int, default=16)
     ap.add_argument("--bench-reps", type=int, default=3)
+    ap.add_argument("--reservation", default=None, help="ledger row id of a GPU run's reservation")
     ap.add_argument("--ledger", default=None, help="'production' or a path (local CPU runs only)")
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--cycle", default=None)
@@ -684,39 +853,53 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     sc = SCALES[args.scale]
     shard, nshards = int(os.environ.get("SHARD", 0)), int(os.environ.get("NSHARDS", 1))
-    args.out.mkdir(parents=True, exist_ok=True)
-    ctx = C.Ctx(out=args.out, scale=sc, shard=shard, nshards=nshards)
-    rc, pe, be = setup(sc)
-    cfg = arms_cfg(sc, be.n, args.arms_config)
     seeds = list(args.seeds if args.seeds is not None else sc.seeds)
     CF.check_exploration(seeds, [])
+    if args.stage == "all" and (not seeds or len(set(seeds)) != len(seeds)):
+        raise SystemExit(f"seeds must be a non-empty list of distinct exploration seeds: {seeds}")
+    if args.stage != "all" and shard != 0:
+        raise SystemExit(f"--stage {args.stage} runs on shard 0 only (one writer)")
+    if nshards > 1 and "LAUNCH_ID" not in os.environ:
+        raise SystemExit("NSHARDS > 1 needs LAUNCH_ID (one value for every shard of a launch)")
+    check_reservation(args.reservation, sc)
     lg = ledger_path(args.ledger)
-    row = None
     if lg is not None:
         if jax.default_backend() != "cpu" or nshards != 1:
             raise SystemExit("--ledger is for local CPU runs; GPU pods are reserved and closed by "
                              "tools/hrl_ledger.py with the launcher's billed hours")
         if not args.run_id or not args.cycle:
             raise SystemExit("--ledger needs --run-id and --cycle")
-        row = LG.reserve(args.run_id, args.cycle, 0.0, path=lg, commit=LG.git_commit(False),
+    args.out.mkdir(parents=True, exist_ok=True)
+    cfg = arms_cfg(sc, args.arms_config)
+    row = None
+    if lg is not None:
+        row = LG.reserve(args.run_id, args.cycle, 0.0, path=lg, commit=commit_id(),
                          config=dict(script="experiments/xl/run_mandate.py", stage=args.stage,
-                                     scale=sc.name, variant=sc.variant, arms=MA.cfg_to_dict(cfg)),
-                         seeds=seeds if args.stage != "controls" else [],
-                         data=dict(streams=dict(pools="rl_train sub-streams 2s", val="validation",
-                                                dev="eval sub-stream 0"),
-                                   dev_episodes=sc.eval_episodes, horizon=sc.horizon),
+                                     scale=sc.name, variant=sc.variant, arms=MA.cfg_to_dict(cfg),
+                                     arms_config_sha=cfg_sha(cfg), out=str(args.out)),
+                         seeds=seeds if args.stage not in ("controls", "bench") else [],
+                         data=dict(pools="rl_train sub-streams 2s", val="validation",
+                                   dev=dev_identity(sc, cfg)),
                          note=args.note or "local CPU run; nothing billed")
-    if shard == 0:
-        C.write_json(args.out / "config.json", dict(
-            argv=sys.argv, scale=dataclasses.asdict(sc), arms=MA.cfg_to_dict(cfg), status=STATUS,
-            commit=LG.git_commit(False), nshards=nshards, jax=jax.__version__,
-            backend=jax.default_backend(), variant=VARIANTS[sc.variant]))
-        print("\n".join(MA.parity_lines(cfg, be.n)), flush=True)
     t0 = time.perf_counter()
     try:
-        norm = fit_normalizer(sc, rc, pe) if cfg.shared.inputs == "feats" and args.stage != "controls" else None
+        ctx = C.Ctx(out=args.out, scale=sc, shard=shard, nshards=nshards)
+        rc, pe, be = setup(sc, cfg.shared.n_envs)
+        if args.stage in ("all", "controls"):
+            claim_manifest(args.out, manifest_of(sc, cfg, seeds if args.stage == "all" else [],
+                                                 args, nshards), shard)
+        if shard == 0:
+            C.write_json(args.out / f"config_{args.stage}.json" if args.stage != "all" else
+                         args.out / "config.json", dict(
+                argv=sys.argv, scale=dataclasses.asdict(sc), arms=MA.cfg_to_dict(cfg),
+                status=STATUS, commit=commit_id(), nshards=nshards, jax=jax.__version__,
+                backend=jax.default_backend(), variant=VARIANTS[sc.variant],
+                reservation=args.reservation, launch_id=launch_id()))
+            print("\n".join(MA.parity_lines(cfg, be.n)), flush=True)
+        need_norm = cfg.shared.inputs == "feats" and args.stage == "all"
+        norm = fit_normalizer(sc, rc, pe) if need_norm else None
         eref = load_eltra_dep(args.xl1) if cfg.shared.inputs == "eltra" else None
-        if cfg.shared.inputs == "eltra" and eref is None:
+        if cfg.shared.inputs == "eltra" and eref is None and args.stage == "all":
             raise SystemExit("inputs 'eltra' need --xl1 <XL-1 run>")
         if args.stage == "controls":
             sets = data_sets(sc, [], 1)
@@ -725,20 +908,28 @@ def main(argv=None) -> int:
             r = C.load(args.out / "raw" / "controls.pkl")["results"]
             js = {c: dict(is_bp={ev: T.pooled_is(_d(r[c][(0, ev)])) for ev in EVALS},
                           summary=T.summary(_d(r[c][(0, "base")])),
-                          gross_bound=r[c][(0, "base")]["gross_bound"], bad=r[c][(0, "base")]["bad"])
+                          flags={ev: dict(gross_bound=r[c][(0, ev)]["gross_bound"],
+                                          bad=r[c][(0, ev)]["bad"], episodes=r[c][(0, ev)]["episodes"])
+                                 for ev in EVALS})
                   for c in T.CONTROLS}
             twap_ex = T.pooled_is(_d(r["twap"][(0, "base")]), ex_fee=True)
             C.write_json(args.out / "controls.json", dict(status=STATUS, controls=js,
                                                           twap_is_ex_fee_bp=twap_ex,
                                                           mre_dev_bp=T.mre(twap_ex),
-                                                          episodes=sc.eval_episodes))
+                                                          dev_set=dev_identity(sc, cfg)))
         elif args.stage == "merge":
+            claim_manifest(args.out, manifest_of(sc, cfg, seeds, args, nshards), shard)
             merge(args.out, sc, cfg, seeds, be.n)
         elif args.stage == "bench":
             bench(ctx, sc, cfg, args)
         else:
-            run_all(ctx, sc, args, cfg, rc, pe, be, norm, eref)
+            run_all(ctx, sc, args, cfg, rc, pe, be, norm, eref, seeds)
         C.write_json(args.out / f"stats_shard{shard}.json", dict(ctx.stats, wall_s=time.perf_counter() - t0))
+        if row:
+            out = outcome_of(args.out, args.stage, sc)
+            LG.close(row["row_id"], "ok", gpu_hours=0.0, usd=0.0, path=lg, outcome=out,
+                     compute=f"local {jax.default_backend()} ({platform.node()}), not billed",
+                     wall_s=time.perf_counter() - t0)
     except KeyboardInterrupt:
         if row:
             LG.close(row["row_id"], "abandoned", gpu_hours=0.0, usd=0.0, outcome=None, path=lg,
@@ -748,14 +939,10 @@ def main(argv=None) -> int:
         if row:
             LG.close(row["row_id"], "failed", gpu_hours=0.0, usd=0.0, outcome=None, path=lg,
                      reason=f"{type(e).__name__}: {str(e)[:300]}")
+        if isinstance(e, SystemExit):
+            raise
         traceback.print_exc()
         return 1
-    if row:
-        LG.close(row["row_id"], "ok", gpu_hours=0.0, usd=0.0, path=lg,
-                 outcome=outcome_of(args.out, args.stage) if args.stage in ("controls", "all", "merge") else
-                 dict(bench=str(args.out / "bench.json")),
-                 compute=f"local {jax.default_backend()} ({platform.node()}), not billed",
-                 wall_s=time.perf_counter() - t0)
     return 0
 
 

@@ -275,6 +275,12 @@ def _sgn(x):
     return jnp.sign(x).astype(F32)
 
 
+def _same_side(x, q):
+    """x clipped to the side of q (0 if it crossed): a remainder never reverses its parent."""
+    sg = _sgn(q)
+    return sg * jnp.maximum(sg * x, 0.0)
+
+
 def settle(env, s, r, B, side, pe: EnvParams):
     """Settlement of remainders r [N] (signed like their parents, side = sgn(q)) at the current
     moment: one uncapped market order of |r| per asset at the worst-of price, from envs_xl's
@@ -293,7 +299,9 @@ def settle(env, s, r, B, side, pe: EnvParams):
     cash_out = r * p_set + c_set
     cash, cash_lo = _two_sum(s.cash, s.cash_lo, -jnp.sum(cash_out))
     pos, pos_lo = _two_sum(s.pos, s.pos_lo, r)
-    s = s._replace(cash=cash, cash_lo=cash_lo, pos=pos, pos_lo=pos_lo, d=d + khat * r)
+    d2 = d + khat * r
+    s = s._replace(cash=cash, cash_lo=cash_lo, pos=pos, pos_lo=pos_lo, d=d2,
+                   last_sub_ret=s.last_sub_ret + jnp.log((1.0 + d2) / (1.0 + d)))
     return s, dict(p_settle=p_set, c_settle=c_set, timing=timing, fee=fee, cash_out=cash_out)
 
 
@@ -309,6 +317,9 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
     if not backend.cfg.execution or L < 2:
         raise ValueError("the mandate task needs 5-minute execution (RunCfg.execution=True)")
     H, N = rc.horizon, backend.n
+    if H % M.DIRECTIVE_EVERY_H:
+        raise ValueError(f"the episode ({H} h) must be a whole number of {M.DIRECTIVE_EVERY_H}-hour "
+                         "directives, so that every directive settles inside it")
     Kd = n_directives(H)
     pe = backend.params(ep, pe)
     if mkt is None:
@@ -384,7 +395,14 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             o = env._obs(s, pe)
             o = jax.tree_util.tree_map(lambda a, b: jnp.where(j == 0, a, b), obs_pre, o)
             vv, pf = env._value(s, pe)
-            rem_now = rem - filled_h
+            # the parent's remainder: what was not given to this hour, plus envs_xl's own remainder
+            # of the hour's quantity (which never crosses zero), so it never reverses
+            rem_now = _same_side(rem - qty_h + s.remaining, q)
+            pos_b = backend.pos(s)
+            # fail-closed gross check: if the holdings reachable by this slice's fills could touch
+            # the cap, envs_xl's gross scaling could bind (it scales only when they do), so flag
+            pot = jnp.sum(jnp.maximum(jnp.abs(pos_b), jnp.abs(pos_b + s.remaining)) * pf)
+            gb = gb | (pot >= pe.max_gross * (1.0 - GROSS_TOL) * jnp.maximum(vv, TINY))
             ms = MSlice(j=j, hour=mh, rem=rem_now, qty_h=qty_h, rem_h=s.remaining,
                         pos=backend.pos(s), px=pf, mid=pf * (1.0 + s.d), value=vv,
                         sub_ret=o.sub_ret, volume=o.volume, half_spread=o.half_spread)
@@ -413,7 +431,7 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             fill = mk + ps
             timing = fill * (pf - B)
             filled_h = filled_h + fill
-            rem_after = rem - filled_h
+            rem_after = _same_side(rem - qty_h + s.remaining, q)
             gm = jnp.maximum(gm, info.gross)
             gb = gb | (info.gross >= pe.max_gross * (1.0 - GROSS_TOL))
             # inventory against the TWAP schedule at the end of this slice
@@ -429,7 +447,8 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             sl, c0, jnp.arange(L), unroll=rc.unroll)
         cost_s, tim_s, fee_s, rf_s, act_s, worked_s, rpos_s = outs
         # ---- settlement at the end of the deadline hour's last slice
-        r = jnp.where(act & is_dl, rem - filled_h, 0.0)
+        rem_end = _same_side(rem - qty_h + s.remaining, q)
+        r = jnp.where(act & is_dl, rem_end, 0.0)
         s, st = settle(env, s, r, B, sg, pe)
         c_set, tim_set, fee_set = st["c_settle"], st["timing"], st["fee"]
         v_set, pf_set = env._value(s, pe)
@@ -457,7 +476,7 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
                        issue=iss.astype(F32), deadline=D.astype(F32))
         kk = jnp.clip(k, 0, Kd - 1)
         par = jax.tree_util.tree_map(lambda P, v: P.at[kk].set(jnp.where(is_dl, v, P[kk])), par, vals)
-        rem = jnp.where(is_dl, 0.0, rem - filled_h)
+        rem = jnp.where(is_dl | ~act, 0.0, rem_end)
         drv = (k, q, B, rem, iss, dl_end, v_ref, D)
         bad = bad | ~jnp.isfinite(v_set) | ~jnp.all(jnp.isfinite(S))
         ndec = ndec + sum(((h % c) == 0).astype(F32) for c in pol.cadences) \
@@ -469,6 +488,7 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
     carry0 = (s0, pc0, ref0, dir0, acc0, parents0, flags0, key)
     (s, _, ref, _, _, par, flags, _), (steps, aux_h, aux_s) = jax.lax.scan(hour, carry0, hx)
     gross_bound, bad, gmax, ndec = flags
+    bad = bad | jnp.any(par.slices == 0)  # a directive that never settled
     v_end, _ = env._value(s, pe)
     out = EpOut(parents=par, steps=Steps(*steps), gross_bound=gross_bound, bad=bad,
                 decisions=ndec, value_end=v_end, cash_end=s.cash + s.cash_lo,
@@ -558,7 +578,9 @@ def summary(d: dict) -> dict:
 
 
 def mre(is_ex_fee_twap_bp: float, floor: float = 1.0) -> float:
-    """MRE = max(1 bp, 0.10 x IS_ex-fee(TWAP)) (section 4.5)."""
+    """MRE = max(1 bp, 0.10 x IS_ex-fee(TWAP)) (section 4.5). A non-finite TWAP IS raises."""
+    if not math.isfinite(is_ex_fee_twap_bp):
+        raise ValueError("IS_ex-fee(TWAP) is not finite: no MRE")
     return float(max(floor, 0.10 * is_ex_fee_twap_bp))
 
 

@@ -133,7 +133,9 @@ def test_a_remainder_can_never_gain_from_a_price_move():
 # ------------------------------------------------------------------------------------------------
 @pytest.fixture(scope="module")
 def batch_s():
+    """A tight participation cap, so that remainders are left and settled."""
     rc, pe, be = cell()
+    pe = pe._replace(participation=jnp.float32(0.002))
     return rc, pe, be, eps(rc, pe, 2)
 
 
@@ -175,7 +177,12 @@ def test_costs_are_counted_once(batch_s, all_runs):
         S = np.asarray(p.S, np.float64)
         cash_out = v0 - np.asarray(out.cash_end, np.float64)
         want = (q * B).reshape(2, -1).sum(1) + S.reshape(2, -1).sum(1)
-        np.testing.assert_allclose(cash_out, want, rtol=0, atol=2.0, err_msg=name)
+        # float32 accounts (about 1e-7 of the notional per operation); far below the costs, and
+        # below the settlements' costs, so a component counted twice or missed would show
+        tol = 4.0 + 1e-6 * np.abs(q * B).reshape(2, -1).sum(1)
+        assert (np.abs(cash_out - want) <= tol).all(), (name, cash_out - want, tol)
+        if name in ("twap", "hourly", "H", "F"):
+            assert (np.asarray(p.c_settle).reshape(2, -1).sum(1) > 3 * tol).all(), name
         np.testing.assert_allclose(np.asarray(p.cost) + np.asarray(p.timing), S, rtol=1e-5, atol=1e-2)
         assert S.sum() != 0
 
@@ -223,6 +230,27 @@ def test_fills_never_exceed_or_reverse_the_remainder_even_for_a_greedy_executor(
     assert (np.diff(st, axis=1)[both] <= 1e-6).all()  # the remainder never grows inside a window
     p = out.parents
     assert (np.sign(np.asarray(p.filled)) * np.sign(np.asarray(p.q)) >= 0).all()
+
+
+def test_gross_cap_binding_is_flagged_even_when_another_leg_hides_it():
+    """A buy scaled down by the gross check while a sale elsewhere lowers the final gross: the
+    flag must still be raised (it is computed from the holdings the slice could reach)."""
+    rc, pe, be = cell()
+    ep = eps(rc, pe, 1)
+    pol = T.control("immediate")
+    out, _, _ = run(pol, ep, be, pe._replace(max_gross=jnp.float32(0.6)))
+    assert bool(out.gross_bound.all())
+    # just above every reachable gross: no flag
+    out, _, _ = run(pol, ep, be, pe._replace(max_gross=jnp.float32(1.3)))
+    assert not bool(out.gross_bound.any()) and float(out.max_gross.max()) < 1.3
+
+
+def test_episode_must_hold_whole_directives():
+    rc, pe, be = cell(horizon=36)
+    rc0, pe0, be0 = cell()
+    ep = first(eps(rc0, pe0, 1))
+    with pytest.raises(ValueError):
+        T.run_episode(T.control("twap"), ep, jax.random.PRNGKey(0), be, pe)
 
 
 def test_gross_cap_binding_is_flagged(batch_s):
@@ -290,7 +318,7 @@ def test_controls_follow_their_hand_computed_schedules():
             else:  # passive-first: nothing fills passively here, the last 3 slices catch up
                 want[:, L - 3:] = qk / D / 3
             np.testing.assert_allclose(got, want, rtol=2e-3, atol=1e-3 * qk.max(), err_msg=f"{name} k={k}")
-            assert np.abs(fills[24 * k + D:24 * (k + 1)]).max() == 0.0  # nothing between windows
+            assert np.all(fills[24 * k + D:24 * (k + 1)] == 0.0)  # nothing between windows
 
 
 def test_hourly_slice_resends_what_the_cap_leaves_within_the_hour():
@@ -487,6 +515,29 @@ def test_no_look_ahead_future_keys_and_market_arrays_do_not_change_earlier_decis
             np.testing.assert_array_equal(np.asarray(ah1[0][1])[:t0], np.asarray(ah2[0][1])[:t0])
 
 
+def test_the_hours_own_plan_never_reaches_its_first_decisions():
+    """Perturb only the market plan of hour t0 on (its key): the hour-level decision at t0 and the
+    first slice's decision, made before or at the hour's start, are unchanged."""
+    rc, pe, be = cell()
+    ep = first(eps(rc, pe, 1))
+    cfg = small_cfg()
+    t0 = 30
+    for arm in MA.make_arms(cfg, be.n)[:2]:
+        p = arm.init(jax.random.PRNGKey(4))
+        pol = arm.policy(p, rc.horizon, be.L, True)
+        hx = T.hours_of(ep, be, MA.market_inputs(ep, cfg))
+        fut = jnp.arange(rc.horizon) >= t0
+        hx2 = hx._replace(hkey=jnp.where(fut[:, None], jax.random.split(jax.random.PRNGKey(98),
+                                                                        rc.horizon), hx.hkey))
+        f = jax.jit(lambda h: T.run_episode(pol, ep, jax.random.PRNGKey(5), be, pe, None, "mandate", h))
+        (o1, ah1, as1), (o2, ah2, as2) = f(hx), f(hx2)
+        a1, a2 = np.asarray(as1[1]), np.asarray(as2[1])
+        np.testing.assert_array_equal(a1[:t0 + 1, 0], a2[:t0 + 1, 0], err_msg=arm.name)
+        assert not np.array_equal(a1[t0:, 1:], a2[t0:, 1:])
+        if arm.name == "H":
+            np.testing.assert_array_equal(np.asarray(ah1[0][1])[:t0 + 1], np.asarray(ah2[0][1])[:t0 + 1])
+
+
 def test_one_ppo_iteration_of_each_arm_is_finite():
     rc, pe, be = cell(n_envs=2)
     ep = eps(rc, pe, 2)
@@ -523,3 +574,15 @@ def test_measures_hand_computed():
     assert T.mre(5.0) == 1.0 and T.mre(30.0) == pytest.approx(3.0)
     x = np.arange(100, dtype=float)
     assert T.cvar95(x) == pytest.approx(x[95:].mean())
+
+
+def test_eltra_inputs_have_the_shape_the_arms_expect():
+    rc, pe, be = cell()
+    ep = eps(rc, pe, 1, feats=False)
+    ep = ep._replace(skb=jnp.zeros(ep.close.shape + (8,), jnp.float32) + 0.1)
+    cfg = MA.cfg_from_dict(dict(shared=dict(inputs="eltra", n_envs=2)))
+    for arm in MA.make_arms(cfg, be.n)[:2]:
+        p = arm.init(jax.random.PRNGKey(0))
+        out, _, as_ = run(arm.policy(p, rc.horizon, be.L, True), ep, be, pe,
+                          lambda e: MA.market_inputs(e, cfg))
+        assert np.isfinite(np.asarray(as_[1])).all() and not bool(out.bad.any())
