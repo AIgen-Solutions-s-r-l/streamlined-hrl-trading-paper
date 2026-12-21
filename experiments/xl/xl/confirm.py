@@ -319,6 +319,19 @@ def check_eval(seeds, sets) -> None:
                                   "only with the policies of its seed s")
 
 
+def check_exploration(seeds, sets) -> None:
+    """An exploration run (e.g. run_mandate.py): no confirmation seed, no confirmation data, no
+    authorisation. A confirmation attempt goes through `open_confirmation` and the checks above."""
+    seeds = [int(s) for s in seeds]
+    bad = [s for s in seeds if not 0 <= s < CONFIRM_SEED_LO]
+    if bad:
+        raise PermissionError(f"exploration seeds lie in [0, {CONFIRM_SEED_LO}); got {bad[:5]}")
+    for ds in sets:
+        if getattr(ds, "split", None) == CONFIRM_SPLIT or getattr(ds, "auth", None) is not None:
+            raise PermissionError(f"{getattr(ds, 'name', ds)}: exploration never uses the "
+                                  "confirmation stream")
+
+
 def check_eval_baseline(sets) -> None:
     """Non-RL controls may run on confirmation evaluation sets (odd sub-streams) only."""
     for ds in sets:
@@ -417,5 +430,5 @@ def record_result(auth: ConfirmAuth, stats: dict, gpu_hours: float | None,
 __all__ = ["CONFIRM_SEED_LO", "CONFIRM_SEED_HI", "VENUES", "ALPHA", "MAX_ATTEMPTS", "SIM_SEEDS",
            "REAL_SEEDS", "REAL_UNITS", "key_root",
            "FAMILY_ALPHA", "PROD_REF", "ConfirmAuth", "open_confirmation", "confirm_key",
-           "check_seeds", "check_fit", "check_eval", "check_eval_baseline", "seal_real_data",
+           "check_seeds", "check_fit", "check_eval", "check_eval_baseline", "check_exploration", "seal_real_data",
            "decide", "record_result", "is_production"]

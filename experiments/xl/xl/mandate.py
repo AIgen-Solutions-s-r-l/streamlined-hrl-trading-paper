@@ -1,7 +1,7 @@
 """The HRL search's mandate task: directive generator and reference portfolio (docs/hrl-search.md,
 section 4.3). Fixed before any outcome; the known-answer test (`tests/test_confirm.py`) pins the
-draws. The arms, controls, settlement and shortfall accounting of the task are not written yet
-(section 4.6).
+draws. The simulator's execution account, settlement, shortfall and controls are in `xl/mtask.py`,
+the arms H and F in `xl/marms.py` (section 4.6); the replay's are not written yet.
 
 A directive k of an episode (issued at hour 24 k, k = 0..6) draws, from `fold_in(key, k)` split
 in three:
