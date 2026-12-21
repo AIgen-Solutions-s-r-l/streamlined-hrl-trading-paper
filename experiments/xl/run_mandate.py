@@ -1080,6 +1080,8 @@ def a3_departures(cfg: MA.ArmsCfg, plan: dict, n: int) -> list[str]:
         d.append("no learning-rate check")
     if MA.asymmetric(cfg, n):
         d.append("asset subsampling in the slice level's batch")
+    if plan["scale"] != "full":
+        d.append(f"scale {plan['scale']}: not the programme's cycle size or development set")
     return d
 
 

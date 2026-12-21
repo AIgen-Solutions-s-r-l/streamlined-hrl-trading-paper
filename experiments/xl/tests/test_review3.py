@@ -523,6 +523,7 @@ def test_the_tiny_run_is_complete_and_reports_every_control(tiny_run):
     assert fr["mean_is"] == pytest.approx(s["aggregate_final_checkpoint"]["mean_is_f"])
     # this tiny run departs from A3 (no matched pace on preset s): never champion-eligible
     assert not fr["eligible"] and "shared.init_pace = 'default'" in fr["departures"]
+    assert any(x.startswith("scale tiny") for x in fr["departures"])
     assert s["conditions_final_checkpoint"] is not None
     roles = {v["role"] for v in s["fits"].values()}
     assert roles == {"tuning", "assessment"} and {v["seed"] for v in s["fits"].values()} == {0, 1, 900}
