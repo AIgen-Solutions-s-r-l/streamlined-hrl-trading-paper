@@ -137,6 +137,32 @@ say(f"Sharpe consistency not matching the file: {', '.join(bad_consistency)}")
 say("no v1 drawdown matches the file; its field 'worst_drawdown' is below the mean for every "
     "strategy, so it is not a worst case and no worst drawdown can be read from the file")
 
+# v2 table of risk-adjusted figures (manuscript, label tab:baseline-risk): every cell from the file.
+say("\n[v2 table of risk-adjusted figures, rebuilt from the file and found in manuscript/paper.tex]")
+TEX = (HERE.parent / "manuscript" / "paper.tex").read_text()
+SHORT = {MR: "Mean Reversion", "Random": "Random", "Momentum (12h, 2.0%)": "Momentum",
+         "Buy and Hold": "Buy and Hold", "MA Crossover (10,50)": "MA (10,50)",
+         "MA Crossover (5,20)": "MA (5,20)"}
+
+
+def num(x: float) -> str:
+    return f"${x:.2f}$" if f"{x:.2f}".startswith("-") else f"{x:.2f}"
+
+
+for name, short in SHORT.items():
+    adj = res["risk_metrics"]["risk_adjusted_returns"][name]
+    dd = res["risk_metrics"]["drawdown_analysis"][name]["mean_max_drawdown"]
+    cells = [num(adj["mean_sharpe"]), num(adj["sharpe_consistency"]), f"{100 * dd:.1f}\\%"]
+    if name == MR:
+        row = f"\\textbf{{{short}}} & \\textbf{{{cells[0]}}} & \\textbf{{{cells[1]}}} & {cells[2]} \\\\"
+    else:
+        row = f"{short} & " + " & ".join(cells) + " \\\\"
+    assert row in TEX, row
+    say(row.replace("\\textbf", "").replace("\\%", "%").replace("\\\\", "").replace("$", "")
+        .replace("{", "").replace("}", "").strip())
+assert "Worst drawdown" not in TEX and "worst drawdown &" not in TEX.lower()
+say("all 18 cells present; no worst-drawdown column is printed")
+
 # --- Appendix B.1: VWAP, implementation shortfall, slippage --------------------------------
 say("\n[Appendix B.1]")
 Q, P_ARR, VWAP_MKT = 10_000, 100.0, 100.09
@@ -159,7 +185,7 @@ say(f"slippage = {slip:.3f} per share = {1e4 * slip / P_ARR:.1f} bps of P_arr "
     f"= {1e4 * slip / VWAP_MKT:.3f} bps of VWAP_mkt = {Q * slip:.0f} currency units")
 
 # --- Section 6: transaction cost examples --------------------------------------------------
-say("\n[annual transaction cost estimate]")
+say("\n[v1 annual transaction cost example: arithmetic only; its cost rates have no source and v2 removes it]")
 portfolio, turnover = 10e6, 2
 spread_cost = portfolio * turnover * 0.025 / 100
 impact_cost = portfolio * turnover * 0.05 / 100

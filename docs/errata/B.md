@@ -1,5 +1,7 @@
 # Errata v1 → v2, review item B (leakage and real data)
 
+> **2026-12-21.** v1 figures that these rows leave in the paper marked "unverified" have since been removed or, where committed files allow, recomputed. The current resolution is in the rows of `docs/errata.md` dated 2026-12-21.
+
 Page numbers refer to `v1/paper_overleaf_safe.pdf`. Evidence: `docs/b-leakage-audit.md` and
 `checks/leakage_audit.out`.
 

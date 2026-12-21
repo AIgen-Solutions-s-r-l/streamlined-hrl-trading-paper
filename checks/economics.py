@@ -178,9 +178,11 @@ for aum, alpha, impact, net in V1_TABLE:
     say(f"${aum}M: expected alpha {alpha:.2f}% = 28.47% x {alpha / V1_ALPHA:.4f}; "
         f"impact {impact:.2f}% = {impact / aum:.3f}% per $1M; net {net:.2f}% = {alpha:.2f} - {impact:.2f}")
 assert all(math.isclose(i / a, 0.015) for a, _, i, _ in V1_TABLE)
-say("impact column is linear in AUM; under eq. (26) with gamma = 0.6 and fixed turnover, impact as a "
-    f"fraction of AUM scales as AUM^0.6: x{50 ** 0.6:.2f} from $10M to $500M, not x50")
-say("the $10M impact entry (0.15%) equals the section 6.3 total transaction cost (spread + impact)")
+say("impact column is linear in AUM; under eq. (26) with fixed turnover, impact as a fraction of AUM "
+    "scales as AUM^gamma, linear only for gamma = 1; with v1's unsourced gamma = 0.6 (removed in v2): "
+    f"x{50 ** 0.6:.2f} from $10M to $500M, not x50")
+say("the $10M impact entry (0.15%) equals the total of v1's section 6.3 cost example "
+    "(spread + impact; removed in v2)")
 say("break-even eq. (34) uses a = 0.28 = 28.47% rounded")
 
 # ---------------------------------------------------------------------------------------------
@@ -212,7 +214,7 @@ for a in np.linspace(0, 0.5, 51):
     assert aum_min(1.0, f_m, f_p, a) <= mult0 + 1e-12        # decreasing in a
     assert aum_min(1.0, f_m, f_p, a, hurdle=a) == mult0       # alpha at or below the hurdle
 computed["breakeven_multiple_at_zero_alpha"] = mult0
-say("v2 eq. (33): AUM_min = OpEx_annual / (f_m + f_p * max(a - h, 0)), h = hurdle")
+say("v2 break-even equation (section 6.7): AUM_min = OpEx_annual / (f_m + f_p * max(a - h, 0)), h = hurdle")
 say(f"illustrative, f_m = 2%, f_p = 20% (conventional, assumed): AUM_min / OpEx_annual = "
     f"1/(0.02 + 0.2 a); at a <= h, or below the high-water mark: {mult0:.0f}; "
     "this is the maximum over a >= 0")

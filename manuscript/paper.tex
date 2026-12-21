@@ -24,14 +24,14 @@
 AlphaPulse Research\\
 \texttt{a.rocchi@aigensolutions.it}}
 
-\date{\today}
+\date{December 2026}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-This paper proposes a streamlined hierarchical reinforcement learning architecture for algorithmic trading and reports two negative empirical studies: a preliminary comparison of the architecture on synthetic data, and a search for a trading edge on real data that does not involve the architecture. The design combines an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA), a multi-task network that forecasts price and volatility and estimates regime probabilities through a shared encoder with specialized heads, with two decision levels. A Strategic Portfolio Agent (SPA) sets allocation and risk limits, and an Execution Optimization Agent (EOA) executes the SPA's directives, with no tactical level between them. The paper does not show that this design performs better than, or as well as, the alternatives in any market. In a preregistered comparison on the regime-switching simulator used by the first version of this paper, the architectures were trained with 20 paired seeds under a protocol frozen before evaluation. The arms were the two-level hierarchy, a three-level variant with a tactical agent, a flat recurrent agent, ablations without ELTRA and without the execution agent's access to the shared knowledge base, and six rule baselines. No learned agent beat holding cash. The hierarchical agents converged to low exposure (mean portfolio weight 0.02--0.14), and every learned agent lost 0.03--0.07 percentage points per 30 days after costs on the frozen test set. Of five confirmatory hypotheses (Holm-adjusted), the two-level hierarchy did not differ significantly from the flat agent. It was non-inferior to the three-level variant within a margin of 0.25 points, a comparison between near-cash policies. It beat buy-and-hold by 0.17 points, which is less than the prespecified relevant effect and reflects buy-and-hold's transaction costs. Neither ablation showed a significant difference. The baseline study of the first version is kept and labelled as such: under its own setup, without costs, a mean-reversion rule had the highest return (2.03\% unweighted mean of 12 single-run gross total returns over 7-, 30- and 90-day scenarios, not annualized and with no benchmark subtracted), whereas in the comparison above, with costs, every rule lost money. These results describe one synthetic simulator, in which the edge left after costs may be negligible (the bound behind this is unverified), and they say nothing about real markets. Separately, 17 preregistered rule-based trials on Binance spot and perpetual-futures data (2022 to mid-2026, development data, assumed costs; the last one partly known in advance) found no strategy that supports a net Sharpe ratio above 1.5. The best-looking one, a hedged BTC/ETH carry, has a Sharpe ratio of 6.27 against zero in a post-hoc rerun but $-4.42$ in excess of Treasury bills, because it earned 2.41\% a year when bills paid 4.08\%. A data audit then rejected the last open hypothesis, the BTC quarterly futures basis, without a backtest, and the search was closed with 17 of its 24 allowed trials used. Hierarchical RL was not tested on real data.
+This paper proposes a streamlined hierarchical reinforcement learning architecture for algorithmic trading and reports two negative empirical studies: a preliminary comparison of the architecture on synthetic data, and a search for a trading edge on real data that does not involve the architecture. The design combines an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA), a multi-task network that forecasts price and volatility and estimates regime probabilities through a shared encoder with specialized heads, with two decision levels. A Strategic Portfolio Agent (SPA) sets allocation and risk limits, and an Execution Optimization Agent (EOA) executes the SPA's directives, with no tactical level between them. The paper does not show that this design performs better than, or as well as, the alternatives in any market. In a preregistered comparison on the regime-switching simulator used by the first version of this paper, the architectures were trained with 20 paired seeds under a protocol frozen before evaluation. The arms were the two-level hierarchy, a three-level variant with a tactical agent, a flat recurrent agent, ablations without ELTRA and without the execution agent's access to the shared knowledge base, and six rule baselines. No learned agent beat holding cash. The hierarchical agents converged to low exposure (mean portfolio weight 0.02--0.14), and every learned agent lost 0.03--0.07 percentage points per 30 days after costs on the frozen test set. Of five confirmatory hypotheses (Holm-adjusted), the two-level hierarchy did not differ significantly from the flat agent. It was non-inferior to the three-level variant within a margin of 0.25 points, a comparison between near-cash policies. It beat buy-and-hold by 0.17 points, which is less than the prespecified relevant effect and reflects buy-and-hold's transaction costs. Neither ablation showed a significant difference. The baseline study of the first version is kept and labelled as such: under its own setup, without costs, a mean-reversion rule had the highest return (2.03\% unweighted mean of 12 single-run gross total returns over 7-, 30- and 90-day scenarios, not annualized and with no benchmark subtracted), whereas in the comparison above, with costs, every rule lost money. These results describe one synthetic simulator, in which it is not known how much any policy could earn after costs, and they say nothing about real markets. Separately, 17 preregistered rule-based trials on Binance spot and perpetual-futures data (2022 to mid-2026, development data, assumed costs; the last one partly known in advance) found no strategy that supports a net Sharpe ratio above 1.5. The best-looking one, a hedged BTC/ETH carry, has a Sharpe ratio of 6.27 against zero in a post-hoc rerun but $-4.42$ in excess of Treasury bills, because it earned 2.41\% a year when bills paid 4.08\%. A data audit then rejected the last open hypothesis, the BTC quarterly futures basis, without a backtest, and the search was closed with 17 of its 24 allowed trials used. Hierarchical RL was not tested on real data.
 \end{abstract}
 
 \textbf{Keywords:} Hierarchical Reinforcement Learning, Algorithmic Trading, Market Regime Detection, LSTM, Architecture Simplification, Empirical Validation, Mean Reversion, Financial Machine Learning
@@ -661,7 +661,7 @@ where $\xi_k = Y_k\,\mathbb{I}[M_k>0]$, $M_k\sim\mathrm{Poisson}(\lambda(i)\Delt
 \textbf{Existence and Uniqueness:} On a bounded interval the regime path has finitely many switches and, since $\lambda$ is bounded, $J$ has finitely many jumps almost surely. Between these times eq.~(\ref{eq:rs-jump-sde}) is a linear SDE with constant coefficients ($\sigma(i)>0$), which has a unique strong solution; piecing the solutions together at the switch and jump times gives a unique strong solution of eq.~(\ref{eq:rs-jump-sde}).
 
 \textbf{Regime Transition Matrix and Time Unit:}
-$P$ is a stochastic matrix (non-negative entries, rows summing to one) for one step of one hour; it is not a matrix of rates. Its stationary distribution is $(30.12, 32.59, 19.66, 10.70, 6.93)\%$ for (bull, bear, sideways, high-vol, low-vol), and the mean holding times $1/(1-p_{ii})$ are $6.67, 6.67, 3.33, 3.33, 2.50$ hours: in stationarity the regime changes on $21.3\%$ of hourly steps. If a continuous-time description is wanted, $P=\exp(G\,\Delta t)$ with the valid generator $G=\log(P)/\Delta t$ (principal logarithm: real, zero row sums, smallest off-diagonal entry of $\log P$ equal to $0.023184>0$), whose exit rates are $1489$--$4605$ per year; the first-order form $P\approx I+G\,\Delta t$ does not hold at this step size, since $p_{ii}$ is far from $1$. All numbers in this paragraph are from \path{checks/regime_generator.out}. A finite simulated path started in the sideways state (the code's default) need not have these proportions; the regime counts of the v1 runs were not saved (Section~\ref{sec:data-generation}).
+$P$ is a stochastic matrix (non-negative entries, rows summing to one) for one step of one hour; it is not a matrix of rates. Its stationary distribution is $(30.12, 32.59, 19.66, 10.70, 6.93)\%$ for (bull, bear, sideways, high-vol, low-vol), and the mean holding times $1/(1-p_{ii})$ are $6.67, 6.67, 3.33, 3.33, 2.50$ hours: in stationarity the regime changes on $21.3\%$ of hourly steps. If a continuous-time description is wanted, $P=\exp(G\,\Delta t)$ with the valid generator $G=\log(P)/\Delta t$ (principal logarithm: real, zero row sums, smallest off-diagonal entry of $\log P$ equal to $0.023184>0$), whose exit rates are $1489$--$4605$ per year; the first-order form $P\approx I+G\,\Delta t$ does not hold at this step size, since $p_{ii}$ is far from $1$. All numbers in this paragraph are from \path{checks/regime_generator.out}. A finite simulated path started in the sideways state (the code's default) need not have these proportions; the regime counts of the v1 runs were not saved and are recounted from the regenerated runs in Section~\ref{sec:data-generation}.
 
 \subsection{Statistical Power and Multiple Comparisons}
 \label{sec:power}
@@ -693,25 +693,15 @@ C_{\text{total}} = C_{\text{spread}} + C_{\text{impact}} + C_{\text{timing}} + C
 C_{\text{spread}} = \frac{1}{2} \times \text{bid-ask spread} \times |q|
 \end{equation}
 
-Here the spread is in currency per unit and $|q|$ in units; a relative spread, as quoted below, must first be multiplied by the price $P$.
-
-Typical crypto spreads (unverified: v1 gives no source or date): BTC (0.01--0.05\%), ETH (0.02--0.08\%), alts (0.05--0.50\%)
+Here the spread is in currency per unit and $|q|$ in units; a relative spread must first be multiplied by the price $P$. No spread is estimated in this paper; the studies of Sections~\ref{sec:m1-results} and~\ref{sec:real-data} state the values they assume.
 
 \textbf{Market Impact Component:}
 \begin{equation}
 C_{\text{impact}} = \lambda \times \left(\frac{|q|}{V}\right)^{\gamma} \times \sigma \times P\,|q|
 \end{equation}
 
-where $\lambda \approx 0.1$ and $\gamma \approx 0.6$ are assumed values without a source, $V$ is average daily volume (same units as $q$), $\sigma$ is the return volatility over the same daily horizon and $P$ is the price; the factor $P\,|q|$ turns the fractional impact into a currency cost, comparable with $C_{\text{spread}}$.
+where $\lambda>0$ and $\gamma>0$ are parameters that would have to be calibrated (none are estimated in this paper), $V$ is average daily volume (same units as $q$), $\sigma$ is the return volatility over the same daily horizon and $P$ is the price; the factor $P\,|q|$ turns the fractional impact into a currency cost, comparable with $C_{\text{spread}}$.
 
-\textbf{Annual Transaction Cost Estimate:}
-For a \$10M portfolio with an annual turnover of 2 (illustrative assumed cost rates, not measurements):
-\begin{itemize}
-\item Spread costs: $\$10\text{M} \times 2 \times 0.025\% = \$5{,}000$
-\item Impact costs: $\$10\text{M} \times 2 \times 0.05\% = \$10{,}000$
-\item Total transaction costs: $\approx 0.15\%$ annually
-
-\end{itemize}
 \textbf{What the 2.03\% Return Is:}
 The 2.03\% reported for Mean Reversion (z>2.0) in Section~\ref{sec:m5-results} is the unweighted mean of 12 total returns: one simulated run (seed 42) for each of 4 market conditions $\times$ 3 horizons of nominally 7, 30 and 90 days. Each total return is $V_{\text{last}}/V_{\text{first}}-1$ of the portfolio value over the run after the 20-bar warm-up, i.e.\ over 123, 675 and 2{,}115 hourly steps (5.1, 28.1 and 88.1 days). It is gross: the backtest charges no spread, fee or impact. It is not relative to any benchmark, so it is a return, not an alpha. Because it averages three horizons it is not a 30-day return and cannot be annualized; v1 did both (2.03\% ``over 30 days'', annualized by $\times 365/30$). Per horizon (\path{checks/economics.out}):
 
@@ -730,7 +720,7 @@ Scenario & Mean Rev. & Buy \& Hold & Difference & \multicolumn{2}{c}{Mean Rev.\ 
 
 Each entry is the mean over the 4 market conditions of one run each; the mean of the three Mean Reversion entries is the 2.03\%, of which the 90-day runs contribute 79.6\%. Buy \& Hold is fully invested from the first post-warm-up bar, so it is the return of the simulated asset over the same window. Mean Reversion is long-only with a time-varying exposure, so the difference is an excess return over the simulated asset, not a beta-adjusted alpha; no alpha is estimated in this paper. $^{*}$Simple: $r\cdot 8760/H$; compounded: $(1+r)^{8760/H}-1$, with $H$ the window in hours. Both extrapolate one synthetic run per scenario to a year; they are illustrations of the arithmetic, not forecasts or measured annual returns.
 
-\textbf{Net Return:} Unverified (to be regenerated, see M5). v1 subtracted 0.05\% for ``approximately 2 round-trips'' at 0.025\%; the result file does not record trade counts, so the number of round trips, and hence the net return, cannot be computed without rerunning the backtests with costs.
+\textbf{Net Return:} Not computed. v1 subtracted 0.05\% for ``approximately 2 round-trips'' at 0.025\%; the result file does not record trade counts, so the number of round trips, and hence the net return, cannot be computed without rerunning the backtests with costs.
 
 \textbf{Withdrawn Figure:} v1 called a 28.47\% annual figure a calculation error but kept using it for capacity, alpha decay and break-even (Sections~\ref{sec:m5-capacity} and~\ref{sec:m5-breakeven}). No code, log or result file computes 28.47\%, and none of the annualizations of the stored returns tried in \path{checks/economics.py} reproduces it. It is withdrawn, together with every number derived from it.
 
@@ -743,13 +733,8 @@ P(r_t | H_t = k) = \mathcal{N}(r_t; \mu_k, \sigma_k^2)
 \end{equation}
 is a candidate regime detector. Its hidden state $H_t$ is not the simulator regime $R_t$ of Section~\ref{sec:regime-process}: HMM states are unlabelled and are estimated from returns, so comparing them with $R_t$ requires an explicit one-to-one assignment of the five HMM states to the five simulator states (for example, the assignment maximizing agreement on a training period), fixed before out-of-sample evaluation. No HMM was fitted or evaluated in the v1 experiments. The AlphaPulse code base contains a 5-state Gaussian HMM detector (\path{src/alpha_pulse/ml/regime/hmm_regime_detector.py}, commit \texttt{7e29554d}), whose states are labelled bull, bear, sideways, crisis and recovery: a label set different from the simulator's, and not used on the synthetic data.
 
-\textbf{Regime Classification Accuracy (unverified:} no code run, data set or log producing these figures has been found; they are not evidence about real or synthetic markets):
-\begin{itemize}
-\item In-sample accuracy: 78.4\% (\textbf{unverified}: no code, log or result file produces it; to be regenerated, see M2)
-\item Out-of-sample accuracy: 71.2\% (\textbf{unverified}: as above)
-\item The figures ``Bull (85\%), Bear (85\%), Sideways (70\%)'' given in v1 as regime persistence are not HMM estimates: they are the one-hour self-transition probabilities $p_{11}, p_{22}, p_{33}$ of the simulator matrix $P$ (eq.~(\ref{eq:regime-P})), set in the code.
+\textbf{Regime Classification Accuracy:} not measured. v1 printed an in-sample and an out-of-sample accuracy; since no detector was fitted or evaluated, and no code run, data set or log produces them, they are removed. The figures ``Bull (85\%), Bear (85\%), Sideways (70\%)'' given in v1 as regime persistence are not HMM estimates: they are the one-hour self-transition probabilities $p_{11}, p_{22}, p_{33}$ of the simulator matrix $P$ (eq.~(\ref{eq:regime-P})), set in the code.
 
-\end{itemize}
 \textbf{Look-Ahead Bias Prevention:}
 Planned requirement: regime estimates for decisions at time $t$ use data up to $t-1$ only. The v1 experiments contain no regime detector, and v1 stated this as implemented. The real-data search uses a trend indicator computed from past bars, not a trained detector.
 
@@ -772,10 +757,10 @@ where:
 \item $\text{IR}$: information ratio
 
 \end{itemize}
-v1 gives no derivation or source for this form. It stated the inputs as $\alpha = 28.47\%$ (withdrawn, see below), $\sigma = 15.2\%$ and $\text{IR} = 1.87$, for which no artifact exists. No capacity is computed from it in v2.
+v1 gives no derivation or source for this form. Its value for $\alpha$ was the withdrawn 28.47\%, and no artifact exists for its other inputs, which are removed. No capacity is computed from it in v2.
 
 \textbf{Capacity Table of v1 (withdrawn):}
-v1 printed ``empirical capacity estimates'' of net alpha for \$10M to \$1B of AUM and a ``critical capacity threshold'' near \$50M where alpha decay becomes significant. None of it was measured. The expected-alpha column was the withdrawn 28.47\% scaled by unexplained factors (0.85, 0.70, 0.40); the market-impact column grew linearly with AUM (0.015\% per \$1M), whereas the impact model of Section~\ref{sec:m5-returns}, with $\gamma \approx 0.6$, makes the cost as a fraction of AUM grow as $\text{AUM}^{0.6}$ for fixed turnover, order sizes proportional to AUM and fixed ADV; its first entry, 0.15\%, is the total transaction cost of the illustrative estimate in Section~\ref{sec:m5-returns}, not impact alone (\path{checks/economics.out}). The table and the threshold are removed. Capacity remains unverified (to be estimated, if at all, from a calibrated impact model and an alpha measured against a benchmark; see M5).
+v1 printed ``empirical capacity estimates'' of net alpha for \$10M to \$1B of AUM and a ``critical capacity threshold'' near \$50M where alpha decay becomes significant. None of it was measured. The expected-alpha column was the withdrawn 28.47\% scaled by unexplained factors (0.85, 0.70, 0.40); the market-impact column grew linearly with AUM (0.015\% per \$1M), whereas the impact model of Section~\ref{sec:m5-returns} makes the cost as a fraction of AUM grow as $\text{AUM}^{\gamma}$ for fixed turnover, order sizes proportional to AUM and fixed ADV, which is linear only if $\gamma=1$; the square-root law assumed in Section~\ref{sec:real-data} has $\gamma=1/2$. The linear column is in \path{checks/economics.out}. The table and the threshold are removed. Capacity remains unverified (to be estimated, if at all, from a calibrated impact model and an alpha measured against a benchmark; see M5).
 
 \textbf{Liquidity Constraints:}
 For cryptocurrency markets, daily volume limitations impose hard constraints:
@@ -797,85 +782,19 @@ With many assets, the least liquid holdings bind first under the Max Position ru
 \subsection{Market Microstructure and Execution Quality}
 
 \textbf{Order Flow Classification:}
-Our algorithmic signals create informed order flow, leading to adverse selection costs:
+Signals that predict prices make order flow informed, which exposes it to adverse selection costs:
 
 \begin{equation}
 C_{\text{adverse}} = P(\text{informed}) \times E[\text{Loss} | \text{informed}]
 \end{equation}
 
-\textbf{Empirical Adverse Selection (unverified:} no data or analysis behind these figures has been found):
-\begin{itemize}
-\item Pattern recognition by market makers: 2--5 trading days
-\item Spread widening: 50--200\% for identified algorithmic flow
-\item Effective trading costs increase: 2--5$\times$ quoted spreads
+No adverse-selection cost is estimated in this paper. v1 printed figures for how quickly market makers recognize algorithmic flow, for spread widening and effective cost multiples, for an exponential decay of fill rates, for losses in three historical crypto crashes (a table) and for a VaR backtest. No data, code or source behind any of them has been found, and they are removed. In this paper tail risk is measured only in the controlled comparison (drawdown and episode CVaR, Section~\ref{sec:m1-results}) and, for the real-data search, through its stress scenarios (Section~\ref{sec:real-data}).
 
-\end{itemize}
-\textbf{Execution Quality Degradation:}
-\begin{equation}
-\text{Fill Rate}(t) = \text{Fill Rate}(0) \times e^{-\lambda t}
-\end{equation}
-
-where v1 takes $\lambda \approx 0.1$ per trading day for predictive strategies (unverified: no source).
-
-\textbf{Flash Crash Scenario Analysis:}
-Table~\ref{tab:crash-scenarios} gives v1's tail event analysis using historical crypto crashes (\textbf{unverified:} no data or code behind it has been found, and the real-data search of Section~\ref{sec:real-data} does not reproduce it).
-
-\begin{table}[!htbp]
-\centering
-\caption{Historical crash scenarios as printed in v1. \textbf{Unverified:} no data or code behind the table has been found.}
-\label{tab:crash-scenarios}
-\begin{tabular}{llrrr}
-\hline
-Event & Duration & BTC drawdown & Portfolio correlation & Estimated loss \\
-\hline
-May 2022 LUNA & 4 hours & $-17$\% & 0.95 & $-22$\% \\
-Nov 2022 FTX & 2 days & $-25$\% & 0.98 & $-31$\% \\
-Mar 2020 COVID & 12 hours & $-40$\% & 0.99 & $-45$\% \\
-\hline
-\end{tabular}
-\end{table}
-
-\textbf{VaR Model Validation (unverified:} no model, data or code behind these figures has been found):
-\begin{itemize}
-\item Model VaR: 15.2\% (unverified: v1 states neither the confidence level, nor the horizon, nor the model, and gives no artifact)
-\item Empirical 99th percentile of losses: 28.7\% (unverified: no artifact)
-\item The empirical 99th percentile exceeds the model VaR by 89\% ($28.7/15.2-1=0.888$, \path{checks/var_cvar_example.out}); this reads as a 99\% backtest only if the model VaR is $\mathrm{VaR}_{0.99}[L_P]$ over the same horizon, which v1 does not state
-
-\end{itemize}
 \subsection{Infrastructure and Operational Requirements}
 \label{sec:m5-breakeven}
 
-\textbf{Hardware Requirements (unverified v1 assumptions):} the hardware, bandwidth and co-location figures below are not derived from the complexity analysis or from any measurement. The decision frequencies of this architecture (Section~\ref{sec:latency-budget}) do not by themselves require co-location or a GPU cluster.
+\textbf{Hardware Requirements:} not estimated. v1 listed power, electricity, network bandwidth and co-location figures for an eight-GPU installation. They are derived neither from the complexity analysis nor from any measurement or source, and they are removed. The decision frequencies of this architecture (Section~\ref{sec:latency-budget}) do not by themselves require co-location or a GPU cluster.
 
-\begin{equation}
-\text{Total Power} = P_{\text{GPU}} + P_{\text{CPU}} + P_{\text{cooling}} + P_{\text{network}}
-\end{equation}
-
-\textbf{Detailed Power Analysis:}
-\begin{itemize}
-\item 8 RTX 4090 GPUs: 450W each = 3,600W
-\item Dual Xeon servers: 2 $\times$ 1,000W = 2,000W  
-\item Cooling (2$\times$ heat load): 5,600W
-\item Networking equipment: 500W
-\item \textbf{Total: 11,700W $\approx$ \$3,500/month electricity}
-
-\end{itemize}
-\textbf{Network Bandwidth Requirements:}
-\begin{itemize}
-\item Market data feeds: 10 exchanges $\times$ 100 symbols $\times$ 10Hz = 65 Mbps
-\item Order routing: 20 Mbps
-\item Backup feeds: 85 Mbps  
-\item \textbf{Total: 170 Mbps dedicated bandwidth}
-
-\end{itemize}
-\textbf{Co-location Costs:}
-\begin{itemize}
-\item Primary exchange co-location: \$15,000--25,000/month
-\item Backup facilities: \$10,000--15,000/month
-\item Cross-connect fees: \$2,000--5,000/month
-\item \textbf{Total infrastructure: \$27,000--45,000/month}
-
-\end{itemize}
 \textbf{Break-Even Analysis (illustrative, not a measurement):}
 Let $f_m$ be the annual management fee on AUM, $f_p$ the performance fee, $a$ the annual alpha against the fund's benchmark, net of transaction costs and before fees, and $h \ge 0$ a hard hurdle on $a$. Fee revenue per unit of AUM is $f_m + f_p\max(a-h,0)$, so the AUM at which fees cover operating expenses is
 \begin{equation}
@@ -885,70 +804,33 @@ which for $h=0$ and $a\ge 0$ is $\text{OpEx}_{\text{annual}}/(f_m + f_p\,a)$. As
 
 With the conventional fees $f_m = 2\%$ and $f_p = 20\%$ (an assumption, not a calibrated fee schedule), $\text{AUM}_{\min}/\text{OpEx}_{\text{annual}} = 1/(0.02 + 0.2\max(a-h,0))$. When no performance fee is earned it equals 50, which is also its maximum over $a \ge 0$: in such a year fees cover operating expenses only if AUM is at least 50 times the annual operating expenses (\path{checks/economics.out}).
 
-v1 wrote the denominator as management fee $\times$ net alpha, which is not the fee revenue (its numerical example did use the sum $f_m + f_p a$). That example used $a = 0.28$, taken from the withdrawn 28.47\%, and $\text{OpEx}_{\text{annual}} = 12 \times \$45{,}000$, the upper end of the co-location costs above only. Both inputs are unjustified, so the v1 minimum AUM is withdrawn and no dollar break-even is given: $a$ has not been estimated (the 2.03\% of Section~\ref{sec:m5-results} is neither annual nor an alpha) and the operating expenses have no sourced total.
+v1 wrote the denominator as management fee $\times$ net alpha, which is not the fee revenue (its numerical example did use the sum $f_m + f_p a$). That example used $a = 0.28$, taken from the withdrawn 28.47\%, and an operating budget equal to twelve months of the upper end of its co-location costs alone, which have no source (removed above). Both inputs are unjustified, so the v1 minimum AUM is withdrawn and no dollar break-even is given: $a$ has not been estimated (the 2.03\% of Section~\ref{sec:m5-results} is neither annual nor an alpha) and the operating expenses have no sourced total.
 
-\textbf{Economic Viability:} Not established. A minimum AUM requires an estimated alpha and a sourced operating budget; both are unverified (see M5).
+\textbf{Economic Viability:} Not established. A minimum AUM requires an estimated alpha and a sourced operating budget; this paper has neither.
 
 \section{Implementation Challenges and Practical Considerations}
 
 \subsection{Regulatory and Compliance Framework}
 
-\textbf{Emerging Regulatory Landscape:}
-Regulatory requirements for cryptocurrency trading are changing. The points below are v1's, without a source, and were not checked:
+Regulation of crypto-asset trading differs between jurisdictions and changes over time. This paper does not analyse it. v1 listed requirements attributed to the EU MiCA regulation and to the US framework, with compliance costs; none had a source, and they are removed.
 
-\textbf{EU MiCA Regulation (2025):}
-\begin{itemize}
-\item Real-time transaction reporting
-\item Stablecoin reserve requirements (100\% backing)
-\item Market abuse detection and prevention
-\item \textbf{Compliance cost estimate: 8--12\% of gross returns} (unverified: no source)
-
-\end{itemize}
-\textbf{US Framework Evolution:}
-\begin{itemize}
-\item Potential mark-to-market taxation on crypto holdings
-\item Enhanced KYC/AML requirements for algorithmic trading
-\item SEC registration requirements for systematic strategies
-\item \textbf{Additional compliance burden: \$500K--1M annually} (unverified: no source)
-
-\end{itemize}
 \subsection{Model Risk and Adaptation Challenges}
 
 \textbf{Concept Drift Detection:}
-Financial time series exhibit non-stationary behavior requiring continuous model adaptation:
+Financial time series are non-stationary, so a deployed model may need to detect drift and adapt. One measure of drift is
 
 \begin{equation}
 D_{\text{drift}} = \text{KL}(P_t \| P_{t-\tau})
 \end{equation}
 
 
-where $P_t$ and $P_{t-\tau}$ are distributions at current and historical periods.
+where $P_t$ and $P_{t-\tau}$ are distributions at current and historical periods. How often regimes change in real markets, how often a model must be retrained, how much performance is lost without adaptation and what online learning costs are not estimated in this paper; v1's figures for them had no source or data and are removed.
 
-\textbf{Adaptation Frequency (unverified:} v1 gives no source or data for these figures):
-\begin{itemize}
-\item Market regime changes: 2--4 times annually
-\item Model retraining required: Monthly to quarterly  
-\item Performance degradation without adaptation: $-5$ to $-15$\% annually
-
-\end{itemize}
-\textbf{Online Learning Computational Overhead:}
-\begin{itemize}
-\item Incremental model updates: +15--25\% computational cost (unverified assumption)
-\item Storage requirements: +2--5 GB for experience replay (unverified assumption)
-
-\end{itemize}
 \subsection{Competitive Landscape and Alpha Decay}
 
 \textbf{Strategy Commoditization Timeline:}
-Successful algorithmic strategies are expected to lose part of their excess return as competitors adopt similar signals. v1 tabulated an ``expected alpha decay'' from 0--10\% in the first 6 months to 60--90\% after 36 months. The figures had no source, model or data and are removed; the rate of decay is unverified and is not estimated in this paper.
+Successful algorithmic strategies are expected to lose part of their excess return as competitors adopt similar signals. v1 tabulated an ``expected alpha decay'' over three years. Its figures had no source, model or data and are removed; the rate of decay is unverified and is not estimated in this paper. v1's cost figures for defensive measures (research, alternative data, staff) had no source either and are removed.
 
-\textbf{Defensive Strategies (unverified:} v1 gives no source for the cost figures):
-\begin{itemize}
-\item Continuous research and development: 15--20\% of gross returns
-\item Alternative data acquisition: \$100K--500K annually
-\item Talent retention and acquisition: \$200K--1M annually per quant
-
-\end{itemize}
 \section{Potential Challenges and Future Research Directions}
 \subsection{Technical Research Challenges}
 
@@ -1132,8 +1014,8 @@ The synthetic market data generator implements:
 \end{itemize}
 \textbf{Dataset Statistics Across All Scenarios:}
 \begin{itemize}
-\item \textbf{Total Data Points:} 11,904 hourly observations across 12 scenarios, one run (seed 42) per scenario. A run of $d$ days generates $24d$ hourly bars and drops the first 24 (rolling 24-hour volatility), leaving 144, 696 and 2,136 rows for $d=7,30,90$; the nominal count is $4\cdot(7+30+90)\cdot 24=12{,}192$. The baseline strategies skip a further 20 bars, so each run has 124, 676 or 2,116 portfolio values. The figure of 17,424 given in v1 is \textbf{unverified}: it matches neither the code nor the result file, and no warm-up, number of runs or aggregation that produces it has been found
-\item \textbf{Market Regime Distribution:} Bear (34.2\%), Bull (31.8\%), Sideways (19.4\%), High-vol (8.9\%), Low-vol (5.7\%) (unverified: the result file has no regime counts; to be regenerated, see M2). For comparison, the stationary distribution of $P$ is Bear 32.59\%, Bull 30.12\%, Sideways 19.66\%, High-vol 10.70\%, Low-vol 6.93\% (\path{checks/regime_generator.out}); this is a property of the model, not a count from the v1 runs
+\item \textbf{Total Data Points:} 11,904 hourly observations across 12 scenarios, one run (seed 42) per scenario. A run of $d$ days generates $24d$ hourly bars and drops the first 24 (rolling 24-hour volatility), leaving 144, 696 and 2,136 rows for $d=7,30,90$; the nominal count is $4\cdot(7+30+90)\cdot 24=12{,}192$. The baseline strategies skip a further 20 bars, so each run has 124, 676 or 2,116 portfolio values. v1 gave a larger total, which neither the code nor the result file reproduces, nor any warm-up, number of runs or aggregation tried (\path{checks/execution_units.out})
+\item \textbf{Market Regime Distribution:} the result file holds no regime counts, so they are recounted from the 12 runs regenerated with the committed simulator and seed (\path{checks/v1_regime_shares.out}; each regenerated run matches the result file in length and market return). Of the 11,904 rows the strategies received, Bear 31.1\%, Bull 29.5\%, Sideways 21.7\%, High-vol 11.4\%, Low-vol 6.4\%. The four market conditions of a horizon share one regime path, and the 7- and 30-day paths are the first hours of the 90-day path, so the shares are dominated by that path (8,544 of the rows). v1 printed other shares, which no count tried reproduces; they are replaced. For comparison, the stationary distribution of $P$ is Bear 32.59\%, Bull 30.12\%, Sideways 19.66\%, High-vol 10.70\%, Low-vol 6.93\% (\path{checks/regime_generator.out}); this is a property of the model, not a count
 \item \textbf{Price Dynamics:} The scenario rescaling targets annualized volatilities from 12\% to 35\%; how realistic the resulting dynamics are was not assessed
 \item \textbf{Market Conditions Applied:} Trend adjustments ($-1.5$\% to $+2.0$\% annually), volatility scaling (12\% to 35\%)
 
@@ -1380,18 +1262,18 @@ All entries of Table~\ref{tab:baseline-ranking} are read from the result file (\
 \begin{table}[!htbp]
 \centering
 \small
-\caption{Risk-adjusted figures of the baseline study. $^{\dagger}$Unverified: the value does not match the committed result file.}
+\caption{Risk-adjusted figures of the baseline study, from the result file.}
 \label{tab:baseline-risk}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrr}
 \hline
-Strategy & Mean Sharpe & Sharpe consistency & Mean max drawdown & Worst drawdown \\
+Strategy & Mean Sharpe & Sharpe consistency & Mean max drawdown \\
 \hline
-\textbf{Mean Reversion} & \textbf{1.67} & \textbf{0.77} & 4.2\%$^{\dagger}$ & 8.9\%$^{\dagger}$ \\
-Random & 0.75 & 1.88 & 3.1\%$^{\dagger}$ & 7.8\%$^{\dagger}$ \\
-Momentum & 0.44 & 2.61 & 5.3\%$^{\dagger}$ & 12.1\%$^{\dagger}$ \\
-Buy and Hold & $-0.18^{\dagger}$ & $1.45^{\dagger}$ & 4.7\%$^{\dagger}$ & 17.8\%$^{\dagger}$ \\
-MA (10,50) & $-0.66^{\dagger}$ & $2.12^{\dagger}$ & 6.8\%$^{\dagger}$ & 15.4\%$^{\dagger}$ \\
-MA (5,20) & $-1.40^{\dagger}$ & $1.63^{\dagger}$ & 8.2\%$^{\dagger}$ & 18.9\%$^{\dagger}$ \\
+\textbf{Mean Reversion} & \textbf{1.67} & \textbf{0.77} & 1.8\% \\
+Random & 0.75 & 1.88 & 3.4\% \\
+Momentum & 0.44 & 2.61 & 1.8\% \\
+Buy and Hold & $-0.31$ & 0.99 & 9.5\% \\
+MA (10,50) & $-1.04$ & 2.46 & 3.8\% \\
+MA (5,20) & $-3.27$ & 1.38 & 5.1\% \\
 \hline
 \end{tabular}
 \end{table}
@@ -1402,7 +1284,7 @@ MA (5,20) & $-1.40^{\dagger}$ & $1.63^{\dagger}$ & 8.2\%$^{\dagger}$ & 18.9\%$^{
 \item \textbf{Mean/Std Ratio} (Table~\ref{tab:baseline-ranking}; labelled ``Sharpe Ratio'' in v1; 0.82 for Mean Reversion): the mean of the 12 per-run total returns divided by their population standard deviation (2.03\% / 2.46\%). It is a dispersion ratio across scenarios, not a Sharpe ratio of a return series: it has no return frequency, is not annualized, subtracts no risk-free rate and mixes 7-, 30- and 90-day returns.
 \item \textbf{Mean Sharpe} (Table~\ref{tab:baseline-risk}; 1.67 for Mean Reversion): the arithmetic mean of 12 per-run Sharpe ratios. Each is computed from the hourly portfolio returns $r$ of one run after warm-up as $\sqrt{8760}\,\bar r/\mathrm{std}(r)$ (sample standard deviation, zero risk-free rate, $8760=365\cdot 24$). ``Sharpe Consistency'' (0.77) is the population standard deviation of those 12 values. Annualizing runs as short as 6 days makes the individual values very noisy.
 \end{itemize}
-$^{\dagger}$ \textbf{Unverified:} the value does not match the committed result file. The daggered mean Sharpe ratios in Table~\ref{tab:baseline-risk} repeat v1's values of the ratio in Table~\ref{tab:baseline-ranking}, which have been replaced by the values in the result file. All drawdowns and three consistency values are also v1's and differ from the file. For Mean Reversion, Random, Momentum, Buy and Hold, MA (10,50) and MA (5,20), in this order, the file gives mean maximum drawdowns of 1.8\%, 3.4\%, 1.8\%, 9.5\%, 3.8\% and 5.1\%. For the last three it gives mean Sharpe ratios of $-0.31$, $-1.04$ and $-3.27$ and consistency values of 0.99, 2.46 and 1.38. It holds no usable worst drawdown (\path{checks/execution_units.out}).
+All entries of Table~\ref{tab:baseline-risk} are read from the result file (\path{checks/execution_units.out}). ``Mean max drawdown'' is the file's field \texttt{mean\_max\_drawdown}; the script that aggregated it over the runs is not in this repository. v1 printed different values for all six drawdowns and for the mean Sharpe ratio and consistency of Buy and Hold and both MA strategies (its mean Sharpe ratios for these three repeated the ratio of Table~\ref{tab:baseline-ranking}), and a column of worst drawdowns. The result file holds no usable worst drawdown, so that column is removed.
 
 \textbf{Performance by Market Condition} (Table~\ref{tab:baseline-conditions}).
 
@@ -1426,7 +1308,7 @@ High Volatility & 90 days & Mean Reversion & $+8.56$\% & Buy and Hold & $-17.82$
 Each row of Table~\ref{tab:baseline-conditions} is a single run; v1 did not say so, and mixed 30-day rows with a 90-day row. Averaged over the three horizons, the best and worst baselines are: Bull, Mean Reversion +1.44\% and MA Crossover (5,20) $-2.41\%$; Bear, Mean Reversion +2.11\% and Buy and Hold $-4.35\%$; Sideways, Mean Reversion +1.05\% and MA Crossover (5,20) $-2.13\%$; High Volatility, Mean Reversion +3.51\% and MA Crossover (5,20) $-5.98\%$ (\path{checks/economics.out}).
 
 \textbf{Performance Consistency Analysis:}
-Results come from a single run (seed 42) per scenario; the statement in v1 that they are means across 10 Monte Carlo runs is \textbf{unverified}.
+Results come from a single run (seed 42) per scenario; v1's statement that they are means across 10 Monte Carlo runs is not supported by the result file, which holds one run per scenario (\path{checks/execution_units.out}).
 \begin{itemize}
 \item Mean Reversion had the highest total return among the six baselines in 8 of 12 scenarios (all 30- and 90-day ones) and ranked 4th--5th in the 7-day ones; v1's claim of 11 of 12 is not supported by the result file
 \item Moving Average strategies had a positive total return in 8.3\% (5,20) and 33.3\% (10,50) of runs
@@ -1448,7 +1330,7 @@ Results come from a single run (seed 42) per scenario; the statement in v1 that 
 
 \item \textbf{Random Trading Benchmark:} Random trading ranked 3rd of six by mean return ($-0.92\%$), ahead of both moving-average strategies and Buy and Hold, which provides a baseline for strategy evaluation.
 
-\item \textbf{Risk-Return Trade-offs:} Mean reversion had the highest mean per-run Sharpe ratio. v1's drawdowns for it, 4.2\% (mean) and 8.9\% (worst run), are unverified: the result file gives a mean of 1.8\% (Table~\ref{tab:baseline-risk}). It has no risk control beyond its exit rule, so this is not evidence about risk management.
+\item \textbf{Risk-Return Trade-offs:} Mean reversion had the highest mean per-run Sharpe ratio; it and Momentum had the smallest mean maximum drawdowns, 1.8\% each (Table~\ref{tab:baseline-risk}). It has no risk control beyond its exit rule, so this is not evidence about risk management.
 
 \end{enumerate}
 \textbf{Market Condition Analysis:}
@@ -1568,7 +1450,7 @@ This subsection gives the settings of the v1 baseline study.
 \begin{itemize}
 \item Initial price: \$50,000
 \item Time step: 1/365/24 (hourly)
-\item Monte Carlo runs: one per scenario (seed 42). The 10 independent seeds per scenario listed in v1 (420--429, 520--529, \ldots, 1520--1529) are \textbf{unverified}
+\item Monte Carlo runs: one per scenario (seed 42). v1 listed ten seeds per scenario; the result file holds one run per scenario, and the list is removed
 \item \textbf{Regime-Switching Jump Diffusion Model:} eq.~(\ref{eq:rs-jump-sde}) of Section~\ref{sec:regime-process} (log-price; equivalently eq.~(\ref{eq:rs-jump-sde-price})), with $R_t$ the five-state regime chain of eq.~(\ref{eq:regime-chain}), $W_t$ a Brownian motion and $J_t$ an uncompensated compound Poisson process with Gaussian log-jumps of support $\mathbb{R}$. v1 stated here (v1 eq.~(63)) a different jump term ($\int_{\mathbb{R}} z\,\tilde N(dt,dz)$, compensated, all jump sizes) from the one in v1 eq.~(19) ($\int_{|z|\le1}$, compensated, small jumps only); neither matched the code, and v2 uses eq.~(\ref{eq:rs-jump-sde}) in both places.
 \item \textbf{Regime Transition Matrix} (one-step transition probabilities, one step $=\Delta t=1/8760$ year $=$ one hour; rows: from, columns: to; order bull, bear, sideways, high-vol, low-vol):
 \end{itemize}
@@ -1628,7 +1510,7 @@ low-vol & 0.08 & 0.20 & 0.20 & 2 & 0.010 & 0.005 \\
 v1 stated that its code is available and enables full replication. This is corrected here. The v1 baseline study was produced by the AlphaPulse code base (commit \texttt{7e29554d}), which is private. The repository of this paper holds verbatim copies of its simulator and result file (\path{checks/data/}) and of its baseline strategies (\path{experiments/m1/reference/}). The prices can be regenerated and the tables recomputed from them. The script that ran the strategies over the scenarios is not included, and the v1 runs have not been repeated. The code, configurations and results of Sections~\ref{sec:m1-results} and~\ref{sec:real-data} are in the repository, except the per-episode outputs of Section~\ref{sec:m1-results}, which are in its release \texttt{m1-campaign-2026-12-18}. Its \texttt{README.md} maps every table to its script, data and commit, or says that there is none, and lists what cannot be reproduced. At the time of writing the repository and the release are private too.
 
 \textbf{Computational Requirements:}
-Experiments executed on standard hardware (Python 3.11+, pandas, numpy, matplotlib). The total runtime of the 12-scenario validation was not logged and the hardware is not recorded; v1's figure of 5--10 minutes is an unverified estimate.
+Experiments executed on standard hardware (Python 3.11+, pandas, numpy, matplotlib). The total runtime of the 12-scenario validation was not logged and the hardware is not recorded; v1's runtime figure has no record behind it and is removed.
 
 \section{Controlled Comparison of the Architectures on Synthetic Data}
 \label{sec:m1-results}
@@ -1743,9 +1625,9 @@ ma\_5\_20 & $-23.37$ (0.00) & 23.64 & 37.27 & 0.23 & 86.70 & 2346.8 & -- \\
 \subsection{Limitations}
 
 \begin{itemize}
-\item \textbf{One synthetic simulator.} All results come from the synthetic simulator of v1, which appears to leave no practically relevant edge after costs (see the next point: this rests on an unverified bound).
-\item \textbf{A bound on the attainable edge.} A review by a language model (Gemini 4 Carbon, \path{docs/edge-review-agy.md}), run for this revision, solved the 720-hour Bellman equation for an oracle that observes the scenario and the latent regime. It reports an optimal net return of at most $+0.078$ pp per 30 days at 24-hour-split costs, below the 0.5 pp relevant effect. If the bound holds, no policy could beat cash by a relevant margin in this setting. The bound has not been independently verified in this paper's repository. A second review, by another model (Codex, \path{docs/edge-review-codex.md}), contradicts part of it: it constructs a policy with a strictly positive expected return even at one-shot costs, where the first review's oracle gives zero, although that policy's guaranteed edge is negligible.
-\item \textbf{What the results can and cannot say.} The agents' convergence to near-cash policies is consistent with such a bound and with a reward whose risk penalties favour zero exposure. The comparison therefore cannot separate the architectures by skill.
+\item \textbf{One synthetic simulator.} All results come from the synthetic simulator of v1.
+\item \textbf{No bound on the attainable edge.} How much a policy could earn in this simulator after costs is not known: no bound on it has been derived or verified in this paper's repository.
+\item \textbf{What the results can and cannot say.} The agents' convergence to near-cash policies is consistent with an edge too small to pay the costs and with a reward whose risk penalties favour zero exposure; the comparison cannot tell these apart. It therefore cannot separate the architectures by skill.
 \item \textbf{No real data for the architecture.} None of these agents was trained or evaluated on real market data (repository issue \#8). The search of Section~\ref{sec:real-data} tests simple rules only, so nothing here bears on how the architecture would behave in real markets.
 \item \textbf{Records and reruns.} The campaigns' own result files, configurations and launch logs are in the repository (an earlier draft wrongly called them lost). Some jobs were rerun after an attempt that wrote no result: nine seeds in phase A (training; a rerun is a fresh training draw) and seven pods in phase B (test), because twelve pods timed out, one never started and one upload to a pod failed. The failed attempts' logs are kept: in nine of the twelve timeouts they show that CUDA failed to initialize and the job ran on the CPU; for the other three they show no error, and the cause is unknown. In one case (cost scale 0.5, seeds 15--17) the first attempt had already trained the ELTRA encoders, which the incident record says were written, so the protocol's rule to rerun only jobs without output is met only in part. No test value appears in the logs of the failed attempts, and no rerun depended on an outcome as far as the records show. The incidents are recorded in the protocol (amendments A6--A8).
 \end{itemize}
@@ -1857,7 +1739,7 @@ L2 & All windows trading 100 times the order, both legs & $\ge 90\%$ of 36 & 1 &
 
 \textbf{Trial count.} The audit is not counted as a trial, because no rule was simulated. It is still a look at development data, and the excess in Table~\ref{tab:basis-audit} is close to what the rule would have earned had every contract converged as quoted at exactly the assumed costs. A reader who counts that as a return would count one more look.
 
-\textbf{End of the search.} The review had shortlisted three ideas. It rejected the other two by its own arithmetic, which no script here reproduces (\textbf{unverified}): spot pledged as margin for the C1 carry (at most 0.76\% a year above the bill) and a staked-ether position ($-0.95\%$). With the third rejected by the audit, no hypothesis with a stated economic reason was left, and the programme's third stopping rule closed the search \textbf{with 17 of its 24 allowed trials used}. The other seven were not spent: a trial run only because budget remains is a search, not a test. Closing without a pass is evidence that this search, on these data and under these costs, found no credible edge. It is not evidence that none exists.
+\textbf{End of the search.} The review had shortlisted three ideas. It rejected the other two without a backtest, by arithmetic on the measured components of the carry in E4 (funding 3.08\%, basis P\&L $-0.02\%$ and costs 0.64\% a year of capital) and a bill rate of 4.08\%, under assumptions that favour them. The corrected run D1 of E5 has the same components at the printed precision, and \path{checks/carry_variants.py} repeats the arithmetic from them. Pledging the spot as margin for the carry's own shorts would at best double the hedged notional with costs linear in size, which gives 0.76\% a year above the bill, below the programme's floor of 2\%. Staking the ether half of the spot gives $-0.95\%$ a year, at a staking yield of 2.98\% a year that the review took from a public report and that is not checked here; a yield of 15.4\% would be needed to reach the floor. With the third rejected by the audit, no hypothesis with a stated economic reason was left, and the programme's third stopping rule closed the search \textbf{with 17 of its 24 allowed trials used}. The other seven were not spent: a trial run only because budget remains is a search, not a test. Closing without a pass is evidence that this search, on these data and under these costs, found no credible edge. It is not evidence that none exists.
 
 \subsection{Limitations}
 
@@ -1890,7 +1772,7 @@ The paper therefore claims neither that the hierarchy improves on a flat agent n
 \item \textbf{Search on real data} (Section~\ref{sec:real-data}). No strategy among 17 preregistered trials supports a net Sharpe ratio above 1.5. The long-only spot rules reached at most 0.56. The hedged BTC/ETH carry has a Sharpe ratio of 6.27 against zero, from a post-hoc rerun, and $-4.42$ in excess of Treasury bills: it is a smooth yield below the safe rate, not an edge. A data audit rejected the last open hypothesis, the BTC quarterly basis, before any trial, and the search was closed with 17 of 24 allowed trials used.
 \end{itemize}
 
-\textbf{Limits.} The simulator appears to leave no practically relevant edge after costs. The main support for this is an oracle upper bound of $+0.078$ percentage points per 30 days, derived by a language model, not verified here and contradicted in part by a second model's review. If the bound holds, the comparison tests whether the architectures can learn to avoid losses, not whether they can exploit an edge. Results on one synthetic simulator say nothing about real markets. The real-data search does not fill this gap, because hierarchical RL was not tested on real data. It is also limited in itself: development data reused across batches, assumed costs, simplified hedging and impact, a contract match that uses later prices, and diagnostic looks and a data audit outside the trial count. It does not show that no edge exists.
+\textbf{Limits.} It is not known how much any policy could earn in the simulator after costs; no bound on it was derived here. If the attainable edge is negligible, the comparison tests whether the architectures can learn to avoid losses, not whether they can exploit an edge. Results on one synthetic simulator say nothing about real markets. The real-data search does not fill this gap, because hierarchical RL was not tested on real data. It is also limited in itself: development data reused across batches, assumed costs, simplified hedging and impact, a contract match that uses later prices, and diagnostic looks and a data audit outside the trial count. It does not show that no edge exists.
 
 \textbf{Future work.} The next steps are:
 \begin{itemize}
@@ -1898,6 +1780,10 @@ The paper therefore claims neither that the hierarchy improves on a flat agent n
 \item a test of the hierarchy in a setting where a profitable policy exists and is known, so that differences in skill can be measured;
 \item a measurement of the latency of complete decisions and of the coordination overhead on the deployment hardware; only single forward passes were timed here.
 \end{itemize}
+
+\section*{Use of AI Tools}
+
+AI tools were used extensively for the first version of this paper (v1, SSRN 5458097), for its text and its code; the record does not show which tools. This version was prepared with extensive use of AI agents: Claude Opus 5.5 and Claude Sonnet 5.5 (Anthropic; Claude Fable for some reviews), Codex (OpenAI; model recorded as gpt-6.3-astra) and Gemini 4 Carbon (Google). They drafted and revised the text, derived and checked the corrected mathematics, wrote the code of the experiments and of the checks, ran the analyses, checked the references against public records, and reviewed one another's work. The reviews of the changes made for this version were by models; the record shows no human review of its mathematics, code or text. The plan of the revision was written by a person. The author set the goals of the revision, approved the frozen protocol of the controlled comparison and took the decisions attributed to the author in the repository's decision log (\path{docs/decisions.md}), among them the removal of the figures of v1 that had no source. No AI tool is an author of this paper.
 
 \section*{References}
 

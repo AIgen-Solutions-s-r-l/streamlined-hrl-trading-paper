@@ -266,7 +266,8 @@ Only H2 and H5 are supported. H1 is not, and is discussed here only to describe 
 - **H2 is non-inferiority between two near-cash policies.** It is a statement about this
   synthetic setting, where trading does not pay. It does not show that a tactical level is
   unnecessary where it could add value.
-- **Why "beats cash" may be out of reach in this simulator (context, not a result of M1).** The
+- **Why "beats cash" may be out of reach in this simulator (context, not a result of M1; since
+  2026-12-21 no longer cited in the paper, see `docs/decisions/M1.md`).** The
   external review in `docs/edge-review-agy.md` §1.1 (Gemini) solves the 720-hour Bellman equation for
   an oracle that sees the scenario and the latent regime. Its optimum nets at most +0.078 pp per
   30 days at 24-hour-split costs, and 0 at one-shot costs. If the bound holds, no policy could beat

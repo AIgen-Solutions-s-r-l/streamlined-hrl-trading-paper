@@ -53,15 +53,15 @@ $10M: expected alpha 28.47% = 28.47% x 1.0000; impact 0.15% = 0.015% per $1M; ne
 $50M: expected alpha 24.20% = 28.47% x 0.8500; impact 0.75% = 0.015% per $1M; net 23.45% = 24.20 - 0.75
 $100M: expected alpha 19.93% = 28.47% x 0.7000; impact 1.50% = 0.015% per $1M; net 18.43% = 19.93 - 1.50
 $500M: expected alpha 11.38% = 28.47% x 0.3997; impact 7.50% = 0.015% per $1M; net 3.88% = 11.38 - 7.50
-impact column is linear in AUM; under eq. (26) with gamma = 0.6 and fixed turnover, impact as a fraction of AUM scales as AUM^0.6: x10.46 from $10M to $500M, not x50
-the $10M impact entry (0.15%) equals the section 6.3 total transaction cost (spread + impact)
+impact column is linear in AUM; under eq. (26) with fixed turnover, impact as a fraction of AUM scales as AUM^gamma, linear only for gamma = 1; with v1's unsourced gamma = 0.6 (removed in v2): x10.46 from $10M to $500M, not x50
+the $10M impact entry (0.15%) equals the total of v1's section 6.3 cost example (spread + impact; removed in v2)
 break-even eq. (34) uses a = 0.28 = 28.47% rounded
 
 [4. break-even]
 v1 OpEx 12 x $45,000 = $540,000: upper end of the co-location range $27,000-45,000/month only (no electricity, staff, data, compliance)
 v1 eq. (34): 540,000 / (0.02 + 0.20 x 0.28) = $7.105M (withdrawn: a from 28.47%, OpEx incomplete)
 v1 eq. (33) as printed, OpEx / (f_m x a): $96.4M, inconsistent with its own eq. (34)
-v2 eq. (33): AUM_min = OpEx_annual / (f_m + f_p * max(a - h, 0)), h = hurdle
+v2 break-even equation (section 6.7): AUM_min = OpEx_annual / (f_m + f_p * max(a - h, 0)), h = hurdle
 illustrative, f_m = 2%, f_p = 20% (conventional, assumed): AUM_min / OpEx_annual = 1/(0.02 + 0.2 a); at a <= h, or below the high-water mark: 50; this is the maximum over a >= 0
 no dollar break-even is computed: a is not estimated (2.03% is neither annual nor alpha) and v1's OpEx is incomplete and unsourced
 
@@ -98,4 +98,4 @@ every '2.03' is followed by an escaped percent sign
 15 table rows and sentences rebuilt from this output are present verbatim, including the 6 rows of the ranking table and the 3 rows of the per-horizon table
 
 [7. audit of metrics/metrics.yaml]
-34 entries; values sourced to checks/economics.out match this run at the printed precision, values sourced to other outputs appear in them, every value appears in the manuscript as a standalone number; every computed headline is registered
+36 entries; values sourced to checks/economics.out match this run at the printed precision, values sourced to other outputs appear in them, every value appears in the manuscript as a standalone number; every computed headline is registered

@@ -151,15 +151,8 @@ emit(f"max |LP - exact| = {max_err:.3e}")
 assert max_err < 1e-9
 emit("asserts passed")
 
-# ----------------------------------------------------------------------------------------------
-# v1 p. 18, "VaR Model Validation": arithmetic of "underestimates tail risk by 89%"
-# (inputs 15.2 % and 28.7 % are v1 numbers with no artifact; only the arithmetic is checked)
-# ----------------------------------------------------------------------------------------------
-emit()
-emit("== v1 p. 18 VaR model validation: arithmetic only ==")
-model_var, emp_q99 = Fraction("15.2"), Fraction("28.7")
-emit(f"empirical q99 / model VaR - 1     = {float(emp_q99 / model_var - 1):.4f}")
-emit(f"(empirical q99 - model VaR) / q99 = {float((emp_q99 - model_var) / emp_q99):.4f}")
+# v1's "VaR Model Validation" figures (15.2% and 28.7%) had no artifact; v2 removes them, and with
+# them the arithmetic that was checked here (decision of 2026-12-21, docs/decisions.md).
 
 OUT.write_text("\n".join(LINES) + "\n")
 sys.exit(0)
