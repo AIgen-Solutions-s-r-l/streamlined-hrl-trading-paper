@@ -536,25 +536,27 @@ def run_all(ctx, sc, args, cfg, folds, seeds) -> None:
     s0, rf = seeds[0], args.rate_fold
     items = [(a, i) for a in ("H", "F") for i in range(len(lrs))] \
         if args.lr_check and len(lrs) > 1 else []
-    # 1. the three-rate check (rate fold, first seed), spread over shards
-    for j, (a, i) in enumerate(items):
-        lab = lr_label(a, rf, i, s0)
-        if ctx.mine(j) and not (raw / f"fit_{lab}.pkl").exists():
-            C.save(fit(ctx, srcs, inputs, sc, lab, arms[a], rf, s0, lrs[i], n_up, ck),
-                   raw / f"fit_{lab}.pkl")
-    # 2. the controls of this shard's folds (fold mod NSHARDS), while the others fit
+    # 1. the controls of this shard's folds (fold mod NSHARDS)
     for fold in folds:
         if ctx.mine(fold):
             srcs.keep((fold, "test"))
             run_controls(ctx, srcs, inputs, sc, fold, eval_starts(srcs, sc, fold))
+    # 2. the three-rate check (rate fold, first seed), spread over shards
+    for j, (a, i) in enumerate(items):
+        lab = lr_label(a, rf, i, s0)
+        if ctx.mine(j) and not (raw / f"fit_{lab}.pkl").exists():
+            srcs.keep((rf, "train"), (rf, "validation"))
+            C.save(fit(ctx, srcs, inputs, sc, lab, arms[a], rf, s0, lrs[i], n_up, ck),
+                   raw / f"fit_{lab}.pkl")
     RM._wait([raw / f"fit_{lr_label(a, rf, i, s0)}.pkl" for a, i in items], ctx.barrier_timeout_s,
              "learning-rate check")
     sel = select_rates(raw, lrs, items, s0, rf)
     if ctx.shard == 0:
         C.write_json(ctx.out / "lr_selection.json", sel)
-    # 3. fits and evaluations of this shard's (fold, seed) units, fold by fold
+    # 3. fits and evaluations of this shard's (fold, seed) units, fold by fold (the rate fold
+    #    first: its sources may still be in memory)
     units = [(fold, s) for fold in folds for s in seeds]
-    for fold in folds:
+    for fold in sorted(folds, key=lambda f: f != rf):
         mine = [(j, s) for j, (f_, s) in enumerate(units) if f_ == fold and ctx.mine(j)]
         if not mine:
             continue
@@ -694,29 +696,43 @@ def directive_is_avg(ds_by_seed: list[dict]) -> np.ndarray:
     return a[np.isfinite(a)]
 
 
-def conditions(hs: list[dict], fs: list[dict], ctl: dict, mre: float) -> dict:
-    """N1-N5, doubled costs and the MRE, descriptively (point values; they decide nothing). `hs`,
-    `fs`: the arms' parents per seed (base), `ctl`: {control: {ev: parents}} on the same parents."""
+def _umean(u: dict) -> float:
+    return float(np.mean(list(u.values()))) if u else float("nan")
+
+
+def conditions(hs: list[dict], fs: list[dict], ctl: dict, mre: float, hs2: list[dict],
+               fs2: list[dict]) -> dict:
+    """N1-N5, doubled costs and the MRE, descriptively (point values; they decide nothing), with
+    the real-data rule's unit (section 5.3): the fortnight, each arm averaged over its seeds;
+    means over units. N1 over every parent (and ADV tercile), N4 over the directives
+    (seed-averaged). `hs`, `fs`: the arms' parents per seed (base; `hs2`, `fs2`: doubled costs),
+    `ctl`: {control: {ev: parents}} on the same parents."""
     mean = lambda xs: float(np.mean(xs)) if len(xs) else float("nan")  # noqa: E731
-    is_h = mean([T.pooled_is(d) for d in hs])
-    is_f = mean([T.pooled_is(d) for d in fs])
-    d_cost = mean([T.pooled_is(f, part="cost") for f in fs]) - mean([T.pooled_is(h, part="cost") for h in hs])
-    D = is_f - is_h
+    uh, uf = seed_avg_units(hs, "fortnight"), seed_avg_units(fs, "fortnight")
+    keys = sorted(set(uh) & set(uf))
+    du = lambda a, b: [b[k] - a[k] for k in keys if k in a and k in b]  # noqa: E731
+    D = mean(du(uh, uf))
+    D_cost = mean(du(seed_avg_units(hs, "fortnight", "cost"), seed_avg_units(fs, "fortnight", "cost")))
+    D2 = mean(du(seed_avg_units(hs2, "fortnight"), seed_avg_units(fs2, "fortnight")))
+    is_h, is_f = _umean(uh), _umean(uf)
     tw = ctl["twap"]["base"]
     terc = T.adv_terciles(tw)
-    uf = lambda ds, m=None: mean([T.unfilled_frac(d, m) for d in ds])  # noqa: E731
-    n1 = dict(all=uf(hs) <= T.unfilled_frac(tw) + 0.01)
+    ufr = lambda ds, m=None: mean([T.unfilled_frac(d, m) for d in ds])  # noqa: E731
+    n1 = dict(all=ufr(hs) <= T.unfilled_frac(tw) + 0.01)
     for t in range(3):
-        n1[f"tercile{t}"] = uf(hs, terc == t) <= T.unfilled_frac(tw, terc == t) + 0.01
-    is_c = {c: T.pooled_is(v["base"]) for c, v in ctl.items()}
+        n1[f"tercile{t}"] = ufr(hs, terc == t) <= T.unfilled_frac(tw, terc == t) + 0.01
+    is_c = {c: _umean(unit_is(v["base"], "fortnight")) for c, v in ctl.items()}
     cv_h, cv_f = T.cvar95(directive_is_avg(hs)), T.cvar95(directive_is_avg(fs))
     return dict(
-        n1_completion=dict(holds=all(n1.values()), parts=n1, h_unfilled=uf(hs),
+        unit="fortnight (weekly episodes 2u-1, 2u of a fold's test block), seed-averaged",
+        n_units=len(keys),
+        n1_completion=dict(holds=all(n1.values()), parts=n1, h_unfilled=ufr(hs),
                            twap_unfilled=T.unfilled_frac(tw)),
         n2_beats_controls=dict(holds=all(is_h < v for v in is_c.values()), h=is_h, controls=is_c),
         n3_flat_competent=dict(holds=is_f <= is_c["twap"] + mre, f=is_f, bound=is_c["twap"] + mre),
         n4_tail=dict(holds=cv_h <= cv_f + mre, cvar95_h=cv_h, cvar95_f=cv_f),
-        n5_cost_not_timing=dict(holds=d_cost >= 0.5 * D, mean_d_cost=d_cost, mean_d=D),
+        n5_cost_not_timing=dict(holds=D_cost >= 0.5 * D, mean_d_cost=D_cost, mean_d=D),
+        doubled_costs=dict(holds=D2 > 0, mean_d_cost2x=D2),
         mre_reached=dict(holds=D >= mre, mean_d=D, mre=mre))
 
 
@@ -826,8 +842,8 @@ def merge(out: Path, sc: RScale, cfg: MA.ArmsCfg, folds, seeds) -> dict:
         res["fortnights"] = dict(interval(du), d_by_unit=du)
         res["weeks_sensitivity"] = interval(dw)
         ctl_fl = {c: {ev: _cat([cd[f][c][ev] for f in fl]) for ev in EVALS} for c in MR.CONTROLS}
-        res["conditions"] = conditions(hs, fs, ctl_fl, mre)
-        res["doubled_costs"] = dict(holds=res["d_cost2x"] > 0, mean_d_cost2x=res["d_cost2x"])
+        res["conditions"] = conditions(hs, fs, ctl_fl, mre, per_seed("H", "cost2x", fl),
+                                       per_seed("F", "cost2x", fl))
         return res
 
     pooled = block(list(folds))
@@ -915,8 +931,11 @@ def summary_md(s: dict) -> list[str]:
             if u:
                 L.append(f"| {f} | {_f(u['is_h'])} | {_f(u['is_f'])} | {_f(u['d'])} | {_f(u['d_cost'])} | "
                          f"{_f(u['d_timing'])} | {_f(u['d_cost2x'])} | {_f(u['d_ew'])} |")
-        L += ["", "Conditions of section 5.5, pooled (point values on development data; they decide nothing):", ""]
+        L += ["", "Conditions of section 5.5 over every fold, with the real-data rule's unit (seed-averaged "
+                  "fortnights; point values on development data; they decide nothing):", ""]
         for k, v in p["conditions"].items():
+            if not isinstance(v, dict):
+                continue
             L.append(f"- {k}: {v['holds']} " + json.dumps({x: y for x, y in v.items() if x != 'holds'},
                                                             default=str))
     if s.get("parity"):
