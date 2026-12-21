@@ -19,6 +19,9 @@ Experiments (one per section of the protocol):
              needs --deps <xl1> <xl4>
     xl5ext   10M more hours for hrl3 and hrl2 on 3 seeds; needs --deps <xl1> <xl4> <xl5>
     all      every experiment above in dependency order, in <out>/<name>/ (shared cache)
+    xl3c     XL-3 (c) alone, from a finished campaign: XL-2's and XL-3 (b)'s fitted policies and
+             the non-RL baselines on the replay, in a new directory; trains nothing; needs
+             --deps <xl1> <xl2> <xl3> and HRL_DEV_ONLY=1 (not part of `all`)
 
 Sharding: env vars SHARD (k) and NSHARDS (n), one process per GPU (CUDA_VISIBLE_DEVICES=k). Each
 process computes its share of the ELTRA-output cache, waits for the others, fits and evaluates only

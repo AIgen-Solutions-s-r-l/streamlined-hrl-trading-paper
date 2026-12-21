@@ -478,10 +478,11 @@ def xl3c(S3: dict) -> None:
     for lab in sorted(learned):
         su = sim[f"{lab}|m|hourly"]["base"]
         u = real[lab]
-        out(f"    {lab:22s} gross {np.mean([v['gross'] for v in su.values()]):.4f} -> "
-            f"{np.mean([v['gross'] for v in u.values()]):.4f}, turnover "
-            f"{np.mean([v['turnover'] for v in su.values()]):.3f} -> {np.mean([v['turnover'] for v in u.values()]):.3f}, "
-            f"IS {np.mean([v['is_bps'] for v in su.values()]):.2f} -> {np.nanmean([v['is_bps'] for v in u.values()]):.2f}")
+        g0, g1 = np.mean([v['gross'] for v in su.values()]), np.mean([v['gross'] for v in u.values()])
+        t0, t1 = np.mean([v['turnover'] for v in su.values()]), np.mean([v['turnover'] for v in u.values()])
+        i0, i1 = np.mean([v['is_bps'] for v in su.values()]), np.nanmean([v['is_bps'] for v in u.values()])
+        out(f"    {lab:22s} gross {g0:.4f} -> {g1:.4f} (x{g1 / g0:.2f}), turnover {t0:.3f} -> {t1:.3f} "
+            f"(x{t1 / t0:.2f}), IS {i0:.2f} -> {i1:.2f} (x{i1 / i0:.1f})")
     for a, b in (("hrl2@h256T168", "hrl2@h64T24"), ("hrl2@h64T24", "hrl2_no_eltra"),
                  ("hrl2_stress@h64T24", "hrl2@h64T24"), ("hrl2_no_eltra_stress", "hrl2_no_eltra")):
         if a in real and b in real:
@@ -566,6 +567,15 @@ def xl5(S4: dict) -> None:
     for lab in ("hrl2_ext@h64T24", "hrl3_ext@h64T24"):
         out(arm_line(lab, units(S6, lab, "l", "5min"), rate))
     u = lambda S, lab: units(S, lab, "l", "5min")  # noqa: E731
+    for S, lab in ((S5, "hrl2@h64T24"), (S5, "hrl2_cap@h64T24"), (S5, "hrl3@h64T24"), (S5, "flat"),
+                   (S6, "hrl2_ext@h64T24"), (S6, "hrl3_ext@h64T24")):
+        uu = u(S, lab)
+        out(f"  {lab:18s} tracking gap {np.mean([v['tracking_gap'] for v in uu.values()]):.5f}, orders/day "
+            f"{np.mean([v['orders_per_day'] for v in uu.values()]):.2f}, decisions/day "
+            f"{np.mean([v['decisions_per_day'] for v in uu.values()]):.0f}, is_bps "
+            f"{np.mean([v['is_bps'] for v in uu.values()]):.3f}")
+    contrast("hrl3 - hrl2, orders_per_day", u(S5, "hrl3@h64T24"), u(S5, "hrl2@h64T24"), None, "orders_per_day")
+    contrast("hrl3 - hrl2, is_bps", u(S5, "hrl3@h64T24"), u(S5, "hrl2@h64T24"), None, "is_bps")
     contrast("hrl3 - hrl2 (primary)", u(S5, "hrl3@h64T24"), u(S5, "hrl2@h64T24"), rate)
     contrast("hrl3 - hrl2, tracking_gap (primary)", u(S5, "hrl3@h64T24"), u(S5, "hrl2@h64T24"), None,
              "tracking_gap")
@@ -656,6 +666,18 @@ def curves(fits: dict) -> None:
                     for vs in pts.values()]
             neg = all(np.mean([v["net_return"] for v in vs]) < 0 for vs in pts.values())
             assert neg, (exp, key)
+    better = []
+    for exp in ("xl2", "xl3", "xl4", "xl5"):
+        for key in sorted(fits[exp]):
+            pts: dict = {}
+            for r in fits[exp][key]:
+                for c in r["curve"]:
+                    pts.setdefault(c["ticks"], []).extend(c["val"].values())
+            t = sorted(pts)
+            q = [np.mean([v["net_return"] for v in pts[x]]) / np.mean([v["gross"] for v in pts[x]]) for x in (t[0], t[-1])]
+            better.append(q[1] > q[0])
+    out(f"  (arm, cell) groups whose validation net per unit gross is higher (less negative) at 5M than "
+        f"at 1M: {sum(better)} of {len(better)}")
     out(f"  validation net per unit gross over every (arm, cell, checkpoint): {min(rat):+.4f} to "
         f"{max(rat):+.4f} ({len(rat)} points); mean validation net return negative at every one")
     out("  gross on validation, last checkpoint / first checkpoint, per (arm, cell):")

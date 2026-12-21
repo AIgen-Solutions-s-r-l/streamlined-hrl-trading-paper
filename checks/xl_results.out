@@ -229,12 +229,12 @@ release archives: 7 files, SHA-256 equal to results/xl/xl-2026-12-21/raw-SHA256S
     fold unit, hrl2_stress@h64T24 - hrl2@h64T24: net +0.001860 [-0.002917, +0.006637], excess over drift +0.000820 [-0.000150, +0.001790], gross 0.1177 vs 0.1828
     fold unit, hrl2_no_eltra_stress - hrl2_no_eltra: net -0.002632 [-0.010782, +0.005518], excess over drift -0.004631 [-0.008289, -0.000972], gross 0.4826 vs 0.5227
   simulator vs replay, per arm: gross, turnover, shortfall (bps) in the simulator's base condition and on the replay
-    hrl2@h128T72           gross 0.1703 -> 0.1833, turnover 0.438 -> 0.611, IS 2.66 -> 16.71
-    hrl2@h256T168          gross 0.1697 -> 0.1866, turnover 0.435 -> 0.609, IS 2.64 -> 16.73
-    hrl2@h64T24            gross 0.1707 -> 0.1828, turnover 0.440 -> 0.612, IS 2.67 -> 16.72
-    hrl2_no_eltra          gross 0.1888 -> 0.5227, turnover 0.570 -> 1.781, IS 3.20 -> 46.21
-    hrl2_no_eltra_stress   gross 0.1143 -> 0.4826, turnover 0.444 -> 1.836, IS 2.38 -> 45.93
-    hrl2_stress@h64T24     gross 0.1088 -> 0.1177, turnover 0.336 -> 0.458, IS 1.90 -> 12.23
+    hrl2@h128T72           gross 0.1703 -> 0.1833 (x1.08), turnover 0.438 -> 0.611 (x1.39), IS 2.66 -> 16.71 (x6.3)
+    hrl2@h256T168          gross 0.1697 -> 0.1866 (x1.10), turnover 0.435 -> 0.609 (x1.40), IS 2.64 -> 16.73 (x6.3)
+    hrl2@h64T24            gross 0.1707 -> 0.1828 (x1.07), turnover 0.440 -> 0.612 (x1.39), IS 2.67 -> 16.72 (x6.3)
+    hrl2_no_eltra          gross 0.1888 -> 0.5227 (x2.77), turnover 0.570 -> 1.781 (x3.13), IS 3.20 -> 46.21 (x14.4)
+    hrl2_no_eltra_stress   gross 0.1143 -> 0.4826 (x4.22), turnover 0.444 -> 1.836 (x4.13), IS 2.38 -> 45.93 (x19.3)
+    hrl2_stress@h64T24     gross 0.1088 -> 0.1177 (x1.08), turnover 0.336 -> 0.458 (x1.36), IS 1.90 -> 12.23 (x6.5)
   hrl2@h256T168 - hrl2@h64T24 on the replay (seed x fold units)
     net_return       a - b -0.000154 [-0.000357, +0.000048]  (n=45)
     gross            a 0.1866  b 0.1828  a - b +0.0038 [+0.0025, +0.0052]  ratio a/b 1.02
@@ -421,6 +421,20 @@ release archives: 7 files, SHA-256 equal to results/xl/xl-2026-12-21/raw-SHA256S
   flat                     n=15 net -0.000007 [-0.000126, +0.000113]  gross 0.0202  turnover 0.1133  net/gross -0.00034  excess over drift -0.000064 [-0.000066, -0.000062]
   hrl2_ext@h64T24          n= 9 net +0.000284 [-0.000238, +0.000806]  gross 0.0631  turnover 0.1477  net/gross +0.00450  excess over drift +0.000107 [+0.000041, +0.000173]
   hrl3_ext@h64T24          n= 9 net +0.000259 [-0.000333, +0.000851]  gross 0.0695  turnover 0.2103  net/gross +0.00372  excess over drift +0.000064 [-0.000006, +0.000135]
+  hrl2@h64T24        tracking gap 0.00567, orders/day 33.97, decisions/day 28801, is_bps 3.571
+  hrl2_cap@h64T24    tracking gap 0.00581, orders/day 37.43, decisions/day 28801, is_bps 3.784
+  hrl3@h64T24        tracking gap 0.00409, orders/day 47.05, decisions/day 28807, is_bps 4.070
+  flat               tracking gap 0.00264, orders/day 9.72, decisions/day 288, is_bps 0.922
+  hrl2_ext@h64T24    tracking gap 0.00406, orders/day 17.03, decisions/day 28801, is_bps 0.316
+  hrl3_ext@h64T24    tracking gap 0.00348, orders/day 31.64, decisions/day 28807, is_bps 0.956
+  hrl3 - hrl2, orders_per_day
+    orders_per_day   a - b +13.080122 [+8.937750, +17.222495]  (n=15)
+    gross            a 0.2487  b 0.2630  a - b -0.0144 [-0.0465, +0.0178]  ratio a/b 0.95
+    turnover         a 0.4641  b 0.4317  a - b +0.0324 [+0.0016, +0.0632]
+  hrl3 - hrl2, is_bps
+    is_bps           a - b +0.498664 [+0.143775, +0.853553]  (n=15)
+    gross            a 0.2487  b 0.2630  a - b -0.0144 [-0.0465, +0.0178]  ratio a/b 0.95
+    turnover         a 0.4641  b 0.4317  a - b +0.0324 [+0.0016, +0.0632]
   hrl3 - hrl2 (primary)
     net_return       a - b -0.000108 [-0.000506, +0.000290]  (n=15)
     gross            a 0.2487  b 0.2630  a - b -0.0144 [-0.0465, +0.0178]  ratio a/b 0.95
@@ -543,6 +557,7 @@ release archives: 7 files, SHA-256 equal to results/xl/xl-2026-12-21/raw-SHA256S
   xl5 hrl3@h64T24 l/5min: 1.0M: -0.00376 / 0.447 / 0.695 / -0.0084 (n=5); 2.5M: -0.00337 / 0.353 / 0.594 / -0.0095 (n=5); 5.0M: -0.00265 / 0.249 / 0.464 / -0.0107 (n=5)
   xl5ext hrl2_ext@h64T24 l/5min: 15.0M: -0.00078 / 0.063 / 0.146 / -0.0123 (n=3)
   xl5ext hrl3_ext@h64T24 l/5min: 15.0M: -0.00086 / 0.069 / 0.206 / -0.0123 (n=3)
+  (arm, cell) groups whose validation net per unit gross is higher (less negative) at 5M than at 1M: 4 of 21
   validation net per unit gross over every (arm, cell, checkpoint): -0.0428 to -0.0081 (65 points); mean validation net return negative at every one
   gross on validation, last checkpoint / first checkpoint, per (arm, cell):
     xl2 hrl2@h128T72 m/hourly: 0.39
