@@ -667,7 +667,6 @@ replay source took 22 s to 64 s); rates are compared only within this run.
   and overhead: **24.5 GPU-h, 21.8 USD**, against the plan's 30 GPU-h (with the planning rate of
   9.7k: 30.2 GPU-h). The GPU rate of training on the replay itself is not measured, and XL-0's
   rates exclude evaluation, cache I/O and waits, so billed hours will be higher.
-||||||| parent of 38ef8fc (HRL search mandate task: CPU runs of cycle mandate-build, ledger rows, decisions)
 
 ## 2026-12-21: HRL search, the mandate task in the simulator, its controls and the ledger wiring
 
