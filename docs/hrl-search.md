@@ -910,13 +910,13 @@ Each amendment: date, what changed, why, and whether any outcome of this program
   normaliser and ELTRA are fitted on the `train` block; ELTRA has the six causal classes, so its
   outputs have nine dimensions. Replay features are computed per row on a 64-bar window.
 - **GPU estimate of §8.2 row 4.** On this CPU, PPO through the replay ran faster per simulated
-  hour than in the simulator with the same arm, batch and horizon (hrl2 at 5 minutes: 1.84 times;
-  `experiments/xl/runs/real-smoke-2026-12-21/`, NOT A RESULT). The planning rate is therefore not
-  lowered: 29.6 GPU-h for the fits, the ELTRA fits and evaluation. Each fold now needs three
-  replay sources bounded at its blocks' ends, each with its ELTRA-output cache: at this CPU's
-  rates (27.5 s and 23.7 s), 27 of them add 0.38 h of pod time. About 30 GPU-h (27 USD) per
-  real-data cycle, unchanged. The GPU rate on the replay is still not measured. The replay's
-  arrays take 5.2 GiB of device memory for the whole development period (4.2 GiB for fold 8's
-  train block) per process.
+  hour than in the simulator with the same arm, batch and horizon (hrl2 at 5 minutes: 2.0 times;
+  `experiments/xl/runs/real-smoke-2026-12-21/`, NOT A RESULT), so the simulator's GPU rate is
+  kept. With XL-0's measured rate for that cell (12.2k ticks/s on an RTX 4090), the ELTRA fits at
+  XL-0's rate, and the 27 replay sources bounded at the folds' block ends with their ELTRA caches
+  (0.53 h at this CPU's times), one real-data cycle comes to about 24.5 GPU-h (22 USD), below the
+  30 GPU-h planned in row 4 (30.2 GPU-h at the planning rate). The GPU rate on the replay is still
+  not measured. The replay's arrays take 5.2 GiB of device memory for the whole development
+  period (4.2 GiB for fold 8's train block) per process.
 - **Not a relaxation.** No rule of §§2, 4, 5 or 9 changes. No outcome of this programme had been
   seen; the smoke run computed no return and compared no arms.

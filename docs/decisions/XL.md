@@ -641,24 +641,29 @@ allows two cycles, no third external cycle was run.
 
 ### Smoke run on CPU, 2026-12-21 (NOT A RESULT)
 
-`experiments/xl/runs/real-smoke-2026-12-21/` (commit `2ad752d`, `HRL_DEV_ONLY=1`, from the
-development-only copy, fold 8). No return was computed, no arms were compared, and no policy was
-evaluated.
+`experiments/xl/runs/real-smoke-2026-12-21/` (code of commit `3172c5f`, `HRL_DEV_ONLY=1`, from the
+verified development-only copy, fold 8). No return was computed, no arms were compared, and no
+policy was evaluated. The host was shared with other jobs, so wall times vary between runs (the
+replay source took 22 s to 64 s); rates are compared only within this run.
 
-- Replay source: 22.3 s for the whole development period (74,472 hours, 159 pairs, 5.2 GiB of
-  arrays), 27.5 s for fold 8's train block (64,272 hours, 148 pairs, 4.2 GiB).
-- Training starts of fold 8's `train` block at 168 hours: 42,592. Normaliser: 0.3 s. ELTRA:
-  616,178 labelled windows of 1,093,641; 30 ms per step of batch 256 after compilation, so M1's
-  2,000 + 500 steps would take about 76 s on this CPU. ELTRA-output cache: 1,205,005 windows in
-  23.7 s (46 MB); a hit takes 1.7 s (the SHA-256 check).
+- Replay source: 64 s for the whole development period (74,472 hours, 159 pairs, 5.2 GiB of
+  arrays), 57 s for fold 8's train block (64,272 hours, 148 pairs, 4.2 GiB).
+- Training starts of fold 8's `train` block at 168 hours: 42,592. Normaliser: 1 s. ELTRA (six
+  classes, 40 steps): 616,178 labelled windows of 1,093,641, banks 12 s; 23 ms per step of batch
+  256 after compilation, so M1's 2,000 + 500 steps would take about 57 s on this CPU.
+  ELTRA-output cache: 1,205,005 windows in 13 s (46 MB); a hit takes 0.05 s.
 - PPO update ticks per second, 128 environments x 168 hours (replay / simulator preset m, same
-  arm and batch): hrl2 at 5 minutes 4,670 / 2,545 (1.84); flat hourly 13,653 / 16,592 (0.82);
-  hrl2_no_eltra hourly 5,399 / 6,059 (0.89); hrl2 hourly 6,122 / 2,811 (2.18). The market pass
-  adds 1-6 %. Every fit's parameters were finite and no rollout produced a non-finite action.
-- GPU estimate for one real-data cycle (`docs/hrl-search.md` §8.2 row 4): the replay is not
-  slower than the simulator per tick for the arm that sets the GPU's pace, so the planning rate
-  (9.7k ticks/s, latency-bound, not measured) is kept: 90 fits and the three-rate check at
-  0.29 GPU-h each, nine ELTRA fits at M1's 57 s, 2 h of evaluation and overhead: 29.6 GPU-h. The
-  27 bounded sources and caches of a cycle add 0.38 h at this CPU's rates: about 30 GPU-h
-  (27 USD), as planned. The rates of the CPU runs differ from XL-0's (`docs/xl-sizing.md`) for
-  the same simulator cells; only their ratio within this run is used.
+  arm and batch, measured one after the other): hrl2 at 5 minutes 5,511 / 2,700 (2.04); flat
+  hourly 18,726 / 16,488 (1.14); hrl2_no_eltra hourly 5,760 / 6,117 (0.94); hrl2 hourly 5,709 /
+  2,653 (2.15). The market pass adds 1-8 %. Every fit's parameters were finite and no rollout
+  produced a non-finite action.
+- **GPU estimate for one real-data cycle** (`docs/hrl-search.md` §8.2 row 4). The replay is not
+  slower than the simulator per tick for the arm that sets the GPU's pace (hrl2 at 5 minutes), so
+  the simulator's GPU rate is used unchanged (the ratio is capped at 1). With XL-0's measured rate
+  for that cell on an RTX 4090 (12.2k ticks/s, update and market pass;
+  `results/xl/xl0-2026-12-21`): 96 fits of 10M hours (90 and the three-rate check) at 0.23 GPU-h
+  each, 21.9 GPU-h; nine ELTRA fits at XL-0's 212k samples/s plus their banks, 0.04 GPU-h; the 27
+  bounded sources and caches of a cycle at this CPU's times, 0.53 h; the plan's 2 h of evaluation
+  and overhead: **24.5 GPU-h, 21.8 USD**, against the plan's 30 GPU-h (with the planning rate of
+  9.7k: 30.2 GPU-h). The GPU rate of training on the replay itself is not measured, and XL-0's
+  rates exclude evaluation, cache I/O and waits, so billed hours will be higher.
