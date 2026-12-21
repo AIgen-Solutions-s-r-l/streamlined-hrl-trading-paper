@@ -110,6 +110,9 @@ class ArmsCfg:
                 raise ValueError(f"cadences must decrease, each dividing the one above: {a} h, {b} h")
         if 24 % h.cadences[0]:
             raise ValueError("the top cadence must divide 24 hours (directives are daily)")
+        if type(s.slice_assets) is not int or s.slice_assets < 0:
+            raise ValueError(f"slice_assets must be a non-negative integer (0: all assets), "
+                             f"not {s.slice_assets!r}")
 
 
 def cfg_to_dict(cfg: ArmsCfg) -> dict:
@@ -589,6 +592,8 @@ def make_update(arm: Arm, backend, pe, tape: str = "mandate", runner=None):
                 level_apply(arm, lv, L), opt, sh.ppo, level_gamma(arm, lv, L), sh.ppo.ent_coef)
         p = out.parents
         m = p.q != 0
+        if hasattr(p, "excluded"):  # the replay: parents excluded by market data are not scored
+            m = m & ~p.excluded
         is_bp = 1e4 * jnp.sum(jnp.where(m, p.S, 0.0)) / jnp.maximum(jnp.sum(jnp.where(m, p.notional, 0.0)), TINY)
         log = dict(train_is_bp=is_bp, bad=jnp.sum(out.bad.astype(F32)),
                    gross_bound=jnp.sum(out.gross_bound.astype(F32)),
@@ -649,8 +654,9 @@ def parity_list(cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> list[dict]:
 
 def asymmetric(cfg: ArmsCfg, n: int) -> bool:
     """A subset of assets in the slice level's PPO batch while H's upper levels see every asset's
-    reward (review cycle 2, finding 51): not a parity configuration."""
-    return 0 < cfg.shared.slice_assets < n
+    reward (review cycle 2, finding 51): not a parity configuration. Anything but 0 or n (all
+    assets) counts as a subset."""
+    return cfg.shared.slice_assets not in (0, n)
 
 
 def _js(v):

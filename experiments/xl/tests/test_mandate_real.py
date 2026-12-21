@@ -39,7 +39,8 @@ _spec = importlib.util.spec_from_file_location(
     "envs_real_test_dev_cut", HERE.parents[1] / "envs_real" / "tests" / "test_dev_cut.py")
 _mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_mod)
-FEATS, SYMS = _mod.FEATS, _mod.SYMS
+FEATS = _mod.FEATS
+SYMS = ["AUSDT", "BUSDT", "CUSDT", "DUSDT", "EUSDT"]
 
 
 def _row(day: str, hour: int = 0) -> int:
@@ -51,9 +52,11 @@ TEST_END = (D.segment_bounds("test", 0)[1] - D.T0_MS) // D.HOUR_MS
 C_LEAVES = _row("2022-02-28", 23)  # the month's ranks change at the bar closing at 00:00 UTC
 D_EXIT = _row("2022-03-16", 1)  # D's listing episode ends (no bar for the 168 hours before)
 TRAIN_END = S.block_rows("train", 0)[1]
+E_JOINS = _row("2022-04-30", 23)  # E becomes a monthly member only in May 2022, after the events
 
 
-def write_panel(root: Path, poison_after: int | None = None, seed: int = 0, T: int = TEST_END + 48):
+def write_panel(root: Path, poison_after: int | None = None, seed: int = 0, T: int = TEST_END + 48,
+                e_member: bool = True):
     rng = np.random.default_rng(seed)
     N = len(SYMS)
     d = root / "panel" / "dense"
@@ -61,11 +64,15 @@ def write_panel(root: Path, poison_after: int | None = None, seed: int = 0, T: i
     close = 100 * np.exp(np.cumsum(rng.normal(0, 2e-3, (T, N)), 0))
     ep = np.zeros((T, N), np.int16)
     feat = np.zeros((T, N, len(FEATS)), np.float32)
-    feat[:, :, 0] = 2e8
-    feat[:, :, 1] = 0.04
+    # as-of ADV and sigma that move every hour, so a parent's frozen values differ from later ones
+    feat[:, :, 0] = 2e8 * np.exp(np.cumsum(rng.normal(0, 0.05, (T, N)), 0) / 10)
+    feat[:, :, 1] = 0.04 * np.exp(0.5 * np.sin(np.arange(T) / 7.0))[:, None]
     feat[:, :, 2] = rng.integers(0, 6, (T, N))
     feat[:, :, 3] = np.arange(1, N + 1)[None]
     feat[C_LEAVES:, 2, 3] = 0  # C leaves the monthly top 20
+    feat[:, 4, 3] = 0
+    if e_member:
+        feat[E_JOINS:, 4, 3] = 5  # E: a member only from May 2022
     gap = slice(D_EXIT - 168, D_EXIT)
     close[gap, 3] = np.nan
     ep[D_EXIT:, 3] = -1  # D's episode ended (causally: 7 days without a bar)
@@ -406,9 +413,11 @@ def test_exclusion_is_decided_by_market_data_only_and_is_the_same_for_every_exec
         np.testing.assert_array_equal(got, want, err_msg=name)
     d = MR.parents_np(all_runs["twap"])
     assert not (d["scored"] & d["excluded"]).any()
-    # an excluded parent is settled (holdings stay on the tape) at no cost
+    # an excluded parent is still settled (holdings stay on the tape), at the last valid mark and
+    # with the settlement's cost identity (review cycle 1, finding 15)
     x = d["excluded"] & (d["q"] != 0)
-    np.testing.assert_allclose(d["c_settle"][x], 0.0)
+    np.testing.assert_allclose(d["filled"][x] + d["settled"][x], d["q"][x], rtol=1e-5)
+    assert (d["c_settle"][x][d["settled"][x] != 0] > 0).all()
 
 
 def test_compulsory_exits_are_applied_to_every_executor_alike(all_runs):
@@ -766,7 +775,7 @@ REAL = D.data_dir() / "panel" / "dense" / "meta.json"
 @pytest.mark.skipif(not REAL.exists(), reason="real panel not present")
 def test_real_panel_fold0_controls_account_and_exclusion():
     src = R.build_source(end_hour=TEST_END, **QUIET)[0]
-    st = MR.test_starts(src, 0)[:4]
+    st = MR.test_starts(src, 0)[17:21]  # around 2022-05 (LUNA's listing end): exclusions occur
     be = R.RealBackend(MR.task_rc(n_envs=len(st)), src)
     ep = R.make_market(st, src, 168, Need(), block="test", fold=0)
     out = run(T.control("twap"), ep, be)[0]
@@ -776,11 +785,337 @@ def test_real_panel_fold0_controls_account_and_exclusion():
     rel = np.abs(np.asarray(p.filled, np.float64) + np.asarray(p.settled, np.float64) - q)[m] / np.abs(q[m])
     assert rel.max() < 1e-4
     assert not bool(out.bad.any()) and not bool(out.gross_bound.any())
-    np.testing.assert_array_equal(np.asarray(p.excluded) & m.reshape(np.asarray(p.excluded).shape),
-                                  _expected_exclusion(src, ep, out))
+    want = _expected_exclusion(src, ep, out)
+    np.testing.assert_array_equal(np.asarray(p.excluded) & m.reshape(np.asarray(p.excluded).shape), want)
+    assert want.sum() >= 1
     assert not np.asarray(p.orphan).any()
     E = len(st)
     S_, B = np.asarray(p.S, np.float64), np.asarray(p.B, np.float64)
     want = (q * B).reshape(E, -1).sum(1) + S_.reshape(E, -1).sum(1)
     got = 1e6 - np.asarray(out.cash_end, np.float64) + _writeoffs(be, ep, out)
     assert (np.abs(got - want) <= 5.0 + 1e-6 * np.abs(q * B).reshape(E, -1).sum(1)).all()
+
+
+# ------------------------------------------------------------------------------------------------
+# Review cycle 1 (docs/decisions/XL.md, 2026-12-21): regression tests of its findings
+# ------------------------------------------------------------------------------------------------
+def test_frozen_sigma_and_adv_are_those_of_the_issue_hour(world, all_runs):
+    """sigma and ADV move every hour on the synthetic panel; each parent records (and its impact
+    uses, previous test) the values at its directive's issue hour."""
+    src, _, ep, _ = world
+    d = src.data
+    adv, sig = np.asarray(d.adv), np.asarray(d.sigma)
+    p = all_runs["twap"].parents
+    for e in range(ep.key.shape[0]):
+        h0 = int(ep.key[e, 0])
+        for k in range(7):
+            q = np.asarray(p.q[e, k])
+            m = q != 0
+            np.testing.assert_array_equal(np.asarray(p.adv[e, k])[m], adv[h0 + 24 * k][m])
+            np.testing.assert_array_equal(np.asarray(p.sigma[e, k])[m], sig[h0 + 24 * k][m])
+            assert (adv[h0 + 24 * k + 6][m] != adv[h0 + 24 * k][m]).all()  # they do move later
+
+
+def test_compulsory_sale_follows_envs_reals_exit_pace_recomputed_independently(world, all_runs):
+    src, _, ep, _ = world
+    d = src.data
+    vw, qv = np.asarray(d.vwap5, np.float64), np.asarray(d.qv5, np.float64)
+    p = all_runs["twap"].parents
+    n = 0
+    for e in range(ep.key.shape[0]):
+        h0 = int(ep.key[e, 0])
+        for k in range(7):
+            for c in np.flatnonzero(np.asarray(p.compulsory[e, k]) & (np.asarray(p.q[e, k]) != 0)):
+                q, Dk = float(p.q[e, k, c]), int(p.deadline[e, k])
+                rem = q
+                for hh in range(Dk):
+                    for j in range(12):
+                        jb = 12 * (h0 + 24 * k + hh + 1) + j
+                        if not (np.isfinite(vw[jb, c]) and vw[jb, c] > 0 and qv[jb, c] > 0):
+                            continue
+                        want = rem / (12 - j)  # the hour's quantity is the whole remainder
+                        cap = 0.01 * qv[jb, c] / vw[jb, c]
+                        rem -= max(want, -cap) if want < 0 else min(want, cap)
+                np.testing.assert_allclose(float(p.filled[e, k, c]), q - rem, rtol=1e-4)
+                np.testing.assert_allclose(float(p.settled[e, k, c]), rem, rtol=1e-3, atol=1e-2)
+                n += 1
+    assert n >= 1
+
+
+def test_small_fills_on_a_large_parent_are_never_lost(world):
+    """Fills far below a parent's float32 resolution accumulate (compensated): the account ends
+    on the tape's units and the disposition holds to 1e-6 of each parent."""
+    _, be, ep, _ = world
+    out = run(T.control("twap"), ep, be, MR.task_cfg(participation=2e-9))[0]
+    p = out.parents
+    q = np.asarray(p.q, np.float64)
+    m = q != 0
+    filled = np.asarray(p.filled, np.float64)
+    assert (np.abs(filled[m]) > 0).any() and (np.abs(filled[m]) < 1e-6 * np.abs(q[m])).any()
+    rel = np.abs(filled + np.asarray(p.settled, np.float64) - q)[m] / np.abs(q[m])
+    assert rel.max() < 1e-6
+    u, ur = np.asarray(out.pos_end, np.float64), np.asarray(out.u_ref_end, np.float64)
+    assert (np.abs(u - ur) <= 1e-6 * np.abs(q).max(axis=(1,))).all()
+    assert not bool(out.bad.any())
+
+
+def test_gross_cap_reached_at_any_bar_is_flagged(world, monkeypatch):
+    """The bar-level check: with the tolerance widened so that the episodes' ordinary gross
+    (about 1) counts as reaching the cap, every episode is flagged; with the programme's
+    tolerance none is."""
+    _, be, ep, _ = world
+    out = run(T.control("twap"), ep, be)[0]
+    assert not bool(out.gross_bound.any()) and float(np.asarray(out.max_gross).max()) > 0.6
+    monkeypatch.setattr(MR, "GROSS_TOL", 0.7)  # cap reached at 0.6 of max_gross = 1.2
+    out2 = run(T.control("twap"), ep, be, key=1)[0]
+    assert bool(out2.gross_bound.all())
+
+
+def test_later_members_change_no_earlier_number(tmp_path, world):
+    """A pair that becomes a member only after the episodes (E, from May 2022) is a column of the
+    source, holding zeros before: the episodes' tapes, actions, fills and costs are bit-identical
+    to those on a panel where E is never a member (and so not a column)."""
+    src, be, ep, _ = world
+    other = dev_copy_of(write_panel(tmp_path / "noE", e_member=False), tmp_path / "noE_copy")
+    src2 = R.build_source(ddir=other, end_hour=TEST_END, **QUIET)[0]
+    assert src2.data.mark5.shape[1] == src.data.mark5.shape[1] - 1
+    be2 = R.RealBackend(be.rc, src2)
+    starts = np.asarray(ep.key[:, 0])
+    ep2 = R.make_market(starts, src2, 168, Need(), block="test", fold=0)
+    cfg = small_cfg()
+    h, f, _ = MA.make_arms(cfg, be.n)
+    pols = [T.control("twap")] + [a.policy(a.init(jax.random.PRNGKey(3)), 168, be.L, True) for a in (h, f)]
+    for pol in pols:
+        o1, _, s1 = run(pol, ep, be)
+        o2, _, s2 = run(pol, ep2, be2)
+        p1, p2 = o1.parents, o2.parents
+        for fld in ("q", "B", "S", "cost", "timing", "filled", "settled", "c_settle"):
+            a1 = np.asarray(getattr(p1, fld))[..., :4]  # E is the last column
+            np.testing.assert_array_equal(a1, np.asarray(getattr(p2, fld)), err_msg=fld)
+        for fld in ("cost", "timing", "rem_frac"):
+            np.testing.assert_array_equal(np.asarray(getattr(o1.steps, fld)), np.asarray(getattr(o2.steps, fld)))
+        if s1 is not None:
+            np.testing.assert_array_equal(np.asarray(s1[1]), np.asarray(s2[1]))
+        np.testing.assert_array_equal(np.asarray(o1.cash_end), np.asarray(o2.cash_end))
+
+
+def test_info_parity_on_concrete_replay_observations(world):
+    """Every input of H's levels (except H's own decisions) is among F's, by name and value, at
+    every hour and slice of a replay episode, with nine-dimensional ELTRA inputs."""
+    _, be, ep, _ = world
+    e = first(ep)
+    mkt = jax.random.normal(jax.random.PRNGKey(0), (168, be.n, 9), jnp.float32)
+
+    def hour(pc, mh, k):
+        return jnp.ones_like(mh.rem), pc, dict(up=dict(MA.upper_parts(mh, 168, mh.rem)),
+                                               top=dict(MA.upper_parts(mh, 168, None)),
+                                               fh=dict(MA.f_hourly_parts(mh, 168)))
+
+    def sl(pc, ms, k):
+        return (jnp.full_like(ms.rem, 0.3), jnp.zeros_like(ms.rem), pc,
+                dict(lo=dict(MA.lower_parts(ms, 12)), fs=dict(MA.f_step_parts(ms, 12))))
+    out, ah, as_ = jax.jit(lambda x: MR.run_episode(T.Policy(lambda n: (), hour, sl), x,
+                                                    jax.random.PRNGKey(0), be, MR.task_cfg(), mkt))(e)
+    n = 0
+    for lv in ("up", "top"):
+        for name, v in ah[lv].items():
+            if name in MA.H_DECISIONS:
+                continue
+            np.testing.assert_array_equal(np.asarray(ah["fh"][name]), np.asarray(v), err_msg=name)
+            n += 1
+    for name, v in as_["lo"].items():
+        if name in MA.H_DECISIONS:
+            continue
+        np.testing.assert_array_equal(np.asarray(as_["fs"][name]), np.asarray(v), err_msg=name)
+        n += 1
+    assert n > 25 and np.asarray(ah["fh"]["mkt"]).shape[-1] == 9
+    assert np.asarray(ah["fh"]["active"]).any()  # parents were active during the episode
+
+
+def test_no_look_ahead_inside_an_active_window_with_features_and_ranks(world):
+    """A decision hour inside a directive's window (not its issue): every market array after it,
+    the features, ranks and tradability included, perturbed; with M1's features as inputs, every
+    earlier decision and the first slice of that hour are unchanged."""
+    from m1.market import Normalizer  # noqa: PLC0415
+    src, be, ep, _ = world
+    e = first(ep)
+    p = first(run(T.control("twap"), ep, be)[0].parents, 0)
+    k = int(np.argmax(np.asarray(p.deadline) >= 6))
+    assert int(p.deadline[k]) >= 6
+    t_star = 24 * k + 2
+    h_star = int(e.key[0]) + t_star
+    rng = np.random.default_rng(5)
+    src2 = _poison_after(src, h_star, rng)
+    T_ = src.slots.shape[0]
+    after = (np.arange(T_) > h_star)[:, None]
+    src2 = src2._replace(slots=jnp.asarray(np.where(after, np.asarray(src.slots)[:, ::-1], np.asarray(src.slots))),
+                         tradable=jnp.asarray(np.where(after, rng.uniform(size=src.tradable.shape) < 0.5,
+                                                       np.asarray(src.tradable))))
+    norm = Normalizer(jnp.zeros(50), jnp.ones(50))
+    st = np.asarray(ep.key[:1, 0])
+    e1 = first(R.make_market(st, src, 168, Need(feats=True), norm=norm, block="test", fold=0))
+    e2 = first(R.make_market(st, src2, 168, Need(feats=True), norm=norm, block="test", fold=0))
+    be2 = R.RealBackend(be.rc, src2)
+    cfg = small_cfg(inputs="feats")
+    for arm in MA.make_arms(cfg, be.n)[:2]:
+        pol = arm.policy(arm.init(jax.random.PRNGKey(4)), 168, be.L, True)
+        f = lambda x, b: MR.run_episode(pol, x, jax.random.PRNGKey(5), b, MR.task_cfg(),  # noqa: E731
+                                        MA.market_inputs(x, cfg))
+        o1, ah1, as1 = jax.jit(lambda x: f(x, be))(e1)
+        o2, ah2, as2 = jax.jit(lambda x: f(x, be2))(e2)
+        a1, a2 = np.asarray(as1[1]), np.asarray(as2[1])
+        np.testing.assert_array_equal(a1[:t_star], a2[:t_star], err_msg=arm.name)
+        np.testing.assert_array_equal(a1[t_star, 0], a2[t_star, 0], err_msg=arm.name)
+        assert np.abs(a1[t_star, 0]).sum() > 0 and not np.array_equal(a1[t_star + 1:], a2[t_star + 1:])
+        # the learning signals are masked after the episode where a window's exclusion (decided by
+        # its data, which the perturbation may change) applies: compare where both keep the slice
+        both = np.asarray(o1.steps.active)[:t_star] & np.asarray(o2.steps.active)[:t_star]
+        np.testing.assert_array_equal(np.asarray(o1.steps.rem_frac)[:t_star][both],
+                                      np.asarray(o2.steps.rem_frac)[:t_star][both])
+        if arm.name == "H":
+            np.testing.assert_array_equal(np.asarray(ah1[0][1])[:t_star + 1], np.asarray(ah2[0][1])[:t_star + 1])
+
+
+def test_the_replay_update_refuses_a_test_block_batch(world, panel):
+    src, be, ep, _ = world
+    h, _, _ = MA.make_arms(small_cfg(), be.n)
+    upd = MR.make_update(h, be, MR.task_cfg(), "train", 0)
+    params, opt = jax.jit(MA.make_init(h))(jax.random.PRNGKey(0), jnp.float32(3e-4))
+    with pytest.raises(PermissionError):
+        upd(params, opt, ep, jax.random.PRNGKey(0), jnp.int32(0), jnp.float32(3e-4))
+    with pytest.raises(PermissionError):
+        MR.make_update(h, be, MR.task_cfg(), "test", 0)
+
+
+def test_slice_asset_subsets_and_negative_values_are_refused():
+    with pytest.raises(ValueError):
+        MA.cfg_from_dict(dict(shared=dict(slice_assets=-19)))
+    cfg = MA.cfg_from_dict(dict(shared=dict(slice_assets=25)))
+    assert MA.asymmetric(cfg, 20)
+    X = RMR()
+    with pytest.raises(ValueError):
+        X.arms_cfg(X.SCALES["smoke"], _json(dict(shared=dict(slice_assets=25))))
+
+
+def _json(d):
+    import tempfile  # noqa: PLC0415
+    f = Path(tempfile.mkdtemp()) / "cfg.json"
+    f.write_text(json.dumps(d))
+    return f
+
+
+def test_a_split_other_than_the_committed_one_is_refused(tmp_path, monkeypatch):
+    X = RMR()
+    sp = json.loads(D.SPLITS.read_text())
+    for edit in (lambda s: s["folds"][0].__setitem__("train", s["folds"][0]["test"]),
+                 lambda s: s["folds"][0].__setitem__("train", ["2019-01-01", "2026-06-01"]),
+                 lambda s: s["segments"].__setitem__("unused", ["2027-01-01", "2027-06-01"])):
+        x = json.loads(json.dumps(sp))
+        edit(x)
+        f = tmp_path / "s.json"
+        f.write_text(json.dumps(x))
+        monkeypatch.setattr(D, "SPLITS", f)
+        with pytest.raises(PermissionError):
+            X.check_blocks([0, 8])
+    monkeypatch.setattr(D, "SPLITS", HERE.parents[1] / "data" / "splits.json")
+    X.check_blocks(range(9))
+
+
+# ------------------------------------------------------------------------------------------------
+# The campaign end to end on the synthetic panel, and the merge's rejections
+# ------------------------------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def campaign(panel, tmp_path_factory):
+    """`run_mandate_real.py --scale smoke --folds 0 --rate-fold 0 --seeds 0 1` on the synthetic
+    panel's development-only copy (fold 0: train, validation, test)."""
+    X = RMR()
+    out = tmp_path_factory.mktemp("campaign") / "run"
+    old = {k: os.environ.get(k) for k in ("HRL_DATA_DIR", D.DEV_ONLY_ENV)}
+    os.environ["HRL_DATA_DIR"], os.environ[D.DEV_ONLY_ENV] = str(panel), "1"
+    try:
+        assert X.main(["--scale", "smoke", "--out", str(out), "--folds", "0", "--rate-fold", "0",
+                       "--seeds", "0", "1"]) == 0
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    return out
+
+
+def _remerge(campaign, tmp_path, mutate):
+    import shutil  # noqa: PLC0415
+    from xl import campaign as Cm  # noqa: PLC0415
+    X = RMR()
+    d = tmp_path / "m"
+    shutil.copytree(campaign, d)
+    mutate(d, Cm)
+    sc = X.SCALES["smoke"]
+    return X.merge(d, sc, X.arms_cfg(sc, None), [0], [0, 1], 0, True)
+
+
+def test_campaign_end_to_end_is_complete(campaign):
+    s = json.loads((campaign / "summary.json").read_text())
+    assert s["complete"], s["invalid_reasons"]
+    assert s["seeds_complete"] == [0, 1] and s["flat_record"]["seeds"] == [0, 1]
+    assert s["rate_check"]["leaks_across_folds"] is False  # fold 0 rates fold 0 only
+    assert "SMOKE RUN: NOT A RESULT" in s["status"]
+
+
+def _edit(d, Cm, name, fn):
+    f = d / "raw" / name
+    r = Cm.load(f)
+    fn(r)
+    Cm.save(r, f)
+
+
+def test_merge_rejects_tampered_or_incomplete_records(campaign, tmp_path):
+    cases = {
+        "notionals": lambda d, Cm: _edit(d, Cm, "eval_F_f0_s0.pkl", lambda r: r["results"]["base"]["parents"].__setitem__(
+            "notional", r["results"]["base"]["parents"]["notional"] * 0.5)),
+        "planned starts": lambda d, Cm: _edit(d, Cm, "eval_H_f0_s1.pkl", lambda r: [
+            r["results"][ev].update(starts=r["results"][ev]["starts"][:1], episodes=1,
+                                    parents={k: v[:1] for k, v in r["results"][ev]["parents"].items()})
+            for ev in r["results"]]),
+        "selected checkpoint": lambda d, Cm: _edit(d, Cm, "eval_H_f0_s0.pkl",
+                                                   lambda r: r["ident"].__setitem__("params", "0" * 16)),
+        "not finite": lambda d, Cm: _edit(d, Cm, "eval_H_f0_s0.pkl", lambda r: r["results"]["base"]["parents"]["S"].__setitem__(
+            np.unravel_index(np.argmax(np.abs(r["results"]["base"]["parents"]["q"])), r["results"]["base"]["parents"]["q"].shape), np.nan)),
+        "lr_selection": lambda d, Cm: (d / "lr_selection.json").write_text(json.dumps(
+            {a: dict(index=9) for a in ("H", "F")})),
+        "validation": lambda d, Cm: [_edit(d, Cm, f, lambda r: r.__setitem__("bad_val", 1))
+                                     for f in [p.name for p in (d / "raw").glob("fit_F_f0_r*_s1.pkl")]],
+    }
+    for key, mutate in cases.items():
+        s = _remerge(campaign, tmp_path / key.replace(" ", "_"), mutate)
+        assert not s["complete"], key
+        assert any(key.split()[0] in r for r in s["invalid_reasons"]), (key, s["invalid_reasons"][:5])
+
+
+def test_flat_record_does_not_depend_on_h(campaign, tmp_path):
+    def kill_h(d, Cm):
+        _edit(d, Cm, "eval_H_f0_s0.pkl", lambda r: r.__setitem__("diverged", True))
+    s = _remerge(campaign, tmp_path / "killh", kill_h)
+    assert not s["complete"] and s["flat_record"]["seeds"] == [0, 1]
+
+
+def test_a_checkpoint_of_another_fit_is_refused(campaign, tmp_path, panel, monkeypatch):
+    import shutil  # noqa: PLC0415
+    X = RMR()
+    d = tmp_path / "ck"
+    shutil.copytree(campaign, d)
+    from xl import campaign as Cm  # noqa: PLC0415
+    ck = sorted((d / "raw").glob("ckpt_*.pkl"))[0]
+    r = Cm.load(ck)
+    r["ident"] = dict(r["ident"], n_updates=999)
+    Cm.save(r, ck)
+    for f in (d / "raw").glob("fit_*.pkl"):
+        f.unlink()  # so the fits resume from their checkpoints
+    for f in (d / "raw").glob("done_*"):
+        f.unlink()
+    monkeypatch.setenv("HRL_DATA_DIR", str(panel))
+    monkeypatch.setenv(D.DEV_ONLY_ENV, "1")
+    with pytest.raises(SystemExit):
+        X.main(["--scale", "smoke", "--out", str(d), "--folds", "0", "--rate-fold", "0",
+                "--seeds", "0", "1"])

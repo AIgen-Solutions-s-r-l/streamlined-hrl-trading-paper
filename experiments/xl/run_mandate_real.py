@@ -84,7 +84,14 @@ STATUS = ("EXPLORATORY (docs/hrl-search.md, section 2.1): not a finding, not an 
 EVALS = ("base", "cost2x", "ew")  # the task; doubled costs; the equal-weight (secondary) tape
 FOLDS = tuple(range(9))
 N_SLOTS = 20
-TAPE_FIELDS = ("q", "B", "v_ref", "deadline", "issue", "slices", "adv", "excluded", "compulsory")
+TAPE_FIELDS = ("q", "B", "notional", "v_ref", "deadline", "issue", "slices", "adv", "sigma",
+               "excluded", "compulsory")
+PARENT_FIELDS = MR.Parents._fields
+DEV_CUT_DATE = "2026-07-01"  # the development cut, fixed here independently of splits.json
+# SHA-256 of splits.json's segments, folds and embargo (canonical JSON) as committed: the campaign
+# refuses any other split, so no edit of the file can move a block into 2026-H2, 2027, another
+# fold's test block or the confirmation fit's range
+SPLITS_SHA256 = "61555768c4e24cd6d0e105f705dafb103627ac1d60ea48c418376201f8730514"
 
 
 @dataclass(frozen=True)
@@ -124,15 +131,31 @@ def check_folds(folds) -> list[int]:
     return folds
 
 
+def splits_digest(sp: dict) -> str:
+    x = {k: sp[k] for k in ("segments", "folds", "embargo_days")}
+    return hashlib.sha256(json.dumps(x, sort_keys=True).encode()).hexdigest()
+
+
 def check_blocks(folds) -> None:
-    """Every block this campaign reads ends at or before the development cut (2026-07-01): no
-    2026-H2 or 2027 row, in any form, even if splits.json were edited."""
-    cut = D.T0_MS + D.dev_end_hour() * D.HOUR_MS
+    """The split is the committed one (SPLITS_SHA256), the development cut is 2026-07-01 (fixed
+    here, not read from the split), and every block this campaign reads lies inside the
+    development period, in the order train < validation < test with the embargo between them:
+    no 2026-H2 or 2027 row, in any form."""
+    sp = json.loads(D.SPLITS.read_text())
+    if splits_digest(sp) != SPLITS_SHA256:
+        raise PermissionError("experiments/data/splits.json differs from the committed split")
+    cut = D._ms(DEV_CUT_DATE)
+    if D.T0_MS + D.dev_end_hour(sp) * D.HOUR_MS != cut:
+        raise PermissionError(f"the development cut is not {DEV_CUT_DATE}")
+    dev_lo = D._ms(sp["segments"]["development"][0])
+    emb = int(sp["embargo_days"]) * 24 * D.HOUR_MS
     for f in folds:
-        for b in ("train", "validation", "test"):
-            lo, hi = D.segment_bounds(b, f)
-            if hi > cut or lo >= cut:
-                raise PermissionError(f"fold {f} {b} [{lo}, {hi}) reaches past the development cut")
+        b = [D.segment_bounds(x, f, sp) for x in ("train", "validation", "test")]
+        for (lo, hi), x in zip(b, ("train", "validation", "test")):
+            if not dev_lo <= lo < hi <= cut:
+                raise PermissionError(f"fold {f} {x} [{lo}, {hi}) is not inside the development period")
+        if not (b[0][1] + emb <= b[1][0] and b[1][1] + emb <= b[2][0]):
+            raise PermissionError(f"fold {f}: blocks out of order or without the embargo")
 
 
 def check_dev_only() -> dict:
@@ -144,8 +167,11 @@ def check_dev_only() -> dict:
     meta = D.open_panel().meta  # raises under HRL_DEV_ONLY=1 for a panel that is not a copy
     if os.environ.get(D.DEV_ONLY_ENV) == "1" and meta.get("dev_source") != "dev_copy":
         raise PermissionError(f"{D.DEV_ONLY_ENV}=1: the panel is not a development-only copy")
+    man = D.data_dir() / "MANIFEST.json"  # a copy's manifest: SHA-256 of every file (dev_copy.py)
     return dict(dev_source=meta.get("dev_source"), n_hours=meta["n_hours"],
-                dev_only=os.environ.get(D.DEV_ONLY_ENV) == "1")
+                dev_only=os.environ.get(D.DEV_ONLY_ENV) == "1",
+                copy_manifest_sha256=hashlib.sha256(man.read_bytes()).hexdigest()
+                if meta.get("dev_source") == "dev_copy" and man.exists() else None)
 
 
 def check_train_block(block: str) -> None:
@@ -168,6 +194,8 @@ def arms_cfg(sc: RScale, path: Path | None) -> MA.ArmsCfg:
         sh.setdefault("lrs", list(sc.lrs))
     sh.setdefault("ppo", dataclasses.asdict(PPOConfig(epochs=sc.epochs, minibatches=sc.minibatches)))
     cfg = MA.cfg_from_dict(d)
+    if not 0 <= cfg.shared.slice_assets <= N_SLOTS:
+        raise ValueError(f"shared.slice_assets must be in [0, {N_SLOTS}] (0: every asset)")
     lrs = [float(np.float32(x)) for x in cfg.shared.lrs]
     if not lrs or len(set(lrs)) != len(lrs) or not all(math.isfinite(x) and x > 0 for x in lrs):
         raise ValueError(f"the tuning grid must be distinct, finite, positive float32 rates: "
@@ -209,7 +237,7 @@ class Sources:
     source of a late fold holds about 5 GiB)."""
 
     def __init__(self, log):
-        self.log, self.cache = log, {}
+        self.log, self.cache, self.digests, self.listeners = log, {}, {}, []
 
     def get(self, fold: int, block: str):
         k = (int(fold), block)
@@ -217,9 +245,14 @@ class Sources:
             t0 = time.perf_counter()
             src, info = R.build_source(N_SLOTS, end_hour=end_row(block, fold), log=lambda *_: None)
             self.cache[k] = (src, info)
+            self.digests[k] = source_digest(src)
             self.log(f"source fold {fold} {block}: {info['hours']} hours x {info['columns']} "
-                     f"columns ({time.perf_counter() - t0:.0f}s)")
+                     f"columns, digest {self.digests[k]} ({time.perf_counter() - t0:.0f}s)")
         return self.cache[k][0]
+
+    def digest(self, fold: int, block: str) -> str:
+        self.get(fold, block)
+        return self.digests[(int(fold), block)]
 
     def keep(self, *keys) -> None:
         for k in list(self.cache):
@@ -228,7 +261,21 @@ class Sources:
         live = {id(v[0]) for v in self.cache.values()}
         for k in [k for k in _EVAL_FNS if k[0] not in live]:
             del _EVAL_FNS[k]
+        RI._ROWS_SHA.clear()  # its entries hold references to sources' raw features
+        for f in self.listeners:
+            f(live)
         gc.collect()
+
+
+def source_digest(src) -> str:
+    """SHA-256 of every array of a replay source (the data a fold's block reads), so a resumed run
+    can never mix artifacts computed on different data."""
+    h = hashlib.sha256(b"real-source-v1")
+    for x in jax.tree_util.tree_leaves(src):
+        a = np.ascontiguousarray(np.asarray(x))
+        h.update(f"{a.shape}{a.dtype}".encode())
+        h.update(a.tobytes())
+    return h.hexdigest()[:24]
 
 
 @contextlib.contextmanager
@@ -249,8 +296,13 @@ class Inputs:
 
     def __init__(self, ctx, cfg: MA.ArmsCfg, srcs: Sources):
         self.ctx, self.cfg, self.srcs = ctx, cfg, srcs
-        self.norm, self.eltra = {}, {}
+        self.norm, self.eltra, self.tables = {}, {}, {}
         self.cache = ctx.out / "cache"
+        srcs.listeners.append(self._drop)
+
+    def _drop(self, live_ids) -> None:
+        for k in [k for k, v in self.tables.items() if id(v[0]) not in live_ids]:
+            del self.tables[k]
 
     def normalizer(self, fold: int):
         if self.cfg.shared.inputs != "feats":
@@ -264,16 +316,24 @@ class Inputs:
             return None
         if fold not in self.eltra:
             f = self.cache / f"eltra_f{fold}.pkl"
+            ident = dict(block="train", fold=int(fold), ecfg=repr(eltra_cfg()),
+                         key=f"fold_in(PRNGKey(20261221), {1000 + fold})",
+                         panel=check_dev_only(), train_source=self.srcs.digest(fold, "train"))
             with file_lock(self.cache / f"eltra_f{fold}.lock"):
                 if f.exists():
                     r = C.load(f)
+                    if r.get("ident") != ident or RM.digest(r["state"]) != r.get("digest"):
+                        raise ValueError(f"{f}: not fold {fold}'s ELTRA of this configuration")
                     from m1.eltra import EltraState  # noqa: PLC0415
                     st = EltraState(*jax.tree_util.tree_map(jnp.asarray, r["state"]))
                     fe = RI.FoldEltra(st, eltra_cfg(), "train", fold, r["info"])
                 else:
                     key = jax.random.fold_in(jax.random.PRNGKey(20261221), 1000 + fold)
                     fe = RI.train_eltra_fold(fold, eltra_cfg(), key, log=self.ctx.log)
-                    C.save(dict(state=tuple(fe.state), info=fe.info), f)
+                    if (fe.block, fe.fold) != ("train", fold):
+                        raise ValueError("train_eltra_fold returned another block or fold")
+                    st = C.to_np(tuple(fe.state))
+                    C.save(dict(state=st, info=fe.info, ident=ident, digest=RM.digest(st)), f)
             self.eltra[fold] = fe
         return self.eltra[fold]
 
@@ -281,7 +341,13 @@ class Inputs:
         fe = self.feltra(fold)
         if fe is None:
             return None
-        return RI.skb_table(self.srcs.get(fold, block), fe, self.cache / "skb", log=self.ctx.log)
+        src = self.srcs.get(fold, block)
+        hit = self.tables.get((fold, block))
+        if hit is None or hit[0] is not src:
+            with file_lock(self.cache / "skb.lock"):  # one writer of the cache at a time
+                tab = RI.skb_table(src, fe, self.cache / "skb", log=self.ctx.log)
+            hit = self.tables[(fold, block)] = (src, tab)
+        return hit[1]
 
     def digest(self, fold: int) -> str | None:
         x = self.normalizer(fold) if self.cfg.shared.inputs == "feats" else (
@@ -333,7 +399,8 @@ def evaluate(srcs, inputs, sc, fold: int, block: str, starts, evs=EVALS, arm=Non
             fl["bad"] += int(np.asarray(out.bad).sum())
             fl["decisions"] += float(np.asarray(out.decisions).sum())
             fl["episodes"] += int(np.asarray(out.bad).shape[0])
-        res[ev] = dict(parents=_concat(parts), starts=np.asarray(starts, np.int64), **fl)
+        res[ev] = dict(parents=_concat(parts), starts=np.asarray(starts, np.int64),
+                       source=srcs.digest(fold, block), **fl)
     return res
 
 
@@ -384,12 +451,15 @@ def ckpt_updates(sc: RScale, n_updates: int) -> list[int]:
     return sorted({max(1, int(round(f * n_updates))) for f in sc.checkpoints})
 
 
-def val_is(srcs, inputs, sc, arm, params, fold, vstarts) -> float:
+def val_is(srcs, inputs, sc, arm, params, fold, vstarts) -> tuple[float, bool]:
+    """(pooled validation IS, invalid): an invalid checkpoint (a non-finite or gross-capped
+    episode, missing episodes, a non-finite IS) is never selected, and is counted against the
+    fit (`bad_val`), as the simulator's campaign does."""
     r = evaluate(srcs, inputs, sc, fold, "validation", vstarts, evs=("base",), arm=arm,
                  params=params)["base"]
     v = T.pooled_is(MR.parents_np(r["parents"]))
-    bad = r["bad"] or r["gross_bound"] or r["episodes"] != len(vstarts) or not math.isfinite(v)
-    return float("inf") if bad else v  # an invalid checkpoint is never selected
+    bad = bool(r["bad"] or r["gross_bound"] or r["episodes"] != len(vstarts) or not math.isfinite(v))
+    return (float("inf") if bad else v), bad
 
 
 def data_key(seed: int):
@@ -402,20 +472,27 @@ def policy_key(seed: int):
 
 
 def check_batch(ep, src, block: str, fold: int, horizon: int) -> None:
-    """Before every compiled update (as `real_train.make_update`): the batch's starts admissible
-    for the train block, its slots the source's at those hours."""
+    """Before every compiled update: the campaign trains on `train` only, and the batch must pass
+    `mtask_real.check_batch` (starts admissible for the block, slots the source's)."""
     check_train_block(block)
-    st = np.asarray(ep.key[:, 0]).astype(np.int64)
-    S.validate_train_starts(st, src, horizon, block, fold)
-    slots = np.asarray(src.slots)
-    if not np.array_equal(np.asarray(ep.slot), slots[st[:, None] + np.arange(horizon)[None]]):
-        raise PermissionError("the batch's slots are not the source's at its starts")
+    MR.check_batch(ep, src, block, fold, horizon)
+
+
+def fit_identity(srcs, inputs, sc, label, arm, fold, seed, lr, n_updates, ckpts, vstarts) -> dict:
+    """What a fit is: a checkpoint restores only into the same fit (code and panel are bound by
+    the run's manifest)."""
+    return dict(label=label, arm=arm.name, arms_sha=RM.cfg_sha(arm.cfg), f_hidden=arm.f_hidden,
+                skb_dim=arm.skb_dim, fold=int(fold), seed=int(seed), lr=float(np.float32(lr)),
+                n_updates=int(n_updates), ckpts=[int(c) for c in ckpts], horizon=sc.horizon,
+                train_source=srcs.digest(fold, "train"), val_source=srcs.digest(fold, "validation"),
+                val_starts=hashlib.sha256(np.asarray(vstarts, np.int64).tobytes()).hexdigest()[:16],
+                inputs=inputs.digest(fold))
 
 
 def fit(ctx, srcs, inputs, sc, label, arm, fold, seed, lr, n_updates, ckpts, block="train") -> dict:
     """PPO of one arm and seed on fold `fold`'s train block (iteration u: `n_envs` starts drawn
-    with key (seed, u)); validation IS at each checkpoint, the best checkpoint kept. Resumes from
-    `ckpt_<label>.pkl`."""
+    with key (seed, u)); validation IS at each checkpoint, the best valid checkpoint kept. Resumes
+    from `ckpt_<label>.pkl` only if it is the same fit (`fit_identity`)."""
     check_train_block(block)
     CF.check_exploration([seed], [])
     raw = ctx.out / "raw"
@@ -428,21 +505,26 @@ def fit(ctx, srcs, inputs, sc, label, arm, fold, seed, lr, n_updates, ckpts, blo
     be = R.RealBackend(rc, src)
     pk = policy_key(seed)
     lr_ = jnp.float32(lr)
+    ident = fit_identity(srcs, inputs, sc, label, arm, fold, seed, lr, n_updates, ckpts, vstarts)
     if cf.exists():
         st = C.load(cf)
+        if st.get("ident") != ident:
+            raise SystemExit(f"{cf} belongs to another fit: use a new --out")
         params = jax.tree_util.tree_map(jnp.asarray, st["params"])
         opt = jax.tree_util.tree_map(jnp.asarray, st["opt"])
         start, curve, best, logs = st["update"], st["curve"], st["best"], st["logs"]
+        bad_val = st["bad_val"]
         wall0, comp0 = st.get("wall_s", 0.0), st.get("compile_s", 0.0)
         ctx.log(f"  {label}: resuming at update {start}")
     else:
         params, opt = jax.jit(MA.make_init(arm))(pk, lr_)
-        start, curve, logs, wall0, comp0 = 0, [], [], 0.0, 0.0
+        start, curve, logs, wall0, comp0, bad_val = 0, [], [], 0.0, 0.0, 0
         best = dict(val_is=float("inf"), update=0, params=None)
     if start == 0 and not curve:  # the initial policy, for reference (never selected)
-        curve.append(dict(update=0, hours=0, val_is=val_is(srcs, inputs, sc, arm, params, fold, vstarts),
-                          initial=True))
-    upd = jax.jit(MA.make_update(arm, be, MR.task_cfg(), runner=MR.run_episode))
+        v, b = val_is(srcs, inputs, sc, arm, params, fold, vstarts)
+        bad_val += int(b)
+        curve.append(dict(update=0, hours=0, val_is=v, invalid=b, initial=True))
+    upd = MR.make_update(arm, be, MR.task_cfg(), "train", fold)  # checks every batch
     wall, t_comp, comp = 0.0, 0.0, None
     dk = data_key(seed)
     for u in range(start, n_updates):
@@ -451,7 +533,7 @@ def fit(ctx, srcs, inputs, sc, label, arm, fold, seed, lr, n_updates, ckpts, blo
         check_batch(ep, src, "train", fold, sc.horizon)
         if comp is None:
             t0 = time.perf_counter()
-            comp = upd.lower(params, opt, ep, pk, jnp.int32(u), lr_).compile()
+            comp = upd.inner.lower(params, opt, ep, pk, jnp.int32(u), lr_).compile()
             t_comp = time.perf_counter() - t0
         t0 = time.perf_counter()
         params, opt, lg = comp(params, opt, ep, pk, jnp.int32(u), lr_)
@@ -460,13 +542,15 @@ def fit(ctx, srcs, inputs, sc, label, arm, fold, seed, lr, n_updates, ckpts, blo
         logs.append(dict(update=u, train_is_bp=float(lg["train_is_bp"]), bad=float(lg["bad"]),
                          gross_bound=float(lg["gross_bound"])))
         if u + 1 in ckpts:
-            v = val_is(srcs, inputs, sc, arm, params, fold, vstarts)
-            curve.append(dict(update=u + 1, hours=(u + 1) * rc.n_envs * sc.horizon, val_is=v))
+            v, b = val_is(srcs, inputs, sc, arm, params, fold, vstarts)
+            bad_val += int(b)
+            curve.append(dict(update=u + 1, hours=(u + 1) * rc.n_envs * sc.horizon, val_is=v,
+                              invalid=b))
             p_np = C.to_np(params)
             if v < best["val_is"] and RM._finite_tree(p_np):
                 best = dict(val_is=v, update=u + 1, params=p_np)
             C.save(dict(params=params, opt=opt, update=u + 1, curve=curve, best=best, logs=logs,
-                        wall_s=wall0 + wall, compile_s=comp0 + t_comp), cf)
+                        bad_val=bad_val, wall_s=wall0 + wall, compile_s=comp0 + t_comp, ident=ident), cf)
             ctx.log(f"  {label} checkpoint {u + 1}/{n_updates}: validation IS {v:.3f} bp")
     final_ok = RM._finite_tree(C.to_np(params))
     bad_train = float(sum(lg["bad"] + lg["gross_bound"] for lg in logs))
@@ -477,10 +561,27 @@ def fit(ctx, srcs, inputs, sc, label, arm, fold, seed, lr, n_updates, ckpts, blo
     ctx.log(f"fit {label}: {ticks:,} simulated hours in {wall:.1f}s, compile {t_comp:.1f}s")
     return dict(label=label, arm=arm.name, fold=fold, seed=seed, lr=lr, curve=curve,
                 best=dict(val_is=best["val_is"], update=best["update"]), params=best["params"],
+                params_digest=RM.digest(best["params"]) if best["params"] is not None else None,
                 selected_finite=best["params"] is not None, final_finite=final_ok,
-                bad_train_episodes=bad_train, logs=logs, n_updates=n_updates, wall_s=wall,
-                compile_s=t_comp, n_train_starts=int(len(starts)), n_val=int(len(vstarts)),
-                inputs=inputs.digest(fold))
+                bad_train_episodes=bad_train, bad_val=int(bad_val), logs=logs, n_updates=n_updates,
+                wall_s=wall, compile_s=t_comp, n_train_starts=int(len(starts)), n_val=int(len(vstarts)),
+                inputs=inputs.digest(fold), ident=ident)
+
+
+def fit_valid(f: dict) -> tuple[bool, list[str]]:
+    """A fit is usable only if every one of these holds (no field defaults to success)."""
+    why = []
+    if f.get("selected_finite") is not True:
+        why.append("no finite selected checkpoint")
+    if f.get("final_finite") is not True:
+        why.append("parameters non-finite at the end of the fit")
+    if f.get("bad_train_episodes") != 0:
+        why.append(f"{f.get('bad_train_episodes')} training episodes non-finite or gross-capped")
+    if f.get("bad_val") != 0:
+        why.append(f"{f.get('bad_val')} invalid validation checkpoints")
+    if f.get("params") is not None and RM.digest(f["params"]) != f.get("params_digest"):
+        why.append("selected parameters differ from their digest")
+    return not why, why
 
 
 def val_starts(srcs, sc, fold):
@@ -502,15 +603,15 @@ def lr_label(arm: str, fold: int, i: int, seed: int) -> str:
 
 def select_rates(raw: Path, lrs, items, s0: int, rate_fold: int) -> dict:
     """Each arm's rate: the best selected checkpoint's validation IS among its eligible rate fits
-    (finite to the end, no non-finite or gross-capped training episode, a valid checkpoint); ties
-    to the smaller rate. The same rule for both arms (run_mandate.run_all's)."""
+    (`fit_valid`: finite to the end, no non-finite or gross-capped training episode, no invalid
+    validation checkpoint, a valid selected checkpoint); ties to the smaller rate. The same rule
+    for both arms (run_mandate.run_all's, plus the validation failures)."""
     sel = {}
     for a in ("H", "F"):
         if items:
             fits = [C.load(raw / f"fit_{lr_label(a, rate_fold, i, s0)}.pkl") for i in range(len(lrs))]
             v = [f["best"]["val_is"] for f in fits]
-            ok = [bool(f["final_finite"]) and f["bad_train_episodes"] == 0 and math.isfinite(v[i])
-                  for i, f in enumerate(fits)]
+            ok = [fit_valid(f)[0] and math.isfinite(v[i]) for i, f in enumerate(fits)]
             pool = [i for i in range(len(lrs)) if ok[i]] or list(range(len(lrs)))
             i_best = min(pool, key=lambda i: (v[i], lrs[i]))
             sel[a] = dict(index=i_best, lr=lrs[i_best], val_is=dict(zip(map(str, lrs), v)),
@@ -521,6 +622,10 @@ def select_rates(raw: Path, lrs, items, s0: int, rate_fold: int) -> dict:
             sel[a] = dict(index=i_best, lr=lrs[i_best], val_is=None, any_eligible=True,
                           rate_fold=None, seed=None)
     return sel
+
+
+def rate_items(lrs, lr_check: bool) -> list[tuple[str, int]]:
+    return [(a, i) for a in ("H", "F") for i in range(len(lrs))] if lr_check and len(lrs) > 1 else []
 
 
 def run_all(ctx, sc, args, cfg, folds, seeds) -> None:
@@ -534,8 +639,7 @@ def run_all(ctx, sc, args, cfg, folds, seeds) -> None:
     inputs = Inputs(ctx, cfg, srcs)
     lrs = list(cfg.shared.lrs)
     s0, rf = seeds[0], args.rate_fold
-    items = [(a, i) for a in ("H", "F") for i in range(len(lrs))] \
-        if args.lr_check and len(lrs) > 1 else []
+    items = rate_items(lrs, args.lr_check)
     # 1. the controls of this shard's folds (fold mod NSHARDS)
     for fold in folds:
         if ctx.mine(fold):
@@ -578,14 +682,11 @@ def run_all(ctx, sc, args, cfg, folds, seeds) -> None:
                 ef = raw / f"eval_{a}_f{fold}_s{s}.pkl"
                 r = C.load(ff)
                 p = r["params"]
-                ident = dict(fit=lab, lr_index=sel[a]["index"], update=r["best"]["update"],
-                             params=RM.digest(p) if p is not None else None)
+                ident = eval_identity(r, lab, sel[a]["index"])
                 if ef.exists() and C.load(ef).get("ident") == ident:
                     continue
-                fit_ok = dict(selected_finite=bool(r["selected_finite"]),
-                              final_finite=bool(r["final_finite"]),
-                              bad_train_episodes=float(r["bad_train_episodes"]),
-                              lr_eligible=bool(sel[a]["any_eligible"]))
+                ok_, why = fit_valid(r)
+                fit_ok = dict(valid=ok_, why=why, lr_eligible=bool(sel[a]["any_eligible"]))
                 if p is None:
                     C.save(dict(arm=a, fold=fold, seed=s, lr=sel[a]["lr"], diverged=True, fit=fit_ok,
                                 ident=ident), ef)
@@ -603,7 +704,14 @@ def run_all(ctx, sc, args, cfg, folds, seeds) -> None:
     if ctx.shard == 0:
         RM._wait([raw / f"done_shard{k}_{RM.launch_id()}" for k in range(ctx.nshards)],
                  ctx.barrier_timeout_s, "shards")
-        merge(ctx.out, sc, cfg, folds, seeds)
+        merge(ctx.out, sc, cfg, folds, seeds, rf, args.lr_check)
+
+
+def eval_identity(fit_rec: dict, label: str, lr_index: int) -> dict:
+    """An evaluation belongs to exactly one selected checkpoint of one fit."""
+    return dict(fit=label, lr_index=int(lr_index), update=int(fit_rec["best"]["update"]),
+                params=fit_rec.get("params_digest"), inputs=fit_rec.get("inputs"),
+                fit_ident=fit_rec.get("ident"))
 
 
 # ------------------------------------------------------------------------------------------------
@@ -684,16 +792,25 @@ def interval(x: list[float], alpha_one_sided: float = 0.01) -> dict:
 
 def directive_is_avg(ds_by_seed: list[dict]) -> np.ndarray:
     """Directive-level IS (section 5.5, N4), averaged over seeds per directive (real data: the
-    directives seed-averaged); directives without a scored parent are left out."""
-    per = []
+    directives seed-averaged). A directive without a scored parent is left out; the scoring mask
+    is the same for every seed (market data only), so no seed's directive is dropped alone."""
+    per, keep = [], None
     for d in ds_by_seed:
         m = d["scored"]
         n = int(d["directive"].max()) + 1
         num = np.bincount(d["directive"][m], d["S"][m], n)
         den = np.bincount(d["directive"][m], d["notional"][m], n)
-        per.append(np.where(den > 0, 1e4 * num / np.where(den > 0, den, 1.0), np.nan))
-    a = np.nanmean(np.stack(per), 0) if per else np.zeros(0)
-    return a[np.isfinite(a)]
+        k = den > 0
+        if keep is not None and not np.array_equal(k, keep):
+            raise ValueError("the directives with scored parents differ between seeds")
+        keep = k
+        per.append(1e4 * num[k] / den[k])
+    if not per:
+        return np.zeros(0)
+    a = np.mean(np.stack(per), 0)
+    if not np.isfinite(a).all():
+        raise ValueError("a directive's IS is not finite")
+    return a
 
 
 def _umean(u: dict) -> float:
@@ -736,27 +853,81 @@ def conditions(hs: list[dict], fs: list[dict], ctl: dict, mre: float, hs2: list[
         mre_reached=dict(holds=D >= mre, mean_d=D, mre=mre))
 
 
-def merge(out: Path, sc: RScale, cfg: MA.ArmsCfg, folds, seeds) -> dict:
-    """The descriptive summary over the folds. A (fold, seed) unit is complete only if both arms'
-    fits kept finite parameters and every evaluation condition of both arms has all planned
-    episodes, no non-finite episode and no gross-cap binding, on the controls' tape."""
+def planned_starts(sc: RScale, fold: int) -> np.ndarray:
+    st = MR.tile_test_block(fold, sc.horizon)
+    return st if sc.test_max is None else st[: sc.test_max]
+
+
+def check_record(x: dict, planned: np.ndarray, n_cols: int | None, what: str, reasons: list) -> bool:
+    """One executor's result under one condition, checked from its own arrays: the planned starts
+    in order, every parent array of shape [episodes, directives, columns], N_j = |q_j| B_j, finite
+    scored measures with a positive notional, cost + timing = S, and no failed episode."""
+    bad = []
+    p = x.get("parents")
+    E = len(planned)
+    if p is None or set(p) != set(PARENT_FIELDS):
+        reasons.append(f"{what}: parent arrays missing")
+        return False
+    if not np.array_equal(np.asarray(x.get("starts")), planned):
+        bad.append("its episodes are not the planned starts")
+    shp = np.shape(p["q"])
+    if len(shp) != 3 or shp[0] != E or (n_cols is not None and shp[2] != n_cols):
+        bad.append(f"parent arrays of shape {shp}")
+    else:
+        for f in PARENT_FIELDS:
+            want = shp[:2] if f in ("slices", "v_ref", "issue", "deadline") else shp
+            if np.shape(p[f]) != want:
+                bad.append(f"{f} of shape {np.shape(p[f])}")
+    if x.get("episodes") != E or x.get("bad") != 0 or x.get("gross_bound") != 0:
+        bad.append(f"episodes {x.get('episodes')}, non-finite {x.get('bad')}, gross cap "
+                   f"{x.get('gross_bound')}")
+    if not bad:
+        q, B = np.asarray(p["q"], np.float32), np.asarray(p["B"], np.float32)
+        if not np.array_equal(np.abs(q) * B, np.asarray(p["notional"], np.float32)):
+            bad.append("its notionals are not |q| B")
+        d = MR.parents_np(p)
+        m = d["scored"]
+        if not all(np.isfinite(d[f][m]).all() for f in ("S", "cost", "timing", "notional", "fee")):
+            bad.append("a scored measure is not finite")
+        elif (d["notional"][m] <= 0).any():
+            bad.append("a scored parent without notional")
+        elif (np.abs(d["cost"][m] + d["timing"][m] - d["S"][m]) > 1e-4 * np.abs(d["S"][m]) + 1e-2).any():
+            bad.append("cost + timing differs from the shortfall")
+        if not m.any():
+            bad.append("no scored parent")
+    reasons += [f"{what}: {b}" for b in bad]
+    return not bad
+
+
+def merge(out: Path, sc: RScale, cfg: MA.ArmsCfg | None, folds, seeds, rate_fold: int = 8,
+          lr_check: bool = True) -> dict:
+    """The descriptive summary over the folds, from raw/ alone, with every record checked
+    independently of the others: the planned episodes come from the split
+    (`mtask_real.tile_test_block`), the tape of every executor and condition must equal the
+    controls' bit for bit, the learning rates are re-selected from the rate fits, and each
+    evaluation must belong to the selected checkpoint of its fit. An arm's (fold, seed) record is
+    valid only if all of that holds and its fit is valid (`fit_valid`); a unit is complete if both
+    arms' records are. F's own record (the flat champion's evidence) depends on F alone."""
     raw = out / "raw"
     reasons: list[str] = []
-    ctl, starts = {}, {}
+    ctl, test_src, n_cols = {}, {}, {}
+    planned = {f: planned_starts(sc, f) for f in folds}
     for fold in folds:
         r = C.load(raw / f"controls_f{fold}.pkl")["results"]
         ctl[fold] = r
-        starts[fold] = r["twap"]["base"]["starts"]
+        n_cols[fold] = int(np.shape(r["twap"]["base"]["parents"]["q"])[2])
+        test_src[fold] = r["twap"]["base"].get("source")
         for c in MR.CONTROLS:
             for ev in EVALS:
                 x = r[c][ev]
-                if x["episodes"] != len(starts[fold]) or x["bad"] or x["gross_bound"]:
-                    reasons.append(f"control {c} fold {fold} {ev}: episodes {x['episodes']}, "
-                                   f"non-finite {x['bad']}, gross cap {x['gross_bound']}")
+                check_record(x, planned[fold], n_cols[fold], f"control {c} fold {fold} {ev}", reasons)
+                if x.get("source") != test_src[fold]:
+                    reasons.append(f"control {c} fold {fold} {ev}: another source")
                 if not _same_tape(_tape(x), _tape(r["twap"][ev])):
                     reasons.append(f"control {c} fold {fold} {ev}: another tape")
         if not _same_tape(_tape(r["twap"]["cost2x"]), _tape(r["twap"]["base"])):
             reasons.append(f"fold {fold}: the doubled-cost tape differs")
+    starts = planned
     cd = {fold: {c: {ev: _with_units(_d(ctl[fold][c][ev]["parents"]), starts[fold], fold)
                      for ev in EVALS} for c in MR.CONTROLS} for fold in folds}
     pooled_c = {c: {ev: _cat([cd[f][c][ev] for f in folds]) for ev in EVALS} for c in MR.CONTROLS}
@@ -773,51 +944,79 @@ def merge(out: Path, sc: RScale, cfg: MA.ArmsCfg, folds, seeds) -> dict:
     if cfg is None:  # the controls stage
         summ.update(complete=not reasons, invalid_reasons=reasons)
         return summ
-    arm_res = {a: {} for a in ("H", "F")}
-    unit_ok = {}
+    # the learning rates, re-selected from the rate fits
+    lrs = [float(x) for x in cfg.shared.lrs]
+    items = rate_items(lrs, lr_check)
+    s0 = seeds[0]
+    have = all((raw / f"fit_{lr_label(a, rate_fold, i, s0)}.pkl").exists() for a, i in items)
+    if not have:
+        reasons.append("rate-check fits missing")
+        sel = None
+    else:
+        sel = select_rates(raw, lrs, items, s0, rate_fold)
+        saved = json.loads((out / "lr_selection.json").read_text()) if (out / "lr_selection.json").exists() else None
+        if saved is None or any(saved[a]["index"] != sel[a]["index"] for a in ("H", "F")):
+            reasons.append("lr_selection.json differs from the rates the rate fits select")
+    arm_ok, arm_res, fold_src = {}, {}, {}
     for fold in folds:
         for s in seeds:
-            good = True
             for a in ("H", "F"):
-                f = raw / f"eval_{a}_f{fold}_s{s}.pkl"
-                if not f.exists():
-                    reasons.append(f"{a} fold {fold} seed {s}: no evaluation")
-                    good = False
+                what = f"{a} fold {fold} seed {s}"
+                ok = sel is not None
+                if not ok:
+                    arm_ok[(a, fold, s)] = False
                     continue
-                r = C.load(f)
-                if r.get("diverged"):
-                    reasons.append(f"{a} fold {fold} seed {s}: no finite checkpoint")
-                    good = False
+                lab = lr_label(a, fold, sel[a]["index"], s)
+                ff, ef = raw / f"fit_{lab}.pkl", raw / f"eval_{a}_f{fold}_s{s}.pkl"
+                if not ff.exists() or not ef.exists():
+                    reasons.append(f"{what}: fit {lab} or its evaluation missing")
+                    arm_ok[(a, fold, s)] = False
                     continue
-                for k, msg in (("final_finite", "parameters non-finite at the end of the fit"),
-                               ("lr_eligible", "no eligible learning rate in the rate check")):
-                    if not r["fit"].get(k, True):
-                        reasons.append(f"{a} fold {fold} seed {s}: {msg}")
-                        good = False
-                if r["fit"]["bad_train_episodes"]:
-                    reasons.append(f"{a} fold {fold} seed {s}: {r['fit']['bad_train_episodes']:.0f} "
-                                   "training episodes non-finite or gross-capped")
-                    good = False
+                fr, r = C.load(ff), C.load(ef)
+                v_ok, why = fit_valid(fr)
+                reasons += [f"{what}: {w}" for w in why]
+                ok &= v_ok
+                if not sel[a]["any_eligible"]:
+                    reasons.append(f"{what}: no eligible learning rate in the rate check")
+                    ok = False
+                if r.get("ident") != eval_identity(fr, lab, sel[a]["index"]):
+                    reasons.append(f"{what}: the evaluation is not of the selected checkpoint of {lab}")
+                    ok = False
+                fid = fr.get("ident") or {}
+                srcs_k = (fid.get("train_source"), fid.get("val_source"))
+                if fold_src.setdefault(fold, srcs_k) != srcs_k:
+                    reasons.append(f"{what}: its fit read other train or validation data")
+                    ok = False
+                if r.get("diverged") is not False:
+                    reasons.append(f"{what}: no finite checkpoint")
+                    arm_ok[(a, fold, s)] = False
+                    continue
                 for ev in EVALS:
                     x = r["results"][ev]
-                    if x["episodes"] != len(starts[fold]) or x["bad"] or x["gross_bound"]:
-                        reasons.append(f"{a} fold {fold} seed {s} {ev}: episodes {x['episodes']}, "
-                                       f"non-finite {x['bad']}, gross cap {x['gross_bound']}")
-                        good = False
-                    if not _same_tape(_tape(x), _tape(ctl[fold]["twap"][ev])) \
-                            or not np.array_equal(x["starts"], starts[fold]):
-                        reasons.append(f"{a} fold {fold} seed {s} {ev}: its tape differs from the "
-                                       "controls'")
-                        good = False
-                arm_res[a][(fold, s)] = r
-            unit_ok[(fold, s)] = good and (fold, s) in arm_res["H"] and (fold, s) in arm_res["F"]
+                    ok &= check_record(x, planned[fold], n_cols[fold], f"{what} {ev}", reasons)
+                    if x.get("source") != test_src[fold]:
+                        reasons.append(f"{what} {ev}: evaluated on another source than the controls")
+                        ok = False
+                    if not _same_tape(_tape(x), _tape(ctl[fold]["twap"][ev])):
+                        reasons.append(f"{what} {ev}: its tape differs from the controls'")
+                        ok = False
+                arm_ok[(a, fold, s)] = bool(ok)
+                arm_res[(a, fold, s)] = r
+    unit_ok = {(f, s): arm_ok[("H", f, s)] and arm_ok[("F", f, s)] for f in folds for s in seeds}
     complete = all(unit_ok.values()) and not reasons
     ok_seeds = [s for s in seeds if all(unit_ok[(f, s)] for f in folds)]
-    dd = {(a, f, s, ev): _with_units(_d(arm_res[a][(f, s)]["results"][ev]["parents"]), starts[f], f)
-          for a in ("H", "F") for (f, s) in arm_res[a] for ev in EVALS}
+    dd = {(a, f, s, ev): _with_units(_d(arm_res[(a, f, s)]["results"][ev]["parents"]), starts[f], f)
+          for (a, f, s) in arm_res if arm_ok[(a, f, s)] for ev in EVALS}
 
-    def per_seed(a, ev, fl):
-        return [_cat([dd[(a, f, s, ev)] for f in fl]) for s in ok_seeds]
+    def per_seed(a, ev, fl, seeds_=None):
+        return [_cat([dd[(a, f, s, ev)] for f in fl]) for s in (ok_seeds if seeds_ is None else seeds_)]
+
+    def arm_summary(ds: list[dict]) -> dict:
+        per = [MR.summary(d) for d in ds]
+        keys = [k for k in per[0] if isinstance(per[0][k], (int, float))]
+        avg = {k: float(np.mean([p[k] for p in per])) for k in keys}
+        avg["cvar95_directive_bp"] = T.cvar95(directive_is_avg(ds))  # directive-wise seed average
+        return dict(seed_average=avg, by_seed={str(s): p for s, p in zip(ok_seeds, per)})
 
     def block(fl):
         """Everything of a set of folds over the complete seeds."""
@@ -827,44 +1026,54 @@ def merge(out: Path, sc: RScale, cfg: MA.ArmsCfg, folds, seeds) -> dict:
         mean = lambda xs: float(np.mean(xs))  # noqa: E731
         is_ = lambda ds, part="S": mean([T.pooled_is(d, part=part) for d in ds])  # noqa: E731
         res = dict(is_h=is_(hs), is_f=is_(fs))
-        res["d"] = res["is_f"] - res["is_h"]
+        res["d"] = res["is_f"] - res["is_h"]  # pooled over the parents, each arm seed-averaged
         res["d_cost"] = is_(fs, "cost") - is_(hs, "cost")
         res["d_timing"] = is_(fs, "timing") - is_(hs, "timing")
         for ev in ("cost2x", "ew"):
             res[f"d_{ev}"] = is_(per_seed("F", ev, fl)) - is_(per_seed("H", ev, fl))
         res["d_by_seed"] = {s: T.pooled_is(f) - T.pooled_is(h) for s, h, f in zip(ok_seeds, hs, fs)}
-        res["h"], res["f"] = MR.summary(hs[0]) | dict(is_bp_seeds=[T.pooled_is(d) for d in hs]), \
-            MR.summary(fs[0]) | dict(is_bp_seeds=[T.pooled_is(d) for d in fs])
+        res["h"], res["f"] = arm_summary(hs), arm_summary(fs)
         uh, uf_ = seed_avg_units(hs, "fortnight"), seed_avg_units(fs, "fortnight")
         du = [uf_[k] - uh[k] for k in sorted(uh) if k in uf_]
         wh, wf = seed_avg_units(hs, "week"), seed_avg_units(fs, "week")
         dw = [wf[k] - wh[k] for k in sorted(wh) if k in wf]
-        res["fortnights"] = dict(interval(du), d_by_unit=du)
+        res["fortnights"] = dict(interval(du), d_by_unit=du)  # mean D over units: section 5.3's
         res["weeks_sensitivity"] = interval(dw)
         ctl_fl = {c: {ev: _cat([cd[f][c][ev] for f in fl]) for ev in EVALS} for c in MR.CONTROLS}
         res["conditions"] = conditions(hs, fs, ctl_fl, mre, per_seed("H", "cost2x", fl),
                                        per_seed("F", "cost2x", fl))
         return res
 
-    pooled = block(list(folds))
-    by_fold = {f: block([f]) for f in folds}
-    f_valid = [s for s in seeds if all((f, s) in arm_res["F"] and unit_ok.get((f, s), False)
-                                       for f in folds)]
+    try:
+        pooled = block(list(folds))
+        by_fold = {f: block([f]) for f in folds}
+    except ValueError as e:  # a measure that cannot be formed is an invalid campaign
+        reasons.append(f"aggregation: {e}")
+        complete, pooled, by_fold = False, None, {}
+    f_valid = [s for s in seeds if all(arm_ok[("F", f, s)] for f in folds)]
     flat_record = dict(seeds=f_valid, is_by_seed={s: T.pooled_is(_cat([dd[("F", f, s, "base")] for f in folds]))
                                                   for s in f_valid})
     flat_record["mean_is"] = float(np.mean(list(flat_record["is_by_seed"].values()))) \
         if f_valid else float("nan")
-    dec = {a: float(np.mean([arm_res[a][k]["results"]["base"]["decisions"]
-                             / (arm_res[a][k]["results"]["base"]["episodes"] * sc.horizon / 24)
-                             for k in arm_res[a]])) if arm_res[a] else float("nan")
+    dec = {a: float(np.mean([arm_res[k]["results"]["base"]["decisions"]
+                             / (arm_res[k]["results"]["base"]["episodes"] * sc.horizon / 24)
+                             for k in arm_res if k[0] == a and arm_ok[k]] or [float("nan")]))
            for a in ("H", "F")}
     _, _, pinfo = MA.make_arms(cfg, N_SLOTS, skb_dim_of(cfg))
-    summ.update(complete=complete, invalid_reasons=reasons, units_ok=[list(k) for k, v in unit_ok.items() if v],
-                seeds_complete=ok_seeds, pooled=pooled, by_fold=by_fold, flat_record=flat_record,
-                decisions_per_day=dec, params=pinfo, parity=MA.parity_list(cfg, N_SLOTS, skb_dim_of(cfg)),
-                arms_config_sha=RM.cfg_sha(cfg), fits=_fits(raw),
-                lr_selection=json.loads((out / "lr_selection.json").read_text())
-                if (out / "lr_selection.json").exists() else None)
+    leaks = bool(lr_check and items and any(f < rate_fold for f in folds))
+    rate_note = dict(
+        rate_fold=rate_fold, lr_check=bool(lr_check), leaks_across_folds=leaks,
+        note=("the rates were selected on fold %d, whose train block contains the test blocks of "
+              "folds %s and whose validation block follows them; the evaluation of those folds "
+              "depends on their own test data through the rate (H and F alike). Proposed "
+              "amendment: the check on fold 0 (docs/decisions/XL.md, 2026-12-21)."
+              % (rate_fold, [f for f in folds if f < rate_fold])) if leaks else None)
+    summ.update(complete=complete, invalid_reasons=reasons,
+                units_ok=[list(k) for k, v in unit_ok.items() if v], seeds_complete=ok_seeds,
+                pooled=pooled, by_fold=by_fold, flat_record=flat_record, decisions_per_day=dec,
+                params=pinfo, parity=MA.parity_list(cfg, N_SLOTS, skb_dim_of(cfg)),
+                arms_config_sha=RM.cfg_sha(cfg), fits=_fits(raw), rate_check=rate_note,
+                lr_selection=sel)
     C.write_json(out / "summary.json", RM.clean(summ))
     (out / "summary.md").write_text("\n".join(summary_md(summ)) + "\n")
     return summ
@@ -916,11 +1125,14 @@ def summary_md(s: dict) -> list[str]:
     L = [f"# Mandate task, replay: walk-forward summary ({s['scale']})", "", f"**{s['status']}**", "",
          f"Complete: {s['complete']}; seeds complete over every fold: {s.get('seeds_complete')}.", ""]
     L += [f"- invalid: {r}" for r in s["invalid_reasons"]] + ([""] if s["invalid_reasons"] else [])
+    if (s.get("rate_check") or {}).get("leaks_across_folds"):
+        L += [f"**Rate check: {s['rate_check']['note']}**", ""]
     L += controls_md(s)
     p = s.get("pooled")
     if p:
         L += ["", "## H against F (exploratory, descriptive: no test, no effect size)", "",
-              f"Pooled over the folds: D = IS(F) - IS(H) = {_f(p['d'])} bp (cost part {_f(p['d_cost'])}, "
+              f"Mean D over the seed-averaged fortnights (section 5.3's unit): {_f(p['fortnights']['mean'])} bp. "
+              f"Pooled over the parents: D = IS(F) - IS(H) = {_f(p['d'])} bp (cost part {_f(p['d_cost'])}, "
               f"timing part {_f(p['d_timing'])}; doubled costs {_f(p['d_cost2x'])}; equal-weight tape "
               f"{_f(p['d_ew'])}). IS: H {_f(p['is_h'])}, F {_f(p['is_f'])}.", "",
               f"Fortnightly units (section 5.3's unit; independence assumed, not proven): "
@@ -1006,22 +1218,34 @@ def bench(ctx, sc, cfg, args) -> dict:
 def gpu_estimate(b: dict, fit_hours: int = 10_000_000, seeds: int = 5, folds: int = 9,
                  n_rates: int = 3, gpus: int = 5, usd_per_gpu_h: float = LG.PLANNING_USD_PER_GPU_H,
                  eval_overhead: float = 0.15) -> dict:
-    """One real-data cycle (section 8.2, row 4): H and F x folds x seeds fits of `fit_hours`, the
-    three-rate check on one fold and seed (its selected fit is that unit's main fit), evaluation
-    and overhead as a fraction of fit time. NOT MEASURED ON A GPU: two scalings of this CPU's rate
-    bracket it (run_mandate.gpu_estimate's CPU-ratio model, and XL-0's measured GPU/CPU ratio for
-    a latency-bound cell); it is replaced by the GPU rate pilot (cycle `mandate-rates`)."""
+    """One real-data cycle (section 8.2, row 4) on one pod of `gpus` GPUs, as `run_all` assigns
+    it: phase 1, the rate fits (i mod G); phase 2, the (fold, seed) units j mod G, each one H and
+    one F fit (the rate unit's fits exist already). Each phase lasts as long as its busiest GPU
+    and every GPU is billed for it. Evaluation and overhead are a fraction of fit time. NOT
+    MEASURED ON A GPU: two scalings of this CPU's rate bracket it (run_mandate.gpu_estimate's
+    CPU-ratio model, and XL-0's measured GPU/CPU ratio for a latency-bound cell); it is replaced
+    by the GPU rate pilot (cycle `mandate-rates`)."""
     scal = {"m1_cpu_ratio": RM.M1_GPU_HRL2 / RM.M1_CPU_HRL2, "xl0_hrl2_m5": 12_174 / 5_945}
     fits = {a: folds * seeds - 1 + n_rates for a in b["arms"]}
     out = dict(fits=fits, assumptions=f"fit {fit_hours:,} h, {folds} folds x {seeds} seeds, {n_rates} "
-                                      f"rates on one unit, {gpus} GPUs, eval and overhead "
-                                      f"+{eval_overhead:.0%}, {usd_per_gpu_h} USD/GPU-h; NOT MEASURED "
-                                      "ON A GPU", scalings={})
+                                      f"rates on one unit, {gpus} GPUs billed per phase, eval and "
+                                      f"overhead +{eval_overhead:.0%}, {usd_per_gpu_h} USD/GPU-h; "
+                                      "NOT MEASURED ON A GPU", scalings={})
     for name, ratio in scal.items():
         rates = {a: r["ticks_per_s_total"] * ratio for a, r in b["arms"].items()}
-        work = sum(fits[a] * fit_hours / rates[a] / 3600 for a in rates) * (1 + eval_overhead)
-        out["scalings"][name] = dict(ratio=ratio, rates=rates, gpu_hours_work=work,
-                                     pod_wall_h=work / gpus, usd=work * usd_per_gpu_h)
+        one = {a: fit_hours / rates[a] / 3600 for a in rates}  # hours per fit on one GPU
+        work = sum(fits[a] * one[a] for a in rates) * (1 + eval_overhead)
+        g1 = [0.0] * gpus
+        for i, a in enumerate([a for a in ("H", "F") for _ in range(n_rates)]):
+            g1[i % gpus] += one[a]
+        g2 = [0.0] * gpus
+        units = [(f, s) for f in range(folds) for s in range(seeds)]
+        for j, (f, s) in enumerate(units):
+            if (f, s) != (folds - 1, 0):  # the rate unit (fold 8, seed 0) is done in phase 1
+                g2[j % gpus] += one["H"] + one["F"]
+        wall = (max(g1) + max(g2)) * (1 + eval_overhead)
+        out["scalings"][name] = dict(ratio=ratio, rates=rates, gpu_hours_work=work, pod_wall_h=wall,
+                                     pod_billed_gpu_h=wall * gpus, usd=wall * gpus * usd_per_gpu_h)
     return out
 
 
@@ -1032,13 +1256,15 @@ def manifest_of(sc, cfg, folds, seeds, args, nshards) -> dict:
     return dict(scale=dataclasses.asdict(sc), arms=MA.cfg_to_dict(cfg), folds=list(folds),
                 seeds=list(seeds), lr_check=bool(args.lr_check), rate_fold=args.rate_fold,
                 nshards=nshards, source=RM.source_identity(), jax=jax.__version__,
-                costs=dataclasses.asdict(MR.task_cfg()), panel=check_dev_only())
+                costs=dataclasses.asdict(MR.task_cfg()), panel=check_dev_only(),
+                splits_sha256=SPLITS_SHA256)
 
 
 def controls_manifest_of(sc, folds) -> dict:
     return dict(folds=list(folds), horizon=sc.horizon, test_max=sc.test_max, eval_chunk=sc.eval_chunk,
                 source=RM.source_identity(), jax=jax.__version__,
-                costs=dataclasses.asdict(MR.task_cfg()), panel=check_dev_only())
+                costs=dataclasses.asdict(MR.task_cfg()), panel=check_dev_only(),
+                splits_sha256=SPLITS_SHA256)
 
 
 def outcome_of(out: Path, stage: str, sc: RScale) -> dict:
@@ -1054,7 +1280,9 @@ def outcome_of(out: Path, stage: str, sc: RScale) -> dict:
                     gpu_estimate=b["gpu_estimate"], summary=str(out / "bench.json"))
     s = json.loads((out / "summary.json").read_text())
     p = s.get("pooled") or {}
-    return dict(complete=s["complete"], invalid_reasons=s["invalid_reasons"][:20], mean_d=p.get("d"),
+    return dict(complete=s["complete"], invalid_reasons=s["invalid_reasons"][:20],
+                mean_d_fortnights=(p.get("fortnights") or {}).get("mean"), pooled_d=p.get("d"),
+                n_fortnights=(p.get("fortnights") or {}).get("n"), rate_check=s.get("rate_check"),
                 mean_is_h=p.get("is_h"), mean_is_f=p.get("is_f"), mre_dev=s["mre_dev"],
                 flat_record=s["flat_record"], dev_set=s["dev_set"],
                 arms_config_sha=s["arms_config_sha"],
@@ -1132,7 +1360,7 @@ def main(argv=None) -> int:
                               name="manifest_controls.json", artifacts="controls_f*.pkl")
         if args.stage == "all":
             RM.claim_manifest(args.out, manifest_of(sc, cfg, folds, seeds, args, nshards), shard,
-                              artifacts="[fe][iv][ta]*_*.pkl")
+                              artifacts="[fec][ivk][tap]*_*.pkl")  # fit_, eval_, ckpt_
         if shard == 0:
             C.write_json(args.out / (f"config_{args.stage}.json" if args.stage != "all" else "config.json"),
                          dict(argv=sys.argv, scale=dataclasses.asdict(sc), arms=MA.cfg_to_dict(cfg),
@@ -1156,7 +1384,7 @@ def main(argv=None) -> int:
                 + [""] + controls_md(s)) + "\n")
         elif args.stage == "merge":
             RM.claim_manifest(args.out, manifest_of(sc, cfg, folds, seeds, args, nshards), shard)
-            merge(args.out, sc, cfg, folds, seeds)
+            merge(args.out, sc, cfg, folds, seeds, args.rate_fold, args.lr_check)
         elif args.stage == "bench":
             bench(ctx, sc, cfg, args)
         else:
