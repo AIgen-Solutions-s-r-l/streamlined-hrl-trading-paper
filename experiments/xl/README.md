@@ -5,7 +5,9 @@ the XL simulated environments (`experiments/envs_xl/`) and the real-data replay
 (`experiments/envs_real/`), with the campaign script for the exploratory plan
 [`docs/protocol-xl.md`](../../docs/protocol-xl.md) (DRAFT).
 
-**Status: EXPLORATORY.** No output of this directory goes into the paper. Nothing here touches
+**Status: EXPLORATORY.** Since 2026-12-21 this is the exploration phase of the HRL search
+([`docs/hrl-search.md`](../../docs/hrl-search.md)); exploration runs never use its reserved
+`confirm` stream or seeds (`xl/confirm.py`). No output of this directory goes into the paper. Nothing here touches
 M1's frozen test split (XL has its own key streams) or the real-data final test period (envs_real
 refuses it; only the walk-forward folds' development test blocks are replayed). Decisions:
 [`docs/decisions/XL.md`](../../docs/decisions/XL.md) (section "multi-asset agents"). Sizing:
@@ -15,7 +17,7 @@ refuses it; only the walk-forward folds' development test blocks are replayed). 
 cd experiments/xl
 uv sync                      # CPU
 uv sync --extra cuda         # CUDA 12
-uv run pytest                # 70 tests, CPU, about 15 minutes (tests/test_real.py needs the panel)
+uv run pytest                # 94 tests, CPU, about 15 minutes (tests/test_real.py needs the panel)
 uv run python run_xl.py --experiment all --scale smoke --out ../../results/xl/smoke-<date>/
 uv run python tools/xl_sizing.py --cpu <xl0 run on CPU>   # docs/xl-sizing.md
 ```
@@ -84,6 +86,9 @@ summary is labelled NOT A RESULT.
 | `xl/real.py` | the replay as 20 slots of the point-in-time top 20; `RealBackend` (envs_real's decide/execute/finish_hour) |
 | `xl/campaign.py` | path sets (common random numbers), ELTRA-output cache, sharding, fit and evaluation loops |
 | `xl/analysis.py` | per-unit (seed x path set) summaries, paired descriptive intervals |
+| `xl/confirm.py` | guard of the HRL search's confirmation stream (`docs/hrl-search.md`, section 5): the `confirm` key stream and training seeds 1,000,000-1,999,999 are refused without an authorisation from `open_confirmation(..., spend_alpha=True)`, which records the attempt and its alpha in the ledger |
+| `xl/ledger.py` | append-only run ledger of the HRL search (`results/hrl-search/ledger.jsonl`; the authoritative copy is the one on `origin/v2`), validated rows, clean-checkout and commit checks |
+| `xl/mandate.py` | the HRL search's mandate task: directive generator and the cost-free reference portfolio that fixes one tape of parent orders for every arm (the rest of the task is not written yet) |
 | `run_xl.py` | the experiments, merge and summaries |
 | `tools/xl_sizing.py` | work per experiment, CPU rates (from `xl0`), GPU estimate from M1's RTX 4090 rates; output `tools/xl_sizing.txt`, `.json`, `_budget.json` |
 | `runs/` | the smoke run's summaries (NOT A RESULT) and the CPU benchmark used by the sizing |
@@ -96,5 +101,6 @@ summary is labelled NOT A RESULT.
 | `test_agents.py` | trajectory and observation shapes of every arm and cadence; item C feasibility (w >= 0, sum w <= L_max, ineligible = 0, long-only positions, gross <= cap) under wide exploration; positions change only by fills and fills never exceed or reverse the parent, also for a partially executed rebalance above the cap and for holdings above the cap (review findings); `feasible_target` properties; directives complete at the deadline without caps (M1's invariant, with a no-fill mutation control); slot changes cancel only older directives; 5-minute completion decided inside the hour; unexecutable parents masked; ruin absorbing; no look-ahead from five-minute bars or future market arrays into SPA/TAA decisions or earlier EOA actions; EOA weight sharing and state by asset identity; `gru_step_pre` = M1's `gru_step`; the recurrent EOA's and the flat 5-minute agent's PPO re-evaluation reproduce the rollout; EOA PPO subset; capacity control; a training step |
 | `test_learning.py` | PPO beats the untrained policy on an easy multi-asset market (hrl2 and flat; M1's criterion) |
 | `test_eltra_xl.py` | metrics on known cases, switch delay, the filter (normalised, causal, informative), volume features removed, early stopping keeps the best epoch |
+| `test_confirm.py` | the confirmation guard: `split_key`, `fit` and evaluation refuse the reserved stream and seeds without an authorisation; one seed per confirmation fit, bound to its own pool (2s) and set (2s + 1); refusal without the explicit flag; the design fixed by venue; one attempt per candidate and venue; serialised simulator attempts; caps, alpha sum <= 0.05 and stop states after a pass; a result needs its registration in the seal; strict decision inputs; whole blocks only; the real-data seal closes registration; the status computed by the decision rule; results close the authorisation; forged or altered authorisations; production history on `origin/v2`, clean tree, no untracked files, code equal to the opening commit (temporary repository); concurrent openings serialised; cache namespace per attempt; duplicate result keys; ledger validation; directive generator known answers and reference-portfolio parents |
 | `test_campaign.py` | path sets deterministic and disjoint, conditions share paths, cache round trip (float16), cache namespace by content and shape check, divergence counted as failure, run manifests and dependency checks, the budget admission gate and resume, sharding helpers |
 | `test_real.py` | (panel needed) episode starts only in the folds' test blocks, never the final test; the source is cut before `unused`/`final_test` and starts are validated; slots = point-in-time ranks; a month boundary (no purchase of entering assets, rank swaps keep holdings); baselines and a policy on the replay (cash constant, feasible allocations); positions change by fills |

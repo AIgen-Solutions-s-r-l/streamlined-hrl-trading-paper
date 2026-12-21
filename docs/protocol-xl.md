@@ -214,4 +214,22 @@ the ceiling.
 
 ## Amendments
 
-None yet. Each amendment: date, what changed, why, and whether any outcome had been seen.
+Each amendment: date, what changed, why, and whether any outcome had been seen.
+
+**2026-12-21: XL becomes the exploration phase of the HRL search (`docs/hrl-search.md`).**
+
+- *What changed.* On the author's decisions of 2026-12-21, this plan is now the first part of the
+  exploration phase of the HRL search, a programme that iterates on development data and counts
+  only a candidate that passes a confirmation rule fixed before, on data no exploration run has
+  touched.
+- *What did not change.* Experiments, arms, metrics, analysis, budget ($60 ceiling, 33.7 GPU-h
+  target), order and cut rules are as written above. The status line stays true: **no claim in the
+  paper may rest on any result of this plan.** An XL result can only motivate a candidate. That
+  candidate is then retrained and tested on the reserved `confirm` stream and seeds
+  (`experiments/xl/xl/confirm.py`) or on 2026-H2, under `docs/hrl-search.md`.
+- *New obligations.* XL's runs are entered in the programme's ledger
+  (`results/hrl-search/ledger.jsonl`, failed and abandoned runs included). Their GPU spend counts
+  against the programme's 1,000 USD. XL never uses the `confirm` key stream or training seeds of
+  1,000,000 and above: `split_key`, `campaign.fit` and the evaluation functions refuse them.
+- *Outcomes seen.* None. No XL outcome had been seen by the author of this amendment. An XL-0
+  throughput pilot may be running; its output was not looked at.

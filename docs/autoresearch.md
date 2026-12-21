@@ -185,3 +185,12 @@ Whether to stop is not decided here.
 - *Reopening.* The loop may be reopened only by the author, with a new hypothesis that has a stated
   economic reason, and with K continuing from 17 under the same cap. 2026-H2 and 2027 remain
   unopened (section 4).
+
+**2026-12-21, pointer only (no rule changed): the HRL search is a different programme.** On the
+author's decisions of 2026-12-21, a separate programme looks for a confirmed advantage of the
+hierarchical agent over the flat agent on an execution task (`docs/hrl-search.md`). It is not an
+edge search. It computes no Sharpe ratio as an endpoint, uses none of this loop's trial budget,
+and does not reopen this loop, which stays **closed at K = 17 of 24**. It uses 2026-H2 (`unused`)
+once, opened by the author, for at most two frozen candidates. 2027 (`final_test`) stays
+unopened by it. An opening of 2026-H2 under that programme is an author's decision in the sense of
+section 4. Any later edge search would have to treat 2026-H2 as seen.
