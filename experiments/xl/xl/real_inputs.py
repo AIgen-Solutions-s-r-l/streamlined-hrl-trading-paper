@@ -1,53 +1,57 @@
 """Real-data inputs fitted per walk-forward fold (docs/hrl-search.md, section 8.3, item 3).
 
-- `fit_normalizer_fold(src, fold)`: M1's feature standardisation (mean, std + 1e-6 of the 50 raw
-  features), fitted on fold k's `train` block only: the (hour, asset) pairs of tradable slots whose
-  hourly bar closes inside the block. Every raw feature at hour h uses bars <= h.
+- `fit_normalizer(src, fold)`: M1's feature standardisation (mean, std + 1e-6 of the 50 raw
+  features) over the tradable slot-hours whose whole bar lies inside fold k's `train` block (or
+  the confirmation fit's range, `block="confirm_fit"`). The source must end at the block's end.
+  Every raw feature at hour h uses bars <= h (`xl.real.window_rows`).
 - `train_eltra_fold(fold, ecfg, key, ...)`: M1's ELTRA (`m1.eltra.train`, both phases) trained on
-  windows of fold k's `train` block, with the causal six-class labels of
-  `envs_real.m1_episodes` (trend x volatility class of the asset at the bar, item B;
-  `ecfg.n_regimes = REAL_REGIMES = 6`). The panel is read from disk only up to the block's end
-  (`m1_episodes.make_source(..., end_hour=)`), and every window, its targets (the next
-  `target_horizon` bars) included, ends inside the block. Windows with an undefined label (less
-  than 90 days of history) at any bar ELTRA trains on are left out, because `m1.eltra.train`
-  would read the label -1 as the last class. The calibration bank (phase 2) is drawn from the
-  same block with another key. The output dimension is 2 + n_regimes + 1 = 9
-  (`skb_dim`); the agents' observation follows it (`xl.arms`' `skb_dim` argument).
-- `skb_table(src, eltra, ecfg, ...)`: the cache of the replay's ELTRA outputs, [T, N, skb_dim]
-  per (hour, slot), zero where a slot is empty. It replaces `xl.real.make_market`'s in-place
-  ELTRA pass. Files are keyed by a SHA-256 of every input: the raw features and slots of the
-  source, every leaf of the ELTRA state, the ELTRA configuration, the hours computed and a code
-  version. Any change of data, model or range gives another key; a file is never reused for
-  other inputs.
+  windows of fold k's `train` block built by `envs_real.m1_episodes`, which reads the panel only
+  up to the block's end. Every row ELTRA fits a statistic or a label on (from FEATURE_LOOKBACK of
+  the window to its last target bar) lies inside the block; only feature look-back may precede
+  it. Labels are the causal six classes of `m1_episodes` (`ecfg.n_regimes = REAL_REGIMES = 6`, so
+  2 + 6 + 1 = 9 outputs, `skb_dim`); windows with an undefined label (less than 90 days of
+  history) are left out, because `m1.eltra.train` would read the label -1 as the last class.
+  Bank features are computed per row on FEATURE_WINDOW bars, as on the replay. The calibration
+  bank (phase 2) is drawn from the same block with another key: the confidence head is
+  calibrated in-sample, as stated in docs/decisions/XL.md.
+- `skb_table(src, feltra, ...)`: the cache of the replay's ELTRA outputs per (hour, slot),
+  [T, N, skb_dim], 0 where a slot is empty or the hour is not covered. Files are named by a
+  SHA-256 computed here over the source's raw features and slots, every leaf of the ELTRA state
+  with its place in the state, the ELTRA configuration, the hours computed and a code version,
+  and their content is checked against a recorded SHA-256 when read.
 
-Nothing here uses the folds' `validation` or `test` blocks, 2026-H2 or 2027. The test of no
-look-ahead (tests/test_real_inputs.py): perturbing or truncating the panel after a fold's training
-end leaves the normaliser and ELTRA of that fold bit-identical, and the cached outputs of the
-hours before that end unchanged.
+Provenance. The fitted objects carry the block and fold they were fitted on (`FoldNormalizer`,
+`FoldEltra`, `SkbTable`). `check_inputs` (called by `xl.real.make_market`) refuses inputs of
+another fold, a table of another source or one that does not cover the episodes' hours.
+
+Nothing here uses the folds' `validation` or `test` blocks for fitting, nor 2026-H2 or 2027.
+Tests of no look-ahead: tests/test_real_training.py (real panel) and test_real_synthetic.py.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 from pathlib import Path
+from typing import NamedTuple
 
 import jax
 import jax.numpy as jnp
 import numpy as np
 
 from . import paths  # noqa: F401
-from envs_real import data as D  # noqa: E402
 from envs_real import m1_episodes as ME  # noqa: E402
 from m1 import eltra as E  # noqa: E402
 from m1.config import EltraConfig, EnvConfig as M1Env  # noqa: E402
 from m1.eltra import EltraState, skb_outputs  # noqa: E402
-from m1.market import Normalizer  # noqa: E402
+from m1.features import FEATURE_LOOKBACK, compute_features  # noqa: E402
+from m1.market import n_bars  # noqa: E402
 
-from .config import WARMUP  # noqa: E402
-from .real_sampler import block_bounds, block_hours  # noqa: E402
+from .config import T_MAX, WARMUP  # noqa: E402
+from .real_sampler import block_rows, check_source_bound  # noqa: E402
 
 REAL_REGIMES = 6  # envs_real.m1_episodes: causal trend x volatility classes 0..5
-SKB_CACHE_VERSION = "real-skb-v1"  # bump when the computation of the table changes
+SKB_CACHE_VERSION = "real-skb-v2"  # bump when the computation of the table changes
+FIT_BLOCKS = ("train", "confirm_fit")
 
 
 def real_eltra_cfg(h: int = 64, T: int = 24, **kw) -> EltraConfig:
@@ -58,44 +62,130 @@ def skb_dim(ecfg: EltraConfig) -> int:
     return E.n_outputs(ecfg)
 
 
+def _fit_block(block: str, fold: int | None) -> tuple[str, int | None]:
+    if block not in FIT_BLOCKS:
+        raise PermissionError(f"inputs are fitted on a fold's train block or the confirmation "
+                              f"fit's range only, not {block!r}")
+    if (block == "train") != (fold is not None):
+        raise ValueError("a fold's train block needs the fold; confirm_fit has none")
+    return block, None if fold is None else int(fold)
+
+
+# ------------------------------------------------------------------------------------------------
+# Provenance
+# ------------------------------------------------------------------------------------------------
+class FoldNormalizer(NamedTuple):
+    mu: jax.Array
+    sd: jax.Array
+    block: str  # "train" (of `fold`) or "confirm_fit"
+    fold: int | None
+
+
+class FoldEltra(NamedTuple):
+    state: EltraState
+    ecfg: EltraConfig
+    block: str
+    fold: int | None
+    info: dict
+
+
+class SkbTable(NamedTuple):
+    values: jax.Array  # [T, N, skb_dim]
+    key: str
+    hours: tuple[int, int]  # [lo, hi): hours computed (lo >= window - 1)
+    n_hours: int  # T of the source
+    slots_sha256: str  # SHA-256 of the source's slots
+    block: str  # of the ELTRA
+    fold: int | None
+
+
+def _slots_sha(src) -> str:
+    return hashlib.sha256(np.ascontiguousarray(np.asarray(src.slots)).tobytes()).hexdigest()
+
+
+def _matches(obj, block: str, fold: int | None, what: str) -> None:
+    """Fitted on fold k's train block for fold k's blocks; on confirm_fit for confirm_fit."""
+    if block == "confirm_fit":
+        ok = obj.block == "confirm_fit"
+    else:
+        if fold is None:
+            raise PermissionError(f"{what} fitted on real data needs the fold of the episodes")
+        ok = obj.block == "train" and obj.fold == int(fold)
+    if not ok:
+        raise PermissionError(f"{what} fitted on {obj.block}/fold {obj.fold} used for "
+                              f"{block}/fold {fold}")
+
+
+def check_inputs(src, starts, horizon: int, block: str, fold: int | None, norm=None,
+                 table=None) -> None:
+    """Refuse real-data inputs of another fold or block, and a cached table that belongs to
+    another source or does not cover hours h0 .. h0 + horizon - 1 of every start. Plain
+    (simulator-trained) normalisers pass; a table must be an SkbTable."""
+    if isinstance(norm, FoldNormalizer):
+        _matches(norm, block, fold, "the normaliser")
+    if table is not None:
+        if not isinstance(table, SkbTable):
+            raise TypeError("the ELTRA outputs must be an SkbTable (real_inputs.skb_table)")
+        _matches(table, block, fold, "the ELTRA table")
+        T, N = (int(x) for x in src.slots.shape)
+        if table.n_hours != T or tuple(table.values.shape[:2]) != (T, N) \
+                or table.slots_sha256 != _slots_sha(src):
+            raise ValueError("the ELTRA table belongs to another source")
+        st = np.asarray(starts, np.int64).ravel()
+        if st.size and (st.min() < table.hours[0] or st.max() + horizon > table.hours[1]):
+            raise ValueError(f"the ELTRA table covers hours {table.hours}, the episodes need "
+                             f"[{int(st.min())}, {int(st.max()) + horizon})")
+
+
 # ------------------------------------------------------------------------------------------------
 # Normaliser
 # ------------------------------------------------------------------------------------------------
-def normalizer_rows(src, fold: int, block: str = "train") -> tuple[np.ndarray, np.ndarray]:
-    """(hours, columns) of the tradable slot-hours whose bar closes inside the block."""
-    lo, hi = block_hours(block, fold)
-    hi = min(hi, int(src.slots.shape[0]) - 1)
-    sl = np.asarray(src.slots[lo: hi + 1])
-    tr = np.asarray(src.tradable[lo: hi + 1]) & (sl >= 0)
+def normalizer_rows(src, fold: int | None, block: str = "train") -> tuple[np.ndarray, np.ndarray]:
+    """(hours, columns) of the tradable slot-hours whose whole bar lies inside the block."""
+    lo, hi = block_rows(block, fold)
+    hi = min(hi, int(src.slots.shape[0]))
+    sl = np.asarray(src.slots[lo:hi])
+    tr = np.asarray(src.tradable[lo:hi]) & (sl >= 0)
     hh, kk = np.nonzero(tr)
     return lo + hh, sl[hh, kk]
 
 
-def fit_normalizer_fold(src, fold: int, block: str = "train") -> Normalizer:
-    """M1's formula (mean, std + 1e-6) over the block's tradable slot-hours, in float64."""
-    if block != "train":
-        raise PermissionError("the normaliser is fitted on the fold's train block only")
+def fit_normalizer(src, fold: int | None, block: str = "train") -> FoldNormalizer:
+    """M1's formula (mean, std + 1e-6) over the block's tradable slot-hours, in float64. The
+    source must end at the block's end (`real_sampler.check_source_bound`)."""
+    block, fold = _fit_block(block, fold)
+    check_source_bound(src, block, fold)
     h, c = normalizer_rows(src, fold, block)
+    if not np.asarray(src.has_raw)[h, c].all():
+        raise AssertionError("a normaliser row has no computed features")
     x = np.asarray(src.raw)[h, c].astype(np.float64)
     if x.shape[0] == 0 or not np.isfinite(x).all():
-        raise ValueError(f"fold {fold}: {x.shape[0]} rows, non-finite: {(~np.isfinite(x)).sum()}")
-    return Normalizer(jnp.asarray(x.mean(0), jnp.float32), jnp.asarray(x.std(0) + 1e-6, jnp.float32))
+        raise ValueError(f"{block}/{fold}: {x.shape[0]} rows, non-finite: "
+                         f"{(~np.isfinite(x)).sum()}")
+    return FoldNormalizer(jnp.asarray(x.mean(0), jnp.float32),
+                          jnp.asarray(x.std(0) + 1e-6, jnp.float32), block, fold)
+
+
+def fit_normalizer_fold(src, fold: int) -> FoldNormalizer:
+    return fit_normalizer(src, fold, "train")
 
 
 # ------------------------------------------------------------------------------------------------
 # ELTRA per fold
 # ------------------------------------------------------------------------------------------------
-def bank_env(horizon: int, ecfg: EltraConfig) -> M1Env:
+def bank_env(horizon: int) -> M1Env:
     """M1 environment of the ELTRA bank's windows: XL's warm-up, `horizon` decision bars."""
     return M1Env(horizon=horizon, warmup=WARMUP)
 
 
-def labelled_table(src: ME.RealSource, n_bars: int, ecfg: EltraConfig) -> np.ndarray:
-    """Rows of `src.table` whose window has a defined label (class >= 0) and one listing life at
-    every bar ELTRA trains on (m1.eltra.make_bank: bars lo .. hi of the window)."""
-    from m1.features import FEATURE_LOOKBACK  # noqa: PLC0415
+def labelled_table(src: ME.RealSource, n_bars_: int, ecfg: EltraConfig, first_row: int
+                   ) -> np.ndarray:
+    """Rows of `src.table` whose window (n_bars_ bars from p0) fits ELTRA only on rows inside the
+    block (p0 + FEATURE_LOOKBACK >= first_row: the first row of m1.eltra's input statistics;
+    labels start later, targets end inside the block by the source's admission), with a defined
+    label and one listing life at every bar ELTRA trains on (lo .. hi of m1.eltra.make_bank)."""
     lo = FEATURE_LOOKBACK + ecfg.window - 1
-    hi = n_bars - ecfg.target_horizon - 1
+    hi = n_bars_ - ecfg.target_horizon - 1
     table = np.asarray(src.table)
     reg = np.asarray(src.regime)
     life = np.asarray(src.life)
@@ -103,17 +193,42 @@ def labelled_table(src: ME.RealSource, n_bars: int, ecfg: EltraConfig) -> np.nda
     a, p0 = table[:, 0].astype(np.int64), table[:, 1].astype(np.int64)
     n_undef = undefined[p0 + hi + 1, a] - undefined[p0 + lo, a]
     same_life = life[p0 + hi, a] == life[p0, a]
-    return table[(n_undef == 0) & same_life]
+    inside = p0 + FEATURE_LOOKBACK >= first_row
+    return table[(n_undef == 0) & same_life & inside]
 
 
-def eltra_sources(fold: int, ecfg: EltraConfig, horizon: int = 720, ddir=None):
-    """The m1_episodes source of fold k's train block, read only up to the block's end."""
-    _, b = block_bounds("train", fold)
-    end_hour = (b - D.T0_MS) // D.HOUR_MS  # rows < end_hour: bars that close at or before b
-    # windows of the source carry the targets' bars too (m1_episodes.make_eltra_bank)
-    src, summ = ME.make_source(bank_env(horizon + ecfg.target_horizon, ecfg), "train", fold,
-                               ddir=ddir, end_hour=end_hour)
-    return src, summ, bank_env(horizon, ecfg)
+def eltra_sources(fold: int | None, ecfg: EltraConfig, horizon: int = 720, ddir=None,
+                  block: str = "train"):
+    """The m1_episodes source of the block, read only up to the block's end, with windows of
+    horizon + target_horizon decision bars (the targets' bars are inside the block)."""
+    block, fold = _fit_block(block, fold)
+    if block != "train":
+        raise NotImplementedError("ELTRA for the confirmation fit is built with the confirmation "
+                                  "runners (docs/hrl-search.md, section 8.3, item 8)")
+    if not 1 <= ecfg.window <= T_MAX:
+        raise ValueError(f"ELTRA window {ecfg.window} outside [1, {T_MAX}]")
+    _, end = block_rows(block, fold)
+    src, summ = ME.make_source(bank_env(horizon + ecfg.target_horizon), "train", fold,
+                               ddir=ddir, end_hour=end)
+    return src, summ, bank_env(horizon)
+
+
+def _bank(key, n_paths: int, src: ME.RealSource, env: M1Env, ecfg: EltraConfig) -> E.Bank:
+    """m1_episodes.make_eltra_bank with features per row on FEATURE_WINDOW bars (as the
+    replay's, `xl.real.window_rows`) instead of over the whole window."""
+    from .real import window_rows  # noqa: PLC0415
+    n = n_bars(env) + ecfg.target_horizon
+    if int(src.window_bars) < n:
+        raise ValueError(f"source windows have {int(src.window_bars)} bars, the bank needs {n}")
+    ids = jnp.zeros((n_paths,), jnp.int32)
+    a, p0, _ = ME.sample_windows(key, n_paths, ids, src._replace(
+        offsets=jnp.array([0, src.table.shape[0]], jnp.int32)))
+    close, high, low, vol, _, reg = jax.vmap(lambda ai, pi: ME._window(src, ai, pi, n))(a, p0)
+    pairs = np.stack(np.meshgrid(np.arange(n), np.arange(n_paths), indexing="ij"), -1)
+    pairs = jnp.asarray(pairs.reshape(-1, 2).astype(np.int32))  # (row, path)
+    f = window_rows(compute_features, (close, high, low, vol), pairs)
+    feats = jnp.swapaxes(f.reshape(n, n_paths, -1), 0, 1)
+    return E.make_bank(feats, close, reg, ecfg)
 
 
 def eltra_banks(fold: int, ecfg: EltraConfig, key, n_train: int = 256, n_calib: int = 64,
@@ -123,13 +238,16 @@ def eltra_banks(fold: int, ecfg: EltraConfig, key, n_train: int = 256, n_calib: 
         raise ValueError(f"real-data ELTRA has {REAL_REGIMES} classes, ecfg has {ecfg.n_regimes}")
     src, summ, env = eltra_sources(fold, ecfg, horizon, ddir)
     n = int(src.window_bars)
-    tab = labelled_table(src, n, ecfg)
+    first_row, end_row = block_rows("train", fold)
+    tab = labelled_table(src, n, ecfg, first_row)
     if tab.shape[0] == 0:
         raise ValueError(f"fold {fold}: no labelled window")
+    if (tab[:, 1].astype(np.int64) + n > end_row).any():
+        raise AssertionError("a window ends after the block")
     src = src._replace(table=jnp.asarray(tab), offsets=jnp.asarray([0, tab.shape[0]], jnp.int32))
     k_tr, k_ca = jax.random.split(key)
-    bank = ME.make_eltra_bank(k_tr, n_train, src, env, ecfg)
-    calib = ME.make_eltra_bank(k_ca, n_calib, src, env, ecfg)
+    bank = _bank(k_tr, n_train, src, env, ecfg)
+    calib = _bank(k_ca, n_calib, src, env, ecfg)
     for b in (bank, calib):
         reg = np.asarray(b.regime[:, b.lo: b.hi + 1])
         if (reg < 0).any() or (reg >= REAL_REGIMES).any():
@@ -137,20 +255,20 @@ def eltra_banks(fold: int, ecfg: EltraConfig, key, n_train: int = 256, n_calib: 
     reg = np.asarray(bank.regime[:, bank.lo: bank.hi + 1])
     info = dict(fold=fold, windows=int(summ["windows"]), labelled_windows=int(tab.shape[0]),
                 n_train=n_train, n_calib=n_calib, window_bars=n, ecfg=repr(ecfg),
-                train_block=list(block_bounds("train", fold)),
+                train_rows=[int(first_row), int(end_row)],
                 class_counts=np.bincount(reg.ravel(), minlength=REAL_REGIMES).tolist())
     return bank, calib, info
 
 
 def train_eltra_fold(fold: int, ecfg: EltraConfig, key, n_train: int = 256, n_calib: int = 64,
-                     horizon: int = 720, ddir=None, log=print) -> tuple[EltraState, dict]:
+                     horizon: int = 720, ddir=None, log=print) -> FoldEltra:
     """ELTRA of fold k (both phases of m1.eltra.train) on its train block; see the module."""
     k_banks, k_fit = jax.random.split(key)
     bank, calib, info = eltra_banks(fold, ecfg, k_banks, n_train, n_calib, horizon, ddir)
     state, _ = E.train(k_fit, bank, calib, ecfg)
     log(f"eltra fold {fold}: {info['labelled_windows']} labelled windows of "
         f"{info['windows']}; classes {info['class_counts']}")
-    return state, info
+    return FoldEltra(state, ecfg, "train", int(fold), info)
 
 
 # ------------------------------------------------------------------------------------------------
@@ -170,32 +288,48 @@ def source_digest(src) -> str:
     return h.hexdigest()
 
 
-def skb_key(src_digest: str, eltra: EltraState, ecfg: EltraConfig, hours: tuple[int, int]) -> str:
+def skb_key(src_digest: str, feltra: FoldEltra, hours: tuple[int, int]) -> str:
     h = hashlib.sha256(SKB_CACHE_VERSION.encode())
     h.update(src_digest.encode())
-    h.update(repr(ecfg).encode())
+    h.update(repr(feltra.ecfg).encode())
+    h.update(repr((feltra.block, feltra.fold)).encode())
     h.update(repr(tuple(int(x) for x in hours)).encode())
-    h.update(type(eltra).__name__.encode())
-    for path, leaf in jax.tree_util.tree_flatten_with_path(eltra)[0]:
+    h.update(type(feltra.state).__name__.encode())
+    for path, leaf in jax.tree_util.tree_flatten_with_path(feltra.state)[0]:
         h.update(jax.tree_util.keystr(path).encode())  # the leaf's place in the state, not only
         _h(h, leaf)                                     # its bytes (two leaves may be swapped)
     return h.hexdigest()
 
 
-def compute_skb(src, eltra: EltraState, ecfg: EltraConfig, hours: tuple[int, int],
-                batch: int = 4096) -> np.ndarray:
+def _hours(src, hours, window: int) -> tuple[int, int]:
+    T = int(src.slots.shape[0])
+    lo, hi = (0, T) if hours is None else (int(hours[0]), int(hours[1]))
+    if not 0 <= lo < hi <= T:
+        raise ValueError(f"hours {hours} not within [0, {T}]")
+    if not 1 <= window <= T_MAX:
+        raise ValueError(f"ELTRA window {window} outside [1, {T_MAX}]")
+    return max(lo, window - 1), hi
+
+
+def compute_skb(src, feltra: FoldEltra, hours: tuple[int, int], batch: int = 4096) -> np.ndarray:
     """[T, N, skb_dim] float32: ELTRA outputs of the window ending at hour h of slot k's column,
     for h in [hours[0], hours[1]) with a ranked slot; zero elsewhere. Same arithmetic as
-    `xl.real.make_market`'s in-place pass (skb_outputs on src.raw)."""
+    `xl.real.make_market`'s in-place pass (skb_outputs on src.raw); every window starts at or
+    after row 0 (hours[0] >= window - 1) and reads only rows with computed features."""
+    ecfg = feltra.ecfg
     T, N = src.slots.shape
-    lo, hi = max(int(hours[0]), ecfg.window - 1), min(int(hours[1]), T)
+    lo, hi = _hours(src, hours, ecfg.window)
     sl = np.asarray(src.slots[lo:hi])
     hh, kk = np.nonzero(sl >= 0)
     out = np.zeros((T, N, skb_dim(ecfg)), np.float32)
     if hh.size == 0:
         return out
-    pairs = jnp.asarray(np.stack([lo + hh, sl[hh, kk]], 1).astype(np.int32))
     W = ecfg.window
+    has = np.asarray(src.has_raw)
+    rows = (lo + hh)[:, None] - np.arange(W)[None, :]
+    if not has[rows, sl[hh, kk][:, None]].all():
+        raise AssertionError("an ELTRA window reads a row without computed features")
+    pairs = jnp.asarray(np.stack([lo + hh, sl[hh, kk]], 1).astype(np.int32))
 
     @jax.jit
     def run(raw, st, pairs):
@@ -204,34 +338,52 @@ def compute_skb(src, eltra: EltraState, ecfg: EltraConfig, hours: tuple[int, int
             return skb_outputs(st, w[:, 0], ecfg.n_regimes)
         return jax.lax.map(one, pairs, batch_size=min(batch, pairs.shape[0]))
 
-    out[lo + hh, kk] = np.asarray(run(src.raw, eltra, pairs))
+    out[lo + hh, kk] = np.asarray(run(src.raw, feltra.state, pairs))
     return out
 
 
-def skb_table(src, eltra: EltraState, ecfg: EltraConfig, cache_dir: Path | None = None,
-              hours: tuple[int, int] | None = None, digest: str | None = None, log=print):
-    """The cached table (device array) for the source and this ELTRA; computed and stored on a
-    miss. `hours` defaults to the whole source. Returns (table, key)."""
-    T = int(src.slots.shape[0])
-    hours = (0, T) if hours is None else hours
-    digest = digest or source_digest(src)
-    key = skb_key(digest, eltra, ecfg, hours)
+def _file_sha(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 24), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def skb_table(src, feltra: FoldEltra, cache_dir: Path | None = None,
+              hours: tuple[int, int] | None = None, log=print) -> SkbTable:
+    """The cached table for the source and this ELTRA (hours default to the whole source):
+    computed and stored on a miss; on a hit, the file's SHA-256 and shape are checked against the
+    record written with it."""
+    if not isinstance(feltra, FoldEltra):
+        raise TypeError("skb_table needs a FoldEltra (train_eltra_fold)")
+    T, N = (int(x) for x in src.slots.shape)
+    lo, hi = _hours(src, hours, feltra.ecfg.window)
+    key = skb_key(source_digest(src), feltra, (lo, hi))
+    shape = (T, N, skb_dim(feltra.ecfg))
+    tab = None
     if cache_dir is not None:
         f = Path(cache_dir) / f"skb-{key}.npy"
-        if f.exists():
+        rec = Path(cache_dir) / f"skb-{key}.json"
+        if f.exists() and rec.exists():
+            meta = json.loads(rec.read_text())
+            if _file_sha(f) != meta.get("sha256"):
+                raise ValueError(f"{f}: content differs from its record")
             tab = np.load(f)
-            if tab.shape != (T, int(src.slots.shape[1]), skb_dim(ecfg)):
+            if tab.shape != shape:
                 raise ValueError(f"{f}: shape {tab.shape}")
             log(f"skb cache hit {key[:12]}")
-            return jnp.asarray(tab), key
-    tab = compute_skb(src, eltra, ecfg, hours)
-    if cache_dir is not None:
-        Path(cache_dir).mkdir(parents=True, exist_ok=True)
-        tmp = Path(cache_dir) / f"skb-{key}.tmp.npy"
-        np.save(tmp, tab)
-        tmp.rename(Path(cache_dir) / f"skb-{key}.npy")
-        (Path(cache_dir) / f"skb-{key}.json").write_text(json.dumps(dict(
-            version=SKB_CACHE_VERSION, ecfg=repr(ecfg), hours=list(hours), shape=list(tab.shape),
-            source_digest=digest), indent=1) + "\n")
-        log(f"skb cache stored {key[:12]}")
-    return jnp.asarray(tab), key
+    if tab is None:
+        tab = compute_skb(src, feltra, (lo, hi))
+        if cache_dir is not None:
+            Path(cache_dir).mkdir(parents=True, exist_ok=True)
+            tmp = Path(cache_dir) / f"skb-{key}.tmp.npy"
+            np.save(tmp, tab)
+            tmp.rename(f)
+            rec.write_text(json.dumps(dict(
+                version=SKB_CACHE_VERSION, ecfg=repr(feltra.ecfg), block=feltra.block,
+                fold=feltra.fold, hours=[lo, hi], shape=list(shape), sha256=_file_sha(f)),
+                indent=1) + "\n")
+            log(f"skb cache stored {key[:12]}")
+    return SkbTable(jnp.asarray(tab), key, (lo, hi), T, _slots_sha(src), feltra.block,
+                    feltra.fold)

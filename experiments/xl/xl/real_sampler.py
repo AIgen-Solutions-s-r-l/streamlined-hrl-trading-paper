@@ -24,6 +24,10 @@ executed hour h0 + H) is admissible when, as for evaluation episodes (`xl.real.v
    two coincide only when each slot holds one asset for the whole episode (docs/decisions/XL.md,
    2026-12-21). With `midnight=True`, h0 is also the hour whose close is 00:00 UTC.
 
+4. the source ends at the block's end (`check_source_bound`): it is built with
+   `xl.real.build_source(end_hour=block_rows(block, fold)[1])`, so no array, column or mask of
+   it depends on a bar after the block.
+
 The listing-episode protection is the source's: a slot is tradable only if its asset's listing
 life covers the WARMUP bars before the decision (`xl.real.build_source`), so no feature or ELTRA
 window reaches into a previous token. Everything here is decided by data before or at the
@@ -76,9 +80,32 @@ def block_bounds(block: str, fold: int | None = None, splits: dict | None = None
 
 
 def block_hours(block: str, fold: int | None = None) -> tuple[int, int]:
-    """Hours h whose bar closes inside the block: T0 + (h + 1) h in [start, end]."""
+    """Decision hours h whose bar closes inside the block, T0 + (h + 1) h in [start, end]
+    (inclusive bounds; the first one closes at the start, so its bar lies before it)."""
     a, b = block_bounds(block, fold)
     return (a - D.T0_MS) // D.HOUR_MS - 1, (b - D.T0_MS) // D.HOUR_MS - 1
+
+
+def block_rows(block: str, fold: int | None = None) -> tuple[int, int]:
+    """[first, end) rows whose whole bar lies inside the block (opens at or after its start,
+    closes at or before its end): the rows a fitted statistic may use. `end` is also the number
+    of rows of a source bounded at the block's end (`xl.real.build_source(end_hour=end)`)."""
+    a, b = block_bounds(block, fold)
+    return (a - D.T0_MS) // D.HOUR_MS, (b - D.T0_MS) // D.HOUR_MS
+
+
+def check_source_bound(src, block: str, fold: int | None = None) -> None:
+    """Everything trained or fitted on a block uses a source that ends at the block's end, so no
+    array, column or mask of it depends on a later bar (the column set follows the monthly
+    members up to the source's end)."""
+    _, end = block_rows(block, fold) if block != "test" else (
+        None, (D.segment_bounds("test", fold)[1] - D.T0_MS) // D.HOUR_MS)
+    T = int(src.slots.shape[0])
+    if int(src.data.feat.shape[0]) != T:
+        raise ValueError("source arrays of different lengths")
+    if T > end:
+        raise PermissionError(f"the source has {T} rows, block {block!r} (fold {fold}) ends at "
+                              f"row {end}: build it with build_source(end_hour={end})")
 
 
 def constant_slot_mask(slots: np.ndarray, horizon: int) -> np.ndarray:
@@ -99,7 +126,7 @@ def constant_slot_mask(slots: np.ndarray, horizon: int) -> np.ndarray:
 
 def train_starts(src, horizon: int, block: str, fold: int | None = None,
                  midnight: bool = False) -> np.ndarray:
-    """All admissible starts (rules 1-3 of the module docstring) of `block`, ascending."""
+    """All admissible starts (rules 1-4 of the module docstring) of `block`, ascending."""
     a, b = block_bounds(block, fold)
     slots = np.asarray(src.slots)
     T = slots.shape[0]
@@ -116,11 +143,15 @@ def train_starts(src, horizon: int, block: str, fold: int | None = None,
 
 
 def validate_train_starts(starts, src, horizon: int, block: str, fold: int | None = None) -> None:
-    """Host-side: every start satisfies rules 1-3 for `block`; raises PermissionError otherwise.
+    """Host-side: every start satisfies rules 1-4 for `block`; raises PermissionError otherwise.
     Called by `xl.real.make_market` for every training batch."""
     a, b = block_bounds(block, fold)
+    check_source_bound(src, block, fold)
     cfg = RealConfig(episode_hours=horizon, lookback=WARMUP + 1)
-    st = np.asarray(starts, np.int64).ravel()
+    st = np.asarray(starts)
+    if st.dtype.kind not in "iu":
+        raise ValueError("starts must be integers")
+    st = st.astype(np.int64).ravel()
     if st.size == 0:
         return
     T = int(src.slots.shape[0])

@@ -143,10 +143,14 @@ def make_source(env: EnvConfig, segment: str, fold: int | None = None,
                 ) -> tuple[RealSource, dict]:
     """Load the panel (all point-in-time top-20 members) and the admissible windows of one split
     segment. Returns the device source and a summary (window counts per stratum, assets).
-    Rows stop at the development cut, or earlier at `end_hour` (data.open_panel)."""
+    Rows stop at the segment's end (the bars that close inside it), or earlier at `end_hour`:
+    nothing after the segment is read, so no array of the source (end-of-life values included)
+    holds a later bar."""
+    seg_end = (D.segment_bounds(segment, fold)[1] - D.T0_MS) // D.HOUR_MS
+    end_hour = seg_end if end_hour is None else min(int(end_hour), seg_end)
     host, meta = D.load_host(ddir, assets="pit20_dev", eligibility=eligibility, with_5m=False,
                              end_hour=end_hour)
-    dense, _, index, _ = D.open_panel(ddir, end_hour)
+    dense, _, index = D.open_panel(ddir, end_hour)
     cols = np.array([index[s] for s in meta["columns"]])
     T = meta["n_hours"]
     ld = lambda name: np.asarray(D.read_rows(dense, name, T, cols), np.float64)  # noqa: E731

@@ -4,25 +4,31 @@
     cd experiments/data && uv run python ../envs_real/dev_copy.py --verify ~/.cache/hrl-paper/dev-2026-07-01
 
 docs/hrl-search.md, section 8.3, item 9. The copy is what GPU pods receive: rows from 2026-07-01
-on (`data.dev_end_hour()`) are physically absent, and so are the pairs first listed after the cut.
-Its layout is a data directory (`<out>/panel/dense/*.npy` and `meta.json`), so a pod points
-`HRL_DATA_DIR` at it (or uploads it to `~/.cache/hrl-paper/data`):
+on (`data.dev_end_hour()`) are physically absent, and so are the pairs that are not monthly
+top-20 members before the cut.
+Its layout is a data directory (`<out>/panel/dense/*.npy` and `meta.json`). Upload it to a
+fresh directory on the pod and point `HRL_DATA_DIR` at it, with `HRL_DEV_ONLY=1`:
 
-    tools/runpod_job.py ... --upload <out>:/root/.cache/hrl-paper/data
+    tools/runpod_job.py ... --upload <out>:/root/hrl-dev-data \
+        --cmd 'export HRL_DATA_DIR=/root/hrl-dev-data HRL_DEV_ONLY=1; ...'
 
 Contents:
 
 - `panel/dense/<name>.npy` for every array that `data.load_host`, `xl.real.build_source` and
   `m1_episodes.make_source` read (`ARRAYS`), rows [0, end) (12 x end for five-minute arrays),
-  columns = the symbols listed before the end, in the panel's order. Bytes are those of the same
-  slice of the full panel (float32 / int16, unchanged).
-- `panel/dense/meta.json`: the development metadata (`data.open_panel`), with `dev_cut` marking
-  the copy. No list ranked over the whole panel (`top60`), no symbol first listed after the end.
+  columns = the monthly top-20 members before the end, in the panel's order. Bytes are those of
+  the same slice of the full panel (float32 / int16, unchanged).
+- `panel/dense/meta.json`: the development metadata (`data.open_panel`: the fields of
+  `data.DEV_META_KEYS` and those recomputed from the rows), with `dev_cut` marking the copy. No
+  list ranked over the whole panel (`top60`), no pair first ranked after the end, no fingerprint
+  of the full-period universe or manifest.
 - `MANIFEST.json` (outside `panel/`): end hour and date, the shape, dtype, size and SHA-256 of
-  every file, the SHA-256 of the source panel's meta.json, the git commit of this tool.
+  every file, the git commit of this tool. The SHA-256 of the source panel's meta.json is written
+  to `<out>.source.json`, beside the copy, because it depends on rows after the cut.
 
 `data.load_host` on the copy and on the full panel return byte-identical arrays and metadata
-(tested). `--verify` re-hashes a copy against its manifest.
+(tested). `--verify` checks a copy against its manifest (file tree, headers, sizes before any
+payload is read; then SHA-256).
 """
 from __future__ import annotations
 
@@ -69,15 +75,19 @@ def write_copy(out: Path, src: Path | None = None, end_hour: int | None = None,
                symbols: list[str] | None = None, arrays=ARRAYS, log=print) -> dict:
     """Write the copy to `out` (a new or empty directory). `end_hour` (at most the cut) and
     `symbols` (a subset, in the panel's order) exist for tests; the copy for pods uses neither.
-    Returns the manifest."""
+    Columns: the monthly top-20 members before the end (`data.open_panel`), so the copy's column
+    set reveals nothing decided after it. Returns the manifest. The source panel's provenance
+    (SHA-256 of its meta.json, which depends on rows after the cut) goes to `<out>.source.json`,
+    beside the copy, not into it."""
     out = Path(out)
     if out.exists() and any(out.iterdir()):
         raise FileExistsError(f"{out} is not empty")
-    dense, meta, index, _ = D.open_panel(src, end_hour)
+    dense, meta, index = D.open_panel(src, end_hour)
     end = meta["n_hours"]
     keep = [s for s in meta["symbols"] if symbols is None or s in symbols]
     if symbols is not None and len(keep) != len(set(symbols)):
-        raise ValueError(f"not listed before hour {end}: {sorted(set(symbols) - set(keep))}")
+        raise ValueError(f"not a monthly member before hour {end}: "
+                         f"{sorted(set(symbols) - set(keep))}")
     cols = np.array([index[s] for s in keep])
     od = out / "panel" / "dense"
     od.mkdir(parents=True)
@@ -88,14 +98,10 @@ def write_copy(out: Path, src: Path | None = None, end_hour: int | None = None,
         files[f"{name}.npy"] = dict(shape=list(a.shape), dtype=str(a.dtype))
         log(f"{name}: {a.shape} {a.dtype} {a.nbytes / 2**20:.0f} MiB")
         del a
-    # Metadata of the copy: recomputed from its own rows and columns, so that open_panel on the
-    # copy returns what it returns on the full panel (a subset of symbols changes the lists).
-    pit = D.read_rows(od, "h_features", end, feature=meta["features"].index("pit_rank")) \
-        if "h_features" in arrays else None
-    union = [s for j, s in enumerate(keep) if pit is not None and (pit[:, j] >= 1).any()]
-    disk_meta = {k: v for k, v in meta.items() if k not in ("dev_end_hour", "dev_source")}
+    disk_meta = {k: meta[k] for k in D.DEV_META_KEYS if k in meta}
     end_iso = (D.T0 + dt.timedelta(hours=end)).isoformat()
-    disk_meta.update(symbols=keep, pit_top20_union=union)
+    disk_meta.update(symbols=keep, pit_top20_union=list(keep), n_hours=end, n_5m=12 * end,
+                     last_month=meta["last_month"])
     disk_meta[D.DEV_MARK] = dict(end_hour=end, end=end_iso, arrays=list(arrays))
     (od / "meta.json").write_text(json.dumps(disk_meta, indent=1) + "\n")
     files["meta.json"] = {}
@@ -105,27 +111,50 @@ def write_copy(out: Path, src: Path | None = None, end_hour: int | None = None,
     man = dict(
         what="development-only copy of the panel (docs/hrl-search.md, section 8.3, item 9)",
         end_hour=end, end=end_iso, rows_hourly=end, rows_5m=12 * end, columns=len(keep),
-        source_meta_sha256=sha256(dense / "meta.json"), tool_commit=_commit(),
+        tool_commit=_commit(),
         created=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         total_bytes=sum(r["bytes"] for r in files.values()),
         files={f"panel/dense/{k}": v for k, v in files.items()})
     (out / MANIFEST).write_text(json.dumps(man, indent=1) + "\n")
+    side = out.parent / f"{out.name}.source.json"
+    side.write_text(json.dumps(dict(copy=str(out), source_dense=str(dense),
+                                    source_meta_sha256=sha256(dense / "meta.json")),
+                               indent=1) + "\n")
     log(f"wrote {out}: {man['total_bytes'] / 2**30:.2f} GiB, {len(keep)} columns, rows < hour "
-        f"{end} ({end_iso})")
+        f"{end} ({end_iso}); provenance in {side}")
     return man
 
 
 def verify_copy(root: Path) -> dict:
-    """Re-hash every file against MANIFEST.json; check that no file outside the manifest exists
-    under panel/ and that the copy ends at or before the cut. Raises on any mismatch."""
+    """Check a copy against its MANIFEST.json, refusing before any payload is read when:
+    the copy ends after the cut; any file of the tree is not MANIFEST.json or a manifest file;
+    a .npy header's shape or dtype differs from the manifest or has more rows than the end
+    (12 x for five-minute arrays); a file's size differs. Then re-hash every file. Raises on
+    any mismatch."""
     root = Path(root)
     man = json.loads((root / MANIFEST).read_text())
-    if man["end_hour"] > D.dev_end_hour():
-        raise PermissionError(f"copy ends at hour {man['end_hour']}, after the cut")
-    present = {str(p.relative_to(root)) for p in (root / "panel").rglob("*") if p.is_file()}
-    extra = present - set(man["files"])
+    end = man.get("end_hour")
+    if type(end) is not int or not 0 < end <= D.dev_end_hour():
+        raise PermissionError(f"copy end_hour {end!r} is not in (0, {D.dev_end_hour()}]")
+    present = {str(p.relative_to(root)) for p in root.rglob("*") if not p.is_dir()}
+    extra = present - set(man["files"]) - {MANIFEST}
     if extra:
         raise ValueError(f"files not in the manifest: {sorted(extra)}")
+    missing = set(man["files"]) - present
+    if missing:
+        raise ValueError(f"files missing: {sorted(missing)}")
+    for f, rec in man["files"].items():
+        p = root / f
+        if p.is_symlink():
+            raise ValueError(f"{f}: a symbolic link")
+        if p.stat().st_size != rec["bytes"]:
+            raise ValueError(f"{f}: {p.stat().st_size} bytes, manifest {rec['bytes']}")
+        if f.endswith(".npy"):
+            shape, dtype = D._header(p)
+            rows = 12 * end if Path(f).name.startswith("m5_") else end
+            if list(shape) != rec["shape"] or str(dtype) != rec["dtype"] or shape[0] != rows:
+                raise ValueError(f"{f}: header {shape} {dtype}, manifest {rec['shape']} "
+                                 f"{rec['dtype']}, end {end}")
     for f, rec in man["files"].items():
         got = sha256(root / f)
         if got != rec["sha256"]:

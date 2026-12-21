@@ -40,7 +40,8 @@ from . import arms as A  # noqa: E402
 from . import confirm as CF  # noqa: E402
 from . import real as R  # noqa: E402
 from .market import Need  # noqa: E402
-from .real_sampler import draw_starts  # noqa: E402
+from . import real_inputs as RI  # noqa: E402
+from .real_sampler import TRAIN_BLOCKS, draw_starts, validate_train_starts  # noqa: E402
 
 
 class RealEnvParams(NamedTuple):
@@ -90,12 +91,20 @@ def fit(spec: A.ArmSpec, backend: R.RealBackend, starts: np.ndarray, block: str,
     """Train `spec` for one seed. Returns params, optimiser states, PPO statistics per update and
     timings (ticks = simulated decision hours; compile and market time reported apart)."""
     CF.check_seeds([seed], None)  # exploration seeds only
+    if block not in TRAIN_BLOCKS:  # a fold's test block is evaluation only
+        raise PermissionError(f"no training on block {block!r}: one of {TRAIN_BLOCKS}")
     if spec.skb == "filter":
         raise ValueError("the filter arm needs the simulator's model")
     rc = backend.rc
     need = need_of(spec)
-    if need.skb and skb_table is None:
-        raise ValueError("an ELTRA arm needs the cached ELTRA outputs (xl.real_inputs.skb_table)")
+    validate_train_starts(starts, backend.src, rc.horizon, block, fold)
+    if need.skb and not isinstance(skb_table, RI.SkbTable):
+        raise ValueError("an ELTRA arm needs the cached ELTRA outputs (real_inputs.skb_table)")
+    if need.feats and not isinstance(norm, RI.FoldNormalizer):
+        raise ValueError("a raw-feature arm needs a normaliser fitted on real data "
+                         "(real_inputs.fit_normalizer)")
+    RI.check_inputs(backend.src, starts, rc.horizon, block, fold, norm if need.feats else None,
+                    skb_table if need.skb else None)
     policy_key = jax.random.fold_in(jax.random.fold_in(jax.random.PRNGKey(0), 99), seed)
     data_key = jax.random.fold_in(jax.random.PRNGKey(20261221), data_seed)
     lr = jnp.float32(lr)

@@ -6,17 +6,18 @@ panel's causal episode ids (features.episodes_from_presence), as-of values never
 
 Development cut (docs/hrl-search.md, section 8.3, item 9). Every read of the panel goes through
 `open_panel` and `read_rows`: rows at or after the first hour of the never-sampled segments
-(`unused` from 2026-07-01, then `final_test`; `dev_end_hour`) are not read from disk, and the
-metadata returned is recomputed from the rows read (symbols listed before the cut, monthly
-top-20 members before the cut; the hindsight list `top60`, which ranks over the whole panel, is
-dropped). A caller may stop earlier (`end_hour`), never later. `dev_copy.py` writes a
-development-only copy of the panel in which those rows and columns are physically absent; the
-cut loader on the full panel and the plain loader on the copy return byte-identical arrays.
+(`unused` from 2026-07-01, then `final_test`; `dev_end_hour`) are not read from disk, the panel's
+schema is checked from its headers, and the metadata returned are recomputed from the rows read
+(the monthly top-20 members before the end; only fields that do not depend on later rows). A
+caller may stop earlier (`end_hour`), never later. `dev_copy.py` writes a development-only copy
+of the panel in which those rows and pairs are physically absent; the cut loader on the full
+panel and the plain loader on the copy return byte-identical arrays.
 """
 from __future__ import annotations
 
 import datetime as dt
 import json
+import operator
 import os
 from pathlib import Path
 from typing import NamedTuple, Sequence
@@ -90,23 +91,60 @@ def dev_end_hour(splits: dict | None = None) -> int:
     return (first - T0_MS) // HOUR_MS
 
 
+# Arrays the replay's loaders read (dev_copy.ARRAYS); their row counts are checked from the file
+# headers whenever a panel is opened.
+PANEL_ARRAYS = ("h_features", "h_episode", "h_close", "h_high", "h_low", "h_quote_volume",
+                "m5_close", "m5_volume", "m5_quote_volume")
+# Metadata passed on to development code: fields that do not depend on rows after the cut.
+DEV_META_KEYS = ("t0", "features", "dense_1h", "dense_5m", "publication_lag_s", "splits_sha256")
+
+
+def _hours(n_hours, what: str = "n_hours") -> int:
+    """A positive whole number of hours at most dev_end_hour(), as a Python int (no negative
+    slice, no narrow-integer overflow)."""
+    n = int(operator.index(n_hours))
+    if n <= 0:
+        raise ValueError(f"{what} {n}: must be positive")
+    if n > dev_end_hour():
+        raise PermissionError(f"{what} {n}: development code stops at hour {dev_end_hour()} "
+                              "(2026-07-01)")
+    return n
+
+
+def _header(path: Path) -> tuple[tuple, np.dtype]:
+    """Shape and dtype of a .npy file from its header only (no payload byte is read)."""
+    with open(path, "rb") as f:
+        major, _ = np.lib.format.read_magic(f)
+        read = np.lib.format.read_array_header_1_0 if major == 1 else \
+            np.lib.format.read_array_header_2_0
+        shape, _, dtype = read(f)
+    return tuple(shape), dtype
+
+
 def read_rows(dense: Path, name: str, n_hours: int, cols=None, feature: int | None = None
               ) -> np.ndarray:
     """Rows [0, n_hours) of an hourly array (12 n_hours rows of a 5-minute array `m5_*`), for the
     columns `cols` (all if None) and, for `h_features`, one feature index if given. The file is
     memory-mapped and only the slice is copied, so no row at or after the cut reaches an array of
-    this process. Refuses a cut beyond `dev_end_hour()`. The only `np.load` of the panel in
-    envs_real and xl (tested)."""
-    if n_hours > dev_end_hour():
-        raise PermissionError(f"read of {name} up to hour {n_hours}: development code stops at "
-                              f"hour {dev_end_hour()} (2026-07-01)")
-    rows = 12 * n_hours if name.startswith("m5_") else n_hours
+    this process. `n_hours` must be in [1, dev_end_hour()]; columns and feature must be valid
+    non-negative indices. The only `np.load` of the panel in envs_real and xl (tested)."""
+    n = _hours(n_hours)
+    rows = 12 * n if name.startswith("m5_") else n
     m = np.load(dense / f"{name}.npy", mmap_mode="r")
     if m.shape[0] < rows:
         raise ValueError(f"{name}: {m.shape[0]} rows on disk, {rows} requested")
+    if cols is not None:
+        cols = np.asarray(cols)
+        if cols.ndim != 1 or cols.dtype.kind not in "iu" or (cols < 0).any() \
+                or (cols >= m.shape[1]).any():
+            raise ValueError(f"{name}: invalid column indices")
+        cols = cols.astype(np.int64)
     part = m[:rows] if cols is None else m[:rows, cols]
     if feature is not None:
-        part = part[:, :, feature]
+        f = int(operator.index(feature))
+        if not 0 <= f < m.shape[2]:
+            raise ValueError(f"{name}: invalid feature index {feature}")
+        part = part[:, :, f]
     return np.array(part)
 
 
@@ -117,73 +155,92 @@ def _month(hour: int) -> str:
 class Panel(NamedTuple):
     dense: Path          # the panel's dense directory
     meta: dict           # development metadata of the rows read (open_panel)
-    index: dict          # column on disk of every pair in the file
-    built_union: list    # the monthly top-20 union as built (`assets="pit20_union"`)
+    index: dict          # column on disk of every pair in meta["symbols"]
 
 
-def open_panel(ddir: Path | None = None, end_hour: int | None = None) -> Panel:
-    """The panel's dense directory and its development metadata.
-
-    Rows stop at `min(end_hour, dev_end_hour(), rows on disk)`; a later `end_hour` raises. The
-    metadata are recomputed from those rows only: `symbols` = pairs with a bar inside a listing
-    episode before the end, `pit_top20_union` = pairs with a monthly top-20 rank before the end,
-    `n_hours`, `n_5m`, `last_month` of the rows read; `top60` (a ranking over the whole panel) is
-    not returned. `built_union` is the file's own union (on the full panel: ranked through its
-    last month, so it names pairs that are members only after the cut); only
-    `assets="pit20_union"` uses it, so that the published E1 run reproduces (docs/decisions/DATA.md,
-    2026-12-21). On a development-only copy the two unions are the same list.
-    """
-    dense = (ddir or data_dir()) / "panel" / "dense"
+def _disk_meta(dense: Path) -> tuple[dict, bool]:
+    """The file's meta.json, checked against the schema the cut assumes: origin T0, hourly rows
+    with no publication lag, 12 five-minute rows per hour, every array's rows and columns as the
+    metadata say (headers only), and, for a development-only copy, a well-formed mark that ends
+    at or before the cut."""
     disk = json.loads((dense / "meta.json").read_text())
-    is_copy = DEV_MARK in disk
+    if disk.get("t0") != T0.isoformat() or disk.get("publication_lag_s") != 0:
+        raise ValueError(f"{dense}: origin {disk.get('t0')} / lag {disk.get('publication_lag_s')}"
+                         f" differ from {T0.isoformat()} / 0 assumed by the cut")
+    n = int(operator.index(disk["n_hours"]))
+    if disk.get("n_5m") != 12 * n:
+        raise ValueError(f"{dense}: n_5m is not 12 x n_hours")
+    mark = disk.get(DEV_MARK)
+    is_copy = mark is not None
+    if is_copy and not (isinstance(mark, dict) and type(mark.get("end_hour")) is int
+                        and mark["end_hour"] == n <= dev_end_hour()):
+        raise PermissionError(f"{dense}: malformed development-only copy mark {mark!r}")
     if os.environ.get(DEV_ONLY_ENV) == "1" and not is_copy:
         raise PermissionError(f"{DEV_ONLY_ENV}=1: {dense} is not a development-only copy "
                               "(envs_real/dev_copy.py)")
+    for name in PANEL_ARRAYS:
+        path = dense / f"{name}.npy"
+        if not path.exists():
+            continue
+        shape, _ = _header(path)
+        want = 12 * n if name.startswith("m5_") else n
+        if shape[0] != want or shape[1] != len(disk["symbols"]):
+            raise ValueError(f"{path}: shape {shape}, metadata say {want} rows x "
+                             f"{len(disk['symbols'])} columns")
+    return disk, is_copy
+
+
+def open_panel(ddir: Path | None = None, end_hour: int | None = None) -> Panel:
+    """The panel's dense directory, its development metadata and the columns of their pairs.
+
+    Rows stop at `min(end_hour, dev_end_hour(), rows on disk)`; a later `end_hour` raises. The
+    metadata are recomputed from those rows only: `symbols` = `pit_top20_union` = the pairs with a
+    monthly top-20 rank before the end (the panel's column set was chosen with hindsight: every
+    pair ever a member through 2026-11), `n_hours`, `n_5m`, `last_month` of the rows read, plus the
+    fields of DEV_META_KEYS. Nothing else of the file's metadata (its union, `top60`, fingerprints
+    of the full-period universe and manifest) is returned.
+    """
+    dense = (ddir or data_dir()) / "panel" / "dense"
+    disk, is_copy = _disk_meta(dense)
     cut = dev_end_hour()
-    if end_hour is not None and int(end_hour) > cut:
-        raise PermissionError(f"end_hour {end_hour} is after the development cut ({cut})")
-    end = min(cut if end_hour is None else int(end_hour), int(disk["n_hours"]))
-    if end <= 0:
-        raise ValueError(f"end_hour {end_hour}: nothing to read")
+    end = min(cut if end_hour is None else _hours(end_hour, "end_hour"), int(disk["n_hours"]))
     syms = list(disk["symbols"])
-    ep = read_rows(dense, "h_episode", end)
     pit = read_rows(dense, "h_features", end, feature=list(disk["features"]).index("pit_rank"))
-    listed = (ep >= 0).any(0)
     member = (pit >= 1).any(0)
-    meta = {k: v for k, v in disk.items() if k not in ("top60", DEV_MARK)}
-    meta.update(symbols=[s for j, s in enumerate(syms) if listed[j]],
-                pit_top20_union=[s for j, s in enumerate(syms) if member[j]],
-                n_hours=end, n_5m=12 * end, last_month=_month(end - 1),
-                dev_end_hour=end, dev_source="dev_copy" if is_copy else "full_panel_cut")
-    return Panel(dense, meta, {s: j for j, s in enumerate(syms)}, list(disk["pit_top20_union"]))
+    dev = [s for j, s in enumerate(syms) if member[j]]
+    meta = {k: disk[k] for k in DEV_META_KEYS if k in disk}
+    meta.update(symbols=dev, pit_top20_union=list(dev), n_hours=end, n_5m=12 * end,
+                last_month=_month(end - 1), dev_end_hour=end,
+                dev_source="dev_copy" if is_copy else "full_panel_cut")
+    return Panel(dense, meta, {s: j for j, s in enumerate(syms) if member[j]})
 
 
-def select_columns(meta: dict, assets: str | Sequence[str], n_assets: int | None,
-                   built_union: list | None = None) -> list[str]:
-    """Columns of a load. "pit20_dev": monthly top-20 members before the end of the rows read
-    (the research default); "pit20_union": the union as built (`built_union`, else the meta's);
-    "all": pairs listed before the end; or an explicit list of such pairs."""
+def _as_built(dense: Path) -> tuple[list, dict, dict]:
+    """E1's compatibility request (`assets="pit20_union"`): the file's union as built, its
+    full-period fingerprints (E1's data id) and the columns of every pair in the file. Only
+    load_host's "pit20_union" branch calls it; no HRL code path does."""
+    disk, _ = _disk_meta(dense)
+    prov = {k: disk.get(k) for k in ("universe_sha256", "manifest_sha256")}
+    return list(disk["pit_top20_union"]), prov, {s: j for j, s in enumerate(disk["symbols"])}
+
+
+def select_columns(meta: dict, assets: str | Sequence[str], n_assets: int | None) -> list[str]:
+    """Columns of a development load: "pit20_dev" (the research default) or "all", the monthly
+    top-20 members before the end of the rows read; or an explicit list of such pairs.
+    ("pit20_union", E1's request, is handled by load_host.)"""
     if isinstance(assets, str):
         if assets == "top60":
-            if "top60" not in meta:
-                raise ValueError("top60 is ranked over the whole panel, 2026-H2 included: not "
-                                 "available after the development cut")
-            pool = list(meta["top60"])
-        elif assets == "pit20_dev":
+            raise ValueError("top60 is ranked over the whole panel, 2026-H2 included: not "
+                             "available after the development cut")
+        elif assets in ("pit20_dev", "all"):
             pool = list(meta["pit_top20_union"])
-        elif assets == "pit20_union":
-            pool = list(built_union if built_union is not None else meta["pit_top20_union"])
-        elif assets == "all":
-            pool = list(meta["symbols"])
         else:
             raise ValueError(assets)
     else:
         pool = list(assets)
     if len(set(pool)) != len(pool):
         raise ValueError("duplicate symbols: each pair's liquidity can be used once")
-    allowed = set(meta["symbols"]) | (set(built_union) if assets == "pit20_union"
-                                      and built_union is not None else set())
-    unknown = set(pool) - allowed
+    unknown = set(pool) - set(meta["symbols"])
     if unknown:
         raise ValueError(f"not in panel: {sorted(unknown)}")
     return pool[:n_assets] if n_assets else pool
@@ -197,17 +254,25 @@ def load_host(ddir: Path | None = None, assets: str | Sequence[str] = "pit20_dev
 
     Research default (`assets="pit20_dev"`): every pair that is in a monthly point-in-time top 20
     before the end of the rows read, each tradable only in the months it is a member (item B).
-    `assets="pit20_union"` is the union as built (on the full panel it also names the pairs that
-    become members only from 2026-07 on: columns never known before the cut, kept only so that
-    the published E1 run, which asks for it, reproduces). `"top60"` is not available.
+    `assets="pit20_union"` is the union as built, with the file's fingerprints in `meta` (on the
+    full panel it also names the pairs that become members only from 2026-07 on: columns never
+    known before the cut, kept only so that the published E1 run, which asks for it, reproduces;
+    no HRL code path uses it). `"top60"` is not available.
     With eligibility "pit20", columns that omit monthly members raise unless allow_partial.
     with_5m=False skips the 5-minute arrays (hourly consumers such as m1_episodes).
     Rows stop at the development cut, or earlier at `end_hour` (`open_panel`): every array has
     `meta["n_hours"]` hourly rows and 12 times as many five-minute rows.
     """
-    dense, meta, index, built = open_panel(ddir, end_hour)
+    dense, meta, index = open_panel(ddir, end_hour)
     T = meta["n_hours"]
-    syms = select_columns(meta, assets, n_assets, built)
+    if isinstance(assets, str) and assets == "pit20_union":  # E1's request: columns as built
+        built, prov, index = _as_built(dense)
+        if len(set(built)) != len(built):
+            raise ValueError("duplicate symbols in the union as built")
+        syms = built[:n_assets] if n_assets else built
+        meta = dict(meta, **prov)
+    else:
+        syms = select_columns(meta, assets, n_assets)
     if eligibility == "pit20" and not allow_partial:
         missing = sorted(set(meta["pit_top20_union"]) - set(syms))
         if missing:
@@ -282,7 +347,13 @@ def segment_bounds(segment: str, fold: int | None = None, splits: dict | None = 
             raise ValueError("give a fold for train/validation/test")
         a, b = splits["segments"]["development"]
     else:
-        a, b = splits["folds"][fold][segment]
+        f = int(operator.index(fold))
+        folds = splits["folds"]
+        if not 0 <= f < len(folds) or folds[f].get("fold", f) != f:
+            raise ValueError(f"fold {fold!r} is not a fold of splits.json")
+        if segment not in ("train", "validation", "test"):
+            raise ValueError(f"segment {segment!r} of a fold")
+        a, b = folds[f][segment]
     return _ms(a), _ms(b)
 
 

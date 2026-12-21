@@ -140,7 +140,7 @@ def build_source(n_slots: int = 20, ddir=None, log=print, end_hour: int | None =
     host, meta = D.load_host(ddir, assets="pit20_dev", eligibility="pit20", pit_k=n_slots,
                              end_hour=end_hour)
     T_cut = meta["n_hours"]
-    dense, _, index, _ = D.open_panel(ddir, end_hour)
+    dense, _, index = D.open_panel(ddir, end_hour)
     cols = np.array([index[s] for s in meta["columns"]])
     ld = lambda name: np.asarray(D.read_rows(dense, name, T_cut, cols), np.float64)  # noqa: E731
     close, high, low, qv = ld("h_close"), ld("h_high"), ld("h_low"), ld("h_quote_volume")
@@ -183,20 +183,30 @@ def build_source(n_slots: int = 20, ddir=None, log=print, end_hour: int | None =
     return src, info
 
 
-def validate_starts(starts, src: RealSource, horizon: int) -> None:
+def validate_starts(starts, src: RealSource, horizon: int, fold: int | None = None) -> None:
     """Host-side: every start has its history and whole episode inside the cut source and in no
-    forbidden segment (envs_real.check_start)."""
+    forbidden segment (envs_real.check_start), inside a walk-forward test block: fold `fold`'s
+    if given (and then the source ends at that block's end), any fold's otherwise."""
     cfg = RealConfig(episode_hours=horizon, lookback=WARMUP + 1)
-    folds = json.loads(D.SPLITS.read_text())["folds"]
-    blocks = [D.segment_bounds("test", f["fold"]) for f in folds]
-    for h0 in np.asarray(starts).tolist():
+    if fold is None:
+        folds = json.loads(D.SPLITS.read_text())["folds"]
+        blocks = [D.segment_bounds("test", f["fold"]) for f in folds]
+    else:
+        from .real_sampler import check_source_bound  # noqa: PLC0415
+        check_source_bound(src, "test", fold)
+        blocks = [D.segment_bounds("test", fold)]
+    st = np.asarray(starts)
+    if st.dtype.kind not in "iu":
+        raise ValueError("starts must be integers")
+    for h0 in st.ravel().tolist():
         check_start(cfg, src.data, int(h0))
         if int(h0) + horizon + 1 > src.data.feat.shape[0]:
             raise PermissionError(f"start {h0}: episode beyond the cut source")
         a = D.T0_MS + (int(h0) + 1) * D.HOUR_MS
         b = D.T0_MS + (int(h0) + horizon + 1) * D.HOUR_MS
         if not any(lo <= a and b <= hi for lo, hi in blocks):
-            raise PermissionError(f"start {h0}: episode not inside a walk-forward test block")
+            raise PermissionError(f"start {h0}: episode not inside a walk-forward test block"
+                                  + ("" if fold is None else f" of fold {fold}"))
 
 
 def eval_starts(horizon: int, folds=range(9), segment: str = "test", max_per_fold: int | None = None,
@@ -228,13 +238,21 @@ def make_market(starts, src: RealSource, horizon: int, need: Need, eltra: EltraS
     starts are validated on the host: evaluation (`block="test"`, the default) only inside a
     fold's test block (`validate_starts`); training (`block` "train" / "validation" with `fold`,
     or "confirm_fit") inside that block with no slot changing asset (`xl.real_sampler`).
-    `skb_table` [T, N, n_skb] (`xl.real_inputs.skb_table`, the cache of ELTRA outputs per hour
-    and slot) replaces the in-place ELTRA pass; it must belong to this source."""
+    `skb_table` (`xl.real_inputs.SkbTable`, the cache of ELTRA outputs per hour and slot)
+    replaces the in-place ELTRA pass. Inputs fitted on real data (`real_inputs.FoldNormalizer`,
+    `SkbTable`) must come from the same fold's train block (or the confirmation fit's range for
+    `block="confirm_fit"`), and the table must belong to this source and cover the episodes'
+    hours (`real_inputs.check_inputs`). Inputs fitted in the simulator are plain types."""
+    from . import real_inputs as RI  # noqa: PLC0415
     if block == "test":
-        validate_starts(starts, src, horizon)
+        validate_starts(starts, src, horizon, fold)
     else:
         from .real_sampler import validate_train_starts  # noqa: PLC0415
         validate_train_starts(starts, src, horizon, block, fold)
+    RI.check_inputs(src, starts, horizon, block, fold, norm if need.feats else None,
+                    skb_table if need.skb else None)
+    if need.skb and skb_table is None and ecfg.window > T_MAX:
+        raise ValueError(f"ELTRA window {ecfg.window} > {T_MAX}: longer than the warm-up allows")
     starts = jnp.asarray(starts, jnp.int32)
     E, H = starts.shape[0], horizon
     hrs = starts[:, None] + jnp.arange(H)[None]  # [E, H]
@@ -244,10 +262,7 @@ def make_market(starts, src: RealSource, horizon: int, need: Need, eltra: EltraS
     g = lambda a: a[hrs[..., None], ci]  # noqa: E731
     N = sl.shape[-1]
     if need.skb and skb_table is not None:
-        if tuple(skb_table.shape[:2]) != tuple(src.slots.shape):
-            raise ValueError(f"ELTRA table {skb_table.shape} does not match the source's slots "
-                             f"{src.slots.shape}")
-        skb = jnp.where(ok[..., None], jnp.asarray(skb_table)[hrs], 0.0)
+        skb = jnp.where(ok[..., None], jnp.asarray(skb_table.values)[hrs], 0.0)
     elif need.skb:
         T = ecfg.window
 

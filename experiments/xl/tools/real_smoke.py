@@ -127,21 +127,27 @@ def main(argv=None) -> None:
     man, dt = timed(DC.verify_copy, a.data_dir)
     st["verify_copy_s"] = dt
     rep["copy"] = dict(end=man["end"], total_bytes=man["total_bytes"], columns=man["columns"])
-    (src, info), dt = timed(R.build_source, ddir=a.data_dir, log=log)
-    st["build_source_s"] = dt
+    (full, info), dt = timed(R.build_source, ddir=a.data_dir, log=log)
+    st["build_source_full_s"] = dt
+    rep["source_full"] = {k: v for k, v in info.items() if k != "symbols"}
+    rep["device_bytes_full"] = int(sum(np.asarray(x).nbytes for x in jax.tree_util.tree_leaves(full)))
+    log(f"full development source {dt:.1f}s, {rep['device_bytes_full'] / 2**30:.2f} GiB of arrays")
+    del full
+    end = S.block_rows("train", a.fold)[1]  # training on the fold's train block: bounded source
+    (src, info), dt = timed(R.build_source, ddir=a.data_dir, end_hour=end, log=log)
+    st["build_source_train_s"] = dt
     rep["source"] = {k: v for k, v in info.items() if k != "symbols"}
     rep["device_bytes"] = int(sum(np.asarray(x).nbytes for x in jax.tree_util.tree_leaves(src)))
-    log(f"source {dt:.1f}s, {rep['device_bytes'] / 2**30:.2f} GiB of arrays")
-    rep["starts"] = [S.summary(src, a.horizon, b, a.fold) for b in ("train", "validation")]
-    rep["starts"].append(S.summary(src, a.horizon, "confirm_fit"))
+    log(f"fold {a.fold} train source {dt:.1f}s, {rep['device_bytes'] / 2**30:.2f} GiB of arrays")
+    rep["starts"] = S.summary(src, a.horizon, "train", a.fold)
     log(f"starts: {rep['starts']}")
-    norm, dt = timed(I.fit_normalizer_fold, src, a.fold)
+    norm, dt = timed(I.fit_normalizer, src, a.fold)
     st["normalizer_s"] = dt
     ecfg = I.real_eltra_cfg(64, 24, steps=a.eltra_steps, conf_steps=max(1, a.eltra_steps // 4))
-    (est, einfo), dt = timed(I.train_eltra_fold, a.fold, ecfg, jax.random.PRNGKey(a.fold),
-                             256, 64, 720, a.data_dir, log)
+    fe, dt = timed(I.train_eltra_fold, a.fold, ecfg, jax.random.PRNGKey(a.fold), 256, 64, 720,
+                   a.data_dir, log)
     st["eltra_fit_s"] = dt
-    rep["eltra"] = einfo
+    rep["eltra"] = fe.info
     # ELTRA training rate, banks apart: M1's phases on the fold's banks, timed after compilation
     banks, dt = timed(I.eltra_banks, a.fold, ecfg, jax.random.PRNGKey(a.fold), 256, 64, 720,
                       a.data_dir)
@@ -158,24 +164,22 @@ def main(argv=None) -> None:
         steps=steps, compile_and_run_s=dt_c, run_s=dt_r, s_per_step=dt_r / steps,
         m1_config_s=dt_r / steps * 2500,
         note="M1's configuration: 2,000 + 500 steps of batch 256 (EltraConfig defaults)")
-    hours = (0, (D.segment_bounds("test", a.fold)[1] - D.T0_MS) // D.HOUR_MS)
-    dig, dt = timed(I.source_digest, src)
-    st["source_digest_s"] = dt
-    (tab, key), dt = timed(I.skb_table, src, est, ecfg, a.cache_dir, hours, dig, log)
-    n_win = int((np.asarray(src.slots[hours[0]:hours[1]]) >= 0).sum())
+    tab, dt = timed(I.skb_table, src, fe, a.cache_dir, None, log)
+    n_win = int((np.asarray(src.slots[tab.hours[0]:tab.hours[1]]) >= 0).sum())
     st["skb_cache_s"] = dt
-    rep["skb_cache"] = dict(key=key, windows=n_win, windows_per_s=n_win / dt, hours=list(hours),
-                            bytes=int(np.asarray(tab).nbytes))
-    (tab2, key2), dt = timed(I.skb_table, src, est, ecfg, a.cache_dir, hours, dig, log)
+    rep["skb_cache"] = dict(key=tab.key, windows=n_win, windows_per_s=n_win / dt,
+                            hours=list(tab.hours), bytes=int(np.asarray(tab.values).nbytes))
+    tab2, dt = timed(I.skb_table, src, fe, a.cache_dir, None, log)
     st["skb_cache_hit_s"] = dt
-    assert key2 == key
+    assert tab2.key == tab.key
     fits = []
     starts = S.train_starts(src, a.horizon, "train", a.fold)
     for arm, ex in (("hrl2", True), ("flat", False), ("hrl2_no_eltra", False), ("hrl2", False)):
         rc = run_cfg(SCALES["full"], "m", ex, n_envs=a.envs, horizon=a.horizon)
         be = R.RealBackend(rc, src)
         out = RT.fit(A.ARMS[arm], be, starts, "train", a.fold, 0, 3e-4, a.updates, norm=norm,
-                     skb_table=tab, skb_dim=I.skb_dim(ecfg), log=log)
+                     skb_table=tab if A.ARMS[arm].uses_eltra else None,
+                     skb_dim=I.skb_dim(ecfg), log=log)
         out.pop("params")
         out["stats"] = None
         out["eoa_assets"] = rc.eoa_assets
