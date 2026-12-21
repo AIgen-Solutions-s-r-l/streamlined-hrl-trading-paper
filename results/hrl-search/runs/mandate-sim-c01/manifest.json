@@ -1,0 +1,98 @@
+{
+ "arms": {
+  "f": {
+   "hidden": 0
+  },
+  "h": {
+   "cadences": [
+    1
+   ],
+   "lower_hidden": 64,
+   "upper_hidden": [
+    64
+   ]
+  },
+  "shared": {
+   "fit_hours": 10000000,
+   "inputs": "feats",
+   "lambda_speed": 0.0,
+   "lrs": [
+    0.0001,
+    0.0003,
+    0.001
+   ],
+   "n_envs": 128,
+   "net": "gru",
+   "ppo": {
+    "clip": 0.2,
+    "ent_coef": 0.0,
+    "epochs": 4,
+    "gae_lambda": 0.95,
+    "gamma": 0.9995,
+    "hidden": 64,
+    "max_grad_norm": 0.5,
+    "minibatches": 4,
+    "reward_scale_execution": 1000.0,
+    "reward_scale_portfolio": 100.0,
+    "vf_coef": 0.5
+   },
+   "reward_scale": 10000.0,
+   "reward_timing": 1.0,
+   "slice_assets": 0
+  }
+ },
+ "dev_set": {
+  "condition": "base",
+  "episodes": 256,
+  "horizon": 168,
+  "index": 141,
+  "preset": "m",
+  "root": 20261218,
+  "split": "eval",
+  "sub": 0,
+  "variant": "base"
+ },
+ "jax": "0.12.1",
+ "lr_check": true,
+ "nshards": 3,
+ "scale": {
+  "cache_dtype": "float16",
+  "checkpoints": [
+   0.2,
+   0.5,
+   1.0
+  ],
+  "epochs": 4,
+  "eval_episodes": 256,
+  "fit_hours": 10000000,
+  "horizon": 168,
+  "lrs": null,
+  "minibatches": 4,
+  "n_envs": 128,
+  "name": "full",
+  "norm_episodes": 64,
+  "preset": "m",
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "val_episodes": 64,
+  "variant": "base"
+ },
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "source": {
+  "commit": "e22f4384ccda340017573ff598a379a6f192f3a4",
+  "tree": "archive of the commit"
+ },
+ "xl1": null,
+ "xl1_sha": null
+}

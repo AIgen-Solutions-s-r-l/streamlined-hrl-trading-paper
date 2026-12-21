@@ -1,0 +1,22 @@
+{
+ "dev_set": {
+  "condition": "base",
+  "episodes": 256,
+  "horizon": 168,
+  "index": 141,
+  "preset": "m",
+  "root": 20261218,
+  "split": "eval",
+  "sub": 0,
+  "variant": "base"
+ },
+ "eval_episodes": 256,
+ "horizon": 168,
+ "jax": "0.12.1",
+ "preset": "m",
+ "source": {
+  "commit": "e22f4384ccda340017573ff598a379a6f192f3a4",
+  "tree": "archive of the commit"
+ },
+ "variant": "base"
+}

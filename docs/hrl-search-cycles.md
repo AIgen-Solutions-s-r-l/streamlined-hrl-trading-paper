@@ -163,6 +163,27 @@ Nothing else was varied; the controls' IS agree to the third decimal across the 
 versions. Outcomes: `docs/decisions/XL.md` (2026-12-21, the replay) and
 `results/hrl-search/cpu-real-*-2026-12-21/`.
 
+**As run** (2026-12-21, commit `e22f438`, one pod with three RTX 4090, 2.72 hours of pod, 8.15
+GPU-h, 7.26 USD): 1 run, 0 failed; 14 fits and 10 evaluations, every unit complete, no non-finite
+or gross-capped episode recorded. Small files: `results/hrl-search/runs/mandate-sim-c01/`; raw fits
+and evaluations: GitHub release `hrl-search-mandate-sim-c01` (checksum in `raw-SHA256SUMS`).
+
+**Status of its numbers: diagnostics only.** The adversarial review requested in this plan
+(`docs/hrl-search-review-impl-3.md`, merged while the cycle ran, written without its outputs) found
+defects in the code this cycle ran on: the arms start from different execution paces, the advantage
+trace gives H's upper level a longer credit horizon, validation has no controls, and the merge does
+not verify all the evidence it certifies. By this plan's own rule the cycle's numbers choose no
+design, and its spread over seeds is not used for power. They are listed here because every cycle
+is disclosed:
+
+- Development IS, mean over five seeds: H 31.92 bp, F 31.91 bp; D = -0.01 bp (per seed +0.38,
+  -0.03, -0.23, +0.22, -0.38). TWAP 37.28, passive-first 30.60 (`MRE_dev` 3.73 bp).
+- Both arms end below TWAP and above passive-first. Their validation IS falls from about 41 (F's
+  initial policy) to about 30 to 31 at 10M hours.
+- Rates selected on seed 0: H 0.001, F 0.0003.
+- The branch rule of this plan ("if both beat TWAP on validation, vary H's design") is not applied:
+  the review found it has no validation control. The next cycle is planned on the corrected code.
+
 ## Infrastructure runs (2026-12-21): the launcher's own tests
 
 Not a cycle: these pods ran no experiment code. They are entered in the ledger by hand because
