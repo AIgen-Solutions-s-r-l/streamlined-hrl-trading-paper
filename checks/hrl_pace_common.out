@@ -1,0 +1,211 @@
+Common reference pace of the HRL search's mandate arms: calibration, its checks and the
+non-degeneracy measure (docs/hrl-search.md, amendment A5; GitHub issues #1, #8).
+reference: fixed_m1_p1, market and passive shares 0.028468, 0.028468 of the remainder at every slice, deadline floor
+calibration: pace_calib, 128 episodes, initialisations (800, 801, 802, 803); check: pace_check, 128 episodes, initialisations (804, 805, 806, 807); stochastic policies
+acceptance (fixed before the check): per leg, pooled 0.25 pp, every cell 1 pp; residual |IS(F) - IS(H)| stochastic on pace_check <= MRE_dev / 4 = 0.9320 bp; upper rungs (0.0, 1.0, 2.0, 3.0)
+non-degeneracy: every head, the others at their means, 16 noise draws on the first 8 episodes of each of 4 initialisations (32 episodes of pace_check); 16th-84th percentile range of the first-hour fill per parent, notional-weighted; threshold 1 pp
+
+Hour share of an upper level, sigmoid(offset + e), e ~ N(0, 1):
+  offset +0: 2.5% 0.12347, 16% 0.27003, median 0.50000, 84% 0.72997, 97.5% 0.87653; mean 0.50000, sd 0.20828
+  offset +1: 2.5% 0.27689, 16% 0.50139, median 0.73106, 84% 0.88021, 97.5% 0.95073; mean 0.69673, sd 0.18263
+  offset +2: 2.5% 0.51001, 16% 0.73215, median 0.88080, 84% 0.95232, 97.5% 0.98129; mean 0.84454, sd 0.12464
+  offset +3: 2.5% 0.73886, 16% 0.88138, median 0.95257, 84% 0.98192, 97.5% 0.99304; mean 0.93068, sd 0.06853
+  offset +8: 2.5% 0.99762, 16% 0.99909, median 0.99966, 84% 0.99988, 97.5% 0.99995; mean 0.99945, sd 0.00072
+
+## default
+
+key {"n": 20, "net": "gru", "inputs": "feats", "cadences": [1], "upper_hidden": [64], "lower_hidden": 64, "passive": true, "queue_reset": false, "f_embedding": "joint", "f_hidden": 77}
+
+[default] F: coarse scan of the common offset: -6.0: 5.712e-02, -5.5: 4.290e-02, -5.0: 2.606e-02, -4.5: 9.985e-03, -4.0: 7.688e-04, -3.5: 4.782e-03, -3.0: 2.343e-02, -2.5: 5.040e-02, -2.0: 7.747e-02, -1.5: 1.028e-01, -1.0: 1.290e-01, -0.5: 1.576e-01, +0.0: 1.880e-01, +0.5: 2.175e-01, +1.0: 2.441e-01
+[default] F: offsets {"f": [-3.875, -3.875]}; objective 3.488e-04 after 39 candidates
+[default] H, upper offset +0: coarse scan of the common slice offset: -6.0: 7.146e-02, -5.5: 6.287e-02, -5.0: 5.129e-02, -4.5: 3.727e-02, -4.0: 2.267e-02, -3.5: 1.049e-02, -3.0: 3.156e-03, -2.5: 7.397e-04, -2.0: 1.540e-03, -1.5: 4.234e-03, -1.0: 8.596e-03, -0.5: 1.458e-02, +0.0: 2.176e-02, +0.5: 2.952e-02, +1.0: 3.709e-02
+[default] H, upper offset +0: offsets {"up0": [0.0], "lo": [-2.34375, -2.0625]}; objective 1.468e-04 after 63 candidates
+[default] H, upper offset +0, on pace_check: H - reference pooled -0.531, -0.589 pp, largest cell 1.475, 1.862 pp; H - F pooled -0.078, -0.794 pp, largest cell 2.749, 1.387 pp; residual IS(F) - IS(H) -0.6301 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": false, "residual": true}
+[default] H, upper offset +1: coarse scan of the common slice offset: -6.0: 6.560e-02, -5.5: 5.446e-02, -5.0: 4.014e-02, -4.5: 2.410e-02, -4.0: 9.712e-03, -3.5: 1.316e-03, -3.0: 1.239e-03, -2.5: 7.506e-03, -2.0: 1.615e-02, -1.5: 2.567e-02, -1.0: 3.697e-02, -0.5: 5.033e-02, +0.0: 6.518e-02, +0.5: 8.035e-02, +1.0: 9.460e-02
+[default] H, upper offset +1: offsets {"up0": [1.0], "lo": [-3.25, -3.1875]}; objective 2.277e-04 after 43 candidates
+[default] H, upper offset +1, on pace_check: H - reference pooled -0.196, +0.149 pp, largest cell 2.273, 1.376 pp; H - F pooled +0.258, -0.055 pp, largest cell 0.783, 0.301 pp; residual IS(F) - IS(H) -0.1512 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": false, "residual": true}
+[default] H, upper offset +2: coarse scan of the common slice offset: -6.0: 6.139e-02, -5.5: 4.862e-02, -5.0: 3.282e-02, -4.5: 1.633e-02, -4.0: 3.793e-03, -3.5: 5.834e-04, -3.0: 8.684e-03, -2.5: 2.415e-02, -2.0: 4.103e-02, -1.5: 5.776e-02, -1.0: 7.580e-02, -0.5: 9.625e-02, +0.0: 1.183e-01, +0.5: 1.402e-01, +1.0: 1.602e-01
+[default] H, upper offset +2: offsets {"up0": [2.0], "lo": [-3.625, -3.625]}; objective 3.029e-04 after 39 candidates
+[default] H, upper offset +2, on pace_check: H - reference pooled -0.510, -0.141 pp, largest cell 2.632, 0.918 pp; H - F pooled -0.056, -0.345 pp, largest cell 0.429, 0.590 pp; residual IS(F) - IS(H) -0.0956 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": false, "residual": true}
+[default] H, upper offset +3: coarse scan of the common slice offset: -6.0: 5.902e-02, -5.5: 4.542e-02, -5.0: 2.897e-02, -4.5: 1.261e-02, -4.0: 1.739e-03, -3.5: 2.327e-03, -3.0: 1.607e-02, -2.5: 3.773e-02, -2.0: 6.009e-02, -1.5: 8.156e-02, -1.0: 1.039e-01, -0.5: 1.288e-01, +0.0: 1.553e-01, +0.5: 1.815e-01, +1.0: 2.050e-01
+[default] H, upper offset +3: offsets {"up0": [3.0], "lo": [-3.75, -3.75]}; objective 3.352e-04 after 39 candidates
+[default] H, upper offset +3, on pace_check: H - reference pooled -0.161, +0.227 pp, largest cell 2.461, 1.236 pp; H - F pooled +0.293, +0.022 pp, largest cell 0.421, 0.162 pp; residual IS(F) - IS(H) +0.0257 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": false, "residual": true}
+[default] F on pace_check: F - reference pooled -0.454, +0.204 pp, largest cell 2.714, 1.074 pp; FAILED
+[default] NO PASSING CALIBRATION at any rung of (0.0, 1.0, 2.0, 3.0) (F's own check failed, whatever H's rung): this configuration cannot run with init_pace = 'common'. Reported below, for the record and labelled NOT PASSING: F's offsets and H's at upper offset 0.
+  cell (deadline h, ADV tercile) on pace_check: weight | reference market, passive | F - ref | H - ref | H - F (pp)
+    D2_t0   0.082 | 0.2109 0.0839 | -2.635 +0.457 | -1.475 -0.583 | +1.160 -1.040
+    D2_t1   0.079 | 0.2556 0.1782 | -0.879 -0.536 | +0.001 -1.532 | +0.880 -0.996
+    D2_t2   0.081 | 0.2590 0.2128 | +1.507 +1.074 | -0.315 +0.639 | -1.822 -0.435
+    D6_t0   0.085 | 0.2071 0.0838 | -2.714 +0.620 | -1.096 -0.500 | +1.618 -1.119
+    D6_t1   0.086 | 0.2572 0.1813 | -0.254 -0.475 | -0.023 -1.862 | +0.231 -1.387
+    D6_t2   0.088 | 0.2592 0.2136 | +1.788 +0.538 | +0.219 +0.194 | -1.569 -0.344
+    D12_t0  0.081 | 0.2120 0.0832 | -2.678 +0.476 | -0.697 -0.613 | +1.981 -1.089
+    D12_t1  0.084 | 0.2562 0.1787 | -0.358 -0.514 | -0.470 -1.593 | -0.112 -1.079
+    D12_t2  0.087 | 0.2588 0.2118 | +1.672 +0.198 | -0.546 +0.274 | -2.218 +0.076
+    D24_t0  0.081 | 0.2100 0.0845 | -2.478 +0.428 | -0.978 -0.632 | +1.499 -1.060
+    D24_t1  0.084 | 0.2562 0.1803 | -0.639 -0.386 | -0.242 -1.148 | +0.398 -0.761
+    D24_t2  0.082 | 0.2590 0.2143 | +1.924 +0.594 | -0.826 +0.254 | -2.749 -0.340
+  first slice / first hour, pooled, on pace_check: reference market 0.0252 / 0.2420, passive 0.0159 / 0.1596; F 0.0243 / 0.2375, 0.0162 / 0.1616; H 0.0399 / 0.2367, 0.0263 / 0.1537
+  unfilled after hours 1-6 of a 12-hour directive, on pace_check: reference 0.598 0.355 0.211 0.126 0.076 0.046; F 0.601 0.359 0.214 0.128 0.078 0.047; H 0.610 0.369 0.224 0.136 0.083 0.050
+  unfilled after hours 1-6 of a 24-hour directive, on pace_check: reference 0.598 0.356 0.212 0.128 0.078 0.049; F 0.600 0.358 0.214 0.129 0.079 0.050; H 0.610 0.367 0.222 0.136 0.084 0.054
+  residual at initialisation, IS(F) - IS(H) (bp), next to the reference rule's IS:
+    pace_calib/stochastic        F 29.632  H 30.152  F - H -0.5194  reference 28.098
+    pace_calib/deterministic     F 28.287  H 28.056  F - H +0.2304  reference 28.098
+    pace_check/stochastic        F 33.349  H 33.979  F - H -0.6301  reference 31.848
+    pace_check/deterministic     F 32.338  H 31.823  F - H +0.5151  reference 31.848
+    review16/stochastic          F 44.787  H 45.090  F - H -0.3030  reference 42.818
+    review16/deterministic       F 42.642  H 42.820  F - H -0.1777  reference 42.818
+  non-degeneracy (pp; threshold 1):
+    common   H:up0.share 26.505, H:lo.market 2.102, H:lo.passive 2.371, F:f.market 8.058, F:f.passive 7.485  -> PASSED
+    matched  H:up0.share 0.039, H:lo.market 0.060, H:lo.passive 0.058, F:f.market 0.060, F:f.passive 0.059  -> FAILED
+    default  H:up0.share 29.073, H:lo.market 0.038, H:lo.passive 0.037, F:f.market 0.060, F:f.passive 0.059  -> FAILED
+[default] FAILED (fills or residual on pace_check; no rung passes): rung +0, F {"f": [-3.875, -3.875]}, H {"up0": [0.0], "lo": [-2.34375, -2.0625]}
+
+## passive_off
+
+key {"n": 20, "net": "gru", "inputs": "feats", "cadences": [1], "upper_hidden": [64], "lower_hidden": 64, "passive": false, "queue_reset": false, "f_embedding": "joint", "f_hidden": 77}
+
+[passive_off] F: coarse scan of the common offset: -6.0: 4.943e-02, -5.5: 3.832e-02, -5.0: 2.442e-02, -4.5: 1.007e-02, -4.0: 8.815e-04, -3.5: 5.811e-03, -3.0: 3.353e-02, -2.5: 8.480e-02, -2.0: 1.472e-01, -1.5: 2.012e-01, -1.0: 2.355e-01, -0.5: 2.524e-01, +0.0: 2.598e-01, +0.5: 2.630e-01, +1.0: 2.643e-01
+[passive_off] F: offsets {"f": [-3.875, 0.0]}; objective 3.984e-04 after 25 candidates
+[passive_off] H, upper offset +0: coarse scan of the common slice offset: -6.0: 6.004e-02, -5.5: 5.349e-02, -5.0: 4.429e-02, -4.5: 3.248e-02, -4.0: 1.926e-02, -3.5: 7.457e-03, -3.0: 8.692e-04, -2.5: 1.804e-03, -2.0: 8.528e-03, -1.5: 1.625e-02, -1.0: 2.148e-02, -0.5: 2.400e-02, +0.0: 2.500e-02, +0.5: 2.541e-02, +1.0: 2.560e-02
+[passive_off] H, upper offset +0: offsets {"up0": [0.0], "lo": [-2.8125, 0.0]}; objective 3.276e-04 after 29 candidates
+[passive_off] H, upper offset +0, on pace_check: H - reference pooled -0.321, +0.000 pp, largest cell 2.973, 0.000 pp; H - F pooled +0.214, +0.000 pp, largest cell 0.702, 0.000 pp; residual IS(F) - IS(H) -0.2585 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": true, "residual": true}
+[passive_off] H, upper offset +1: coarse scan of the common slice offset: -6.0: 5.572e-02, -5.5: 4.716e-02, -5.0: 3.562e-02, -4.5: 2.186e-02, -4.0: 8.566e-03, -3.5: 7.555e-04, -3.0: 4.165e-03, -2.5: 2.086e-02, -2.0: 4.546e-02, -1.5: 6.813e-02, -1.0: 8.266e-02, -0.5: 8.964e-02, +0.0: 9.253e-02, +0.5: 9.376e-02, +1.0: 9.430e-02
+[passive_off] H, upper offset +1: offsets {"up0": [1.0], "lo": [-3.375, 0.0]}; objective 3.714e-04 after 25 candidates
+[passive_off] H, upper offset +1, on pace_check: H - reference pooled -0.453, +0.000 pp, largest cell 2.992, 0.000 pp; H - F pooled +0.081, +0.000 pp, largest cell 0.363, 0.000 pp; residual IS(F) - IS(H) -0.1104 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": true, "residual": true}
+[passive_off] H, upper offset +2: coarse scan of the common slice offset: -6.0: 5.261e-02, -5.5: 4.271e-02, -5.0: 2.984e-02, -4.5: 1.546e-02, -4.0: 3.573e-03, -3.5: 1.111e-03, -3.0: 1.528e-02, -2.5: 4.761e-02, -2.0: 8.948e-02, -1.5: 1.266e-01, -1.0: 1.502e-01, -0.5: 1.617e-01, +0.0: 1.666e-01, +0.5: 1.687e-01, +1.0: 1.697e-01
+[passive_off] H, upper offset +2: offsets {"up0": [2.0], "lo": [-3.65625, 0.0]}; objective 3.861e-04 after 29 candidates
+[passive_off] H, upper offset +2, on pace_check: H - reference pooled -0.570, +0.000 pp, largest cell 2.960, 0.000 pp; H - F pooled -0.035, +0.000 pp, largest cell 0.280, 0.000 pp; residual IS(F) - IS(H) -0.0276 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": true, "residual": true}
+[passive_off] H, upper offset +3: coarse scan of the common slice offset: -6.0: 5.085e-02, -5.5: 4.026e-02, -5.0: 2.678e-02, -4.5: 1.232e-02, -4.0: 1.780e-03, -3.5: 3.205e-03, -3.0: 2.464e-02, -2.5: 6.722e-02, -2.0: 1.203e-01, -1.5: 1.666e-01, -1.0: 1.960e-01, -0.5: 2.105e-01, +0.0: 2.167e-01, +0.5: 2.194e-01, +1.0: 2.206e-01
+[passive_off] H, upper offset +3: offsets {"up0": [3.0], "lo": [-3.78125, 0.0]}; objective 3.935e-04 after 29 candidates
+[passive_off] H, upper offset +3, on pace_check: H - reference pooled -0.490, +0.000 pp, largest cell 2.896, 0.000 pp; H - F pooled +0.044, +0.000 pp, largest cell 0.179, 0.000 pp; residual IS(F) - IS(H) +0.0255 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": true, "residual": true}
+[passive_off] F on pace_check: F - reference pooled -0.534, +0.000 pp, largest cell 2.951, 0.000 pp; FAILED
+[passive_off] NO PASSING CALIBRATION at any rung of (0.0, 1.0, 2.0, 3.0) (F's own check failed, whatever H's rung): this configuration cannot run with init_pace = 'common'. Reported below, for the record and labelled NOT PASSING: F's offsets and H's at upper offset 0.
+  cell (deadline h, ADV tercile) on pace_check: weight | reference market, passive | F - ref | H - ref | H - F (pp)
+    D2_t0   0.082 | 0.2215 0.0000 | -2.876 +0.000 | -2.973 +0.000 | -0.097 +0.000
+    D2_t1   0.079 | 0.2821 0.0000 | -1.251 +0.000 | -0.549 +0.000 | +0.702 +0.000
+    D2_t2   0.081 | 0.2923 0.0000 | +1.913 +0.000 | +2.244 +0.000 | +0.331 +0.000
+    D6_t0   0.085 | 0.2180 0.0000 | -2.951 +0.000 | -2.566 +0.000 | +0.385 +0.000
+    D6_t1   0.086 | 0.2840 0.0000 | -0.568 +0.000 | -0.481 +0.000 | +0.087 +0.000
+    D6_t2   0.088 | 0.2928 0.0000 | +2.065 +0.000 | +2.533 +0.000 | +0.468 +0.000
+    D12_t0  0.081 | 0.2226 0.0000 | -2.900 +0.000 | -2.259 +0.000 | +0.641 +0.000
+    D12_t1  0.084 | 0.2828 0.0000 | -0.606 +0.000 | -0.763 +0.000 | -0.157 +0.000
+    D12_t2  0.087 | 0.2921 0.0000 | +1.871 +0.000 | +1.859 +0.000 | -0.012 +0.000
+    D24_t0  0.081 | 0.2210 0.0000 | -2.721 +0.000 | -2.465 +0.000 | +0.256 +0.000
+    D24_t1  0.084 | 0.2830 0.0000 | -0.921 +0.000 | -0.561 +0.000 | +0.360 +0.000
+    D24_t2  0.082 | 0.2929 0.0000 | +2.205 +0.000 | +1.826 +0.000 | -0.379 +0.000
+  first slice / first hour, pooled, on pace_check: reference market 0.0252 / 0.2658, passive 0.0000 / 0.0000; F 0.0243 / 0.2605, 0.0000 / 0.0000; H 0.0295 / 0.2626, 0.0000 / 0.0000
+  unfilled after hours 1-6 of a 12-hour directive, on pace_check: reference 0.733 0.535 0.389 0.282 0.204 0.147; F 0.738 0.542 0.395 0.288 0.209 0.151; H 0.737 0.538 0.393 0.284 0.205 0.148
+  unfilled after hours 1-6 of a 24-hour directive, on pace_check: reference 0.734 0.536 0.390 0.284 0.206 0.149; F 0.739 0.543 0.398 0.290 0.210 0.152; H 0.738 0.539 0.393 0.286 0.206 0.150
+  residual at initialisation, IS(F) - IS(H) (bp), next to the reference rule's IS:
+    pace_calib/stochastic        F 36.112  H 36.242  F - H -0.1298  reference 31.767
+    pace_calib/deterministic     F 33.567  H 32.453  F - H +1.1140  reference 31.767
+    pace_check/stochastic        F 40.230  H 40.488  F - H -0.2585  reference 35.936
+    pace_check/deterministic     F 37.925  H 36.723  F - H +1.2021  reference 35.936
+    review16/stochastic          F 52.634  H 52.858  F - H -0.2237  reference 45.984
+    review16/deterministic       F 47.959  H 46.527  F - H +1.4325  reference 45.984
+  non-degeneracy (pp; threshold 1):
+    common   H:up0.share 17.040, H:lo.market 7.664, F:f.market 10.543  -> PASSED
+    matched  H:up0.share 0.039, H:lo.market 0.746, F:f.market 0.784  -> FAILED
+    default  H:up0.share 28.971, H:lo.market 0.385, F:f.market 0.784  -> FAILED
+[passive_off] FAILED (fills or residual on pace_check; no rung passes): rung +0, F {"f": [-3.875, 0.0]}, H {"up0": [0.0], "lo": [-2.8125, 0.0]}
+
+## queue_reset
+
+key {"n": 20, "net": "gru", "inputs": "feats", "cadences": [1], "upper_hidden": [64], "lower_hidden": 64, "passive": true, "queue_reset": true, "f_embedding": "joint", "f_hidden": 77}
+
+[queue_reset] F: coarse scan of the common offset: -6.0: 5.648e-02, -5.5: 4.238e-02, -5.0: 2.571e-02, -4.5: 9.813e-03, -4.0: 7.484e-04, -3.5: 4.868e-03, -3.0: 2.363e-02, -2.5: 5.083e-02, -2.0: 7.828e-02, -1.5: 1.040e-01, -1.0: 1.306e-01, -0.5: 1.594e-01, +0.0: 1.899e-01, +0.5: 2.194e-01, +1.0: 2.458e-01
+[queue_reset] F: offsets {"f": [-3.875, -3.90625]}; objective 3.479e-04 after 43 candidates
+[queue_reset] H, upper offset +0: coarse scan of the common slice offset: -6.0: 7.069e-02, -5.5: 6.217e-02, -5.0: 5.069e-02, -4.5: 3.680e-02, -4.0: 2.233e-02, -3.5: 1.027e-02, -3.0: 3.016e-03, -2.5: 6.515e-04, -2.0: 1.484e-03, -1.5: 4.188e-03, -1.0: 8.554e-03, -0.5: 1.452e-02, +0.0: 2.168e-02, +0.5: 2.936e-02, +1.0: 3.680e-02
+[queue_reset] H, upper offset +0: offsets {"up0": [0.0], "lo": [-2.375, -2.125]}; objective 1.570e-04 after 43 candidates
+[queue_reset] H, upper offset +0, on pace_check: H - reference pooled -0.559, -0.615 pp, largest cell 1.570, 1.864 pp; H - F pooled -0.136, -0.604 pp, largest cell 2.735, 1.169 pp; residual IS(F) - IS(H) -0.5948 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": false, "residual": true}
+[queue_reset] H, upper offset +1: coarse scan of the common slice offset: -6.0: 6.488e-02, -5.5: 5.384e-02, -5.0: 3.964e-02, -4.5: 2.376e-02, -4.0: 9.527e-03, -3.5: 1.255e-03, -3.0: 1.276e-03, -2.5: 7.649e-03, -2.0: 1.643e-02, -1.5: 2.608e-02, -1.0: 3.748e-02, -0.5: 5.090e-02, +0.0: 6.575e-02, +0.5: 8.088e-02, +1.0: 9.498e-02
+[queue_reset] H, upper offset +1: offsets {"up0": [1.0], "lo": [-3.25, -3.21875]}; objective 2.323e-04 after 47 candidates
+[queue_reset] H, upper offset +1, on pace_check: H - reference pooled -0.116, -0.019 pp, largest cell 2.242, 1.169 pp; H - F pooled +0.307, -0.008 pp, largest cell 0.803, 0.386 pp; residual IS(F) - IS(H) -0.1463 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": false, "residual": true}
+[queue_reset] H, upper offset +2: coarse scan of the common slice offset: -6.0: 6.071e-02, -5.5: 4.805e-02, -5.0: 3.240e-02, -4.5: 1.608e-02, -4.0: 3.699e-03, -3.5: 6.076e-04, -3.0: 8.816e-03, -2.5: 2.445e-02, -2.0: 4.157e-02, -1.5: 5.854e-02, -1.0: 7.679e-02, -0.5: 9.741e-02, +0.0: 1.195e-01, +0.5: 1.413e-01, +1.0: 1.611e-01
+[queue_reset] H, upper offset +2: offsets {"up0": [2.0], "lo": [-3.625, -3.625]}; objective 3.009e-04 after 39 candidates
+[queue_reset] H, upper offset +2, on pace_check: H - reference pooled -0.529, +0.002 pp, largest cell 2.637, 0.977 pp; H - F pooled -0.106, +0.013 pp, largest cell 0.515, 0.193 pp; residual IS(F) - IS(H) -0.0309 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": true, "residual": true}
+[queue_reset] H, upper offset +3: coarse scan of the common slice offset: -6.0: 5.836e-02, -5.5: 4.488e-02, -5.0: 2.859e-02, -4.5: 1.240e-02, -4.0: 1.688e-03, -3.5: 2.388e-03, -3.0: 1.624e-02, -2.5: 3.810e-02, -2.0: 6.078e-02, -1.5: 8.259e-02, -1.0: 1.052e-01, -0.5: 1.303e-01, +0.0: 1.569e-01, +0.5: 1.830e-01, +1.0: 2.064e-01
+[queue_reset] H, upper offset +3: offsets {"up0": [3.0], "lo": [-3.78125, -3.78125]}; objective 3.335e-04 after 47 candidates
+[queue_reset] H, upper offset +3, on pace_check: H - reference pooled -0.615, +0.153 pp, largest cell 2.733, 1.094 pp; H - F pooled -0.193, +0.164 pp, largest cell 0.425, 0.310 pp; residual IS(F) - IS(H) +0.0342 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": true, "residual": true}
+[queue_reset] F on pace_check: F - reference pooled -0.423, -0.011 pp, largest cell 2.700, 0.789 pp; FAILED
+[queue_reset] NO PASSING CALIBRATION at any rung of (0.0, 1.0, 2.0, 3.0) (F's own check failed, whatever H's rung): this configuration cannot run with init_pace = 'common'. Reported below, for the record and labelled NOT PASSING: F's offsets and H's at upper offset 0.
+  cell (deadline h, ADV tercile) on pace_check: weight | reference market, passive | F - ref | H - ref | H - F (pp)
+    D2_t0   0.082 | 0.2111 0.0819 | -2.627 +0.309 | -1.570 -0.578 | +1.057 -0.887
+    D2_t1   0.079 | 0.2561 0.1751 | -0.847 -0.789 | -0.044 -1.613 | +0.803 -0.824
+    D2_t2   0.081 | 0.2596 0.2089 | +1.565 +0.784 | -0.260 +0.587 | -1.825 -0.197
+    D6_t0   0.085 | 0.2073 0.0824 | -2.700 +0.443 | -1.180 -0.549 | +1.520 -0.992
+    D6_t1   0.086 | 0.2577 0.1778 | -0.232 -0.695 | -0.085 -1.864 | +0.147 -1.169
+    D6_t2   0.088 | 0.2599 0.2092 | +1.840 +0.261 | +0.274 +0.152 | -1.566 -0.108
+    D12_t0  0.081 | 0.2122 0.0814 | -2.669 +0.323 | -0.794 -0.624 | +1.875 -0.947
+    D12_t1  0.084 | 0.2568 0.1744 | -0.334 -0.699 | -0.507 -1.578 | -0.173 -0.879
+    D12_t2  0.087 | 0.2595 0.2077 | +1.723 -0.057 | -0.507 +0.245 | -2.231 +0.302
+    D24_t0  0.081 | 0.2103 0.0825 | -2.467 +0.278 | -1.064 -0.639 | +1.402 -0.917
+    D24_t1  0.084 | 0.2567 0.1766 | -0.602 -0.625 | -0.280 -1.194 | +0.322 -0.568
+    D24_t2  0.082 | 0.2597 0.2096 | +1.973 +0.366 | -0.762 +0.248 | -2.735 -0.119
+  first slice / first hour, pooled, on pace_check: reference market 0.0252 / 0.2425, passive 0.0159 / 0.1563; F 0.0243 / 0.2383, 0.0158 / 0.1562; H 0.0391 / 0.2369, 0.0255 / 0.1502
+  unfilled after hours 1-6 of a 12-hour directive, on pace_check: reference 0.601 0.359 0.214 0.128 0.077 0.047; F 0.606 0.364 0.218 0.132 0.080 0.049; H 0.613 0.373 0.228 0.138 0.085 0.052
+  unfilled after hours 1-6 of a 24-hour directive, on pace_check: reference 0.601 0.359 0.215 0.130 0.080 0.050; F 0.604 0.363 0.219 0.133 0.082 0.052; H 0.613 0.371 0.225 0.138 0.086 0.055
+  residual at initialisation, IS(F) - IS(H) (bp), next to the reference rule's IS:
+    pace_calib/stochastic        F 29.925  H 30.401  F - H -0.4763  reference 28.343
+    pace_calib/deterministic     F 28.612  H 28.343  F - H +0.2683  reference 28.343
+    pace_check/stochastic        F 33.654  H 34.249  F - H -0.5948  reference 32.128
+    pace_check/deterministic     F 32.713  H 32.145  F - H +0.5684  reference 32.128
+    review16/stochastic          F 45.138  H 45.408  F - H -0.2698  reference 43.121
+    review16/deterministic       F 43.042  H 43.127  F - H -0.0854  reference 43.121
+  non-degeneracy (pp; threshold 1):
+    common   H:up0.share 26.172, H:lo.market 2.362, H:lo.passive 2.503, F:f.market 8.163, F:f.passive 7.321  -> PASSED
+    matched  H:up0.share 0.039, H:lo.market 0.090, H:lo.passive 0.056, F:f.market 0.090, F:f.passive 0.056  -> FAILED
+    default  H:up0.share 29.071, H:lo.market 0.051, H:lo.passive 0.034, F:f.market 0.090, F:f.passive 0.056  -> FAILED
+[queue_reset] FAILED (fills or residual on pace_check; no rung passes): rung +0, F {"f": [-3.875, -3.90625]}, H {"up0": [0.0], "lo": [-2.375, -2.125]}
+
+## split_f
+
+key {"n": 20, "net": "gru", "inputs": "feats", "cadences": [1], "upper_hidden": [64], "lower_hidden": 64, "passive": true, "queue_reset": false, "f_embedding": "split", "f_hidden": 103}
+
+[split_f] F: coarse scan of the common offset: -6.0: 5.717e-02, -5.5: 4.295e-02, -5.0: 2.612e-02, -4.5: 1.004e-02, -4.0: 7.825e-04, -3.5: 4.739e-03, -3.0: 2.334e-02, -2.5: 5.029e-02, -2.0: 7.737e-02, -1.5: 1.027e-01, -1.0: 1.289e-01, -0.5: 1.575e-01, +0.0: 1.878e-01, +0.5: 2.174e-01, +1.0: 2.440e-01
+[split_f] F: offsets {"f": [-3.875, -3.875]}; objective 3.493e-04 after 39 candidates
+[split_f] H, upper offset +0: coarse scan of the common slice offset: -6.0: 7.146e-02, -5.5: 6.287e-02, -5.0: 5.129e-02, -4.5: 3.727e-02, -4.0: 2.267e-02, -3.5: 1.049e-02, -3.0: 3.156e-03, -2.5: 7.397e-04, -2.0: 1.540e-03, -1.5: 4.234e-03, -1.0: 8.596e-03, -0.5: 1.458e-02, +0.0: 2.176e-02, +0.5: 2.952e-02, +1.0: 3.709e-02
+[split_f] H, upper offset +0: offsets {"up0": [0.0], "lo": [-2.34375, -2.0625]}; objective 1.468e-04 after 63 candidates
+[split_f] H, upper offset +0, on pace_check: H - reference pooled -0.531, -0.589 pp, largest cell 1.475, 1.862 pp; H - F pooled -0.130, -0.772 pp, largest cell 2.817, 1.365 pp; residual IS(F) - IS(H) -0.6279 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": false, "residual": true}
+[split_f] H, upper offset +1: coarse scan of the common slice offset: -6.0: 6.560e-02, -5.5: 5.446e-02, -5.0: 4.014e-02, -4.5: 2.410e-02, -4.0: 9.712e-03, -3.5: 1.316e-03, -3.0: 1.239e-03, -2.5: 7.506e-03, -2.0: 1.615e-02, -1.5: 2.567e-02, -1.0: 3.697e-02, -0.5: 5.033e-02, +0.0: 6.518e-02, +0.5: 8.035e-02, +1.0: 9.460e-02
+[split_f] H, upper offset +1: offsets {"up0": [1.0], "lo": [-3.25, -3.1875]}; objective 2.277e-04 after 43 candidates
+[split_f] H, upper offset +1, on pace_check: H - reference pooled -0.196, +0.149 pp, largest cell 2.273, 1.376 pp; H - F pooled +0.205, -0.034 pp, largest cell 0.749, 0.329 pp; residual IS(F) - IS(H) -0.1490 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": true, "residual": true}
+[split_f] H, upper offset +2: coarse scan of the common slice offset: -6.0: 6.139e-02, -5.5: 4.862e-02, -5.0: 3.282e-02, -4.5: 1.633e-02, -4.0: 3.793e-03, -3.5: 5.834e-04, -3.0: 8.684e-03, -2.5: 2.415e-02, -2.0: 4.103e-02, -1.5: 5.776e-02, -1.0: 7.580e-02, -0.5: 9.625e-02, +0.0: 1.183e-01, +0.5: 1.402e-01, +1.0: 1.602e-01
+[split_f] H, upper offset +2: offsets {"up0": [2.0], "lo": [-3.625, -3.625]}; objective 3.029e-04 after 39 candidates
+[split_f] H, upper offset +2, on pace_check: H - reference pooled -0.510, -0.141 pp, largest cell 2.632, 0.918 pp; H - F pooled -0.109, -0.324 pp, largest cell 0.496, 0.560 pp; residual IS(F) - IS(H) -0.0934 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": false, "residual": true}
+[split_f] H, upper offset +3: coarse scan of the common slice offset: -6.0: 5.902e-02, -5.5: 4.542e-02, -5.0: 2.897e-02, -4.5: 1.261e-02, -4.0: 1.739e-03, -3.5: 2.327e-03, -3.0: 1.607e-02, -2.5: 3.773e-02, -2.0: 6.009e-02, -1.5: 8.156e-02, -1.0: 1.039e-01, -0.5: 1.288e-01, +0.0: 1.553e-01, +0.5: 1.815e-01, +1.0: 2.050e-01
+[split_f] H, upper offset +3: offsets {"up0": [3.0], "lo": [-3.75, -3.75]}; objective 3.352e-04 after 39 candidates
+[split_f] H, upper offset +3, on pace_check: H - reference pooled -0.161, +0.227 pp, largest cell 2.461, 1.236 pp; H - F pooled +0.240, +0.044 pp, largest cell 0.358, 0.189 pp; residual IS(F) - IS(H) +0.0279 bp; {"f_vs_reference": false, "h_vs_reference": false, "h_vs_f": true, "residual": true}
+[split_f] F on pace_check: F - reference pooled -0.402, +0.183 pp, largest cell 2.679, 1.047 pp; FAILED
+[split_f] NO PASSING CALIBRATION at any rung of (0.0, 1.0, 2.0, 3.0) (F's own check failed, whatever H's rung): this configuration cannot run with init_pace = 'common'. Reported below, for the record and labelled NOT PASSING: F's offsets and H's at upper offset 0.
+  cell (deadline h, ADV tercile) on pace_check: weight | reference market, passive | F - ref | H - ref | H - F (pp)
+    D2_t0   0.082 | 0.2109 0.0839 | -2.600 +0.438 | -1.475 -0.583 | +1.125 -1.021
+    D2_t1   0.079 | 0.2556 0.1782 | -0.825 -0.564 | +0.001 -1.532 | +0.827 -0.968
+    D2_t2   0.081 | 0.2590 0.2128 | +1.570 +1.047 | -0.315 +0.639 | -1.885 -0.408
+    D6_t0   0.085 | 0.2071 0.0838 | -2.679 +0.605 | -1.096 -0.500 | +1.583 -1.105
+    D6_t1   0.086 | 0.2572 0.1813 | -0.197 -0.498 | -0.023 -1.862 | +0.174 -1.365
+    D6_t2   0.088 | 0.2592 0.2136 | +1.850 +0.518 | +0.219 +0.194 | -1.631 -0.324
+    D12_t0  0.081 | 0.2120 0.0832 | -2.644 +0.461 | -0.697 -0.613 | +1.947 -1.073
+    D12_t1  0.084 | 0.2562 0.1787 | -0.301 -0.532 | -0.470 -1.593 | -0.169 -1.061
+    D12_t2  0.087 | 0.2588 0.2118 | +1.736 +0.187 | -0.546 +0.274 | -2.282 +0.086
+    D24_t0  0.081 | 0.2100 0.0845 | -2.441 +0.407 | -0.978 -0.632 | +1.462 -1.039
+    D24_t1  0.084 | 0.2562 0.1803 | -0.581 -0.416 | -0.242 -1.148 | +0.340 -0.732
+    D24_t2  0.082 | 0.2590 0.2143 | +1.991 +0.564 | -0.826 +0.254 | -2.817 -0.310
+  first slice / first hour, pooled, on pace_check: reference market 0.0252 / 0.2420, passive 0.0159 / 0.1596; F 0.0243 / 0.2380, 0.0162 / 0.1614; H 0.0399 / 0.2367, 0.0263 / 0.1537
+  unfilled after hours 1-6 of a 12-hour directive, on pace_check: reference 0.598 0.355 0.211 0.126 0.076 0.046; F 0.601 0.358 0.213 0.128 0.078 0.047; H 0.610 0.369 0.224 0.136 0.083 0.050
+  unfilled after hours 1-6 of a 24-hour directive, on pace_check: reference 0.598 0.356 0.212 0.128 0.078 0.049; F 0.599 0.357 0.214 0.129 0.079 0.050; H 0.610 0.367 0.222 0.136 0.084 0.054
+  residual at initialisation, IS(F) - IS(H) (bp), next to the reference rule's IS:
+    pace_calib/stochastic        F 29.634  H 30.152  F - H -0.5176  reference 28.098
+    pace_calib/deterministic     F 28.289  H 28.056  F - H +0.2328  reference 28.098
+    pace_check/stochastic        F 33.351  H 33.979  F - H -0.6279  reference 31.848
+    pace_check/deterministic     F 32.340  H 31.823  F - H +0.5172  reference 31.848
+    review16/stochastic          F 44.793  H 45.090  F - H -0.2971  reference 42.818
+    review16/deterministic       F 42.649  H 42.820  F - H -0.1713  reference 42.818
+  non-degeneracy (pp; threshold 1):
+    common   H:up0.share 26.505, H:lo.market 2.102, H:lo.passive 2.371, F:f.market 8.069, F:f.passive 7.476  -> PASSED
+    matched  H:up0.share 0.039, H:lo.market 0.060, H:lo.passive 0.058, F:f.market 0.060, F:f.passive 0.058  -> FAILED
+    default  H:up0.share 29.073, H:lo.market 0.038, H:lo.passive 0.037, F:f.market 0.060, F:f.passive 0.058  -> FAILED
+[split_f] FAILED (fills or residual on pace_check; no rung passes): rung +0, F {"f": [-3.875, -3.875]}, H {"up0": [0.0], "lo": [-2.34375, -2.0625]}
+
+written: experiments/xl/xl/pace_common.json (4 configurations, 0 passed)
