@@ -915,3 +915,32 @@ The rate pilot: the same three steps with `--gpu-count 1`, a reservation of a fe
 `--cmd 'cd experiments/xl && uv sync --extra cuda -q && uv run python run_mandate.py --scale full
 --stage bench --bench-envs 128 --bench-reps 3 --out ../../results/hrl-search/runs/mandate-rates-gpu
 --reservation <R>'`. A cycle needs its plan committed first (`docs/hrl-search-cycles.md`).
+
+## 2026-12-21: the campaign's write-up and XL-3 (c) on CPU
+
+Exploratory, like the campaign (`docs/protocol-xl.md`). Write-up: `docs/xl-results.md`; every
+number in it from `checks/xl_results.py` (output `checks/xl_results.out`).
+
+- **XL-3 (c) alone (`run_xl.py --experiment xl3c`).** The campaign ran XL-3 with `--no-real`, and
+  `run_xl.py` binds a directory to its options, so (c) could not be added to the campaign's XL-3
+  directory. The new entry reads XL-2's and XL-3 (b)'s fitted policies from the finished
+  directories (`--deps xl1 xl2 xl3`), trains nothing, evaluates nothing in the simulator and
+  writes a new directory. It is not part of `--experiment all`. It refuses to run without
+  `HRL_DEV_ONLY=1`, and its manifest records the data directory, so a directory cannot be reused
+  with another panel. Shared code moved, not changed: XL-3's part (c) into `sim_to_real`, the
+  consolidation of policies over shard files into `stacked_policies` (now also refusing a policy
+  whose ELTRA was not loaded), the merge's sim-to-real table into `real_report` (which also stores
+  the source's description and the episode starts in `summary.json`). A missing panel stays a
+  silent skip in the campaign's XL-3 and is an error in `xl3c`. Test: `tests/test_xl3c.py`.
+- **What XL-3 (c) replays.** The protocol's "policies from (a) and (b)": XL-2's 25 fits as XL-3 (a)
+  evaluates them, less the five `hrl2_filter` fits (their regime input is the simulator's
+  model-based filter, undefined on real data: decision of 2026-12-17 above), and XL-3 (b)'s 10.
+  The simulator's normaliser and ELTRA, as in the campaign. All folds on one development-wide
+  source (finding L36 above: answered, not changed).
+- **Exposure checks of the write-up, chosen after the summaries had been read.** Beside every
+  contrast between learned arms: gross, turnover, net per unit gross, the excess over a drift
+  benchmark (net minus gross times buy-and-hold's net per unit gross on the same path set and
+  condition), and the regression of net on gross within path set with the overlap of the two
+  arms' gross ranges. They are descriptive decompositions, not tests, and were not pre-declared;
+  the write-up says so. Reason: M1's comparison followed exposure (`docs/m1-results.md`), and the
+  task that asked for the write-up asked for exposure next to every contrast.
