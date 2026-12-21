@@ -449,3 +449,85 @@ Fixed: admission files are keyed by the invocation's settings (scale, budget, li
 experiment already started in the directory is admitted again on resume without charging its
 estimate twice (`run_xl.admission`, tested). As the review protocol allows two cycles, no further
 external review was run.
+
+## 2026-12-21: real-data training infrastructure (HRL search, section 8.3, items 1, 2, 3 and 9)
+
+Code: `experiments/xl/xl/real_sampler.py`, `real_train.py`, `real_inputs.py`, `real.py` (changed),
+`tools/real_smoke.py`; tests `tests/test_real_training.py`. The disk-level date cut is recorded in
+`docs/decisions/DATA.md` (same date). Shared files touched: `xl/arms.py` only (an optional
+`skb_dim` argument of `mkt_dim`, `obs_dims`, `init_params`, `matched_hidden`, `hidden_for` and
+`make_init`, default 8, so every existing caller is unchanged); `campaign.py` and `run_xl.py` are
+not touched. Nothing here computes a return or compares arms.
+
+- **Training episodes (item 1).** `real_sampler.train_starts(src, H, block, fold)` for fold k's
+  `train` and `validation` blocks and for the confirmation fit's range [2019-01-01, 2026-06-01)
+  (`confirm_fit`, the development segment without its last 30 days). A start is admissible when
+  the whole episode (first decision to last executed hour) lies in the block, its WARMUP bars of
+  history and its last hour are in the source, it overlaps no forbidden segment, and **no slot
+  changes asset during the episode**. The 30-day embargo lies between the blocks, so nothing
+  crosses into the next block. Fold k's `test` block is refused (`PermissionError`); the test
+  blocks stay evaluation only (`validate_starts`). `make_market(..., block=, fold=)` re-validates
+  every training batch; `draw_starts` draws uniformly with replacement from a key per iteration,
+  so arms and seeds can share episodes. Optional `midnight=True` keeps starts whose first decision
+  is at 00:00 UTC (the mandate task's episodes).
+- **Month starts and slot changes (item 2): episodes are cut, not re-evaluated by identity.** The
+  rollout keeps the EOA's hidden state per asset (`arms.gather_state`); M1's PPO re-evaluates each
+  (episode, slot) sequence from a zero state. They agree only if every slot holds one asset for
+  the whole episode. Re-evaluating by asset identity would replace M1's per-sequence update (and
+  its minibatches over sequences, and the EOA's asset subset) with a joint re-evaluation of all
+  slots of an episode, a change to `arms.py` and to the imported PPO update. Cutting changes
+  neither. Tested on the replay: re-evaluation reproduces the rollout's values and
+  log-probabilities for the SPA, the EOA (hourly and 5 minutes) and the flat agent; across a month
+  start it does not (the gap exceeds 1e-2). **Cost of the rule:** at 168-hour episodes it admits
+  42,592 of the 55,345 starts inside fold 8's `train` block, 3,390 of 4,249 in its `validation`
+  block, and 49,925 of 64,825 in the confirmation fit's range. Training never sees a month start
+  or the end of a listing episode inside an episode, so the cancellation of directives at a slot
+  change is met only in evaluation. This is a limit of the training distribution, the same for
+  every arm.
+- **PPO through the replay (item 2).** `real_train.fit` trains one arm for one seed:
+  `make_update` is `arms.make_update` without its episode-return log, with `RealEnvParams` as the
+  replay's (ignored) environment parameters. Confirmation seeds are refused
+  (`confirm.check_seeds`). Supported: hourly cadence for every arm, 5-minute execution for the
+  hierarchical arms. The flat agent's 5-minute retargeting on the replay is still missing (item 4).
+- **Replay features per row (item 3, found by the look-ahead test).** M1's features have a finite
+  look-back (50 bars), but XLA's trailing-window sums for windows of 47 bars or more round
+  differently depending on the array's length and on later elements. Computed over the whole
+  panel at once, the 48-hour features of one pair moved by up to 3e-5 (1.5 % relative) at hours
+  before a fold's training end when the panel was truncated there. `build_source` now computes
+  each row on the 64 bars ending at its hour (`window_rows`, `FEATURE_WINDOW`), for every
+  (hour, column) that an agent or ELTRA can read (the column is in a slot within the next 168
+  hours; `RealSource.has_raw`), and 0 elsewhere. A row then cannot depend on a later bar or on
+  where the panel ends. Realised volatility is computed the same way; the v1 rules' inputs were
+  already length-independent (explicit windows). **It also corrects a pre-existing error of the
+  replay's inputs.** Over the whole panel, M1's price z-scores (features 16-19, windows 5 to 30
+  hours) are computed from log prices relative to the panel's first bar, and float32 cancellation
+  in mean(x²) - mean(x)² then dominates for pairs far from their 2018 price. Against a float64
+  reference on 38,910 rows of five pairs (2020-2026), the whole-series values erred by up to
+  5.5e3 (99th percentile 0.07-0.51) in z units; the per-row values by at most 0.012 (99th
+  percentile at most 1.4e-4). Other features differ by at most 0.6 of their standard deviation
+  (feature 47) and mostly by less than 1e-3 of it. Any XL-3c run made before this change (it
+  replays simulator-trained policies with these inputs) carried that error; no XL outcome had been
+  read when the programme was adopted (`docs/hrl-search.md`, preamble).
+- **Normaliser per fold (item 3).** `real_inputs.fit_normalizer_fold(src, k)`: M1's formula (mean,
+  std + 1e-6, here in float64) over the tradable slot-hours of fold k's `train` block, the hours
+  whose bar closes inside it.
+- **ELTRA per fold (item 3).** `real_inputs.train_eltra_fold(k, ecfg, key)`: M1's two-phase
+  training on windows of fold k's `train` block built by `m1_episodes` (`make_source(...,
+  end_hour=)` reads the panel only up to the block's end; targets included, every window ends in
+  the block). Labels are `m1_episodes`' causal six classes, so `ecfg.n_regimes = 6` and the
+  outputs have 2 + 6 + 1 = 9 dimensions; the agents' observation follows through `skb_dim`.
+  Windows with an undefined label (less than 90 days of history) at any bar ELTRA trains on are
+  left out: `m1.eltra.train` would read the label -1 as the last class. The calibration bank is
+  drawn from the same block with another key.
+- **Cache of the replay's ELTRA outputs (item 3).** `real_inputs.skb_table`: [T, 20, 9] float32
+  per (hour, slot), 0 for empty slots, used by `make_market(..., skb_table=)` instead of the
+  in-place pass (equal within 1e-6, tested). Files are named by a SHA-256 over the raw features
+  and slots of the source, every leaf of the ELTRA state, the ELTRA configuration, the hours
+  computed and a code version; any change gives another key (tested for each). float32, not
+  float16 as in the simulator's cache: a fold's table is about 54 MB and stays equal to the
+  in-place values.
+- **No look-ahead, tested for all three** on fold 0 (10 pairs listed since 2019, development-only
+  copies): every value after the fold's training end multiplied by lognormal noise and the regime
+  class redrawn, or the panel truncated at the training end. The normaliser and the ELTRA
+  parameters are bit-identical in all three cases, and the cached outputs of every hour before the
+  training end are bit-identical while those after it change.

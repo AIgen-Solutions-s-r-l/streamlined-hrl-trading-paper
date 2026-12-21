@@ -57,7 +57,8 @@ from .market import MarketEp  # noqa: E402
 
 F32 = jnp.float32
 TINY = 1e-12
-SKB_DIM = 8  # ELTRA outputs with M2's five regimes (m1.eltra.skb_dim)
+SKB_DIM = 8  # ELTRA outputs with M2's five regimes (m1.eltra.skb_dim); the replay's per-fold
+#             ELTRA has six classes (xl.real_inputs.skb_dim = 9): pass `skb_dim` to init_params
 EOA_BASE = 8  # M1's EOA observation
 EOA_SLICE = 4  # slice index, last slice return, slice volume, spread
 
@@ -105,23 +106,24 @@ def level_interval(level: str, rc: RunCfg) -> float:
     return {"flat": fine, "spa": rc.m1env.k_spa, "taa": rc.m1env.k_taa, "eoa": fine}[level]
 
 
-def mkt_dim(spec: ArmSpec) -> int:
-    return N_FEATURES if spec.skb == "raw" else SKB_DIM
+def mkt_dim(spec: ArmSpec, skb_dim: int = SKB_DIM) -> int:
+    return N_FEATURES if spec.skb == "raw" else skb_dim
 
 
 def port_dim(n: int) -> int:
     return 2 * n + 5
 
 
-def obs_dims(spec: ArmSpec, n: int, execution: bool) -> dict:
-    m = n * mkt_dim(spec)
+def obs_dims(spec: ArmSpec, n: int, execution: bool, skb_dim: int = SKB_DIM) -> dict:
+    m = n * mkt_dim(spec, skb_dim)
     P = port_dim(n)
     if spec.levels == 1:
         if execution:
             return {"flat": (P + 3 * n + 1, n * N_FEATURES)}  # (per-slice part, hourly part)
         return {"flat": P + m}
     d = {"spa": P + m + FEEDBACK_DIM,
-         "eoa": EOA_BASE + (EOA_SLICE if execution else 0) + (mkt_dim(spec) if spec.eoa_skb else 0)}
+         "eoa": EOA_BASE + (EOA_SLICE if execution else 0)
+         + (mkt_dim(spec, skb_dim) if spec.eoa_skb else 0)}
     if spec.levels == 3:
         d["taa"] = P + m + n + 2 + FEEDBACK_DIM
     return d
@@ -131,9 +133,10 @@ def act_dims(spec: ArmSpec, n: int, execution: bool) -> dict:
     return {"flat": n + 1, "spa": n + 2, "taa": n + 1, "eoa": 2 if execution else 1}
 
 
-def init_params(key, spec: ArmSpec, rc: RunCfg, n: int, hidden: int | None = None) -> dict:
+def init_params(key, spec: ArmSpec, rc: RunCfg, n: int, hidden: int | None = None,
+                skb_dim: int = SKB_DIM) -> dict:
     hidden = hidden or rc.hidden
-    dims, acts = obs_dims(spec, n, rc.execution), act_dims(spec, n, rc.execution)
+    dims, acts = obs_dims(spec, n, rc.execution, skb_dim), act_dims(spec, n, rc.execution)
     out = {}
     for i, lv in enumerate(level_names(spec)):
         k = jax.random.fold_in(key, i)
@@ -147,14 +150,16 @@ def n_params(tree) -> int:
     return int(sum(x.size for x in jax.tree_util.tree_leaves(tree)))
 
 
-def matched_hidden(rc: RunCfg, n: int) -> int:
+def matched_hidden(rc: RunCfg, n: int, skb_dim: int = SKB_DIM) -> int:
     """Hidden size of hrl2's levels whose total parameter count is closest to hrl3's at
     rc.hidden (XL-5's capacity control). Parameter counts depend on shapes only."""
-    target = n_params(jax.eval_shape(lambda k: init_params(k, ARMS["hrl3"], rc, n),
+    target = n_params(jax.eval_shape(lambda k: init_params(k, ARMS["hrl3"], rc, n,
+                                                           skb_dim=skb_dim),
                                      jax.random.PRNGKey(0)))
     best, best_gap = rc.hidden, None
     for h in range(rc.hidden, 4 * rc.hidden + 1, 2):
-        c = n_params(jax.eval_shape(lambda k, h=h: init_params(k, ARMS["hrl2"], rc, n, h),
+        c = n_params(jax.eval_shape(lambda k, h=h: init_params(k, ARMS["hrl2"], rc, n, h,
+                                                               skb_dim),
                                     jax.random.PRNGKey(0)))
         gap = abs(c - target)
         if best_gap is None or gap < best_gap:
@@ -162,8 +167,8 @@ def matched_hidden(rc: RunCfg, n: int) -> int:
     return best
 
 
-def hidden_for(spec: ArmSpec, rc: RunCfg, n: int) -> int:
-    return matched_hidden(rc, n) if spec.capacity else rc.hidden
+def hidden_for(spec: ArmSpec, rc: RunCfg, n: int, skb_dim: int = SKB_DIM) -> int:
+    return matched_hidden(rc, n, skb_dim) if spec.capacity else rc.hidden
 
 
 # ------------------------------------------------------------------------------------------------
@@ -733,12 +738,12 @@ def _flatten_eoa(tr):
     return jax.tree_util.tree_map(lambda a: a.reshape(a.shape[0] * a.shape[1], *a.shape[2:]), tr)
 
 
-def make_init(spec: ArmSpec, rc: RunCfg, n: int):
-    """init(policy_key, lr) -> (params, opt_states)."""
-    hidden = hidden_for(spec, rc, n)
+def make_init(spec: ArmSpec, rc: RunCfg, n: int, skb_dim: int = SKB_DIM):
+    """init(policy_key, lr) -> (params, opt_states). `skb_dim`: width of the ELTRA outputs."""
+    hidden = hidden_for(spec, rc, n, skb_dim)
 
     def init(policy_key, lr):
-        params = init_params(jax.random.fold_in(policy_key, 0), spec, rc, n, hidden)
+        params = init_params(jax.random.fold_in(policy_key, 0), spec, rc, n, hidden, skb_dim)
         opt = ppo_mod.make_optimizer(lr, rc.ppo)
         return params, {lv: opt.init(params[lv]) for lv in params}
 
