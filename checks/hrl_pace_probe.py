@@ -1,7 +1,8 @@
 #!/usr/bin/env python
-"""Initial pace of the HRL search's mandate arms, before and after matched initialisation: the
-probe of docs/hrl-search-review-impl-3.md, finding 5, and the check of the calibration
-(docs/hrl-search.md, amendment A3; checks/hrl_pace_calibration.py).
+"""Initial pace of the HRL search's mandate arms, before and after matched initialisation (A3)
+and under the common reference pace (A5): the probe of docs/hrl-search-review-impl-3.md, finding 5,
+and the check of the calibrations (docs/hrl-search.md, amendments A3 and A5;
+checks/hrl_pace_calibration.py, checks/hrl_pace_common.py).
 
     cd experiments/xl && uv run python ../../checks/hrl_pace_probe.py > ../../checks/hrl_pace_probe.out
 
@@ -14,9 +15,11 @@ Per row: the notional-weighted share of each directive's parents filled after it
 after its first hour (one minus the remaining fraction, as in the review), the first hour's
 market and passive fills, and the pooled IS and its cost part (bp of arrival notional; the fixed
 rows and the untrained arms are diagnostics, not results). Deterministic rows use seed 0's
-initialisation; stochastic rows average the exploration noise over seeds 0-3's initialisations.
-The last block gives the matched calibration's residual gap by deadline and ADV tercile on
-`pace_check`.
+initialisation; stochastic rows average the exploration noise over the initialisations of seeds
+800-803 (`xl.pace.INIT_SEEDS`; one seed, 800, on the review's 16 weeks). The common rows (A5) give
+both arms their committed offsets against the reference rule, which is the fixed row "Fixed F
+shares both 1 - 0.5^(1/24)". The last block gives the matched calibration's residual gap by
+deadline and ADV tercile on `pace_check`, and the common calibration's against the reference.
 """
 from __future__ import annotations
 
@@ -95,8 +98,11 @@ def main() -> int:
     cfg = MA.cfg_from_dict(dict(shared=dict(init_pace="default")))
     h, f, _ = MA.make_arms(cfg, be.n)
     off = MA.pace_offsets(MA.ArmsCfg(), be.n)
+    com = MA.common_offsets(MA.ArmsCfg(), be.n)
     print(__doc__.split("\n\n")[0])
-    print(f"\nmatched offsets of H (xl/pace_calibration.json, default configuration): {off}\n")
+    print(f"\nmatched offsets of H (xl/pace_calibration.json, default configuration): {off}")
+    print(f"common offsets (xl/pace_common.json, default configuration): H {com['H']}, F {com['F']}, "
+          f"upper rung {com['rung']:+.0f}\n")
     sets = {"review's 16 weeks (PRNGKey(31003))":
             C.market(rc, pe, jax.random.split(jax.random.PRNGKey(31003), 16), jnp.zeros((16, 4)),
                      Need(feats=True), None, norm)}
@@ -108,7 +114,8 @@ def main() -> int:
         S = len(PC.INIT_SEEDS) if E % len(PC.INIT_SEEDS) == 0 and E >= 32 else 1
         rows = {}
         for lab, arm, o in (("Initialized H", h, None), ("Initialized F", f, None),
-                            ("Initialized H, matched", h, off)):
+                            ("Initialized H, matched", h, off), ("Initialized H, common", h, com["H"]),
+                            ("Initialized F, common", f, com["F"])):
             ep1 = jax.tree_util.tree_map(lambda a: a[None], ep)
             fh, ex = PC.rollout_fn(arm, rc, be, pe, True)(PC.stack(PC.init_params(arm, (0,), o)), ep1,
                                                           jax.random.split(jax.random.PRNGKey(5), E)[None])
@@ -124,6 +131,10 @@ def main() -> int:
                 ch = PC.cells(flat(fh), adv)
             if lab == "Initialized H":
                 ch0 = PC.cells(flat(fh), adv)
+            if lab == "Initialized H, common":
+                chc = PC.cells(flat(fh), adv)
+            if lab == "Initialized F, common":
+                cfc = PC.cells(flat(fh), adv)
         rows.update(fixed_rows(rc, be, pe, ep))
         print(f"## {name}\n")
         print("| Policy | First slice filled | First hour filled | first hour market | first hour passive "
@@ -144,11 +155,29 @@ def main() -> int:
         s0 = rows["Initialized F (stochastic)"]["is_bp"] - rows["Initialized H (stochastic)"]["is_bp"]
         s1 = rows["Initialized F (stochastic)"]["is_bp"] - rows["Initialized H, matched (stochastic)"]["is_bp"]
         print(f"IS(F) - IS(H) of the untrained policies: deterministic {d0:+.3f} bp before, {d1:+.3f} after; "
-              f"stochastic {s0:+.3f} before, {s1:+.3f} after.\n")
+              f"stochastic {s0:+.3f} before, {s1:+.3f} after.")
+        dc = rows["Initialized F, common (deterministic)"]["is_bp"] - rows["Initialized H, common (deterministic)"]["is_bp"]
+        sc_ = rows["Initialized F, common (stochastic)"]["is_bp"] - rows["Initialized H, common (stochastic)"]["is_bp"]
+        ref_fh, _ = jax.jit(lambda e: PC.reference_fn(rc, be, pe)(e, jax.random.split(jax.random.PRNGKey(5), E)))(ep)
+        cr = PC.cells(ref_fh, adv)
+        gc, gfc, ghf = PC.gap(chc, cr), PC.gap(cfc, cr), PC.gap(chc, cfc)
+        print(f"Common reference pace (A5): IS(F) - IS(H) deterministic {dc:+.3f} bp, stochastic {sc_:+.3f} bp "
+              f"(reference rule {rows['Fixed F shares both 1 - 0.5^(1/24)']['is_bp']:.3f} bp). Stochastic "
+              f"first-hour gap, pooled market / passive (pp): F - reference {100 * gfc['all_mkt']:+.3f} / "
+              f"{100 * gfc['all_pas']:+.3f}, H - reference {100 * gc['all_mkt']:+.3f} / {100 * gc['all_pas']:+.3f}, "
+              f"H - F {100 * ghf['all_mkt']:+.3f} / {100 * ghf['all_pas']:+.3f}; largest cell gap H - F "
+              f"{100 * max(ghf['max_abs_mkt'], ghf['max_abs_pas']):.3f} pp.\n")
         if name.startswith("pace_check"):
             print("Matched residual by cell on pace_check (stochastic; H - F, pp): deadline h, ADV tercile")
             for c, v in g1["cells"].items():
                 print(f"    {c:7s} weight {cf[c]['w']:.3f}  market {100 * v['mkt']:+.3f}  passive {100 * v['pas']:+.3f}")
+            print()
+            print("Common residual by cell on pace_check (stochastic, pp): F - reference, H - reference, H - F; "
+                  "deadline h, ADV tercile")
+            for c in gc["cells"]:
+                a, b, d = gfc["cells"][c], gc["cells"][c], ghf["cells"][c]
+                print(f"    {c:7s} weight {cr[c]['w']:.3f}  F {100 * a['mkt']:+.3f} {100 * a['pas']:+.3f}  "
+                      f"H {100 * b['mkt']:+.3f} {100 * b['pas']:+.3f}  H - F {100 * d['mkt']:+.3f} {100 * d['pas']:+.3f}")
             print()
     return 0
 
