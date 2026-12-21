@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Run one long command of the paper repo on ONE RunPod pod with G GPUs, detached from the launcher.
+
+usage: tools/runpod_job.py --name <run> --ref <git ref> --gpu-count G --cmd '<shell, run in the repo>'
+           --fetch <dir in the repo> [--fetch ...] --out <local dir> --max-minutes M
+           [--gpu-type "NVIDIA GeForce RTX 4090" ...] [--disk-gb 80] [--sync-minutes 15]
+           [--exclude <rsync pattern> ...] [--upload <local dir>:<dir in the repo or /abs> ...]
+           [--ledger <jsonl>] [--attach]
+
+`tools/runpod_run.py` starts N one-GPU pods and holds the command in an ssh session. This launcher
+is for jobs of hours whose processes share a filesystem (experiments/xl: one process per GPU and
+one --out directory):
+- the command is started with nohup on the pod, so a dropped ssh connection does not stop it;
+- the launcher polls for its exit, copies every --fetch directory back every --sync-minutes (partial
+  results survive a failure) and always terminates the pod at the end;
+- a watchdog on the pod removes the pod by itself --max-minutes + 20 after the start, so a launcher
+  that died cannot leave it running (needs runpodctl and the pod's own id; reported if missing);
+- <out>/pod.json names the pod: --attach resumes polling it after a launcher crash;
+- a pod on which CUDA does not initialize, or whose download rate is below --min-mbps, is replaced
+  before the job starts (up to 5 pods);
+- every run appends pod, GPUs, price, hours and cost to --ledger.
+The command sees NGPUS=G and SOURCE_COMMIT=<sha>. The pod never gets a GitHub credential.
+"""
+import argparse, json, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import runpod_run as R  # gql, wait_ssh, terminate, SSH options, CUDA check, SIGTERM -> finally
+
+IMAGE = "runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04"
+
+
+def deploy(a, pub):
+    """Try each GPU type on each cloud until one pod with a.gpu_count GPUs starts; wait on the account cap."""
+    q = "mutation($i: PodFindAndDeployOnDemandInput){ podFindAndDeployOnDemand(input:$i){ id costPerHr } }"
+    t0 = time.time()
+    while True:
+        capped = False
+        for gpu in a.gpu_type:
+            for cloud in ("SECURE", "COMMUNITY"):
+                i = {"name": a.name, "cloudType": cloud, "gpuCount": a.gpu_count, "gpuTypeId": gpu, "imageName": IMAGE,
+                     "containerDiskInGb": a.disk_gb, "volumeInGb": 0, "ports": "22/tcp", "supportPublicIp": True,
+                     "startSsh": True, "env": [{"key": "PUBLIC_KEY", "value": pub}]}
+                try:
+                    return R.gql(q, {"i": i})["podFindAndDeployOnDemand"] | {"cloud": cloud, "gpu_type": gpu, "gpus": a.gpu_count}
+                except RuntimeError as e:
+                    if "GPU_CONCURRENCY_EXCEEDED" in str(e):
+                        capped = True; break
+                    if "resources" not in str(e) and "available" not in str(e):
+                        raise
+            if capped:
+                break
+        if time.time() - t0 > a.deploy_minutes * 60:
+            raise RuntimeError(f"no pod with {a.gpu_count} x {a.gpu_type} after {a.deploy_minutes} minutes"
+                               + (" (account GPU cap reached)" if capped else ""))
+        print("account GPU cap reached, waiting" if capped else f"no {a.gpu_count} x {a.gpu_type} available, retrying", flush=True)
+        time.sleep(45)
+
+
+NET_CHECK = r"""python3 - <<'PY'
+import json, time, urllib.request
+try:
+    u = [f["url"] for f in json.load(urllib.request.urlopen("https://pypi.org/pypi/jaxlib/json", timeout=20))["urls"] if f["url"].endswith(".whl")][0]
+    t, n = time.time(), 0
+    with urllib.request.urlopen(u, timeout=20) as r:
+        while time.time() - t < 8:
+            b = r.read(1 << 20)
+            if not b:
+                break
+            n += len(b)
+    print(int(n / (time.time() - t)))
+except Exception:
+    print(0)
+PY"""
+
+
+def net_rate(ssh):
+    """Download rate from PyPI on the pod, in MB/s (0 on failure). On 2026-12-21 one pod installed the
+    CUDA wheels at 0.3 MB/s: such a pod is replaced before the job starts."""
+    try:
+        return int(subprocess.run(ssh + [NET_CHECK], capture_output=True, text=True, timeout=90).stdout.strip() or 0) / 1e6
+    except (subprocess.TimeoutExpired, ValueError):
+        return 0.0
+
+
+def sh(ssh, cmd, timeout=120, **kw):
+    return subprocess.run(ssh + [cmd], capture_output=True, text=True, timeout=timeout, **kw)
+
+
+def fetch(a, ip, port):
+    """Copy every --fetch directory and the job log back; never raises."""
+    e = "ssh " + " ".join(R.SSH) + f" -o ConnectTimeout=20 -p {port}"
+    ok = True
+    for d in a.fetch:
+        dest = os.path.join(a.out, os.path.basename(d.rstrip("/"))); os.makedirs(dest, exist_ok=True)
+        cmd = ["rsync", "-a", "--partial", "-e", e] + [x for p in a.exclude for x in ("--exclude", p)] + [f"root@{ip}:/root/repo/{d.rstrip('/')}/", dest + "/"]
+        try:
+            ok &= subprocess.run(cmd, capture_output=True, timeout=3600).returncode == 0
+        except subprocess.TimeoutExpired:
+            ok = False
+    try:
+        subprocess.run(["scp", *R.SSH, "-P", str(port), f"root@{ip}:/root/job.log", os.path.join(a.out, "job.log")], capture_output=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        ok = False
+    return ok
+
+
+def start(a, pod, ssh, ip, port):
+    n = sh(ssh, "nvidia-smi -L | wc -l").stdout.strip()
+    if n != str(a.gpu_count):
+        raise RuntimeError(f"pod {pod['id']} shows {n!r} GPUs, expected {a.gpu_count}")
+    subprocess.run(["scp", *R.SSH, "-P", str(port), a.tarball, f"root@{ip}:/root/repo.tar"], check=True, capture_output=True, timeout=1800)
+    r = sh(ssh, "mkdir -p /root/repo && tar -xf /root/repo.tar -C /root/repo && (command -v rsync >/dev/null || "
+                "(apt-get update -qq && apt-get install -y -qq rsync) >/dev/null 2>&1); command -v rsync", timeout=900)
+    if r.returncode != 0:
+        raise RuntimeError(f"pod setup failed: {r.stderr[-400:]}")
+    for spec in a.upload:
+        src, dst = spec.rsplit(":", 1)
+        dst = dst if dst.startswith("/") else f"/root/repo/{dst}"
+        sh(ssh, f"mkdir -p {dst}")
+        e = "ssh " + " ".join(R.SSH) + f" -p {port}"
+        subprocess.run(["rsync", "-a", "-e", e, src.rstrip("/") + "/", f"root@{ip}:{dst}/"], check=True, capture_output=True, timeout=7200)
+        print(f"uploaded {src} -> {dst}", flush=True)
+    wd = a.watchdog_seconds or a.max_minutes * 60 + 1200
+    script = f"""set -e
+E=$(tr '\\0' '\\n' < /proc/1/environ | grep -E '^RUNPOD_(POD_ID|API_KEY)=' | xargs)
+[ -n "$E" ] && export $E
+pip install -q uv >/dev/null 2>&1
+nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader
+cat > /root/cmd.sh <<'CMD_EOF'
+{a.cmd}
+CMD_EOF
+cat > /root/run.sh <<'RUN_EOF'
+cd /root/repo
+export NGPUS={a.gpu_count} SOURCE_COMMIT={a.sha}
+bash /root/cmd.sh > /root/job.log 2>&1
+echo $? > /root/job.exit
+RUN_EOF
+if command -v runpodctl >/dev/null && [ -n "$RUNPOD_POD_ID" ]; then
+  nohup setsid bash -c "sleep {wd}; runpodctl remove pod $RUNPOD_POD_ID" > /root/watchdog.log 2>&1 &
+  echo "watchdog armed: pod removes itself after {wd} s"
+else
+  echo "watchdog NOT armed (no runpodctl or pod id)"
+fi
+rm -f /root/job.exit
+nohup setsid bash /root/run.sh > /dev/null 2>&1 &
+echo started
+"""
+    r = subprocess.run(ssh + ["bash -s"], input=script, text=True, capture_output=True, timeout=600)
+    print(r.stdout.strip(), flush=True)
+    if "started" not in r.stdout:
+        raise RuntimeError(f"job did not start: {r.stderr[-400:]}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--name", required=True); ap.add_argument("--ref", required=True); ap.add_argument("--cmd", required=True)
+    ap.add_argument("--fetch", action="append", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--gpu-count", type=int, default=1); ap.add_argument("--gpu-type", action="append", default=None)
+    ap.add_argument("--disk-gb", type=int, default=80); ap.add_argument("--max-minutes", type=int, required=True)
+    ap.add_argument("--sync-minutes", type=float, default=15); ap.add_argument("--deploy-minutes", type=int, default=30)
+    ap.add_argument("--exclude", action="append", default=[]); ap.add_argument("--upload", action="append", default=[])
+    ap.add_argument("--ledger", default=None); ap.add_argument("--attach", action="store_true")
+    ap.add_argument("--min-mbps", type=float, default=5.0, help="minimum PyPI download rate on the pod, MB/s")
+    ap.add_argument("--watchdog-seconds", type=int, default=None, help="override the pod's self-removal delay (testing)")
+    a = ap.parse_args(); a.out = os.path.abspath(a.out); os.makedirs(a.out, exist_ok=True)
+    a.gpu_type = a.gpu_type or ["NVIDIA GeForce RTX 4090"]
+    clone = os.environ.get("PAPER_REPO", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    state_f = os.path.join(a.out, "pod.json")
+    pub = open(os.path.expanduser("~/.ssh/id_ed25519.pub")).read().strip()
+    pod, status, t_dep = None, "launcher-error", time.time()
+    try:
+        if a.attach:
+            st = json.load(open(state_f)); pod, t_dep, a.sha = st["pod"], st["t_deploy"], st["commit"]
+            ssh, ip, port = R.wait_ssh(pod); print("attached to", pod["id"], flush=True)
+        else:
+            subprocess.run(["git", "-C", clone, "fetch", "-q", "origin"], check=True)
+            a.sha = subprocess.run(["git", "-C", clone, "rev-parse", a.ref + "^{commit}"], capture_output=True, text=True, check=True).stdout.strip()
+            a.tarball = os.path.join(a.out, f"repo-{a.sha[:8]}.tar")
+            subprocess.run(["git", "-C", clone, "archive", "-o", a.tarball, a.sha], check=True)
+            for attempt in range(1, 6):  # a pod without CUDA or with a slow network is replaced
+                pod = deploy(a, pub); t_dep = time.time(); print("deployed", pod, flush=True)
+                json.dump({"pod": pod, "t_deploy": t_dep, "commit": a.sha, "name": a.name}, open(state_f, "w"))
+                ssh, ip, port = R.wait_ssh(pod)
+                why = None if R.cuda_ok(ssh) else "CUDA does not initialize"
+                if why is None:
+                    rate = net_rate(ssh)
+                    why = None if rate >= a.min_mbps else f"download rate {rate:.1f} MB/s is below {a.min_mbps}"
+                if why is None:
+                    print(f"pod accepted: CUDA ok, download {rate:.0f} MB/s", flush=True); break
+                print(f"pod {pod['id']} rejected ({why}), attempt {attempt} of 5", flush=True)
+                R.terminate(pod["id"]); log_spend(a, pod, t_dep, "rejected: " + why); pod = None
+            if pod is None:
+                raise RuntimeError("no usable pod in 5 attempts; the command was not run")
+            start(a, pod, ssh, ip, port)
+        t0, last_sync, fails = time.time(), time.time(), 0
+        while True:
+            time.sleep(60)
+            try:
+                r = sh(ssh, "cat /root/job.exit 2>/dev/null || echo running; tail -n 1 /root/job.log 2>/dev/null | cut -c1-200", timeout=60)
+                out = r.stdout.strip().splitlines() if r.returncode == 0 else None
+            except subprocess.TimeoutExpired:
+                out = None
+            if out is None:
+                fails += 1
+                if fails == 3 or fails % 5 == 0:
+                    live = [p["id"] for p in R.gql("{ myself { pods { id } } }")["myself"]["pods"]]
+                    if pod["id"] not in live:
+                        status = "pod-gone"; print("the pod no longer exists", flush=True); break
+                    print(f"pod unreachable for {fails} minutes", flush=True)
+                continue
+            fails = 0
+            if out and out[0] != "running":
+                status = f"exit {out[0]}"; print(f"job finished: {status} after {(time.time() - t0) / 60:.0f} min", flush=True); break
+            if time.time() - last_sync > a.sync_minutes * 60:
+                ok = fetch(a, ip, port); last_sync = time.time()
+                print(f"[{(time.time() - t_dep) / 60:.0f} min] sync {'ok' if ok else 'FAILED'}; {out[-1] if len(out) > 1 else ''}", flush=True)
+            if time.time() - t_dep > a.max_minutes * 60:
+                status = "timeout"; print("max minutes reached: stopping the job", flush=True)
+                sh(ssh, "pkill -f /root/run.sh; pkill -f /root/cmd.sh; pkill -f run_ || true"); time.sleep(10); break
+        if status != "pod-gone":
+            print("final sync:", "ok" if fetch(a, ip, port) else "FAILED", flush=True)
+    finally:
+        if pod is not None:
+            R.terminate(pod["id"]); time.sleep(5)
+            left = [p["id"] for p in R.gql("{ myself { pods { id } } }")["myself"]["pods"]]
+            print(f"pod {pod['id']} terminated: {pod['id'] not in left}", flush=True)
+            log_spend(a, pod, t_dep, status)
+    return 0 if status == "exit 0" else 1
+
+
+def log_spend(a, pod, t_dep, status):
+    hours = (time.time() - t_dep) / 3600
+    row = {"run": a.name, "pod": pod["id"], "gpus": pod.get("gpus"), "gpu_type": pod.get("gpu_type"), "cloud": pod.get("cloud"),
+           "usd_per_hour": pod["costPerHr"], "hours": round(hours, 4), "usd": round(hours * pod["costPerHr"], 3),
+           "gpu_hours": round(hours * (pod.get("gpus") or 1), 4), "status": status, "commit": getattr(a, "sha", None),
+           "t_deploy": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t_dep))}
+    print("spend", json.dumps(row), flush=True)
+    for f in filter(None, [a.ledger, os.path.join(a.out, "spend.jsonl")]):
+        open(f, "a").write(json.dumps(row) + "\n")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
