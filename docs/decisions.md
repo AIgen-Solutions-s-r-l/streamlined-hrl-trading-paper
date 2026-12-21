@@ -341,3 +341,30 @@ Exploratory: no claim of the paper rests on it (`docs/protocol-xl.md`). Write-up
 directory; the campaign's files are only read. The exposure checks beside every contrast were
 chosen after the summaries had been read, and are descriptive. Details and reasons:
 `docs/decisions/XL.md`, section of this date.
+
+## 2026-12-21: HRL search, mandate task on the replay and the walk-forward campaign (issues #1, #8)
+
+The building step of the HRL search on real data (`docs/hrl-search.md` §4.3-4.6, §5.3, §5.5, §8.3
+items 5 and 6, amendment A1): the replay's mandate task (`experiments/xl/xl/mtask_real.py`), the
+arms H and F on the replay (`xl/marms.py`, the simulator's behaviour unchanged), and the
+walk-forward campaign (`run_mandate_real.py`). Details, reasons and the review's answers:
+`docs/decisions/XL.md`, section "the mandate task on the replay" of 2026-12-21.
+
+- **Exploratory only.** CPU runs of cycle `mandate-real-build` on the development-only copy with
+  `HRL_DEV_ONLY=1`; nothing trained beyond smoke scale; no confirmation data, 2026-H2 or 2027
+  touched (the script refuses them).
+- **Stopped on, amendments proposed, not made**: (A) the three-rate check on fold 8 (§8.2 row 4)
+  uses data that overlap or follow folds 0-7's test blocks, so the campaign refuses it unless
+  explicitly allowed; proposed: the check on fold 0. (B) the unit and interval on development
+  data: the fortnight, as for 2026-H2. (C) on the replay `C_settle` is charged on |r| P_dl, as
+  §4.3's replay formula writes it.
+- **Controls** on the nine folds' test blocks (230 weeks): TWAP 40.15 bp, immediate 40.56,
+  hourly slice 39.07; `MRE_dev` = 3.015 bp. Their cost parts are equal (34.0 bp): splitting does
+  not lower the frozen metaorder impact, so on the replay only timing and the participation cap
+  separate executors, as §4.2 expected.
+- **Sizing.** With the simulator arms' GPU rates of amendment A2 (the replay is faster per
+  simulated hour on CPU), one real-data cycle on a 3-GPU pod takes about 15 hours: 45.5 billed
+  GPU-h, 41 USD, against the 30 GPU-h of §8.2 row 4. The replay's own GPU rate and memory are
+  measured by a one-GPU pilot first.
+- **Adversarial review.** Codex, two cycles (xhigh, then high): 27 and 20 findings; every one
+  applied or answered, the partial ones stated as limits.

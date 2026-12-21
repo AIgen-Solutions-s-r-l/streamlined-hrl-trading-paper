@@ -1,0 +1,44 @@
+{
+ "costs": {
+  "cost_scale": 1.0,
+  "delist_haircut": 0.0,
+  "episode_hours": 168,
+  "exec_delay_5m": 0,
+  "fee_bps": 10.0,
+  "impact_cap": 0.1,
+  "impact_coef": 1.0,
+  "impact_exp": 0.5,
+  "initial_value": 1000000.0,
+  "lookback": 218,
+  "max_gross": 2.0,
+  "min_value_frac": 0.01,
+  "participation": 0.01
+ },
+ "eval_chunk": 16,
+ "folds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "horizon": 168,
+ "jax": "0.12.1",
+ "panel": {
+  "copy_manifest_sha256": "5d7c9320c2cf59bd4621a79abcd44d50e41a7b1b5d23d812d58ef93fa5a237ec",
+  "dev_only": true,
+  "dev_source": "dev_copy",
+  "n_hours": 74472
+ },
+ "source": {
+  "clean": true,
+  "commit": "b95e9ea8c3ea8d89857437de6d17bafab953b24a",
+  "tree": "e3b0c44298fc1c14"
+ },
+ "splits_sha256": "61555768c4e24cd6d0e105f705dafb103627ac1d60ea48c418376201f8730514",
+ "test_max": null
+}

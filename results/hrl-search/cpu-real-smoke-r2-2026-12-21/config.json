@@ -1,0 +1,112 @@
+{
+ "argv": [
+  "run_mandate_real.py",
+  "--scale",
+  "smoke",
+  "--out",
+  "../../results/hrl-search/cpu-real-smoke-r2-2026-12-21",
+  "--ledger",
+  "production",
+  "--run-id",
+  "mandate-real-build-smoke-r2",
+  "--cycle",
+  "mandate-real-build",
+  "--note",
+  "local CPU run; nothing billed; SMOKE RUN: NOT A RESULT; final code after review cycle 2"
+ ],
+ "scale": {
+  "name": "smoke",
+  "n_envs": 2,
+  "fit_hours": 672,
+  "checkpoints": [
+   0.5,
+   1.0
+  ],
+  "seeds": [
+   0,
+   1
+  ],
+  "folds": [
+   8
+  ],
+  "val_max": 2,
+  "test_max": 2,
+  "lrs": null,
+  "epochs": 1,
+  "minibatches": 2,
+  "eval_chunk": 2,
+  "horizon": 168,
+  "variant": "base",
+  "cache_dtype": "float32"
+ },
+ "arms": {
+  "shared": {
+   "inputs": "feats",
+   "net": "gru",
+   "reward_timing": 1.0,
+   "reward_scale": 10000.0,
+   "lambda_speed": 0.0,
+   "lrs": [
+    0.0001,
+    0.0003,
+    0.001
+   ],
+   "fit_hours": 672,
+   "n_envs": 2,
+   "slice_assets": 0,
+   "ppo": {
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "vf_coef": 0.5,
+    "ent_coef": 0.0,
+    "max_grad_norm": 0.5,
+    "epochs": 1,
+    "minibatches": 2,
+    "hidden": 64,
+    "reward_scale_portfolio": 100.0,
+    "reward_scale_execution": 1000.0
+   }
+  },
+  "h": {
+   "cadences": [
+    1
+   ],
+   "upper_hidden": [
+    64
+   ],
+   "lower_hidden": 64
+  },
+  "f": {
+   "hidden": 0
+  }
+ },
+ "status": "EXPLORATORY (docs/hrl-search.md, section 2.1): not a finding, not an effect size. Binance spot replay of the development period under item B's assumed costs; no price reaction, no passive orders.",
+ "commit": "b95e9ea8c3ea8d89857437de6d17bafab953b24a",
+ "nshards": 1,
+ "jax": "0.12.1",
+ "backend": "cpu",
+ "reservation": null,
+ "launch_id": "local",
+ "panel": {
+  "dev_source": "dev_copy",
+  "n_hours": 74472,
+  "dev_only": true,
+  "copy_manifest_sha256": "5d7c9320c2cf59bd4621a79abcd44d50e41a7b1b5d23d812d58ef93fa5a237ec"
+ },
+ "costs": {
+  "episode_hours": 168,
+  "lookback": 218,
+  "initial_value": 1000000.0,
+  "max_gross": 2.0,
+  "fee_bps": 10.0,
+  "participation": 0.01,
+  "impact_coef": 1.0,
+  "impact_exp": 0.5,
+  "impact_cap": 0.1,
+  "cost_scale": 1.0,
+  "exec_delay_5m": 0,
+  "delist_haircut": 0.0,
+  "min_value_frac": 0.01
+ }
+}

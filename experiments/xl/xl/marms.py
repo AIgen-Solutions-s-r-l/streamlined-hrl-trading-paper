@@ -52,6 +52,7 @@ from . import mtask as T  # noqa: E402
 F32 = jnp.float32
 TINY = 1e-12
 INPUTS = {"feats": N_FEATURES, "eltra": 8, "none": 1}
+SKB_DIM = INPUTS["eltra"]
 NETS = ("gru", "mlp")
 PARAM_TOL = 0.05
 
@@ -109,6 +110,9 @@ class ArmsCfg:
                 raise ValueError(f"cadences must decrease, each dividing the one above: {a} h, {b} h")
         if 24 % h.cadences[0]:
             raise ValueError("the top cadence must divide 24 hours (directives are daily)")
+        if type(s.slice_assets) is not int or s.slice_assets < 0:
+            raise ValueError(f"slice_assets must be a non-negative integer (0: all assets), "
+                             f"not {s.slice_assets!r}")
 
 
 def cfg_to_dict(cfg: ArmsCfg) -> dict:
@@ -132,8 +136,10 @@ def cfg_from_dict(d: dict | None) -> ArmsCfg:
     return cfg
 
 
-def mkt_dim(cfg: ArmsCfg) -> int:
-    return INPUTS[cfg.shared.inputs]
+def mkt_dim(cfg: ArmsCfg, skb_dim: int = SKB_DIM) -> int:
+    """Market inputs per asset. `skb_dim`: ELTRA's output size (8 in the simulator's five regimes;
+    9 for the replay's six causal classes, `real_inputs.skb_dim`)."""
+    return skb_dim if cfg.shared.inputs == "eltra" else INPUTS[cfg.shared.inputs]
 
 
 # ------------------------------------------------------------------------------------------------
@@ -204,9 +210,9 @@ def per_asset(parts) -> jax.Array:
     return jnp.concatenate([v for _, v in parts], -1)
 
 
-def obs_dims(cfg: ArmsCfg, n: int) -> dict:
+def obs_dims(cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> dict:
     """Input sizes: {'up<i>': d, 'lo': d, 'f_step': d, 'f_hourly': d}, from the builders."""
-    m = mkt_dim(cfg)
+    m = mkt_dim(cfg, skb_dim)
     z = jnp.zeros(n, F32)
     one = jnp.float32(1.0)
     mh = T.MHour(h=jnp.int32(1), fresh=jnp.bool_(False), hours_left=jnp.int32(1),
@@ -295,8 +301,8 @@ def seq_apply_split(kind: str, L: int):
 # ------------------------------------------------------------------------------------------------
 # Parameters: H's levels, F's matched hidden size
 # ------------------------------------------------------------------------------------------------
-def init_h(key, cfg: ArmsCfg, n: int) -> dict:
-    d = obs_dims(cfg, n)
+def init_h(key, cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> dict:
+    d = obs_dims(cfg, n, skb_dim)
     kind = cfg.shared.net
     out = {f"up{i}": net_init(jax.random.fold_in(key, i), kind, d[f"up{i}"], n, hh)
            for i, hh in enumerate(cfg.h.upper_hidden)}
@@ -304,8 +310,8 @@ def init_h(key, cfg: ArmsCfg, n: int) -> dict:
     return out
 
 
-def init_f(key, cfg: ArmsCfg, n: int, hidden: int) -> dict:
-    d = obs_dims(cfg, n)
+def init_f(key, cfg: ArmsCfg, n: int, hidden: int, skb_dim: int = SKB_DIM) -> dict:
+    d = obs_dims(cfg, n, skb_dim)
     return {"f": net_init(jax.random.fold_in(key, 200), cfg.shared.net, d["f_step"] + d["f_hourly"],
                           2, hidden)}
 
@@ -314,22 +320,22 @@ def count(fn, *args) -> int:
     return n_params(jax.eval_shape(lambda k: fn(k, *args), jax.random.PRNGKey(0)))
 
 
-def f_hidden(cfg: ArmsCfg, n: int) -> tuple[int, int, int]:
+def f_hidden(cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> tuple[int, int, int]:
     """(F's hidden size, F's parameters, H's parameters). Closest count to H's; refused outside
     +-PARAM_TOL."""
-    target = count(init_h, cfg, n)
+    target = count(init_h, cfg, n, skb_dim)
     if cfg.f.hidden:
         hid = cfg.f.hidden
     else:
         best = None
         for hh in range(4, 2049):
-            c = count(init_f, cfg, n, hh)
+            c = count(init_f, cfg, n, hh, skb_dim)
             if best is None or abs(c - target) < abs(best[1] - target):
                 best = (hh, c)
             if c > target and best[0] != hh:
                 break
         hid = best[0]
-    c = count(init_f, cfg, n, hid)
+    c = count(init_f, cfg, n, hid, skb_dim)
     if abs(c - target) > PARAM_TOL * target:
         raise ValueError(f"F has {c} parameters, H {target}: outside +-{PARAM_TOL:.0%}")
     return hid, c, target
@@ -388,7 +394,13 @@ def policy_h(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool
         return (jax.nn.sigmoid(a[:, 0]), jax.nn.sigmoid(a[:, 1]), (hu, hl, allot, rp),
                 (obs, a, logp, v))
 
-    return T.Policy(init, hour, sl, override=True, cadences=tuple(cads), slice_level=True)
+    def remap(pc, src, new):
+        hu, hl, allot, rp = pc
+        g = lambda x: jnp.where(new.reshape((-1,) + (1,) * (x.ndim - 1)), 0.0, x[src])  # noqa: E731
+        return (hu, g(hl), tuple(g(a) for a in allot), g(rp))
+
+    return T.Policy(init, hour, sl, override=True, cadences=tuple(cads), slice_level=True,
+                    remap=remap)
 
 
 def policy_f(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool) -> T.Policy:
@@ -420,7 +432,11 @@ def policy_f(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool
         h, a, logp, v = jax.vmap(one)(h, pre, keys)
         return jax.nn.sigmoid(a[:, 0]), jax.nn.sigmoid(a[:, 1]), (h, pre_h), (x, a, logp, v)
 
-    return T.Policy(init, hour, sl, override=True, slice_level=True)
+    def remap(pc, src, new):
+        h, pre_h = pc
+        return (jnp.where(new[:, None], 0.0, h[src]), pre_h)
+
+    return T.Policy(init, hour, sl, override=True, slice_level=True, remap=remap)
 
 
 class Arm(NamedTuple):
@@ -428,6 +444,7 @@ class Arm(NamedTuple):
     cfg: ArmsCfg
     n: int
     f_hidden: int
+    skb_dim: int = SKB_DIM  # ELTRA's output size, if the inputs are ELTRA's
 
     def levels(self) -> tuple[str, ...]:
         if self.name == "F":
@@ -435,19 +452,19 @@ class Arm(NamedTuple):
         return tuple(f"up{i}" for i in range(len(self.cfg.h.cadences))) + ("lo",)
 
     def init(self, key) -> dict:
-        return init_h(key, self.cfg, self.n) if self.name == "H" else init_f(key, self.cfg, self.n,
-                                                                             self.f_hidden)
+        return (init_h(key, self.cfg, self.n, self.skb_dim) if self.name == "H"
+                else init_f(key, self.cfg, self.n, self.f_hidden, self.skb_dim))
 
     def policy(self, params, horizon, L, det) -> T.Policy:
         fn = policy_h if self.name == "H" else policy_f
         return fn(params, self.cfg, self.n, horizon, L, det)
 
 
-def make_arms(cfg: ArmsCfg, n: int) -> tuple[Arm, Arm, dict]:
+def make_arms(cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> tuple[Arm, Arm, dict]:
     cfg.check()
-    hid, cf, ch = f_hidden(cfg, n)
-    return Arm("H", cfg, n, 0), Arm("F", cfg, n, hid), dict(h_params=ch, f_params=cf, f_hidden=hid,
-                                                              ratio=cf / ch)
+    hid, cf, ch = f_hidden(cfg, n, skb_dim)
+    return (Arm("H", cfg, n, 0, skb_dim), Arm("F", cfg, n, hid, skb_dim),
+            dict(h_params=ch, f_params=cf, f_hidden=hid, ratio=cf / ch))
 
 
 def market_inputs(ep, cfg: ArmsCfg):
@@ -554,7 +571,14 @@ def _take_assets(tr, sel):
 
 def make_update(arm: Arm, backend, pe, tape: str = "mandate"):
     """update(params, opt, ep [E], policy_key, u, lr) -> (params, opt, log): one PPO iteration of
-    every level on one batch of episodes (stochastic policies)."""
+    every level on one batch of episodes of the simulator (stochastic policies). The replay's
+    update is `mtask_real.make_update`, which validates every batch first."""
+    return _make_update(arm, backend, pe, tape, T.run_episode)
+
+
+def _make_update(arm: Arm, backend, pe, tape: str, runner):
+    """The update through a task's episode `runner` (unchecked: `make_update` for the simulator,
+    `mtask_real.make_update` for the replay wrap it)."""
     rc = backend.rc
     H, L, n = rc.horizon, backend.L, backend.n
     sh = arm.cfg.shared
@@ -567,8 +591,8 @@ def make_update(arm: Arm, backend, pe, tape: str = "mandate"):
         E = ep.key.shape[0]
 
         def roll(e, k):
-            out, ah, as_ = T.run_episode(arm.policy(params, H, L, False), e, k, backend, pe,
-                                         market_inputs(e, arm.cfg), tape)
+            out, ah, as_ = runner(arm.policy(params, H, L, False), e, k, backend, pe,
+                                  market_inputs(e, arm.cfg), tape)
             return out, trajectories(arm, out.steps, ah, as_, sh)
 
         out, trajs = jax.vmap(roll)(ep, jax.random.split(k_roll, E))
@@ -582,6 +606,8 @@ def make_update(arm: Arm, backend, pe, tape: str = "mandate"):
                 level_apply(arm, lv, L), opt, sh.ppo, level_gamma(arm, lv, L), sh.ppo.ent_coef)
         p = out.parents
         m = p.q != 0
+        if hasattr(p, "excluded"):  # the replay: parents excluded by market data are not scored
+            m = m & ~p.excluded
         is_bp = 1e4 * jnp.sum(jnp.where(m, p.S, 0.0)) / jnp.maximum(jnp.sum(jnp.where(m, p.notional, 0.0)), TINY)
         log = dict(train_is_bp=is_bp, bad=jnp.sum(out.bad.astype(F32)),
                    gross_bound=jnp.sum(out.gross_bound.astype(F32)),
@@ -592,8 +618,10 @@ def make_update(arm: Arm, backend, pe, tape: str = "mandate"):
 
 
 def make_eval(arm: Arm | None, backend, pe, tape: str = "mandate", control: str | None = None,
-              cfg: ArmsCfg | None = None):
-    """evaluate(params, ep [E], key) -> EpOut [E] (deterministic policies), or a control's."""
+              cfg: ArmsCfg | None = None, runner=None):
+    """evaluate(params, ep [E], key) -> EpOut [E] (deterministic policies), or a control's.
+    `runner` as in `make_update`."""
+    runner = T.run_episode if runner is None else runner
     rc = backend.rc
     H, L = rc.horizon, backend.L
 
@@ -605,7 +633,7 @@ def make_eval(arm: Arm | None, backend, pe, tape: str = "mandate", control: str 
                 pol, mk = T.control(control, L), None
             else:
                 pol, mk = arm.policy(params, H, L, True), market_inputs(e, arm.cfg)
-            return T.run_episode(pol, e, k, backend, pe, mk, tape)[0]
+            return runner(pol, e, k, backend, pe, mk, tape)[0]
         return jax.vmap(one)(ep, jax.random.split(key, E))
 
     return evaluate
@@ -614,7 +642,7 @@ def make_eval(arm: Arm | None, backend, pe, tape: str = "mandate", control: str 
 # ------------------------------------------------------------------------------------------------
 # Change parity (section 4.4): printed by the campaign script
 # ------------------------------------------------------------------------------------------------
-def parity_list(cfg: ArmsCfg, n: int) -> list[dict]:
+def parity_list(cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> list[dict]:
     """Every configuration field: programme default, value, and how H and F received it. A field
     of `Shared` is one value used by both arms (by construction); a field of `HCfg` is the
     hierarchy itself; F's hidden size is derived from H's parameter count."""
@@ -632,7 +660,7 @@ def parity_list(cfg: ArmsCfg, n: int) -> list[dict]:
         v, d = getattr(cfg.h, f.name), getattr(base.h, f.name)
         rows.append(dict(field=f"h.{f.name}", default=_js(d), value=_js(v), changed=v != d,
                          H="applied", F="not applicable: the hierarchy itself"))
-    hid, cf, ch = f_hidden(cfg, n)
+    hid, cf, ch = f_hidden(cfg, n, skb_dim)
     rows.append(dict(field="f.hidden", default="matched", value=hid, changed=bool(cfg.f.hidden),
                      H=f"{ch} parameters", F=f"{cf} parameters ({cf / ch - 1:+.1%})"))
     return rows
@@ -640,16 +668,17 @@ def parity_list(cfg: ArmsCfg, n: int) -> list[dict]:
 
 def asymmetric(cfg: ArmsCfg, n: int) -> bool:
     """A subset of assets in the slice level's PPO batch while H's upper levels see every asset's
-    reward (review cycle 2, finding 51): not a parity configuration."""
-    return 0 < cfg.shared.slice_assets < n
+    reward (review cycle 2, finding 51): not a parity configuration. Anything but 0 or n (all
+    assets) counts as a subset."""
+    return cfg.shared.slice_assets not in (0, n)
 
 
 def _js(v):
     return json.loads(json.dumps(dataclasses.asdict(v) if dataclasses.is_dataclass(v) else v))
 
 
-def parity_lines(cfg: ArmsCfg, n: int) -> list[str]:
-    return parity_lines_rows(parity_list(cfg, n))
+def parity_lines(cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> list[str]:
+    return parity_lines_rows(parity_list(cfg, n, skb_dim))
 
 
 def parity_lines_rows(rows: list[dict]) -> list[str]:

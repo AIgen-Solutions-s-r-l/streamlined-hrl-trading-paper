@@ -156,6 +156,10 @@ class Policy(NamedTuple):
     override: bool = False
     cadences: tuple[int, ...] = ()  # hours per hour-level decision (decisions counted per day)
     slice_level: bool = False  # a decision per asset at every slice
+    # remap(pc, src [N], new [N]) -> pc: per-asset state when assets change places (the replay's
+    # slots at a month start; src[i] the slot that held slot i's asset, `new` an entrant). The
+    # simulator's assets never move, so it never calls it.
+    remap: Callable | None = None
 
 
 # ------------------------------------------------------------------------------------------------
