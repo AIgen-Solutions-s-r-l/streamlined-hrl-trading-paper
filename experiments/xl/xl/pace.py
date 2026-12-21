@@ -11,12 +11,14 @@ deadline and by ADV tercile. F keeps zero offsets: the handicap of any residual 
 saturated hour level falls on H, never on F.
 
 That control (`init_pace = "matched"`) saturates H's hour level: the calibrated offset is the
-bound +8, where the hour share's exploration barely moves anything. Amendment A5 replaces it as
-the default by a common reference pace (`init_pace = "common"`): both arms get actor-bias offsets
-so that, untrained, each realises the first-hour market and passive fills of one fixed rule, the
+bound +8, where the hour share's exploration barely moves anything. Amendment A5 specified a
+common reference pace (`init_pace = "common"`) to replace it: both arms get actor-bias offsets so
+that, untrained, each realises the first-hour market and passive fills of one fixed rule, the
 central member of the fixed-pace family (`REFERENCE`), by deadline and ADV tercile; H's upper
 levels stay at zero offset (expected hour share one half) unless the acceptance needs a rung of
 `UPPER_RUNGS`; and no action head of either arm may start degenerate (`spread`, `ND_THRESHOLD`).
+Its predeclared acceptance failed in every configuration (`checks/hrl_pace_common.out`), so it is
+built and measured here, refused by the runner, and not the default.
 
 This module measures; `checks/hrl_pace_calibration.py` (A3) and `checks/hrl_pace_common.py` (A5)
 calibrate and write `xl/pace_calibration.json` and `xl/pace_common.json`;

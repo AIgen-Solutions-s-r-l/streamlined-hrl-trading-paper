@@ -84,12 +84,13 @@ class Shared:
     ppo: PPOConfig = field(default_factory=PPOConfig)
     # Attribution controls (docs/hrl-search.md, amendments A3 and A5; review 3, findings 5-7, 9).
     # Each is one value used by both arms; the first four defaults are those of every cycle.
-    init_pace: str = "common"  # "common" (A5): both arms' actor biases set by the committed
-    #   calibration (xl/pace_common.json) so that each, untrained, realises the first-hour market
-    #   and passive fills of one fixed reference rule (pace.REFERENCE), with H's upper levels at
-    #   zero offset (or the smallest rung of pace.UPPER_RUNGS the acceptance needs) and no head
-    #   degenerate. "matched" (A3, a named sensitivity): H's offsets (xl/pace_calibration.json)
-    #   match untrained F, which keeps zero offsets; H's hour level saturates. "default": none
+    init_pace: str = "matched"  # "matched" (A3): H's actor biases set by the committed calibration
+    #   (xl/pace_calibration.json) so that untrained H and untrained F realise the same market
+    #   and passive fills in each directive's first hour; F keeps zero offsets; H's hour level
+    #   saturates (A5). "common" (A5, built, NOT adopted): both arms' biases set by
+    #   xl/pace_common.json against one fixed reference rule (pace.REFERENCE), H's upper levels at
+    #   a rung of pace.UPPER_RUNGS; no configuration passed its predeclared acceptance, so the
+    #   runner refuses it everywhere until the author decides. "default": none
     lambda_clock: str = "hour"  # "hour": GAE lambda is ppo.gae_lambda per hour at every level
     #   (lambda ** (1/12) per slice, lambda ** c per c-hour decision); "decision": per decision
     discount: str = "gamma"  # "gamma": ppo.gamma per hour; "none": undiscounted shortfall

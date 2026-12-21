@@ -101,7 +101,7 @@ class MScale:
     minibatches: int = 4
     norm_episodes: int = 64
     cache_dtype: str = "float16"  # campaign.Ctx compatibility
-    init_pace: str | None = None  # None: the arms configuration's (A5: common)
+    init_pace: str | None = None  # None: the arms configuration's (A3: matched; A5 not adopted)
 
 
 SCALES = {
@@ -1063,17 +1063,18 @@ def with_tape(r: dict) -> dict:
     return d
 
 
-# The defaults of every cycle and of any frozen candidate (amendments A3 and A5): a record that
-# departs from any is a labelled sensitivity. A5 replaced A3's matched pace by the common reference
-# pace; "matched" is a named sensitivity (A5 item 5).
-CYCLE_DEFAULTS = (("init_pace", "common"), ("lambda_clock", "hour"), ("validation_controls", True),
+# The defaults of every cycle and of any frozen candidate (amendment A3): a record that departs
+# from any is a labelled sensitivity. Amendment A5 would have replaced A3's matched pace by the
+# common reference pace; its predeclared acceptance failed in every configuration, so A3's
+# default stands in the code until the author decides (docs/hrl-search.md, A5, "Result").
+CYCLE_DEFAULTS = (("init_pace", "matched"), ("lambda_clock", "hour"), ("validation_controls", True),
                   ("fixed_pace", True), ("passive", True), ("queue_reset", False),
                   ("discount", "gamma"))
 
 
 def a3_departures(cfg: MA.ArmsCfg, plan: dict, n: int) -> list[str]:
-    """Departures from the defaults of amendments A3 and A5 (`CYCLE_DEFAULTS`) and from the
-    programme's fixed rules: a record with any is a labelled sensitivity, never eligible for the
+    """Departures from the defaults of every cycle (`CYCLE_DEFAULTS`, amendment A3; A5 not
+    adopted) and from the programme's fixed rules: a record with any is a labelled sensitivity, never eligible for the
     flat champion or a freeze (review of A3, B11 and B12). The summary keeps the key
     `a3_departures`."""
     sh = cfg.shared

@@ -18,11 +18,13 @@ rows and the untrained arms are diagnostics, not results). Deterministic rows us
 initialisation; stochastic rows average the exploration noise over the initialisations of seeds
 800-803 (`xl.pace.INIT_SEEDS`; one seed, 800, on the review's 16 weeks). The common rows (A5) give
 both arms their committed offsets against the reference rule, which is the fixed row "Fixed F
-shares both 1 - 0.5^(1/24)". The last block gives the matched calibration's residual gap by
+shares both 1 - 0.5^(1/24)"; that calibration did not pass its predeclared checks, and its rows are
+given for the record. The last block gives the matched calibration's residual gap by
 deadline and ADV tercile on `pace_check`, and the common calibration's against the reference.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -98,11 +100,18 @@ def main() -> int:
     cfg = MA.cfg_from_dict(dict(shared=dict(init_pace="default")))
     h, f, _ = MA.make_arms(cfg, be.n)
     off = MA.pace_offsets(MA.ArmsCfg(), be.n)
-    com = MA.common_offsets(MA.ArmsCfg(), be.n)
+    # the common calibration's record (A5); read directly, since the runner refuses a calibration
+    # that did not pass its predeclared checks
+    crow = next(r for r in json.loads(MA.PACE_COMMON_FILE.read_text())["calibrations"]
+                if r["key"] == MA.pace_key(MA.ArmsCfg(), be.n))
+    com = dict(H=crow["reported_h_offsets"], F=crow["f_offsets"], rung=crow["reported_rung"])
     print(__doc__.split("\n\n")[0])
     print(f"\nmatched offsets of H (xl/pace_calibration.json, default configuration): {off}")
     print(f"common offsets (xl/pace_common.json, default configuration): H {com['H']}, F {com['F']}, "
-          f"upper rung {com['rung']:+.0f}\n")
+          f"upper offset {com['rung']:+.0f}; "
+          + ("passed its predeclared checks" if crow["passed"] else
+             "DID NOT PASS its predeclared checks (the runner refuses it): the common rows below "
+             "are its reported offsets, for the record") + "\n")
     sets = {"review's 16 weeks (PRNGKey(31003))":
             C.market(rc, pe, jax.random.split(jax.random.PRNGKey(31003), 16), jnp.zeros((16, 4)),
                      Need(feats=True), None, norm)}
