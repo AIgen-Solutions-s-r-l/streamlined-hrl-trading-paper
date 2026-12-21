@@ -1,0 +1,96 @@
+{
+ "argv": [
+  "run_mandate.py",
+  "--scale",
+  "full",
+  "--stage",
+  "controls",
+  "--out",
+  "../../results/hrl-search/cpu-controls-2026-12-21",
+  "--ledger",
+  "production",
+  "--run-id",
+  "mandate-build-controls",
+  "--cycle",
+  "mandate-build",
+  "--note",
+  "non-RL controls on the development evaluation set, CPU, nothing billed"
+ ],
+ "scale": {
+  "name": "full",
+  "preset": "m",
+  "n_envs": 128,
+  "horizon": 168,
+  "fit_hours": 10000000,
+  "checkpoints": [
+   0.2,
+   0.5,
+   1.0
+  ],
+  "val_episodes": 64,
+  "eval_episodes": 256,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "lrs": null,
+  "variant": "base",
+  "epochs": 4,
+  "minibatches": 4,
+  "norm_episodes": 64,
+  "cache_dtype": "float16"
+ },
+ "arms": {
+  "shared": {
+   "inputs": "feats",
+   "net": "gru",
+   "reward_timing": 1.0,
+   "reward_scale": 10000.0,
+   "lambda_speed": 0.0,
+   "lrs": [
+    0.0001,
+    0.0003,
+    0.001
+   ],
+   "fit_hours": 10000000,
+   "n_envs": 128,
+   "slice_assets": 0,
+   "ppo": {
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "vf_coef": 0.5,
+    "ent_coef": 0.0,
+    "max_grad_norm": 0.5,
+    "epochs": 4,
+    "minibatches": 4,
+    "hidden": 64,
+    "reward_scale_portfolio": 100.0,
+    "reward_scale_execution": 1000.0
+   }
+  },
+  "h": {
+   "cadences": [
+    1
+   ],
+   "upper_hidden": [
+    64
+   ],
+   "lower_hidden": 64
+  },
+  "f": {
+   "hidden": 0
+  }
+ },
+ "status": "EXPLORATORY (docs/hrl-search.md, section 2.1): not a finding, not an effect size. Simulator parameters are illustrative and uncalibrated.",
+ "commit": "c102ec6f3aba05d88e8d3ab440e9d62dad6a4295",
+ "nshards": 1,
+ "jax": "0.12.1",
+ "backend": "cpu",
+ "variant": "the programme's task: envs_xl preset m, base condition, default parameters",
+ "reservation": null,
+ "launch_id": "local"
+}

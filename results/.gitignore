@@ -61,3 +61,21 @@ edge/e5/*
 !edge/e5/run_attempt*.log
 # Edge search trial index (docs/autoresearch.md), checked against the ledgers by a test.
 !edge/trials.json
+# HRL search (docs/hrl-search.md, section 6): the run ledger, and the small summaries of CPU runs
+# (configs, summaries, benchmarks); raw/ and caches stay out.
+!hrl-search/
+hrl-search/*
+!hrl-search/ledger.jsonl
+!hrl-search/cpu-*/
+hrl-search/cpu-*/*
+!hrl-search/cpu-*/config.json
+!hrl-search/cpu-*/config_*.json
+!hrl-search/cpu-*/manifest*.json
+!hrl-search/cpu-*/summary.md
+!hrl-search/cpu-*/summary.json
+!hrl-search/cpu-*/controls.json
+!hrl-search/cpu-*/bench.json
+!hrl-search/cpu-*/lr_selection.json
+!hrl-search/cpu-*/stats_shard0.json
+!hrl-search/cpu-*/logs/
+!hrl-search/cpu-*/logs/*

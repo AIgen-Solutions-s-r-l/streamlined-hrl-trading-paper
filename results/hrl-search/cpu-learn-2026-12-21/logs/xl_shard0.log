@@ -1,0 +1,16 @@
+[2026-12-21T14:12:19] [shard 0] control twap: dev IS 17.689 bp (54.8s)
+[2026-12-21T14:13:09] [shard 0] control immediate: dev IS 645.904 bp (49.7s)
+[2026-12-21T14:13:59] [shard 0] control hourly: dev IS 173.661 bp (49.5s)
+[2026-12-21T14:14:48] [shard 0] control passive_first: dev IS -0.117 bp (48.9s)
+[2026-12-21T14:17:58] [shard 0]   H_r0_s0 checkpoint 100/400: validation IS s0 1.964 bp
+[2026-12-21T14:20:41] [shard 0]   H_r0_s0 checkpoint 200/400: validation IS s0 1.179 bp
+[2026-12-21T14:23:24] [shard 0]   H_r0_s0 checkpoint 300/400: validation IS s0 0.762 bp
+[2026-12-21T14:26:11] [shard 0]   H_r0_s0 checkpoint 400/400: validation IS s0 0.960 bp
+[2026-12-21T14:26:11] [shard 0] fit H_r0_s0: 307,200 simulated hours in 633.8s, compile 8.5s
+[2026-12-21T14:26:32] [shard 0] eval H seed 0: dev IS 0.438 bp
+[2026-12-21T14:30:57] [shard 0]   F_r0_s0 checkpoint 100/400: validation IS s0 0.519 bp
+[2026-12-21T14:35:03] [shard 0]   F_r0_s0 checkpoint 200/400: validation IS s0 0.464 bp
+[2026-12-21T14:39:12] [shard 0]   F_r0_s0 checkpoint 300/400: validation IS s0 0.522 bp
+[2026-12-21T14:43:18] [shard 0]   F_r0_s0 checkpoint 400/400: validation IS s0 0.563 bp
+[2026-12-21T14:43:18] [shard 0] fit F_r0_s0: 307,200 simulated hours in 963.6s, compile 7.7s
+[2026-12-21T14:43:37] [shard 0] eval F seed 0: dev IS 0.294 bp

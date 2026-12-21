@@ -1,0 +1,92 @@
+{
+ "arms": {
+  "f": {
+   "hidden": 0
+  },
+  "h": {
+   "cadences": [
+    1
+   ],
+   "lower_hidden": 64,
+   "upper_hidden": [
+    64
+   ]
+  },
+  "shared": {
+   "fit_hours": 1344,
+   "inputs": "feats",
+   "lambda_speed": 0.0,
+   "lrs": [
+    0.0001,
+    0.0003,
+    0.001
+   ],
+   "n_envs": 4,
+   "net": "gru",
+   "ppo": {
+    "clip": 0.2,
+    "ent_coef": 0.0,
+    "epochs": 1,
+    "gae_lambda": 0.95,
+    "gamma": 0.9995,
+    "hidden": 64,
+    "max_grad_norm": 0.5,
+    "minibatches": 2,
+    "reward_scale_execution": 1000.0,
+    "reward_scale_portfolio": 100.0,
+    "vf_coef": 0.5
+   },
+   "reward_scale": 10000.0,
+   "reward_timing": 1.0,
+   "slice_assets": 0
+  }
+ },
+ "dev_set": {
+  "condition": "base",
+  "episodes": 4,
+  "horizon": 168,
+  "index": 141,
+  "preset": "m",
+  "root": 20261218,
+  "split": "eval",
+  "sub": 0,
+  "variant": "base"
+ },
+ "jax": "0.12.1",
+ "lr_check": true,
+ "nshards": 1,
+ "scale": {
+  "cache_dtype": "float16",
+  "checkpoints": [
+   0.5,
+   1.0
+  ],
+  "epochs": 1,
+  "eval_episodes": 4,
+  "fit_hours": 1344,
+  "horizon": 168,
+  "lrs": null,
+  "minibatches": 2,
+  "n_envs": 4,
+  "name": "smoke",
+  "norm_episodes": 4,
+  "preset": "m",
+  "seeds": [
+   0,
+   1
+  ],
+  "val_episodes": 4,
+  "variant": "base"
+ },
+ "seeds": [
+  0,
+  1
+ ],
+ "source": {
+  "clean": true,
+  "commit": "c102ec6f3aba05d88e8d3ab440e9d62dad6a4295",
+  "tree": "e3b0c44298fc1c14"
+ },
+ "xl1": null,
+ "xl1_sha": null
+}

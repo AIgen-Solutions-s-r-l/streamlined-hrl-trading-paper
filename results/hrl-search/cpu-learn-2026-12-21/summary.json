@@ -1,0 +1,646 @@
+{
+ "status": "EXPLORATORY (docs/hrl-search.md, section 2.1): not a finding, not an effect size. Simulator parameters are illustrative and uncalibrated.",
+ "scale": "learn",
+ "variant": "easy",
+ "seeds": [
+  0
+ ],
+ "units_ok": [
+  0
+ ],
+ "complete": true,
+ "invalid_reasons": [],
+ "tape_identical": true,
+ "mre_dev": 1.7689104736007644,
+ "twap_is_ex_fee": 17.689104736007643,
+ "dev_set": {
+  "split": "eval",
+  "index": 141,
+  "sub": 0,
+  "root": 20261218,
+  "episodes": 64,
+  "horizon": 48,
+  "preset": "s",
+  "variant": "easy",
+  "condition": "base"
+ },
+ "controls": {
+  "twap": {
+   "is_bp": {
+    "base": 17.689104736007643,
+    "cost2x": 35.243609803199256,
+    "ew": 16.536771952394425
+   },
+   "summary": {
+    "is_bp": 17.689104736007643,
+    "is_ex_fee_bp": 17.689104736007643,
+    "is_cost_bp": 17.554505055057508,
+    "is_timing_bp": 0.13459968654011556,
+    "fee_bp": 0.0,
+    "unfilled_frac": 0.0,
+    "cvar95_directive_bp": 62.00286629382559,
+    "n_parents": 512,
+    "n_directives": 128,
+    "inventory_dev": 4.3760213180025836e-07
+   }
+  },
+  "immediate": {
+   "is_bp": {
+    "base": 645.9039689276265,
+    "cost2x": 1291.8362613127333,
+    "ew": 617.0671657958611
+   },
+   "summary": {
+    "is_bp": 645.9039689276265,
+    "is_ex_fee_bp": 645.9039689276265,
+    "is_cost_bp": 645.9322963432951,
+    "is_timing_bp": -0.02832952822347432,
+    "fee_bp": 0.0,
+    "unfilled_frac": 0.0,
+    "cvar95_directive_bp": 1184.6826014109197,
+    "n_parents": 512,
+    "n_directives": 128,
+    "inventory_dev": 0.4942705476834421
+   }
+  },
+  "hourly": {
+   "is_bp": {
+    "base": 173.66073002562752,
+    "cost2x": 347.2807517363108,
+    "ew": 157.16927193320834
+   },
+   "summary": {
+    "is_bp": 173.66073002562752,
+    "is_ex_fee_bp": 173.66073002562752,
+    "is_cost_bp": 173.62002238515993,
+    "is_timing_bp": 0.040707040692314844,
+    "fee_bp": 0.0,
+    "unfilled_frac": 0.0,
+    "cvar95_directive_bp": 560.8199447354941,
+    "n_parents": 512,
+    "n_directives": 128,
+    "inventory_dev": 0.04513233260949048
+   }
+  },
+  "passive_first": {
+   "is_bp": {
+    "base": -0.11742901754880776,
+    "cost2x": -0.3400543042781019,
+    "ew": 0.9015668859773839
+   },
+   "summary": {
+    "is_bp": -0.11742901754880776,
+    "is_ex_fee_bp": -0.11742901754880776,
+    "is_cost_bp": -0.22262525548133175,
+    "is_timing_bp": 0.10519620483029173,
+    "fee_bp": 0.0,
+    "unfilled_frac": 0.0,
+    "cvar95_directive_bp": 15.563962000529587,
+    "n_parents": 512,
+    "n_directives": 128,
+    "inventory_dev": 0.04351912635844266
+   }
+  }
+ },
+ "aggregate": {
+  "complete": true,
+  "n_planned": 1,
+  "n_units": 1,
+  "mean_d": -0.1434376252338544,
+  "sd_d": NaN,
+  "d_by_seed": {
+   "0": -0.1434376252338544
+  },
+  "mean_d_cost": -0.06159248171050763,
+  "mean_d_timing": -0.0818451385565516,
+  "mean_d_cost2x": -0.1247865172901933,
+  "mean_d_ew": -0.25204974443281114,
+  "mean_is_h": 0.43763841625417776,
+  "mean_is_f": 0.29420079102032337
+ },
+ "units": {
+  "0": {
+   "base": {
+    "is_h": 0.43763841625417776,
+    "is_f": 0.29420079102032337,
+    "d": -0.1434376252338544,
+    "d_cost": -0.06159248171050763,
+    "d_timing": -0.0818451385565516,
+    "h": {
+     "is_bp": 0.43763841625417776,
+     "is_ex_fee_bp": 0.43763841625417776,
+     "is_cost_bp": 0.3245382029655091,
+     "is_timing_bp": 0.11310020832493053,
+     "fee_bp": 0.0,
+     "unfilled_frac": 0.0,
+     "cvar95_directive_bp": 5.315528950826899,
+     "n_parents": 512,
+     "n_directives": 128,
+     "inventory_dev": 0.44088697862834747
+    },
+    "f": {
+     "is_bp": 0.29420079102032337,
+     "is_ex_fee_bp": 0.29420079102032337,
+     "is_cost_bp": 0.2629457212550015,
+     "is_timing_bp": 0.03125506976837895,
+     "fee_bp": 0.0,
+     "unfilled_frac": 0.0,
+     "cvar95_directive_bp": 3.50465187570887,
+     "n_parents": 512,
+     "n_directives": 128,
+     "inventory_dev": 0.4826071495481028
+    }
+   },
+   "cost2x": {
+    "is_h": 0.8916373448879364,
+    "is_f": 0.7668508275977431,
+    "d": -0.1247865172901933,
+    "d_cost": -0.05932007590151567,
+    "d_timing": -0.06546645024197278,
+    "h": {
+     "is_bp": 0.8916373448879364,
+     "is_ex_fee_bp": 0.8916373448879364,
+     "is_cost_bp": 0.7870980940196622,
+     "is_timing_bp": 0.1045392432127211,
+     "fee_bp": 0.0,
+     "unfilled_frac": 0.0,
+     "cvar95_directive_bp": 6.995639153512261,
+     "n_parents": 512,
+     "n_directives": 128,
+     "inventory_dev": 0.4370045878582343
+    },
+    "f": {
+     "is_bp": 0.7668508275977431,
+     "is_ex_fee_bp": 0.7668508275977431,
+     "is_cost_bp": 0.7277780181181466,
+     "is_timing_bp": 0.03907279297074832,
+     "fee_bp": 0.0,
+     "unfilled_frac": 0.0,
+     "cvar95_directive_bp": 7.056986317598954,
+     "n_parents": 512,
+     "n_directives": 128,
+     "inventory_dev": 0.4829801974402742
+    }
+   },
+   "ew": {
+    "is_h": 0.76210366671972,
+    "is_f": 0.5100539222869088,
+    "d": -0.25204974443281114,
+    "d_cost": -0.23115022232730337,
+    "d_timing": -0.02089952884901687,
+    "h": {
+     "is_bp": 0.76210366671972,
+     "is_ex_fee_bp": 0.76210366671972,
+     "is_cost_bp": 0.70628099797481,
+     "is_timing_bp": 0.05582267742630408,
+     "fee_bp": 0.0,
+     "unfilled_frac": 0.0,
+     "cvar95_directive_bp": 3.192888244390487,
+     "n_parents": 512,
+     "n_directives": 128,
+     "inventory_dev": 0.44805196162842054
+    },
+    "f": {
+     "is_bp": 0.5100539222869088,
+     "is_ex_fee_bp": 0.5100539222869088,
+     "is_cost_bp": 0.47513077564750666,
+     "is_timing_bp": 0.03492314857728721,
+     "fee_bp": 0.0,
+     "unfilled_frac": 0.0,
+     "cvar95_directive_bp": 2.1247370553016656,
+     "n_parents": 512,
+     "n_directives": 128,
+     "inventory_dev": 0.48441125453878137
+    }
+   },
+   "complete": true
+  }
+ },
+ "conditions": {
+  "n1_completion": {
+   "holds": true,
+   "parts": {
+    "all": true,
+    "tercile0": true,
+    "tercile1": true,
+    "tercile2": true
+   },
+   "h_unfilled": 0.0,
+   "twap_unfilled": 0.0
+  },
+  "n2_beats_controls": {
+   "holds": false,
+   "h": 0.43763841625417776,
+   "controls": {
+    "twap": 17.689104736007643,
+    "immediate": 645.9039689276265,
+    "hourly": 173.66073002562752,
+    "passive_first": -0.11742901754880776
+   }
+  },
+  "n3_flat_competent": {
+   "holds": true,
+   "f": 0.29420079102032337,
+   "bound": 19.45801520960841
+  },
+  "n4_tail": {
+   "holds": false,
+   "cvar95_h": 5.315528950826899,
+   "cvar95_f": 3.50465187570887
+  },
+  "n5_cost_not_timing": {
+   "holds": true,
+   "mean_d_cost": -0.06159248171050763,
+   "mean_d": -0.1434376252338544
+  },
+  "doubled_costs": {
+   "holds": false,
+   "mean_d_cost2x": -0.1247865172901933
+  },
+  "mre_reached": {
+   "holds": false,
+   "mean_d": -0.1434376252338544,
+   "mre": 1.7689104736007644
+  }
+ },
+ "flat_record": {
+  "seeds": [
+   0
+  ],
+  "is_by_seed": {
+   "0": 0.29420079102032337
+  },
+  "mean_is": 0.29420079102032337
+ },
+ "flags": {
+  "H_s0_base": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "H_s0_cost2x": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "H_s0_ew": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "F_s0_base": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "F_s0_cost2x": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "F_s0_ew": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "twap_base": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "twap_cost2x": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "twap_ew": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "immediate_base": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "immediate_cost2x": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "immediate_ew": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "hourly_base": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "hourly_cost2x": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "hourly_ew": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "passive_first_base": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "passive_first_cost2x": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  },
+  "passive_first_ew": {
+   "gross_bound": 0,
+   "bad": 0,
+   "episodes": 64
+  }
+ },
+ "decisions_per_day": {
+  "H": 1176.0,
+  "F": 1152.0
+ },
+ "params": {
+  "h_params": 78670,
+  "f_params": 77950,
+  "f_hidden": 85,
+  "ratio": 0.9908478454302784
+ },
+ "parity": [
+  {
+   "field": "shared.inputs",
+   "default": "feats",
+   "value": "feats",
+   "changed": false,
+   "H": "applied",
+   "F": "applied (same value)"
+  },
+  {
+   "field": "shared.net",
+   "default": "gru",
+   "value": "gru",
+   "changed": false,
+   "H": "applied",
+   "F": "applied (same value)"
+  },
+  {
+   "field": "shared.reward_timing",
+   "default": 1.0,
+   "value": 1.0,
+   "changed": false,
+   "H": "applied",
+   "F": "applied (same value)"
+  },
+  {
+   "field": "shared.reward_scale",
+   "default": 10000.0,
+   "value": 10000.0,
+   "changed": false,
+   "H": "applied",
+   "F": "applied (same value)"
+  },
+  {
+   "field": "shared.lambda_speed",
+   "default": 0.0,
+   "value": 0.0,
+   "changed": false,
+   "H": "applied",
+   "F": "applied (same value)"
+  },
+  {
+   "field": "shared.lrs",
+   "default": [
+    0.0001,
+    0.0003,
+    0.001
+   ],
+   "value": [
+    0.001
+   ],
+   "changed": true,
+   "H": "applied",
+   "F": "applied (same value)"
+  },
+  {
+   "field": "shared.fit_hours",
+   "default": 10000000,
+   "value": 307200,
+   "changed": true,
+   "H": "applied",
+   "F": "applied (same value)"
+  },
+  {
+   "field": "shared.n_envs",
+   "default": 128,
+   "value": 16,
+   "changed": true,
+   "H": "applied",
+   "F": "applied (same value)"
+  },
+  {
+   "field": "shared.slice_assets",
+   "default": 0,
+   "value": 0,
+   "changed": false,
+   "H": "applied",
+   "F": "applied (same value)"
+  },
+  {
+   "field": "shared.ppo",
+   "default": {
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "vf_coef": 0.5,
+    "ent_coef": 0.0,
+    "max_grad_norm": 0.5,
+    "epochs": 4,
+    "minibatches": 4,
+    "hidden": 64,
+    "reward_scale_portfolio": 100.0,
+    "reward_scale_execution": 1000.0
+   },
+   "value": {
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "vf_coef": 0.5,
+    "ent_coef": 0.0,
+    "max_grad_norm": 0.5,
+    "epochs": 4,
+    "minibatches": 4,
+    "hidden": 64,
+    "reward_scale_portfolio": 100.0,
+    "reward_scale_execution": 1000.0
+   },
+   "changed": false,
+   "H": "applied",
+   "F": "applied (same value)"
+  },
+  {
+   "field": "h.cadences",
+   "default": [
+    1
+   ],
+   "value": [
+    1
+   ],
+   "changed": false,
+   "H": "applied",
+   "F": "not applicable: the hierarchy itself"
+  },
+  {
+   "field": "h.upper_hidden",
+   "default": [
+    64
+   ],
+   "value": [
+    64
+   ],
+   "changed": false,
+   "H": "applied",
+   "F": "not applicable: the hierarchy itself"
+  },
+  {
+   "field": "h.lower_hidden",
+   "default": 64,
+   "value": 64,
+   "changed": false,
+   "H": "applied",
+   "F": "not applicable: the hierarchy itself"
+  },
+  {
+   "field": "f.hidden",
+   "default": "matched",
+   "value": 85,
+   "changed": false,
+   "H": "78670 parameters",
+   "F": "77950 parameters (-0.9%)"
+  }
+ ],
+ "arms_config_sha": "fb1b71606ec522d5",
+ "lr_selection": {
+  "H": {
+   "index": 0,
+   "lr": 0.001,
+   "val_is": null,
+   "any_eligible": true
+  },
+  "F": {
+   "index": 0,
+   "lr": 0.001,
+   "val_is": null,
+   "any_eligible": true
+  }
+ },
+ "fits": {
+  "fit_F_r0_s0": {
+   "arm": "F",
+   "lr": 0.001,
+   "best": {
+    "0": {
+     "update": 200,
+     "val_is": 0.46390473461015086
+    }
+   },
+   "curve": [
+    {
+     "hours": 0,
+     "initial": true,
+     "update": 0,
+     "val_is": {
+      "0": 222.7035403775342
+     }
+    },
+    {
+     "hours": 76800,
+     "update": 100,
+     "val_is": {
+      "0": 0.5194643538871593
+     }
+    },
+    {
+     "hours": 153600,
+     "update": 200,
+     "val_is": {
+      "0": 0.46390473461015086
+     }
+    },
+    {
+     "hours": 230400,
+     "update": 300,
+     "val_is": {
+      "0": 0.5222965528982906
+     }
+    },
+    {
+     "hours": 307200,
+     "update": 400,
+     "val_is": {
+      "0": 0.563203605814803
+     }
+    }
+   ],
+   "wall_s": 963.5938204098493,
+   "n_updates": 400
+  },
+  "fit_H_r0_s0": {
+   "arm": "H",
+   "lr": 0.001,
+   "best": {
+    "0": {
+     "update": 300,
+     "val_is": 0.7622611033394804
+    }
+   },
+   "curve": [
+    {
+     "hours": 0,
+     "initial": true,
+     "update": 0,
+     "val_is": {
+      "0": 88.3549671913442
+     }
+    },
+    {
+     "hours": 76800,
+     "update": 100,
+     "val_is": {
+      "0": 1.9640679116970459
+     }
+    },
+    {
+     "hours": 153600,
+     "update": 200,
+     "val_is": {
+      "0": 1.1794592177381957
+     }
+    },
+    {
+     "hours": 230400,
+     "update": 300,
+     "val_is": {
+      "0": 0.7622611033394804
+     }
+    },
+    {
+     "hours": 307200,
+     "update": 400,
+     "val_is": {
+      "0": 0.9602280337777757
+     }
+    }
+   ],
+   "wall_s": 633.7750261379406,
+   "n_updates": 400
+  }
+ }
+}

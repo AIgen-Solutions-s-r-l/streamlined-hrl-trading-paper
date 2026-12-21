@@ -667,3 +667,251 @@ replay source took 22 s to 64 s); rates are compared only within this run.
   and overhead: **24.5 GPU-h, 21.8 USD**, against the plan's 30 GPU-h (with the planning rate of
   9.7k: 30.2 GPU-h). The GPU rate of training on the replay itself is not measured, and XL-0's
   rates exclude evaluation, cache I/O and waits, so billed hours will be higher.
+||||||| parent of 38ef8fc (HRL search mandate task: CPU runs of cycle mandate-build, ledger rows, decisions)
+
+## 2026-12-21: HRL search, the mandate task in the simulator, its controls and the ledger wiring
+
+Building step of the HRL search (`docs/hrl-search.md`, sections 4.3-4.6, 6, 8.2 row 2, 8.4 step 3;
+issues #1, #8), cycle `mandate-build` (`docs/hrl-search-cycles.md`). Code: `xl/mtask.py` (account,
+tape, settlement, shortfall, controls, measures), `xl/marms.py` (H, F, PPO, change parity),
+`run_mandate.py` (campaign), `xl/ledger.py` and `tools/hrl_ledger.py` (budget counter),
+`xl/confirm.check_exploration`. `envs_xl` is unchanged. CPU only; no learned arm was trained at
+full scale. Everything below is exploratory.
+
+### How the programme's text was implemented
+
+- **Account.** envs_xl's own account (`_plan_hour`, `_slice`, `_end_hour`) with `max_gross = 2` and
+  `ruin_frac = -1e30`; envs_xl lets cash go negative, which is the funding line. The parent is set
+  per hour to the hour's quantity (envs_xl's own hour-start projection is not used).
+- **Tape.** Issued online from the cost-free reference portfolio at the fundamental at the issue
+  hour (`xl.mandate`), so it is exogenous; every merge checks it (q, B, V_ref, deadline, issue,
+  slices, ADV) across every executor and between base and doubled costs.
+- **Deadline hour.** Every executor works the whole remainder in the deadline hour (H's upper
+  shares are 1 there), and the learned arms' market share is at least 1 / (slices left in the hour).
+  The text fixes the override on "the market share"; for H that share applies to the hour's
+  quantity, so without the first rule H could keep part of its remainder out of the override,
+  which F cannot. The four controls' definitions already work the whole remainder there.
+  *Proposed amendment (§4.4, "Fixed for H and F alike"):* "in the deadline hour every executor
+  works the whole remaining parent, and its market share is at least the TWAP pace over the hour's
+  remaining slices".
+- **Settlement.** After the deadline hour's last slice and before envs_xl's hour end: worst-of
+  `P_settle` against the arrival fundamental; one market order of `|r|` at
+  `P_settle (1 + d + sgn(r) hs + (khat + ehat) r)` with that hour's half spread and expected slice
+  volume (`ehat = eta_eff / E[vol]`), no participation cap and no gross check; the taker fee on
+  that price; then `d += khat r`, and the settlement's mid change enters the last slice return.
+  `P_f,f` of a fill is the fundamental at the start of its slice, the price envs_xl's fill
+  formula starts from. The tests check the settlement against envs_xl's own uncapped market order
+  at constant prices with a nonzero `d`, with and without fees, and the worst-of adjustment.
+- **The last directive.** §4.3 says both "settled at the end of the deadline hour's last slice"
+  and "the last directive (hour 144, D <= 24) settles at the episode's last slice"; for D < 24 the
+  two differ. Implemented: at its own deadline, as every directive (the same for every arm).
+  *Proposed amendment:* "settles at the end of its deadline hour, at the latest at the episode's
+  last slice".
+- **Remainders.** The parent's remainder is (remainder - hour quantity) + envs_xl's own remainder
+  of the hour quantity, which cannot cross zero, clipped to the parent's side, so float32
+  accumulation can never reverse a parent.
+- **Gross cap.** A slice is flagged when envs_xl's gross check scaled a fill (its requests are
+  rebuilt with envs_xl's formulas and compared with the fills; exact when the cap cannot bind,
+  tested), when the gross reaches the cap, or when a settlement leaves it at the cap. An earlier
+  conservative flag from reachable holdings was dropped: it depended on the hourly allocation and
+  so was stricter for F (review cycle 2, finding 31).
+- **Fees.** envs_xl's default parameters have zero taker and maker fees, so in the simulator
+  `IS_ex-fee = IS` and the doubled-cost check doubles zero fees. Fees are carried through anyway.
+- **Secondary tape.** §4.3 gives the equal-weight daily rebalances' weights (1/N, L = 1) but no
+  deadlines. Implemented: the primary tape's deadlines `D_k` (same draws). *Proposed amendment:*
+  fix them so, or to 24 hours.
+- **Selection rule.** "Mean IS on validation data" is implemented as the pooled IS (§4.3) over the
+  validation set's scored parents, the endpoint's own measure. *Proposed clarification.*
+- **ADV terciles (N1).** ADV at arrival = envs_xl's ADV (units, a constant per asset) times B, the
+  quote notional; terciles formed once over every scored parent of the units, ties by asset index.
+  *Proposed clarification.*
+- **H.** A chain of upper levels at strictly decreasing cadences, each dividing 24 h (default: one
+  hourly level), above a per-asset 5-minute level with shared weights; M1's GRU (or a feed-forward
+  net) at every level. The hourly level sees every asset's remainder, size, move since arrival,
+  volume ratio, volatility, return, half spread, weight and market inputs, the time to the
+  deadline, the deadline flag, the time and the cash weight. The slice level also sees the
+  mandate remainder, side, size and move: more than the text's minimum, which F receives too.
+- **F.** Per asset, every slice: H's slice-level observation without H's own hourly quantity
+  (a decision, not an input), H's hourly observation held through the hour (its embedding computed
+  once per hour; tested equal to concatenation) and a one-hot of its asset (H's hourly level knows
+  which asset is which by position). Hidden size matched to H's parameters (default: 141,454 for F
+  against 141,166 for H, +0.2 %). F never sees less than H (tested by name and value).
+- **Reward.** Per slice and asset: -(cost + timing) / V_ref x 1e4 (the shortfall), with the
+  settlement's parts at the deadline's last slice; an upper level's reward is its period's
+  executing rewards discounted to the period's start at the per-slice rate (cycle 2, finding 50).
+  Timing weight, scale and a speed penalty are shared configuration.
+- **PPO batch.** Every asset's sequence enters the slice level's batch for H and F. A subset
+  (`shared.slice_assets`) is marked "NOT PARITY" in the change-parity list and refused unless
+  `--allow-asset-subsampling`: H's upper level would learn from every asset while F learns from
+  a subset (cycle 1, finding 20).
+- **Initial pace.** With zero logits H's first slice markets 25 % of a parent (0.5 x 0.5) and F
+  50 %; deeper hierarchies start slower still. This is structural; every fit records its initial
+  policy's validation IS. Before any freeze, a matched-initial-pace sensitivity check is
+  required (cycle 2, finding 49); it was not run here, as no arm was trained at full scale.
+- **Data.** Pools `rl_train` sub-stream 2s; validation `validation`; one development evaluation
+  set `eval` sub-stream 0 (256 episodes) for every arm, control and seed (the flat champion's common
+  set). It is not the §5.2 rehearsal, which needs per-seed sets 2s + 1. Seed 0's three-rate fits
+  double as its main fit at the selected rate. The feature normaliser is fitted on XL's `norm`
+  stream (64 episodes).
+- **Guard.** `run_mandate.py` refuses the `confirm` stream, any authorisation and seeds >= 1,000,000
+  (`xl.confirm.check_exploration`); no confirmation runner is written.
+- **Ledger.** A run writes a `running` row (reserving twice its estimate after the admission
+  check) and later a closed row naming it (`closes`), since rows are never edited. `gpu_hours` is
+  GPU-hours (pod-hours x GPUs, the launcher's `gpu_hours`), with `pod_hours` and `usd`. The
+  production admission needs `origin/v2` (fail-closed) and a local ledger equal to it; a
+  reservation is launched only once merged (`launch-check`, which also re-checks the cap over the
+  merged history in order); `--max-minutes` is the reserved pod time minus the launcher's margins
+  (watchdog 20, setup 30, rejected pods 20 minutes). Every relation is checked in `append` under
+  one lock: closing rows, corrections (never below zero), pods charged once, `billed_in` only on
+  confirmation results. Zero reservations (local CPU runs) skip the sync rule. A GPU run of
+  `run_mandate.py` needs `--reservation` naming an open reservation in the ledger it ships with.
+
+### Not built here
+
+The replay backend of the mandate task (§8.3 item 5 on real data), the confirmation runners
+(item 8), the §5.2 rehearsal design (per-seed evaluation sets), and launcher-side enforcement in
+`tools/runpod_job.py` (a single-use reservation claim before deployment, a spending deadline from
+deployment independent of SSH and uploads, termination when the pod is unreachable): that file
+belongs to another task, and these are prerequisites of the first funded cycle.
+
+### Adversarial review (Codex), two cycles
+
+Neutral brief, read-only, with the programme's sections 4.3-6, the code and the tests inlined (the
+sandbox could not run commands), asked in particular for anything that could favour H over F.
+
+- **Cycle 1** (reasoning xhigh): 8 BLOCKER, 14 MAJOR, 8 MINOR, confidence 90; verdict "request
+  changes". It found the ordinary-fill and settlement formulas, the four controls, the ex-fee MRE
+  and the CVaR consistent with the specification and no look-ahead in the decision path.
+- **Cycle 2** (reasoning high) on the revision: 10 FIXED, 19 PARTIAL, 1 NOT_FIXED; 25 new findings
+  (8 BLOCKER, 13 MAJOR, 4 MINOR), confidence 93; verdict "request changes" (no funded cycle, no
+  freeze yet). The revision after cycle 2 was not reviewed again (two cycles, as in the review
+  protocol).
+
+Answers ("applied": code changed, with a test where testable; "partly": narrowed, the rest is a
+stated limit; "not changed": with the reason).
+
+| # | Finding (short) | Answer |
+|---:|---|---|
+| 1, 31 | gross binding hidden by another leg; then an allocation-dependent flag stricter for F | applied: actual scaling detected from the slice's rebuilt requests, the same rule for every executor |
+| 2, 32 | failed episodes, training and validation failures do not invalidate | applied: invalid checkpoints never selected; a unit is incomplete on any non-finite or gross-capped episode (training, validation, evaluation), non-finite parameters or wrong counts |
+| 3, 42, 43, 45, 46 | resume reuses other experiments' artifacts; evaluation not bound to its checkpoint; mutable code / ELTRA; controls manifest; manifest race | applied: manifests (commit, tree hash, ELTRA hash, jax, scale, arms, seeds, options), published atomically; a separate controls manifest; evaluations bound to the selected checkpoint's digest |
+| 4, 34, 48 | cross-machine admission; overcommitted merged history; ids compared, not rows | applied: fail-closed without origin/v2; local ledger must equal origin/v2 (whole rows); launch-check fetches and re-checks the cap over the merged history in order |
+| 5, 35 | timeout does not bound billed spend | partly: launcher margins deducted, small reservations refused; the launcher's setup-before-watchdog and unreachable-pod paths belong to `tools/runpod_job.py` (prerequisite, above) |
+| 6, 33 | no reservation binding; reusable or zero reservations | partly: GPU runs need an open, positive, pod-time reservation of their scale merged before the pod; a single-use claim needs the launcher |
+| 7, 38 | empty or partial spend evidence; unconditional cancel | partly: no matching or incomplete pod rows refused; the launcher's accepted pod (`pod.json`) must be billed; cancel refused when the launcher's directory shows a pod; provider reconciliation (§6) is the backstop |
+| 8, 37 | corrections can create headroom | applied: every correction checked in `append` (target charged, never below zero, reason) |
+| 9 | float32 accumulation can reverse a parent | applied |
+| 10, 39, 40, 41 | selective removal; rate selection of a later-diverged fit; leaf finiteness; flat evidence with a bad tape | applied: completeness of every planned unit; rates chosen among eligible fits; every selected leaf checked; F's record needs its own valid tape |
+| 11 | episode counts and tape identity | applied (planned counts; seven tape fields; base vs doubled costs) |
+| 12, 14, 52 | duplicate seeds; rate label collision; float32 rates | applied |
+| 13, 55 | `n_envs` inconsistency; GPU estimate ignores the effective configuration | applied |
+| 15 | stale barriers, several writers | applied (`LAUNCH_ID`, shard-0-only stages) |
+| 16, 47 | pods charged twice; locks | applied (pod ids unique, one re-entrant lock for read-check-append) |
+| 17, 36 | confirmation billing; `billed_in` erasing a charge | applied: `billed_in` only on confirmation results and must name a closed row; without it a result is priced at the planning rate and reported |
+| 18 | generic append bypasses invariants | applied |
+| 19 | flat-champion evidence | applied (F's per-seed IS, dev-set identity, MRE_dev, completeness, configuration hash in the outcome) |
+| 20, 51 | asset subsampling asymmetric; parity list certifies it | applied (all assets by default; subsets flagged non-parity and refused by default) |
+| 21 | truncated directive | applied |
+| 22 | GPU estimate ignores the rate-check barrier | applied |
+| 23-27 | settlement in the slice return; terciles; MRE of NaN; reservation left running; timing on resume, FLOPs | applied |
+| 28, 53 | look-ahead and gross tests too weak | applied (the hour's own plan perturbed; a scaled buy hidden by a resting sale) |
+| 29, 49 | H starts slower than F (more so with more levels) | partly: cadences strictly decreasing; initial validation IS recorded; matched-initial-pace check required before any freeze |
+| 30 | test fails on D = 24 | applied |
+| 44 | scientific invalidity reported as operational success | partly: by design, `status` is operational and `outcome.complete` is eligibility; a freeze must check the latter |
+| 50 | upper-level reward undiscounted within its period | applied |
+| 54 | non-standard JSON | applied (strict JSON in the ledger) |
+
+Specification points raised by the review (last directive, validation measure, ADV units,
+rehearsal vs development set, billing units, secondary-tape deadlines) are answered above; the
+amendments are proposed, not made: the programme's text changes only by a dated amendment of its
+author.
+
+### CPU runs of cycle `mandate-build` (exploratory; ledger rows in `results/hrl-search/ledger.jsonl`)
+
+All at commit `c102ec6`, on one 64-core CPU host, nothing billed; summaries in
+`results/hrl-search/cpu-*-2026-12-21/` (raw files not committed).
+
+- **Smoke** (`cpu-smoke-*`): the campaign script end to end (controls, three-rate check, fits with
+  checkpoints, evaluation, merge) at 4 environments, 2 PPO iterations per fit, 4 evaluation
+  episodes. NOT A RESULT.
+- **Controls on the development evaluation set** (`cpu-controls-*`; `eval` sub-stream 0, 256
+  episodes of 168 hours, 1,792 directives, 35,840 scored parents; no episode non-finite, no gross
+  cap bound). IS in bp of arrival notional (fees are zero in envs_xl's defaults, so IS ex-fee =
+  IS):
+
+  | Control | IS | cost part | timing part | unfilled before settlement | IS, costs x 2 | IS, equal-weight tape |
+  |---|---:|---:|---:|---:|---:|---:|
+  | TWAP to the deadline | 37.279 | 35.051 | 2.228 | 5.04 % | 72.330 | 17.338 |
+  | immediate | 44.890 | 42.967 | 1.923 | 4.43 % | 87.856 | 24.736 |
+  | hourly slice | 41.332 | 39.368 | 1.964 | 4.61 % | 80.700 | 21.422 |
+  | passive-first | 30.602 | 26.240 | 4.362 | 4.72 % | 56.843 | 10.857 |
+
+  `MRE_dev = max(1 bp, 0.10 x 37.279) = 3.728 bp`. These are fixed rules on development data, not
+  arms. The unfilled share comes from the participation cap (10 % of slice volume) on short
+  deadlines; it is settled at the deadline under the worst-of rule.
+- **Learning check** (`cpu-learn-*`; preset s, 48-hour episodes, volatility x 0.1, no jumps,
+  temporary impact x 10, no participation cap; 400 PPO iterations of 16 environments, 307,200
+  simulated hours per arm, one seed, rate 1e-3; 64 evaluation episodes). Validation IS of the
+  initial policies: H 88.4 bp, F 222.7 bp; of the selected checkpoints: H 0.76 (iteration 300),
+  F 0.46 (iteration 200). Development IS: H 0.438, F 0.294; controls: immediate 645.9, hourly
+  173.7, TWAP 17.7, passive-first -0.12. *What it shows:* the training loop of both arms lowers
+  the shortfall by two orders of magnitude from their initial policies where that is easy, and
+  both end far below immediate execution (and TWAP) there. *What it does not show:* anything about
+  H against F on the programme's task (one seed, an easy variant, a different preset and horizon);
+  that 10M-hour fits converge on the real task; that the learned executors beat passive-first
+  (they do not, in this variant). It also shows the initial-pace difference of finding 29 (F's
+  initial policy is worse).
+- **Throughput** (`cpu-bench-*`, `cpu-bench-alone-*`; one PPO iteration at the full scale's shapes,
+  64 environments, every asset in the slice level's batch, median of 2 after compilation; the
+  first run shared the host with two jobs, the second ran alone and gave the same rates): H 145
+  simulated hours/s (73 s per iteration, program 3.7 GB), F 124 (86 s, 5.7 GB). XLA's reported
+  FLOPs count a loop body once and are not used.
+- **GPU estimate of one simulator cycle** (§8.2 row 3: H and F x 5 seeds x 10M hours, the
+  three-rate check on seed 0, whose selected fit is seed 0's main fit; evaluation and overhead
+  +15 %; one 5-GPU pod, phase by phase: 6 rate fits on 5 GPUs, then seeds 1-4 on GPUs 1-4). Not
+  measured on a GPU. XL-0 (merged the same day, `docs/xl-sizing.md` Section 6) measured XL's
+  5-minute cells at about 12k simulated hours/s on an RTX 4090, latency-bound. The mandate arms do
+  about 40 times more CPU work per simulated hour than XL's hrl2 at m/5min (5,945/s on this CPU):
+  every asset's sequence in the slice level's PPO batch instead of one, and F's 1,287 inputs. So
+  they are likely compute-bound on the GPU, and two scalings bracket the rate:
+  - *M1's GPU/CPU ratio* (`docs/xl-sizing.md`'s CPU-ratio ceiling, 0.347M / 45,591 = 7.6): H 1.1k,
+    F 0.94k simulated hours/s; work 44 GPU-h, 12.6 h of pod time, **62.9 billed GPU-h, 56 USD**;
+  - *XL-0's measured ratio for hrl2 m/5min* (12,174 / 5,945 = 2.05, a latency-bound cell, so
+    pessimistic here): H 297, F 253; 164 GPU-h of work, 46.7 h of pod time, **234 billed GPU-h,
+    208 USD**.
+
+  Either is far above the plan's 5.6 GPU-h per cycle (row 3's 40 cycles would cost 2,500 to 9,300
+  GPU-h). So the first GPU use of the mandate task is a pilot of row 2 that measures the two arms'
+  rates (`run_mandate.py --stage bench` on one GPU, minutes), and §8.2's cut rules are applied in
+  an amendment with the measured rates before any simulator cycle is reserved.
+
+### One simulator cycle on one pod with 5 GPUs
+
+After the rate pilot (above), with the estimate it gives in place of the 56 USD used here (at
+the pessimistic rate the cycle needs about 47 hours of pod time, so a 56 USD reservation's
+24-hour timeout would stop it; fits resume from their checkpoints on the next pod):
+
+```bash
+cd experiments/xl
+# 1. reservation (production ledger, equal to origin/v2's): twice the 56 USD estimate
+uv run python tools/hrl_ledger.py reserve --run-id mandate-sim-c01 --cycle mandate-sim-01 \
+    --estimate-usd 56 --gpus 5 --usd-per-gpu-hour 0.89 --seeds 0 1 2 3 4 \
+    --config '{"script": "experiments/xl/run_mandate.py", "scale": "full"}' \
+    --data '{"pools": "rl_train sub-streams 2s", "val": "validation", "dev": "eval sub-stream 0"}'
+#    -> {"row_id": "<R>", "reserve_usd": 112.0, "max_minutes": 1440}; merge the row on v2, then
+uv run python tools/hrl_ledger.py launch-check --reservation <R>
+# 2. the pod (tools/runpod_job.py, from the repository root; the plan of the cycle is committed)
+cd ../.. && python tools/runpod_job.py --name mandate-sim-c01 --ref origin/v2 --gpu-count 5 \
+    --max-minutes 1440 --out ~/runpod/mandate-sim-c01 \
+    --fetch results/hrl-search/runs/mandate-sim-c01 \
+    --cmd 'cd experiments/xl && uv sync --extra cuda -q && O=../../results/hrl-search/runs/mandate-sim-c01 && mkdir -p $O && export NSHARDS=5 LAUNCH_ID=$(date +%s) XLA_PYTHON_CLIENT_PREALLOCATE=false && rc=0 && pids="" && for k in 0 1 2 3 4; do SHARD=$k CUDA_VISIBLE_DEVICES=$k uv run python run_mandate.py --scale full --out $O --reservation <R> > $O/shard$k.out 2>&1 & pids="$pids $!"; done && for p in $pids; do wait $p || rc=1; done; exit $rc'
+# 3. close with the billed pod time of every pod of the run
+cd experiments/xl && uv run python tools/hrl_ledger.py close --reservation <R> \
+    --launcher-out ~/runpod/mandate-sim-c01 \
+    --outcome ~/runpod/mandate-sim-c01/mandate-sim-c01/summary.json
+```
+
+The rate pilot: the same three steps with `--gpu-count 1`, a reservation of a few USD, and
+`--cmd 'cd experiments/xl && uv sync --extra cuda -q && uv run python run_mandate.py --scale full
+--stage bench --bench-envs 128 --bench-reps 3 --out ../../results/hrl-search/runs/mandate-rates-gpu
+--reservation <R>'`. A cycle needs its plan committed first (`docs/hrl-search-cycles.md`).

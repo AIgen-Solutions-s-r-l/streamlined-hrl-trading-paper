@@ -1,0 +1,14 @@
+{
+ "H": {
+  "index": 0,
+  "lr": 0.001,
+  "val_is": null,
+  "any_eligible": true
+ },
+ "F": {
+  "index": 0,
+  "lr": 0.001,
+  "val_is": null,
+  "any_eligible": true
+ }
+}
