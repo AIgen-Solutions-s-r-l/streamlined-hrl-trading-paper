@@ -1,0 +1,592 @@
+{
+ "experiment": "xl0",
+ "scale": "full",
+ "status": "EXPLORATORY (docs/protocol-xl.md, DRAFT). Not a result of the paper; no claim may rest on it. Intervals are descriptive (unadjusted, no significance, no equivalence).",
+ "xl0": [
+  {
+   "device": {
+    "backend": "gpu",
+    "n_devices": 1,
+    "devices": [
+     "cuda:0"
+    ],
+    "device_kinds": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax_version": "0.12.1"
+   },
+   "eltra": [
+    {
+     "h": 64,
+     "T": 24,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.12067574821412563,
+     "samples_per_s": 212138.7302656343,
+     "compile_s": 17.290374889969826,
+     "memory_mb": 109.59292221069336,
+     "flops_fwd": 3390464,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 4485621.972205413
+    },
+    {
+     "h": 64,
+     "T": 72,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.3343140250071883,
+     "samples_per_s": 76574.71145414721,
+     "compile_s": 9.158065599855036,
+     "memory_mb": 303.21377182006836,
+     "flops_fwd": 10136576,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 1478821.1707770308
+    },
+    {
+     "h": 64,
+     "T": 168,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.785591458901763,
+     "samples_per_s": 32586.912332000342,
+     "compile_s": 9.014857979025692,
+     "memory_mb": 700.0262718200684,
+     "flops_fwd": 23628800,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 649361.1508699534
+    },
+    {
+     "h": 128,
+     "T": 24,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.15117246890440583,
+     "samples_per_s": 169343.0039578715,
+     "compile_s": 25.49239740986377,
+     "memory_mb": 207.42226791381836,
+     "flops_fwd": 12318720,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 2168900.5480682957
+    },
+    {
+     "h": 128,
+     "T": 72,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.45070353290066123,
+     "samples_per_s": 56800.08726632824,
+     "compile_s": 12.343545980751514,
+     "memory_mb": 599.3597679138184,
+     "flops_fwd": 36820992,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 745078.7888309923
+    },
+    {
+     "h": 128,
+     "T": 168,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 1.12167675094679,
+     "samples_per_s": 22822.97460332617,
+     "compile_s": 12.171373355202377,
+     "memory_mb": 1383.2347679138184,
+     "flops_fwd": 85825536,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 323754.41622817126
+    },
+    {
+     "h": 256,
+     "T": 24,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.2220115209929645,
+     "samples_per_s": 115309.3311802105,
+     "compile_s": 27.871436581015587,
+     "memory_mb": 423.61831283569336,
+     "flops_fwd": 46788608,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 933374.7257239502
+    },
+    {
+     "h": 256,
+     "T": 72,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.7141614560969174,
+     "samples_per_s": 35846.23586368105,
+     "compile_s": 12.396984652150422,
+     "memory_mb": 1200.6532249450684,
+     "flops_fwd": 139833344,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 317153.29237590305
+    },
+    {
+     "h": 256,
+     "T": 168,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 1.7073782668448985,
+     "samples_per_s": 14993.748308221586,
+     "compile_s": 12.614530445076525,
+     "memory_mb": 2757.9972190856934,
+     "flops_fwd": 325922816,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 137024.85139120262
+    }
+   ],
+   "train": [
+    {
+     "arm": "hrl2",
+     "preset": "s",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 0.7881023962981999,
+     "ticks_per_s": 116939.11912066914,
+     "compile_s": 24.870557012967765,
+     "market_ticks_per_s": 1643176.7468820303,
+     "market_s": 0.056086480151861906,
+     "memory_mb": 374.6396293640137,
+     "eoa_assets": 4,
+     "params": {
+      "eoa": 30339,
+      "spa": 32653
+     },
+     "flops_fwd": {
+      "eoa": 59648,
+      "spa": 64256
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "flat",
+     "preset": "s",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 0.6647041407413781,
+     "ticks_per_s": 138648.15088591038,
+     "compile_s": 16.063514140900224,
+     "market_ticks_per_s": 1182325.7144495724,
+     "market_s": 0.07794806361198425,
+     "memory_mb": 249.47804641723633,
+     "eoa_assets": 4,
+     "params": {
+      "flat": 43211
+     },
+     "flops_fwd": {
+      "flat": 85376
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "hrl2",
+     "preset": "s",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.410172751173377,
+     "ticks_per_s": 12436.957017689872,
+     "compile_s": 21.711071492172778,
+     "market_ticks_per_s": 1639123.4937139894,
+     "market_s": 0.05622517177835107,
+     "memory_mb": 1108.6985359191895,
+     "eoa_assets": 1,
+     "params": {
+      "eoa": 30661,
+      "spa": 32653
+     },
+     "flops_fwd": {
+      "eoa": 60288,
+      "spa": 64256
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "flat",
+     "preset": "s",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.272489093244076,
+     "ticks_per_s": 12672.415017523213,
+     "compile_s": 20.490801668260247,
+     "market_ticks_per_s": 1155176.2602522778,
+     "market_s": 0.07978003285825253,
+     "memory_mb": 1423.4795417785645,
+     "eoa_assets": 1,
+     "params": {
+      "flat": 44043
+     },
+     "flops_fwd": {
+      "flat": 87040
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "hrl2",
+     "preset": "m",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 1.1127955857664347,
+     "ticks_per_s": 82818.44498558562,
+     "compile_s": 24.667609930969775,
+     "market_ticks_per_s": 1749368.4162627226,
+     "market_s": 0.05268187029287219,
+     "memory_mb": 1868.833896636963,
+     "eoa_assets": 20,
+     "params": {
+      "eoa": 30339,
+      "spa": 43949
+     },
+     "flops_fwd": {
+      "eoa": 59648,
+      "spa": 86784
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "flat",
+     "preset": "m",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 0.7450220752507448,
+     "ticks_per_s": 123701.03257542082,
+     "compile_s": 16.26384632103145,
+     "market_ticks_per_s": 980155.7238051312,
+     "market_s": 0.09402587544173002,
+     "memory_mb": 911.864688873291,
+     "eoa_assets": 20,
+     "params": {
+      "flat": 97515
+     },
+     "flops_fwd": {
+      "flat": 193920
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "hrl2_no_eltra",
+     "preset": "m",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 1.1398409456014633,
+     "ticks_per_s": 80853.38604095297,
+     "compile_s": 18.95160400122404,
+     "market_ticks_per_s": 986214.7806657306,
+     "market_s": 0.09344820398837328,
+     "memory_mb": 2534.588779449463,
+     "eoa_assets": 20,
+     "params": {
+      "eoa": 33027,
+      "spa": 97709
+     },
+     "flops_fwd": {
+      "eoa": 65024,
+      "spa": 194304
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "hrl2_filter",
+     "preset": "m",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 1.1112444982863963,
+     "ticks_per_s": 82934.04389593477,
+     "compile_s": 15.200921330135316,
+     "market_ticks_per_s": 1303747.8926699103,
+     "market_s": 0.07068851310759783,
+     "memory_mb": 1870.591709136963,
+     "eoa_assets": 20,
+     "params": {
+      "eoa": 30339,
+      "spa": 43949
+     },
+     "flops_fwd": {
+      "eoa": 59648,
+      "spa": 86784
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "hrl2",
+     "preset": "m",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.517465420998633,
+     "ticks_per_s": 12259.45113662489,
+     "compile_s": 20.279285725206137,
+     "market_ticks_per_s": 1751769.9695321291,
+     "market_s": 0.052609647158533335,
+     "memory_mb": 1187.7172660827637,
+     "eoa_assets": 1,
+     "params": {
+      "eoa": 30661,
+      "spa": 43949
+     },
+     "flops_fwd": {
+      "eoa": 60288,
+      "spa": 86784
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "flat",
+     "preset": "m",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.414081791881472,
+     "ticks_per_s": 12430.399688996762,
+     "compile_s": 20.22175102494657,
+     "market_ticks_per_s": 978597.1336642745,
+     "market_s": 0.09417562838643789,
+     "memory_mb": 2642.941867828369,
+     "eoa_assets": 1,
+     "params": {
+      "flat": 101419
+     },
+     "flops_fwd": {
+      "flat": 201728
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "hrl2",
+     "preset": "l",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 1.13969404110685,
+     "ticks_per_s": 80863.80789575411,
+     "compile_s": 26.565454723779112,
+     "market_ticks_per_s": 1630018.2572277174,
+     "market_s": 0.05653924401849508,
+     "memory_mb": 2352.3593406677246,
+     "eoa_assets": 21,
+     "params": {
+      "eoa": 30339,
+      "spa": 100429
+     },
+     "flops_fwd": {
+      "eoa": 59648,
+      "spa": 199424
+     },
+     "peak_bytes_in_use": 4334812416
+    },
+    {
+     "arm": "flat",
+     "preset": "l",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 0.9102927637286484,
+     "ticks_per_s": 101242.15381269604,
+     "compile_s": 17.138248941861093,
+     "market_ticks_per_s": 523631.39833821775,
+     "market_s": 0.17600166890770197,
+     "memory_mb": 4222.943111419678,
+     "eoa_assets": 21,
+     "params": {
+      "flat": 369035
+     },
+     "flops_fwd": {
+      "flat": 736640
+     },
+     "peak_bytes_in_use": 6880940800
+    },
+    {
+     "arm": "hrl2",
+     "preset": "l",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.80635742098093,
+     "ticks_per_s": 11805.76228194524,
+     "compile_s": 22.282408704049885,
+     "market_ticks_per_s": 1643799.9302244168,
+     "market_s": 0.05606521712616086,
+     "memory_mb": 1582.8083839416504,
+     "eoa_assets": 1,
+     "params": {
+      "eoa": 30661,
+      "spa": 100429
+     },
+     "flops_fwd": {
+      "eoa": 60288,
+      "spa": 199424
+     },
+     "peak_bytes_in_use": 6880940800
+    },
+    {
+     "arm": "flat",
+     "preset": "l",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 8.150245697237551,
+     "ticks_per_s": 11307.634569990541,
+     "compile_s": 22.173100276384503,
+     "market_ticks_per_s": 523606.5008928361,
+     "market_s": 0.17601003777235746,
+     "memory_mb": 8377.916286468506,
+     "eoa_assets": 1,
+     "params": {
+      "flat": 388299
+     },
+     "flops_fwd": {
+      "flat": 775168
+     },
+     "peak_bytes_in_use": 11237745920
+    },
+    {
+     "arm": "hrl3",
+     "preset": "l",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.837003261316568,
+     "ticks_per_s": 11759.596994797945,
+     "compile_s": 27.268945496995002,
+     "market_ticks_per_s": 1766469.7823255798,
+     "market_s": 0.052171851973980665,
+     "memory_mb": 1585.503963470459,
+     "eoa_assets": 1,
+     "params": {
+      "eoa": 30661,
+      "spa": 100429,
+      "taa": 106891
+     },
+     "flops_fwd": {
+      "eoa": 60288,
+      "spa": 199424,
+      "taa": 212352
+     },
+     "peak_bytes_in_use": 11237745920
+    },
+    {
+     "arm": "hrl2_cap",
+     "preset": "l",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 8.100550588220358,
+     "ticks_per_s": 11377.004438934933,
+     "compile_s": 32.93120963405818,
+     "market_ticks_per_s": 1785165.855268733,
+     "market_s": 0.051625455264002085,
+     "memory_mb": 2057.9346046447754,
+     "eoa_assets": 1,
+     "params": {
+      "eoa": 67493,
+      "spa": 172045
+     },
+     "flops_fwd": {
+      "eoa": 133440,
+      "spa": 342144
+     },
+     "peak_bytes_in_use": 11237745920
+    }
+   ],
+   "env": {
+    "s/hourly": {
+     "xla_flops_per_env_hour": 8272.5859375,
+     "xla_bytes_per_env_hour": 1739.84375,
+     "hours_per_s_unroll1": 3743050.163068622
+    },
+    "s/5min": {
+     "xla_flops_per_env_hour": 32318.0390625,
+     "xla_bytes_per_env_hour": 5426.5390625,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 577234.3327559301,
+     "hours_per_s_unroll12": 1288418.2185635725
+    },
+    "m/hourly": {
+     "xla_flops_per_env_hour": 31796.921875,
+     "xla_bytes_per_env_hour": 7649.28125,
+     "hours_per_s_unroll1": 2630015.251557481
+    },
+    "m/5min": {
+     "xla_flops_per_env_hour": 129694.71875,
+     "xla_bytes_per_env_hour": 24732.7265625,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 443487.9068745747,
+     "hours_per_s_unroll12": 708635.4938365907
+    },
+    "l/hourly": {
+     "xla_flops_per_env_hour": 144356.25,
+     "xla_bytes_per_env_hour": 29638.90625,
+     "hours_per_s_unroll1": 3360112.3013627743
+    },
+    "l/5min": {
+     "xla_flops_per_env_hour": 627047.375,
+     "xla_bytes_per_env_hour": 120851.1015625,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 494522.66037154547,
+     "hours_per_s_unroll12": 829999.3554149996
+    }
+   },
+   "env_rbg": {
+    "s/hourly": {
+     "xla_flops_per_env_hour": 7398.4375,
+     "xla_bytes_per_env_hour": 1981.21875,
+     "hours_per_s_unroll1": 2480968.822428894
+    },
+    "s/5min": {
+     "xla_flops_per_env_hour": 22104.3984375,
+     "xla_bytes_per_env_hour": 8101.4765625,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 528515.4813786986,
+     "hours_per_s_unroll12": 1083225.5127296946
+    },
+    "m/hourly": {
+     "xla_flops_per_env_hour": 21018.46875,
+     "xla_bytes_per_env_hour": 9588.65625,
+     "hours_per_s_unroll1": 2079237.0244173028
+    },
+    "m/5min": {
+     "xla_flops_per_env_hour": 82917.375,
+     "xla_bytes_per_env_hour": 36018.3515625,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 419333.9155334272,
+     "hours_per_s_unroll12": 660364.9643160445
+    },
+    "l/hourly": {
+     "xla_flops_per_env_hour": 85860.8359375,
+     "xla_bytes_per_env_hour": 38556.21875,
+     "hours_per_s_unroll1": 2221335.0855967626
+    },
+    "l/5min": {
+     "xla_flops_per_env_hour": 392711.28125,
+     "xla_bytes_per_env_hour": 167934.96875,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 465268.71481868357,
+     "hours_per_s_unroll12": 731241.2355236937
+    }
+   }
+  }
+ ],
+ "throughput": {}
+}

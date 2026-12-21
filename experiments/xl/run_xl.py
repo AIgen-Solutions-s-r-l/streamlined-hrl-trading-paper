@@ -956,7 +956,9 @@ def git_info() -> dict:
             return subprocess.check_output(["git", *a], cwd=HERE, text=True).strip()
         except Exception:  # noqa: BLE001
             return None
-    return dict(commit=run("rev-parse", "HEAD"), dirty=bool(run("status", "--porcelain", ".")))
+    # On a pod the code arrives as a `git archive` tarball (no .git): the launcher passes the commit.
+    return dict(commit=run("rev-parse", "HEAD") or os.environ.get("SOURCE_COMMIT"),
+                dirty=bool(run("status", "--porcelain", ".")))
 
 
 RUNNERS = dict(xl0=run_xl0, xl1=run_xl1, xl2=run_xl2, xl3=run_xl3, xl4lr=run_xl4lr, xl4=run_xl4,

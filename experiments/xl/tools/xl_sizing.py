@@ -299,15 +299,26 @@ CONDS = ("base", "crash", "vol_shift", "liquidity_drought", "corr_breakdown", "a
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cpu", type=Path, default=None, help="run dir of `run_xl.py --experiment xl0` on CPU")
+    ap.add_argument("--gpu", type=Path, default=None,
+                    help="run dir of `run_xl.py --experiment xl0` on the campaign GPU: its measured "
+                         "rates replace the planning ceilings wherever a cell was measured")
+    ap.add_argument("--pilot-gpu-h", type=float, default=2.0, help="GPU-hours billed for XL-0")
     ap.add_argument("--out", type=Path, default=HERE / "xl_sizing.txt")
     ap.add_argument("--note", default="", help="free text recorded in the output (host, load)")
     a = ap.parse_args()
     global REF
     sc = SCALES["full"]
     cpu = load_cpu(a.cpu)
+    gpu = load_cpu(a.gpu)
     L: list[str] = []
     say = L.append
-    say("PLANNING ESTIMATE of run_xl.py --scale full. GPU rates are NOT measured on this code.")
+    if a.gpu:
+        say("ESTIMATE of run_xl.py --scale full from XL-0's MEASURED GPU rates (one program of "
+            f"{sc.n_envs} environments, one seed, one PPO update timed, compilation excluded).")
+        say(f"GPU input: {a.gpu} ({gpu.get('device')}). A cell XL-0 did not measure keeps its "
+            "planning ceiling (column 'GPU used' = lowest ceiling; 'measured' is empty).")
+    else:
+        say("PLANNING ESTIMATE of run_xl.py --scale full. GPU rates are NOT measured on this code.")
     say(f"CPU input: {a.cpu} ({cpu.get('device')}) {a.note}")
     say("")
     say("Reference: M1's RTX 4090 rates with the recurrent EOA (medians of five GPUs); the totals with "
@@ -316,18 +327,25 @@ def main():
     say("1. Rates per (arm, preset, cadence): ticks = simulated hours of one environment; GPU columns "
         "are ceilings from three bottlenecks, the lowest is used")
     say(f"{'arm':14s} {'cell':10s} {'FLOPs/tick':>11s} {'CPU t/s':>9s} {'(update':>9s} {'market)':>9s} "
-        f"{'GPU flops':>10s} {'GPU cpu-r':>10s} {'GPU latency':>11s} {'GPU used':>9s}")
+        f"{'GPU flops':>10s} {'GPU cpu-r':>10s} {'GPU latency':>11s} {'measured':>9s} {'GPU used':>9s}")
     cells = sorted({(arm, p, ex) for e in work(sc) for arm, p, ex, _ in e["train"] + e["eval"]})
     rates = {}
     for arm, p, ex in cells:
         r = gpu_rate(arm, p, ex, cpu, sc)
         rates[(arm, p, ex)] = r
         mode = "5min" if ex else "hourly"
+        m = gpu.get("train", {}).get((arm, p, mode))
+        if m:  # measured on the campaign GPU: update plus market pass, as the CPU total
+            r["gpu_planning_ticks_per_s"] = r["gpu_ticks_per_s"]
+            r["gpu_measured_ticks_per_s"] = 1.0 / (1.0 / m["ticks_per_s"] + 1.0 / m["market_ticks_per_s"])
+            r["gpu_ticks_per_s"] = r["gpu_measured_ticks_per_s"]
+            r["gpu_peak_bytes_in_use"] = m.get("peak_bytes_in_use")
         say(f"{arm:14s} {p + '/' + mode:10s} {r['flops_per_tick']:11.3g} "
             f"{r.get('cpu_ticks_per_s', float('nan')):9,.0f} {r.get('cpu_update_ticks_per_s', float('nan')):9,.0f} "
             f"{r.get('cpu_market_ticks_per_s', float('nan')):9,.0f} {r['gpu_flops_ticks_per_s']:10,.0f} "
             f"{r.get('gpu_cpuratio_ticks_per_s', float('nan')):10,.0f} "
-            f"{r['gpu_latency_ticks_per_s']:11,.0f} {r['gpu_ticks_per_s']:9,.0f}")
+            f"{r['gpu_latency_ticks_per_s']:11,.0f} {r.get('gpu_measured_ticks_per_s', float('nan')):9,.0f} "
+            f"{r['gpu_ticks_per_s']:9,.0f}")
     say("")
     say("2. ELTRA (h, T): samples/s (training) and windows/s (inference, the cache)")
     er = {}
@@ -335,6 +353,12 @@ def main():
         for T in (24, 72, 168):
             r = eltra_rates(h, T, cpu)
             er[(h, T)] = r
+            m = gpu.get("eltra", {}).get((h, T))
+            if m:
+                r["gpu_train_planning"], r["gpu_infer_planning"] = r["gpu_train"], r["gpu_infer"]
+                r["gpu_train"] = m["samples_per_s"]
+                r["gpu_infer"] = m.get("infer_windows_per_s") or r["gpu_infer"]
+                r["measured"] = True
             say(f"  h={h:3d} T={T:3d}: FLOPs/window {eltra_flops(h, T):12.4g}; CPU train "
                 f"{r.get('cpu_train', float('nan')):8,.0f}, infer {r.get('cpu_infer') or float('nan'):9,.0f}; "
                 f"GPU train {r['gpu_train']:10,.0f} (flops {r['gpu_train_flops']:,.0f}), "
@@ -374,10 +398,11 @@ def main():
             f"{c / 3600:8.1f}")
     tot = sum(r["gpu_h"] for r in rows)
     totc = sum(r["gpu_h_cpuratio"] for r in rows)
-    say(f"{'total (incl. XL-0 pilot 2.0 GPU-h)':44s} {'':12s} {'':11s} {'':12s} {'':12s} "
-        f"{tot + 2.0:7.2f} {totc + 2.0:7.2f}")
+    pil = a.pilot_gpu_h
+    say(f"{f'total (incl. XL-0 pilot {pil:.2f} GPU-h)':44s} {'':12s} {'':11s} {'':12s} {'':12s} "
+        f"{tot + pil:7.2f} {totc + pil:7.2f}")
     say(f"ceiling {CEILING / PRICE:.1f} GPU-h (${CEILING:.0f} at ${PRICE}/h); target {CEILING / PRICE / 2:.1f}; "
-        f"estimate ${(tot + 2.0) * PRICE:.2f}")
+        f"estimate ${(tot + pil) * PRICE:.2f}")
     REF = REFS["ff"]
     tot_ff = 2.0
     for e in work(sc):
