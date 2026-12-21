@@ -277,3 +277,18 @@ Each amendment: date, what changed, why, and whether any outcome had been seen.
   tarball without `.git`, so `run_xl.py` now records the commit the launcher passes
   (`SOURCE_COMMIT`); no other experiment code changed.
 - *Outcomes seen.* XL-0's rates only. No outcome of XL-1 to XL-5 exists.
+
+**2026-12-21, later the same day: the campaign runs on three GPUs, not five.**
+
+- *What changed.* RunPod offered no pod with more than three RTX 4090 (the launcher waited four
+  minutes for five and was stopped). The campaign was started at 11:57 UTC on one pod with three,
+  from commit `889dd88`, with the same command and `run_shards.sh 3`: seeds are assigned by
+  `seed mod 3`, so two shards train two seeds each and one trains one. The pod timeout is 12 hours
+  instead of 8 (at most 36 GPU-h, $32.0, still inside the script's gate of 40.4 GPU-h).
+- *Why.* Several one-GPU pods cannot share the output directory and the cache that the shards
+  coordinate through.
+- *Billed before the campaign started:* 0.12 GPU-h on a first three-GPU pod, where the start script
+  failed without a message (the launcher now retries the installation of `uv` and reports why a
+  start failed).
+- *Outcomes seen.* None of XL-1 to XL-5. The repeated XL-0 inside the campaign gave rates within a
+  few percent of the pilot's.

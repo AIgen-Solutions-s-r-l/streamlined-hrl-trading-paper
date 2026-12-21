@@ -120,10 +120,10 @@ def start(a, pod, ssh, ip, port):
         subprocess.run(["rsync", "-a", "-e", e, src.rstrip("/") + "/", f"root@{ip}:{dst}/"], check=True, capture_output=True, timeout=7200)
         print(f"uploaded {src} -> {dst}", flush=True)
     wd = a.watchdog_seconds or a.max_minutes * 60 + 1200
-    script = f"""set -e
-E=$(tr '\\0' '\\n' < /proc/1/environ | grep -E '^RUNPOD_(POD_ID|API_KEY)=' | xargs)
+    script = f"""E=$(tr '\\0' '\\n' < /proc/1/environ | grep -E '^RUNPOD_(POD_ID|API_KEY)=' | xargs)
 [ -n "$E" ] && export $E
-pip install -q uv >/dev/null 2>&1
+for i in 1 2 3; do python3 -m pip install -q uv > /root/uv-install.log 2>&1 && break; sleep 10; done
+command -v uv >/dev/null || {{ echo "uv could not be installed:"; tail -n 5 /root/uv-install.log; exit 3; }}
 nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader
 cat > /root/cmd.sh <<'CMD_EOF'
 {a.cmd}
@@ -147,7 +147,7 @@ echo started
     r = subprocess.run(ssh + ["bash -s"], input=script, text=True, capture_output=True, timeout=600)
     print(r.stdout.strip(), flush=True)
     if "started" not in r.stdout:
-        raise RuntimeError(f"job did not start: {r.stderr[-400:]}")
+        raise RuntimeError(f"job did not start (exit {r.returncode}): {r.stdout[-400:]} {r.stderr[-400:]}")
 
 
 def main():
