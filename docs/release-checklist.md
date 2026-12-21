@@ -122,3 +122,28 @@ what committed files can recompute. Errata rows in `docs/errata.md` give each v1
 | §9.7 | v1's list of ten seeds; runtime of 5–10 minutes | Keep as a record, or remove | Removed |
 | §11.4 | Excess of the two ideas rejected without an audit: at most 0.76% and −0.95% a year | Add a script for the arithmetic, or remove | Script added (`checks/carry_variants.py`); the external staking yield is marked as not checked |
 | Abstract, §§10.4, 12 | Oracle bound of +0.078 pp, and the statement that the simulator leaves no relevant edge | Verify with a script, or remove | Removed with the statements resting on it; the text says the attainable edge is unknown |
+
+## Amendments
+
+Each amendment: date, what changed, why. The verdict and the tables above are not rewritten by an
+amendment.
+
+**2026-12-21: the release waits for the HRL search.** The author decided that the paper does not
+close on the negative results (`docs/hrl-search.md`, decision 1). Point 5 of "What blocks the
+release", as updated the same day, offers two branches. The experiments on the hierarchy either stay
+out of the paper, or the release waits for them and for their own protocol. This decision takes the
+second branch.
+
+- The protocol is `docs/hrl-search.md`.
+- The release waits for the end of the HRL search: a confirmed pass, the 1,000 USD cap, all five
+  confirmation attempts spent, or the author's stop (its section 9).
+- Accepting today's scope is therefore not a way to release now.
+- "HRL on real data" under "Only a new experiment can do these" is now part of that programme, as
+  real-data exploration cycles. Their results are exploratory. A real-data claim needs the
+  programme's 2026-H2 confirmation.
+- Whatever the programme's outcome, M1's confirmatory result and the closed edge search (K = 17)
+  stay in the paper as published. The paper's claims about the programme are limited by its
+  section 7, and the paper discloses the programme's cycles, runs, attempts and GPU-hours as
+  counts.
+- Gates 4 and 5 and Definition of Done items 2 and 4 gain new items to check at release: every
+  confirmation attempt published, the ledger committed, no exploration outcome promoted.

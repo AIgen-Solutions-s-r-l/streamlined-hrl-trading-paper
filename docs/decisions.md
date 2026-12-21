@@ -245,3 +245,42 @@ on the hierarchy continue separately and are not described in the paper. Applied
   The date is now fixed ("December 2026"); the author sets the release date.
 - **Release.** `docs/public-release-audit.md` scans the history, refs and release assets. Visibility,
   licence and history are unchanged.
+
+## 2026-12-21: HRL search, programme, endpoint and confirmation rule (issues #1, #8)
+
+The author decided that the paper does not close on the negative results. Work iterates until the
+hierarchical agent beats the flat agent on a measure fixed in advance, under a budget of
+1,000 USD. A candidate counts only if it passes once on unseen data. `docs/hrl-search.md` fixes the
+rest before any outcome exists.
+
+- **Endpoint.** Implementation shortfall on identical parent orders, with forced completion (a
+  mandate that forces trading), chosen over a fully invested task and over exposure-matched net
+  return. It is the only design that cannot be won by trading less or by holding cash. In M1 the
+  hierarchy "won" by trading less.
+- **Flat comparator.** Same information, finest cadence, capacity, budget and tuning, and every
+  non-hierarchical change made to the hierarchy.
+- **Minimum relevant effect.** max(1 bp, 10 % of TWAP's fee-exclusive shortfall).
+- **Confirmation.** At most 3 simulator and 2 real-data attempts, each at one-sided α = 0.01, so
+  the phase is controlled at 5 %, given valid per-attempt tests.
+  - *Simulator:* a reserved key stream and seed range, refused in code without an explicit flag and
+    recorded in a ledger whose history is the copy on `v2` (`experiments/xl/xl/confirm.py`). The
+    test is a paired t-test over at least 20 seeds, each with its own paths, with a size check.
+  - *Real data:* 2026-H2, opened once by the author, after a seal that closes registration. The
+    test is an exact t-test over 13 fortnights and needs a positive mean in both quarters.
+- **Adversarial review.** Two cycles, both answered in `docs/hrl-search.md` §10.
+  - Cycle 1 (Codex, xhigh): 9 BLOCKER, 14 MAJOR and 1 MINOR findings.
+  - Cycle 2 (Codex, high): of those, 6 fixed and 18 partial; 11 new findings, all applied.
+  - The partial ones are stated as limits. Mainly: the tests' size under skew and dependence, and
+    specifications whose code is not written yet.
+- **Status changes, as amendments.** XL becomes the exploration phase. The edge search stays closed
+  at K = 17. M1 stays as published. The release waits for this phase.
+- **Relation to the entry above.** That entry says the exploratory experiments on the hierarchy "are
+  not described in the paper".
+  - Exploration stays out of the paper here too, except as counts.
+  - A confirmed result, or the programme's end without one, does enter it. That is the second
+    branch of point 5 of `docs/release-checklist.md` (the release waits for the experiments and
+    their protocol), recorded as an amendment there.
+
+No training or backtest was run, and no XL outcome was read. Reasons and limits: `docs/hrl-search.md`,
+sections 1 and 4.2.
+
