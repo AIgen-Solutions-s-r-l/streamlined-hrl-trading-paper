@@ -1,24 +1,28 @@
-# AI-use statement: DRAFT, not approved
+# AI-use statement: draft, partly in the paper, approval pending
 
-> **DRAFT. Needs the author's approval.** Compiled on 2026-12-18 from the repository record (commits
-> and pull requests #14–#43, up to commit `b448695`). It is not in the paper. The author must check
-> it, complete the points marked **[author]** and decide the final text.
+> **Status (2026-12-21).** The author answered the open questions on 2026-12-21 (below). The
+> statement is now in the paper as the unnumbered section "Use of AI Tools", without the sentences
+> on the author's reading, approval and responsibility. Those stay here, marked **pending**, until
+> the approval exists. The record below was first compiled on 2026-12-18 up to commit `b448695` and
+> is updated here to commit `c348707` (pull request #44).
 
 ## What the record shows
 
-- **Pull requests.** 29 of the 30 pull requests merged up to `b448695` end with a line naming the model that
-  carried out the task:
+- **Pull requests.** 30 of the 31 pull requests merged up to `c348707` (#14–#44) end with a line
+  naming the model that carried out the task:
 
   | Model named in the pull request | Pull requests | Number |
   |---|---|---:|
-  | Claude Opus 5.5 (`claude-opus-5-5`) | 14, 16, 18, 20, 21, 24–27, 31–34, 36, 37, 39, 41–43 | 19 |
+  | Claude Opus 5.5 (`claude-opus-5-5`) | 14, 16, 18, 20, 21, 24–27, 31–34, 36, 37, 39, 41–44 | 20 |
   | Claude Sonnet 5.5 (`claude-sonnet-5-5`) | 15, 17, 19, 22, 30, 38 | 6 |
   | Codex (`gpt-6.3-astra`) | 23, 28, 40 | 3 |
   | Gemini 4 Carbon high (`gemini-4-carbon-high`), through `agy` | 29 | 1 |
   | no such line (the protocol freeze; its text says "Generated with Claude Code") | 35 | 1 |
 
-- **Commits.** All 89 non-merge commits up to `b448695` carry the author's Git identity. 47 of them also name a Claude model
-  as co-author. The Git identity therefore does not show who wrote a change.
+  The pull request of this change (2026-12-21) is carried out by Claude Opus 5.5 too.
+- **Commits.** All 100 non-merge commits up to `c348707` carry the author's Git identity. 58 of them
+  also name a Claude model as co-author (51 Opus 5.5, 7 Sonnet 5.5). The Git identity therefore does
+  not show who wrote a change.
 - **What the models did**, according to those pull requests: the corrections of the mathematics and
   of the text; the experiment code, the data pipeline and the checks; the protocols, their
   amendments and the analysis; the launch tools and the recomputation of the campaign statistics;
@@ -31,31 +35,49 @@
   same model family.
 - **Human decisions on record.** `docs/protocol-m1.md` §13 (questions resolved before the freeze)
   and §16 (freeze signed off by the author on 2026-12-18, with 20 seeds); the request for an
-  autonomous search with a target Sharpe ratio of 1.5 (`docs/autoresearch.md`; the cap of 24 trials is a
-  rule of the programme, not attributed to the author). These records were themselves written by
-  models: the freeze commit `a171847` has a Claude co-author line. The record does not show a human review of
-  the mathematics, the code or the manuscript.
-- **The models are also a subject of caution in the results**: the oracle bound cited in the paper is
-  a model's derivation and is stated there as not verified.
+  autonomous search with a target Sharpe ratio of 1.5 (`docs/autoresearch.md`; the cap of 24 trials
+  is a rule of the programme, not attributed to the author); the decisions of 2026-12-21
+  (`docs/decisions.md`: removal of the unsourced v1 figures, venues, preparation of the public
+  release, this statement). These records were themselves written by models: the freeze commit
+  `a171847` has a Claude co-author line. The record does not show a human review of the
+  mathematics, the code or the manuscript.
+- **Figures that rested on models' arithmetic.** The oracle bound of a model's review is no longer
+  cited (removed on 2026-12-21). The two figures of the rejected carry variants, also a model's
+  arithmetic, are now repeated by `checks/carry_variants.py`.
 
-## What the record does not show: the author must say
+## The author's answers (2026-12-21)
 
-1. **[author]** Whether and how AI tools were used for v1 (text, code, figures). Nothing in this
-   repository says so.
-2. **[author]** Who wrote `docs/review/2026-12-17-revision-plan-v2.md`, the plan of this revision, and
-   with which tools.
-3. **[author]** What the author personally read, checked or decided beyond the decisions above.
-4. **[author]** Whether the target venue has its own wording or forbids some uses.
+1. **v1.** AI tools were used extensively for v1, for the text and the code. The record does not
+   name the tools, so the statement names none for v1.
+2. **The revision plan** (`docs/review/2026-12-17-revision-plan-v2.md`) was written by a person.
+3. **What the author personally does.** The author will read the whole manuscript and the errata
+   before the release. Until that has happened, the statement does not say that they were read or
+   approved.
+4. **Venues.** SSRN and arXiv. arXiv asks authors to report significant use of generative AI tools
+   in the work, says that such tools are not authors, and makes the authors responsible for all of
+   the content (citations in `docs/arxiv-submission.md`). SSRN's own wording was not checked.
 
-## Draft text for the paper
+## Text in the paper (since 2026-12-21)
 
-> **Use of AI tools.** This version was prepared with extensive use of AI agents: Claude Opus 5.5 and
-> Claude Sonnet 5.5 (Anthropic; Claude Fable for some reviews), Codex (OpenAI; model recorded as gpt-6.3-astra) and Gemini 4 Carbon (Google). They drafted and
-> revised the text, derived and checked the corrected mathematics, wrote the code of the experiments
-> and of the checks, ran the analyses, checked the references against public records, and reviewed
-> one another's work. The author set the goals of the revision, approved the frozen protocol of the
-> controlled comparison, and **[author: state what was reviewed personally]**. AI tools are not
-> authors. The author takes full responsibility for the content, including any error.
+> **Use of AI Tools.** AI tools were used extensively for the first version of this paper (v1, SSRN
+> 5458097), for its text and its code; the record does not show which tools. This version was
+> prepared with extensive use of AI agents: Claude Opus 5.5 and Claude Sonnet 5.5 (Anthropic;
+> Claude Fable for some reviews), Codex (OpenAI; model recorded as gpt-6.3-astra) and Gemini 4
+> Carbon (Google). They drafted and revised the text, derived and checked the corrected mathematics,
+> wrote the code of the experiments and of the checks, ran the analyses, checked the references
+> against public records, and reviewed one another's work; most reviews of this version were by
+> models. The plan of the revision was written by a person. The author set the goals of the
+> revision, approved the frozen protocol of the controlled comparison and took the decisions
+> attributed to the author in the repository's decision log (`docs/decisions.md`), among them the
+> removal of the figures of v1 that had no source. No AI tool is an author of this paper.
 
-The last two sentences are a commitment only the author can make. They must not be published without
-approval.
+## Pending: to be added only after the author's approval
+
+> **[pending, not in the paper]** The author read the whole manuscript and the errata
+> (`docs/errata.md`, `docs/errata/`) and approved them on **[date]**. The author takes full
+> responsibility for the content, including any error.
+
+These two sentences are a statement of fact and a commitment that only the author can make. They
+go into the paper, after the last sentence above, when the reading has happened and the approval is
+recorded (`docs/release-checklist.md`, DoD 6). If the author reviews less than the whole, the first
+sentence must say what was reviewed.
