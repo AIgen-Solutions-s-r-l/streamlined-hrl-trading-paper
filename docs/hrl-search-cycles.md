@@ -122,6 +122,11 @@ cycle `xl`: it completes the campaign `xl-2026-12-21` and trains nothing.
 - **Reservation.** Estimate 0 USD (local CPU), run `xl3c-cpu-2026-12-21`, opened before the run and
   closed after it with 0 GPU-hours.
 
+**As run** (2026-12-21, commit `57b1cdd`, CPU of s01, 15.7 minutes, nothing billed): 1 run, 0
+failed. 30 policies (6 labels x 5 seeds) and 8 rules on the 54 episodes, no non-finite episode.
+Ledger rows `958a3d66` (reservation) and `2e995360` (closed, 0 GPU-h). Outcomes, exploratory:
+`docs/xl-results.md`, Section 4 (c).
+
 ## Infrastructure runs (2026-12-21): the launcher's own tests
 
 Not a cycle: these pods ran no experiment code. They are entered in the ledger by hand because

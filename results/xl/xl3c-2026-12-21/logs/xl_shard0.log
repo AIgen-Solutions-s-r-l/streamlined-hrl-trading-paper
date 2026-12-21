@@ -1,0 +1,12 @@
+[2026-12-21T17:36:26] [shard 0] xl3c scale=full shard 0/1 devices=['cpu:0']
+[2026-12-21T17:36:28] [shard 0] xl3c: 7 policies: [('hrl2@h128T72', [0, 1, 2, 3, 4]), ('hrl2@h256T168', [0, 1, 2, 3, 4]), ('hrl2@h64T24', [0, 1, 2, 3, 4]), ('hrl2_filter@h64T24', [0, 1, 2, 3, 4]), ('hrl2_no_eltra', [0, 1, 2, 3, 4]), ('hrl2_no_eltra_stress', [0, 1, 2, 3, 4]), ('hrl2_stress@h64T24', [0, 1, 2, 3, 4])]
+[2026-12-21T17:36:39] [shard 0] real source: 74472 hours x 159 columns, 20 slots; computing M1 features
+[2026-12-21T17:36:56] [shard 0] xl3c: 54 real episodes on the folds' test blocks: [(0, 35063), (0, 35783), (0, 36503), (0, 37223), (0, 37943), (0, 38663), (1, 39407), (1, 40127), (1, 40847), (1, 41567), (1, 42287), (1, 43007), (2, 43823), (2, 44543), (2, 45263), (2, 45983), (2, 46703), (2, 47423), (3, 48167), (3, 48887), (3, 49607), (3, 50327), (3, 51047), (3, 51767), (4, 52583), (4, 53303), (4, 54023), (4, 54743), (4, 55463), (4, 56183), (5, 56951), (5, 57671), (5, 58391), (5, 59111), (5, 59831), (5, 60551), (6, 61367), (6, 62087), (6, 62807), (6, 63527), (6, 64247), (6, 64967), (7, 65711), (7, 66431), (7, 67151), (7, 67871), (7, 68591), (7, 69311), (8, 70127), (8, 70847), (8, 71567), (8, 72287), (8, 73007), (8, 73727)]
+[2026-12-21T17:39:34] [shard 0] xl3c hrl2@h128T72: mean real net return -0.0047
+[2026-12-21T17:48:42] [shard 0] xl3c hrl2@h256T168: mean real net return -0.0050
+[2026-12-21T17:49:31] [shard 0] xl3c hrl2@h64T24: mean real net return -0.0049
+[2026-12-21T17:49:31] [shard 0] xl3c hrl2_filter@h64T24: not replayed (the filter needs the simulator's model)
+[2026-12-21T17:49:57] [shard 0] xl3c hrl2_no_eltra: mean real net return -0.0196
+[2026-12-21T17:50:23] [shard 0] xl3c hrl2_no_eltra_stress: mean real net return -0.0242
+[2026-12-21T17:51:12] [shard 0] xl3c hrl2_stress@h64T24: mean real net return -0.0031
+[2026-12-21T17:52:04] [shard 0] xl3c shard 0 done in 939s
