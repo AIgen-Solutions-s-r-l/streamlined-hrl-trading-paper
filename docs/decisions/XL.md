@@ -449,3 +449,221 @@ Fixed: admission files are keyed by the invocation's settings (scale, budget, li
 experiment already started in the directory is admitted again on resume without charging its
 estimate twice (`run_xl.admission`, tested). As the review protocol allows two cycles, no further
 external review was run.
+
+## 2026-12-21: real-data training infrastructure (HRL search, section 8.3, items 1, 2, 3 and 9)
+
+Code: `experiments/xl/xl/real_sampler.py`, `real_train.py`, `real_inputs.py`, `real.py` (changed),
+`tools/real_smoke.py`; tests `tests/test_real_training.py` (real panel) and
+`tests/test_real_synthetic.py` (always runs). The disk-level date cut is recorded in
+`docs/decisions/DATA.md` (same date). Shared files touched: `xl/arms.py` only (an optional
+`skb_dim` argument of `mkt_dim`, `obs_dims`, `init_params`, `matched_hidden`, `hidden_for` and
+`make_init`, default 8, so every existing caller is unchanged); `campaign.py` and `run_xl.py` are
+not touched. Nothing here computes a return or compares arms.
+
+- **Training episodes (item 1).** `real_sampler.train_starts(src, H, block, fold)` for fold k's
+  `train` and `validation` blocks and for the confirmation fit's range [2019-01-01, 2026-06-01)
+  (`confirm_fit`, the development segment without its last 30 days). A start is admissible when
+  the whole episode (first decision to last executed hour) lies in the block, its WARMUP bars of
+  history and its last hour are in the source, it overlaps no forbidden segment, **no slot changes
+  asset during the episode**, and **the source ends at the block's end** (next bullet). The
+  30-day embargo lies between the blocks (tested for every fold), so nothing crosses into the
+  next block. Fold k's `test` block is refused (`PermissionError`) and stays evaluation only;
+  evaluation with a fold checks that fold's test block. `make_market(..., block=, fold=)`
+  re-validates every batch; `draw_starts` draws uniformly with replacement from a key per
+  iteration, so arms and seeds can share episodes. Optional `midnight=True` keeps starts whose
+  first decision is at 00:00 UTC (the mandate task's episodes).
+- **Sources bounded at the block's end.** Training, fitting, or evaluating per fold on a block
+  uses `build_source(end_hour=real_sampler.block_rows(block, fold)[1])`, checked by
+  `check_source_bound` (the source must end exactly there, so no fitted population is cut
+  short). The replay's column set follows the monthly members up to the source's
+  end, and its masks (which rows have features) look up to 167 hours ahead, so an unbounded
+  source would make fold 0's training arrays depend, in their layout and floating-point sums, on
+  later membership (review finding L12). A bounded source holds nothing after the block. A fold
+  therefore uses three sources: train, validation and test, each ending at its block's end.
+- **Month starts and slot changes (item 2): episodes are cut, not re-evaluated by identity.** The
+  rollout keeps the EOA's hidden state per asset (`arms.gather_state`); M1's PPO re-evaluates each
+  (episode, slot) sequence from a zero state. They agree only if every slot holds one asset for
+  the whole episode. Re-evaluating by asset identity would replace M1's per-sequence update (and
+  its minibatches over sequences, and the EOA's asset subset) with a joint re-evaluation of all
+  slots of an episode, a change to `arms.py` and to the imported PPO update. Cutting changes
+  neither. Tested on the replay: re-evaluation reproduces the rollout's values and
+  log-probabilities for the SPA, the EOA (hourly and 5 minutes) and the flat agent; across a month
+  start it does not (the gap exceeds 1e-2). **Cost of the rule:** at 168-hour episodes it admits
+  42,592 of the 55,345 starts inside fold 8's `train` block, 3,390 of 4,249 in its `validation`
+  block, and 49,925 of 64,825 in the confirmation fit's range. Training never sees a month start
+  or the end of a listing episode inside an episode, so the cancellation of directives at a slot
+  change is met only in evaluation. This is a limit of the training distribution, the same for
+  every arm.
+- **PPO through the replay (item 2).** `real_train.fit` trains one arm for one seed:
+  `make_update` is `arms.make_update` without its episode-return log, with `RealEnvParams` as the
+  replay's (ignored) environment parameters. It refuses any block but `train`, `validation` and
+  `confirm_fit`, re-validates every start, refuses confirmation seeds (`confirm.check_seeds`), and
+  needs inputs fitted on the same fold (next bullets). The public `make_update(spec, backend,
+  block, fold)` checks every batch before the compiled update: its starts (`ep.key[:, 0]`) must be
+  admissible for the block and its slots the source's at those hours, so a test-block batch is
+  refused there too. Supported: hourly cadence for every arm
+  except the filter arm (it needs the simulator's model), 5-minute execution for the hierarchical
+  arms. The flat agent's 5-minute retargeting on the replay is still missing (item 4).
+- **Replay features per row (item 3, found by the look-ahead test).** M1's features have a finite
+  look-back (50 bars), but XLA's trailing-window sums for windows of 47 bars or more round
+  differently depending on the array's length and on later elements. Computed over the whole
+  panel at once, the 48-hour features of one pair moved by up to 3e-5 (1.5 % relative) at hours
+  before a fold's training end when the panel was truncated there. `build_source` now computes
+  each row on the 64 bars ending at its hour (`window_rows`, `FEATURE_WINDOW`), for every
+  (hour, column) that an agent or ELTRA can read (the column is in a slot within the next 168
+  hours; `RealSource.has_raw`), and 0 elsewhere; no consumer reads a row without features
+  (asserted by the normaliser and the cache). A row then cannot depend on a later bar or on where
+  the panel ends. Realised volatility is computed the same way; the v1 rules' inputs were
+  already length-independent (explicit windows). ELTRA's bank uses the same per-row features
+  (equal bit for bit from a window's 64th bar on, tested). **It also corrects a pre-existing
+  error of the replay's inputs.** Over the whole panel, M1's price z-scores (features 16-19,
+  windows 5 to 30 hours) are computed from log prices relative to the panel's first bar, and
+  float32 cancellation in mean(x²) - mean(x)² then dominates for pairs far from their 2018 price.
+  Against a float64 reference on 38,910 rows of five pairs (2020-2026), the whole-series values
+  erred by up to 5.5e3 (99th percentile 0.07-0.51) in z units; the per-row values by at most 0.012
+  (99th percentile at most 1.4e-4). Other features differ by at most 0.6 of their standard
+  deviation (feature 47) and mostly by less than 1e-3 of it. Any XL-3c run made before this
+  change (it replays simulator-trained policies with these inputs) carried that error; no XL
+  outcome had been read when the programme was adopted (`docs/hrl-search.md`, preamble).
+- **Normaliser per fold (item 3).** `real_inputs.fit_normalizer(src, k)`: M1's formula (mean,
+  std + 1e-6, here in float64) over the tradable slot-hours whose whole bar lies inside fold k's
+  `train` block (rows [start, end), 20,448 hours for fold 0), on a source bounded at its end. It
+  returns a `FoldNormalizer` that records its block and fold.
+- **ELTRA per fold (item 3).** `real_inputs.train_eltra_fold(k, ecfg, key)`: M1's two-phase
+  training on windows of fold k's `train` block built by `m1_episodes`, whose source now stops at
+  the segment's end (`make_source` bounds itself). Every bar of a window lies inside the block,
+  its first included, so every statistic, label, target and the targets' reference close are
+  fitted on block rows; the 13 bars before a window (same listing life) only complete the 64-bar
+  feature windows of its first rows, which are then equal, bit for bit, to the replay's (review
+  findings L15, L41, L42). Labels are `m1_episodes`' causal six classes, so
+  `ecfg.n_regimes = 6` and the outputs have 2 + 6 + 1 = 9 dimensions; the agents' observation
+  follows through `skb_dim`. Windows with an undefined label (less than 90 days of history) at any
+  bar ELTRA trains on are left out: `m1.eltra.train` would read the label -1 as the last class.
+  The calibration bank is drawn from the same block with another key, so the confidence head is
+  calibrated in-sample (review finding L27, stated rather than changed: a disjoint calibration
+  interval would shorten the training block of fold 0 by a quarter). Returns a `FoldEltra`.
+- **Cache of the replay's ELTRA outputs (item 3).** `real_inputs.skb_table`: [T, 20, 9] float32
+  per (hour, slot), 0 for empty slots and hours not covered, as an `SkbTable` that records the
+  ELTRA's block and fold, the hours covered, the source's length, the SHA-256 of its slots and
+  that of its raw features and slots before the last hour covered. `make_market(...,
+  skb_table=)` uses it instead of the in-place pass (equal within 1e-6, tested) after
+  `check_inputs` refuses a table of another fold, another source (raw features included) or one
+  that does not cover the episodes' hours. The in-place pass, too, needs a `FoldEltra` of the
+  same fold for an ELTRA with the real-data classes. Files are named by a SHA-256 computed inside
+  `skb_table` (never supplied by the caller) over the raw features and slots of the rows the
+  outputs read (rows after the last hour covered do not enter it), every leaf of the ELTRA state
+  with its path in the state, the ELTRA configuration, block and fold, the hours computed and a
+  code version; any change gives another key (tested for each). A record written with the file
+  holds that identity and a SHA-256 of key and payload together; a read checks both, so neither a
+  relabelled record nor a payload stored under another key is accepted. Windows are 1 to 168 hours and start at or after
+  row 0. float32, not float16 as in the simulator's cache: a fold's table is about 54 MB and
+  stays equal to the in-place values.
+- **No look-ahead, tested for all three** on fold 0 (10 pairs listed since 2019,
+  development-only copies): after the fold's training end, every float value multiplied by
+  lognormal noise, the regime class redrawn, the monthly ranks shuffled across pairs and listing
+  episodes ended or renumbered; or the panel truncated at the training end. Sources bounded at the
+  training end are byte-identical in all three cases; so are the normaliser, the ELTRA parameters
+  and the cached outputs of every hour (all hours of the fold, with the trained ELTRA). Unbounded
+  sources agree on every row before the training end (features where both computed them), and
+  differ after it. The same is tested on a synthetic panel without market data (NaN, inf and
+  shuffled ranks after the end), down to the parameters of a PPO fit through the replay.
+
+### Adversarial review of this change (Codex, reasoning effort xhigh), 2026-12-21
+
+A read-only review of the diff, briefed neutrally on leakage and the date cut. A first run was
+stopped by a time limit before its report; its log showed one finding, a cache-key collision
+between two ELTRA states whose leaves are swapped (fixed: leaves are hashed with their paths;
+tested). The complete run returned 6 BLOCKER, 19 MAJOR and 4 MINOR findings, confidence 97,
+verdict "block merge". It confirmed independently the cut arithmetic (74,472 hourly and 893,664
+five-minute rows), both 30-day embargoes of every fold, the confirmation fit's end on 2026-06-01,
+and 190 training-start pools of the sampler. "Applied" means the code changed, with a test.
+
+| # | Severity | Finding (short) | Answer |
+|---|---|---|---|
+| L01 | BLOCKER | `fit` accepted `block="test"`, bypassing the training rules | Applied: `fit` refuses any block but `train`, `validation`, `confirm_fit` and re-validates every start |
+| L02 | BLOCKER | Negative or narrow-integer row counts slice from the file's end | Applied: counts are Python integers in [1, cut]; column and feature indices are checked |
+| L03 | BLOCKER | `open_panel` returned the file's whole symbol index and union | Applied: it returns development metadata and columns only; the union as built is read only for E1's `pit20_union` request |
+| L04 | BLOCKER | Pairs listed before the cut but members only after it reveal later membership | Applied: pairs are the monthly members before the end (159); the copy holds only them |
+| L05 | BLOCKER | Verifying a copy hashed whole files before checking their rows | Applied: tree, sizes, headers and row counts are checked before any payload is read |
+| L06 | BLOCKER | Fitted inputs had no fold: a later fold's normaliser or table was accepted | Applied: `FoldNormalizer`, `FoldEltra`, `SkbTable` record block and fold; `make_market` and `fit` refuse a mismatch |
+| L07 | MAJOR | Full-period fingerprints and arbitrary metadata fields passed through | Applied: an allowlist of fields; the source fingerprint is written beside the copy, not into it |
+| L08 | MAJOR | The last development row carries the July 2026 ranks | Answered, not changed: computed from June volumes, used by no development decision, adding no pair (`docs/decisions/DATA.md`, limits) |
+| L09 | MAJOR | The cut assumed the panel's origin, lag and alignment | Applied: checked from the metadata and the headers before any read |
+| L10 | MAJOR | `HRL_DEV_ONLY` accepted any `dev_cut` key | Applied: a well-formed mark (integer end equal to the rows, at or before the cut) is required, and a malformed one is refused anyway |
+| L11 | MAJOR | Files outside `panel/` escaped verification but would be uploaded | Applied: any file outside the manifest, anywhere in the tree, is refused; the upload goes to a fresh directory |
+| L12 | MAJOR | A development-wide column layout makes fold 0's arrays depend on later membership | Applied: training and fitting use sources bounded at the block's end (`check_source_bound`) |
+| L13 | MAJOR | `_backfill` and `has_raw` look forward | Partly: bounded sources hold nothing after the block. Within it, `_backfill` fills only hours before a pair's first bar (never in a slot) and `has_raw` decides only which rows are computed; no consumer reads an uncomputed row (asserted) |
+| L14 | MAJOR | The M1 adapter's fold source read later data by default | Applied: `make_source` stops at its segment's end |
+| L15 | MAJOR | ELTRA fitted statistics and labels on 2018 warm-up rows | Applied: every fitted row is inside the block; 2018 is feature look-back only |
+| L16 | MAJOR | The normaliser used both ends of a half-open block | Applied: bars inside [start, end) only (20,448 hours for fold 0) |
+| L17 | MAJOR | An M1 source reused with a longer horizon read past its block | Partly: its source now ends at the segment's end, so nothing later exists to read; XL's bank checks the window length on the host. M1's own traced check is unchanged (M1 is not modified) |
+| L18 | MAJOR | The cache key trusted a digest supplied by the caller | Applied: computed inside `skb_table` |
+| L19 | MAJOR | Cache use checked shapes only (coverage, identity, integrity, ranges) | Applied: coverage, source and fold checked at use; file SHA-256 checked at read; ranges validated |
+| L20 | MAJOR | Unbounded ELTRA windows could clamp into later rows | Applied: windows of 1 to 168 hours, starting at or after row 0, on both paths |
+| L21 | MAJOR | Evaluation ignored the fold; negative folds indexed from the end | Applied: the fold's test block is checked; invalid folds raise |
+| L22 | MAJOR | E1, E4 and E5 runners still read beyond the cut | Answered, not changed: published runs, outside the HRL search; changing them would change published records (`docs/decisions/DATA.md`, limits) |
+| L23 | MAJOR | Data builders and the data test suite read everything | Answered, not changed: archival maintenance, not development code paths |
+| L24 | MAJOR | Tests showed equal outputs, not the absence of reads | Applied: instrumented memory maps that refuse any read past the cut, with a negative control; a wider static test |
+| L25 | MAJOR | The look-ahead evidence was narrower than claimed | Applied: ranks and listing episodes perturbed too; every hour cached with a trained ELTRA; an always-running synthetic module, down to a PPO fit |
+| L26 | MINOR | The training re-check used one length for two arrays; a lax embargo assertion | Applied: one length checked; every embargo is at least 30 days |
+| L27 | MINOR | ELTRA's calibration bank overlaps its training bank | Answered: in-sample calibration, stated above |
+| L28 | MINOR | ELTRA's bank computed features over whole windows, the replay per row | Applied: the bank uses the replay's per-row features (equal bit for bit, tested) |
+| L29 | MINOR | Overstated claims (metadata equality, E1's union on the copy, warm-up rows, the filter arm) | Applied: the statements are corrected in the docstrings, the README and these records |
+
+Second cycle (Codex, reasoning effort high), on the revised code: of the 29 findings, 11 FIXED,
+4 answers accepted (L08, L22, L23, L27) and 14 PARTIAL; 15 new findings (5 BLOCKER, 6 MAJOR,
+4 MINOR), confidence 98, verdict "block merge". It confirmed again the cut and split arithmetic
+and the sampler's pools. Every new finding is answered:
+
+| # | Severity | Finding (short) | Answer |
+|---|---|---|---|
+| L30 | BLOCKER | The public PPO update trained on test episodes; only `fit` checked | Applied: `make_update(spec, backend, block, fold)` validates each batch's starts and slots before the compiled update; the unchecked update is private |
+| L31 | BLOCKER | A cache hit ignored the record's fold, configuration and hours | Applied: the record holds the whole identity, compared with the request, and a SHA-256 of key and payload together |
+| L32 | BLOCKER | The in-place ELTRA pass took any state | Applied: an ELTRA with the real-data classes must be a `FoldEltra` of the same fold |
+| L33 | BLOCKER | `read_rows` read any directory; disk column indices were exposed | Applied: `read_rows` needs a `Panel` from `open_panel` (schema and cut checked) and takes pairs, not column indices; the column map is private. Partly: on the full panel `open_panel` still parses its `meta.json` (discarded; pods use the copy) |
+| L34 | BLOCKER | Verification trusted the manifest's inventory and sizes (trailing bytes, declared extra files) | Applied: a fixed inventory (the nine arrays and `meta.json`) whatever the manifest says, and each array's size must equal its header plus its payload |
+| L35 | MAJOR | A table was accepted with a source whose raw features differ but slots match | Applied: the table carries the digest of the raw features and slots it read, checked at use (memoised per source) |
+| L36 | MAJOR | XL-3c (`run_xl.py`) evaluates all folds on one development-wide source | Answered, not changed: XL-3c replays simulator-trained policies, fits nothing on real data, and `run_xl.py` is shared code; the effect is floating-point (sums over a wider column set). Per-fold evaluation through `make_market(block="test", fold=k)` requires a source ending at the fold's test end; the walk-forward campaign (item 6) uses it |
+| L37 | MAJOR | The M1 adapter's ELTRA window could reach before a window's first bar | Applied: `make_episodes` refuses a window longer than the warm-up + 1 |
+| L38 | MAJOR | An M1 source could be consumed with another configuration; its public bank admitted warm-up labels | Applied: the source records its warm-up and segment start; `make_episodes` and `make_eltra_bank` check them, and the bank keeps only windows fitted inside the segment |
+| L39 | MAJOR | A cache request for early hours hashed later rows into its key | Applied: the key covers rows before the last hour requested only (tested: later perturbations leave key and values unchanged) |
+| L40 | MAJOR | The instrumented test passed if the file was read eagerly | Applied: the guard requires memory mapping before the load; an eager loader is a second negative control; the replay's source builder is instrumented too |
+| L41 | MINOR | Targets were computed relative to a warm-up close | Applied: windows start inside the block |
+| L42 | MINOR | The first fitted rows of a bank path were padded, unlike the replay | Applied: 13 real bars before each window; equality tested on every row from the 50th |
+| L43 | MINOR | A real-panel test still expected the M1 fold source to reach the cut | Applied: it expects the train block's end |
+| L44 | MINOR | A shorter source passed the bound check and shortened fitted populations | Applied: the source must end exactly at the block's end |
+
+The PARTIAL verdicts of the second cycle not covered above: L13 (the per-block look-ahead of
+`has_raw` and the pre-listing backfill are kept, as answered), L17 (now L38), L24 and L25 (the
+instrumentation and the synthetic module now also cover the replay builder, a trained ELTRA and
+an ELTRA arm's fit), L29 (the README and the copy's docstring corrected). As the review protocol
+allows two cycles, no third external cycle was run.
+
+### Smoke run on CPU, 2026-12-21 (NOT A RESULT)
+
+`experiments/xl/runs/real-smoke-2026-12-21/` (code of commit `3172c5f`, `HRL_DEV_ONLY=1`, from the
+verified development-only copy, fold 8). No return was computed, no arms were compared, and no
+policy was evaluated. The host was shared with other jobs, so wall times vary between runs (the
+replay source took 22 s to 64 s); rates are compared only within this run.
+
+- Replay source: 64 s for the whole development period (74,472 hours, 159 pairs, 5.2 GiB of
+  arrays), 57 s for fold 8's train block (64,272 hours, 148 pairs, 4.2 GiB).
+- Training starts of fold 8's `train` block at 168 hours: 42,592. Normaliser: 1 s. ELTRA (six
+  classes, 40 steps): 616,178 labelled windows of 1,093,641, banks 12 s; 23 ms per step of batch
+  256 after compilation, so M1's 2,000 + 500 steps would take about 57 s on this CPU.
+  ELTRA-output cache: 1,205,005 windows in 13 s (46 MB); a hit takes 0.05 s.
+- PPO update ticks per second, 128 environments x 168 hours (replay / simulator preset m, same
+  arm and batch, measured one after the other): hrl2 at 5 minutes 5,511 / 2,700 (2.04); flat
+  hourly 18,726 / 16,488 (1.14); hrl2_no_eltra hourly 5,760 / 6,117 (0.94); hrl2 hourly 5,709 /
+  2,653 (2.15). The market pass adds 1-8 %. Every fit's parameters were finite and no rollout
+  produced a non-finite action.
+- **GPU estimate for one real-data cycle** (`docs/hrl-search.md` §8.2 row 4). The replay is not
+  slower than the simulator per tick for the arm that sets the GPU's pace (hrl2 at 5 minutes), so
+  the simulator's GPU rate is used unchanged (the ratio is capped at 1). With XL-0's measured rate
+  for that cell on an RTX 4090 (12.2k ticks/s, update and market pass;
+  `results/xl/xl0-2026-12-21`): 96 fits of 10M hours (90 and the three-rate check) at 0.23 GPU-h
+  each, 21.9 GPU-h; nine ELTRA fits at XL-0's 212k samples/s plus their banks, 0.04 GPU-h; the 27
+  bounded sources and caches of a cycle at this CPU's times, 0.53 h; the plan's 2 h of evaluation
+  and overhead: **24.5 GPU-h, 21.8 USD**, against the plan's 30 GPU-h (with the planning rate of
+  9.7k: 30.2 GPU-h). The GPU rate of training on the replay itself is not measured, and XL-0's
+  rates exclude evaluation, cache I/O and waits, so billed hours will be higher.

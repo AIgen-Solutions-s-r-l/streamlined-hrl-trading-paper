@@ -45,8 +45,9 @@ def cpu_name() -> str:
 
 def run(n_assets: int, batches=BATCHES, steps=STEPS) -> list[dict]:
     t = time.time()
-    # Throughput only: hindsight-selected columns are fine here, not for research runs.
-    host, meta = D.load_host(assets="top60", n_assets=n_assets, eligibility="listed")
+    # Throughput only. "top60" (ranked over the whole panel, 2026-H2 included) is not available
+    # after the development cut: the first n_assets monthly top-20 members are used instead.
+    host, meta = D.load_host(assets="pit20_dev", n_assets=n_assets, eligibility="listed")
     load_s = time.time() - t
     t = time.time()
     data = D.to_device(host)

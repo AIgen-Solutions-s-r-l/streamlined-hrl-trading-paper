@@ -284,3 +284,29 @@ rest before any outcome exists.
 No training or backtest was run, and no XL outcome was read. Reasons and limits: `docs/hrl-search.md`,
 sections 1 and 4.2.
 
+
+## 2026-12-21: HRL search, real-data training infrastructure and the 2026-H2 date cut (issues #1, #8)
+
+Built items 1, 2, 3 and 9 of `docs/hrl-search.md` §8.3. Details and reasons:
+`docs/decisions/DATA.md` and `docs/decisions/XL.md`, sections of this date.
+
+- **Date cut at the disk read.** Development loaders stop reading at 2026-07-01, and their
+  metadata come from the rows read. A development-only copy of the panel (2.49 GiB, with a
+  manifest of checksums) is what GPU pods receive. The cut loader and the copy give byte-identical
+  inputs. E1 reproduces as before; E4 and E5 load through code that is not changed.
+- **Training episodes** from the folds' `train` and `validation` blocks and from the confirmation
+  fit's range [2019-01-01, 2026-06-01). Test blocks stay evaluation only. An episode never
+  contains a slot changing asset (a month start or the end of a listing), so PPO's re-evaluation
+  of the recurrent execution agent is exact.
+- **Inputs per fold**: feature normaliser and ELTRA (six causal classes) fitted on the fold's
+  training block, and a cache of ELTRA outputs keyed by a hash of every input. Perturbing or
+  truncating the data after a fold's training end leaves them bit-identical (tested).
+- **A pre-existing error corrected.** The replay's price z-score features had float32 cancellation
+  errors (up to 5.5e3 z units). They are now computed per row on a 64-bar window.
+- **Adversarial review** (Codex): cycle 1 (xhigh) 6 BLOCKER, 19 MAJOR, 4 MINOR; cycle 2 (high) on
+  the fixes, 15 new findings (5 BLOCKER). Every finding is applied or answered in
+  `docs/decisions/XL.md`. Not changed, with reasons: the July ranks on the last development row,
+  the published E1/E4/E5 runners and the data builders, XL-3c's development-wide source, and the
+  in-sample calibration of ELTRA's confidence head.
+- A CPU smoke run trained through the replay on fold 8. It is not a result: no return was computed
+  and no arms were compared.

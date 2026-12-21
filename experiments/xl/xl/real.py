@@ -21,8 +21,12 @@ each bar's quote volume, square-root metaorder impact, item B's fees and spreads
 slice. With a 5-minute executor, its market share is the bar's fraction (passive orders do not
 exist in the replay and are ignored).
 
-Only development walk-forward out-of-sample blocks (the folds' `test` blocks) are used; the final
-test period is refused by envs_real (`episode_starts`, `check_start`) and is not in the panel.
+Evaluation uses only development walk-forward out-of-sample blocks (the folds' `test` blocks;
+`make_market(..., block="test")`, the default). Training episodes come from the folds' `train` and
+`validation` blocks or the confirmation fit's range (`xl.real_sampler`, `block=` those names).
+The panel is read only before 2026-07-01 (envs_real.data.open_panel: the development cut at the
+disk read); the final test period is refused by envs_real (`episode_starts`, `check_start`) and
+is not in the panel.
 """
 from __future__ import annotations
 
@@ -46,7 +50,7 @@ from m1.features import compute_features, realized_vol  # noqa: E402
 from m1.market import Normalizer, _rule_inputs  # noqa: E402
 
 from .backend import HourOut, SliceObs, feasible_target  # noqa: E402
-from .config import WARMUP, RunCfg  # noqa: E402
+from .config import N_FEATURES, T_MAX, WARMUP, RunCfg  # noqa: E402
 from .market import MarketEp, Need  # noqa: E402
 
 F32 = jnp.float32
@@ -62,6 +66,7 @@ class RealSource(NamedTuple):
     sigma: jax.Array  # [T, C]
     ret: jax.Array  # [T, C]
     rules: jax.Array  # [T, C, 6]
+    has_raw: jax.Array  # [T, C] raw and sigma computed (the column is in a slot within T_MAX h)
 
 
 def _backfill(x: np.ndarray) -> np.ndarray:
@@ -77,29 +82,68 @@ def _backfill(x: np.ndarray) -> np.ndarray:
     return out
 
 
+# Features per row on a window of its own (docs/decisions/XL.md, 2026-12-21). M1's features have a
+# finite look-back (FEATURE_LOOKBACK = 50 bars), but XLA's trailing-window sums
+# (m1.features._roll, windows >= 47 bars) round differently depending on the array's length and
+# on bars after the position (measured: up to 3e-5 in absolute terms, 1.5 % in relative terms for
+# some 48-hour statistics of one pair), so features computed over the whole panel at once are not
+# exactly causal in floating point. Here the row of hour h is compute_features on the
+# FEATURE_WINDOW bars h - FEATURE_WINDOW + 1 .. h only (the first bars of the panel repeat bar 0),
+# so it cannot depend on a later bar or on where the panel ends. Rows are computed for the
+# (hour, column) pairs an agent can read: the column is ranked (in a slot) at that hour or within
+# the next T_MAX - 1 hours (ELTRA windows reach T_MAX hours back); other rows are 0 and flagged
+# by RealSource.has_raw.
+FEATURE_WINDOW = 64
+
+
+def window_rows(fn, series, pairs, W: int = FEATURE_WINDOW, batch: int = 8192):
+    """fn([W] arrays...) -> [W, ...]; returns fn's last row for the window of W bars ending at
+    hour h of column c, for every (h, c) in pairs [P, 2]. series: [C, T] arrays."""
+    padded = [jnp.concatenate([jnp.repeat(a[:, :1], W - 1, 1), a], 1) for a in series]
+
+    def run(pr, *arrs):
+        def one(hc):
+            win = [jax.lax.dynamic_slice(a, (hc[1], hc[0]), (1, W))[0] for a in arrs]
+            return fn(*win)[-1]
+        return jax.lax.map(one, pr, batch_size=min(batch, pr.shape[0]))
+
+    return jax.jit(run)(pairs, *padded)
+
+
+def readable_rows(slots: np.ndarray, n_cols: int, reach: int) -> np.ndarray:
+    """[T, C]: column c is in a slot at some hour of [h, h + reach - 1]."""
+    T = slots.shape[0]
+    ranked = np.zeros((T, n_cols), bool)
+    hh, kk = np.nonzero(slots >= 0)
+    ranked[hh, slots[hh, kk]] = True
+    c = np.vstack([np.zeros((1, n_cols), np.int64), np.cumsum(ranked, 0)])
+    hi = np.minimum(np.arange(T) + reach, T)
+    return (c[hi] - c[np.arange(T)]) > 0
+
+
 def protected_hour() -> int:
     """First hour of the segments that are never sampled after the development period
-    (`unused`, then `final_test`): the source is cut there, so no array of the replay reaches them,
-    whatever the panel contains."""
-    seg = json.loads(D.SPLITS.read_text())["segments"]
-    first = min(D._ms(seg["unused"][0]), D._ms(seg["final_test"][0]))
-    return (first - D.T0_MS) // D.HOUR_MS
+    (`unused`, then `final_test`): the panel is read only before it (envs_real.data.dev_end_hour,
+    the cut at the disk read), so no array of the replay reaches them."""
+    return D.dev_end_hour()
 
 
-def build_source(n_slots: int = 20, ddir=None, log=print) -> tuple[RealSource, dict]:
-    host, meta = D.load_host(ddir, assets="pit20_union", eligibility="pit20", pit_k=n_slots)
-    T_all = host["feat"].shape[0]
-    T_cut = min(T_all, protected_hour())
-    for k, a in list(host.items()):
-        if a.ndim >= 1 and a.shape[0] == T_all:
-            host[k] = a[:T_cut]
-        elif a.ndim >= 1 and a.shape[0] == SUBS * T_all:
-            host[k] = a[: SUBS * T_cut]
-    dense = (ddir or D.data_dir()) / "panel" / "dense"
-    cols = np.array([meta["symbols"].index(s) for s in meta["columns"]])
-    ld = lambda name: np.asarray(np.load(dense / f"{name}.npy", mmap_mode="r")[:T_cut, cols], np.float64)  # noqa: E731
+def dev_n_hours(ddir=None) -> int:
+    """Hours of the panel that development code reads (rows before the cut)."""
+    return D.open_panel(ddir).meta["n_hours"]
+
+
+def build_source(n_slots: int = 20, ddir=None, log=print, end_hour: int | None = None
+                 ) -> tuple[RealSource, dict]:
+    """The replay in the slot view. Every array is read from disk only up to the development cut
+    (or `end_hour`, earlier): nothing at or after 2026-07-01 is read (envs_real.data.open_panel)."""
+    host, meta = D.load_host(ddir, assets="pit20_dev", eligibility="pit20", pit_k=n_slots,
+                             end_hour=end_hour)
+    T_cut = meta["n_hours"]
+    P = D.open_panel(ddir, end_hour)
+    ld = lambda name: np.asarray(D.read_rows(P, name, meta["columns"]), np.float64)  # noqa: E731
     close, high, low, qv = ld("h_close"), ld("h_high"), ld("h_low"), ld("h_quote_volume")
-    ep = np.asarray(np.load(dense / "h_episode.npy", mmap_mode="r")[:T_cut, cols]).astype(np.int64)
+    ep = D.read_rows(P, "h_episode", meta["columns"]).astype(np.int64)
     c, h, lo, v, _, life, _, _ = _replay_arrays(close, high, low, qv, ep, 0.0)
     c, h, lo = _backfill(c), _backfill(h), _backfill(lo)
     v = np.nan_to_num(v, nan=0.0)
@@ -120,33 +164,48 @@ def build_source(n_slots: int = 20, ddir=None, log=print) -> tuple[RealSource, d
     log(f"real source: {T} hours x {C} columns, {n_slots} slots; computing M1 features")
     f32 = lambda a: jnp.asarray(np.asarray(a, np.float32))  # noqa: E731
     cj, hj, lj, vj = f32(c.T), f32(h.T), f32(lo.T), f32(v.T)
-    raw = jax.jit(jax.vmap(compute_features))(cj, hj, lj, vj)  # [C, T, 50]
-    sig = jax.jit(jax.vmap(realized_vol))(cj)
+    has = readable_rows(slots, C, T_MAX)
+    pr = np.argwhere(has).astype(np.int32)  # (hour, column)
+    raw = np.zeros((T, C, N_FEATURES), np.float32)
+    sig = np.zeros((T, C), np.float32)
+    raw[pr[:, 0], pr[:, 1]] = np.asarray(window_rows(compute_features, (cj, hj, lj, vj),
+                                                     jnp.asarray(pr)))
+    sig[pr[:, 0], pr[:, 1]] = np.asarray(window_rows(realized_vol, (cj,), jnp.asarray(pr)))
     lr = jnp.concatenate([jnp.zeros((C, 1)), jnp.log(cj[:, 1:] / cj[:, :-1])], 1)
     rules = jax.jit(jax.vmap(_rule_inputs))(cj)
     src = RealSource(data=D.to_device(host), slots=jnp.asarray(slots), tradable=jnp.asarray(tr),
-                     raw=jnp.swapaxes(raw, 0, 1), close=cj.T, volume=vj.T, sigma=sig.T, ret=lr.T,
-                     rules=jnp.swapaxes(rules, 0, 1))
-    info = dict(hours=T, hours_in_panel=T_all, cut_at_hour=T_cut, columns=C, slots=n_slots,
+                     raw=jnp.asarray(raw), close=cj.T, volume=vj.T, sigma=jnp.asarray(sig),
+                     ret=lr.T, rules=jnp.swapaxes(rules, 0, 1), has_raw=jnp.asarray(has))
+    info = dict(hours=T, cut_at_hour=T_cut, dev_source=meta["dev_source"], columns=C, slots=n_slots,
                 symbols=meta["columns"],
                 tradable_slot_hours=int(tr.sum()), ranked_slot_hours=int((slots >= 0).sum()))
     return src, info
 
 
-def validate_starts(starts, src: RealSource, horizon: int) -> None:
+def validate_starts(starts, src: RealSource, horizon: int, fold: int | None = None) -> None:
     """Host-side: every start has its history and whole episode inside the cut source and in no
-    forbidden segment (envs_real.check_start)."""
+    forbidden segment (envs_real.check_start), inside a walk-forward test block: fold `fold`'s
+    if given (and then the source ends at that block's end), any fold's otherwise."""
     cfg = RealConfig(episode_hours=horizon, lookback=WARMUP + 1)
-    folds = json.loads(D.SPLITS.read_text())["folds"]
-    blocks = [D.segment_bounds("test", f["fold"]) for f in folds]
-    for h0 in np.asarray(starts).tolist():
+    if fold is None:
+        folds = json.loads(D.SPLITS.read_text())["folds"]
+        blocks = [D.segment_bounds("test", f["fold"]) for f in folds]
+    else:
+        from .real_sampler import check_source_bound  # noqa: PLC0415
+        check_source_bound(src, "test", fold)
+        blocks = [D.segment_bounds("test", fold)]
+    st = np.asarray(starts)
+    if st.dtype.kind not in "iu":
+        raise ValueError("starts must be integers")
+    for h0 in st.ravel().tolist():
         check_start(cfg, src.data, int(h0))
         if int(h0) + horizon + 1 > src.data.feat.shape[0]:
             raise PermissionError(f"start {h0}: episode beyond the cut source")
         a = D.T0_MS + (int(h0) + 1) * D.HOUR_MS
         b = D.T0_MS + (int(h0) + horizon + 1) * D.HOUR_MS
         if not any(lo <= a and b <= hi for lo, hi in blocks):
-            raise PermissionError(f"start {h0}: episode not inside a walk-forward test block")
+            raise PermissionError(f"start {h0}: episode not inside a walk-forward test block"
+                                  + ("" if fold is None else f" of fold {fold}"))
 
 
 def eval_starts(horizon: int, folds=range(9), segment: str = "test", max_per_fold: int | None = None,
@@ -155,7 +214,7 @@ def eval_starts(horizon: int, folds=range(9), segment: str = "test", max_per_fol
     admissible start (envs_real.episode_starts: the whole episode inside the block; forbidden
     segments raise)."""
     if n_hours is None:
-        n_hours = json.loads((D.data_dir() / "panel" / "dense" / "meta.json").read_text())["n_hours"]
+        n_hours = dev_n_hours()
     out = []
     for f in folds:
         st = D.episode_starts(n_hours, horizon, WARMUP + 1, segment, f)
@@ -172,10 +231,36 @@ def eval_starts(horizon: int, folds=range(9), segment: str = "test", max_per_fol
 
 
 def make_market(starts, src: RealSource, horizon: int, need: Need, eltra: EltraState | None = None,
-                ecfg: EltraConfig | None = None, norm: Normalizer | None = None) -> MarketEp:
+                ecfg: EltraConfig | None = None, norm: Normalizer | None = None,
+                block: str = "test", fold: int | None = None, skb_table=None) -> MarketEp:
     """MarketEp [E] for decision hours h0 .. h0 + H - 1 of each start (slots of each hour). The
-    starts are validated on the host (no forbidden segment, inside the cut source)."""
-    validate_starts(starts, src, horizon)
+    starts are validated on the host: evaluation (`block="test"`, the default) only inside a
+    fold's test block (`validate_starts`); training (`block` "train" / "validation" with `fold`,
+    or "confirm_fit") inside that block with no slot changing asset (`xl.real_sampler`).
+    `skb_table` (`xl.real_inputs.SkbTable`, the cache of ELTRA outputs per hour and slot)
+    replaces the in-place ELTRA pass. Inputs fitted on real data (`real_inputs.FoldNormalizer`,
+    `SkbTable`) must come from the same fold's train block (or the confirmation fit's range for
+    `block="confirm_fit"`), and the table must belong to this source and cover the episodes'
+    hours (`real_inputs.check_inputs`). Inputs fitted in the simulator are plain types."""
+    from . import real_inputs as RI  # noqa: PLC0415
+    if block == "test":
+        validate_starts(starts, src, horizon, fold)
+    else:
+        from .real_sampler import validate_train_starts  # noqa: PLC0415
+        validate_train_starts(starts, src, horizon, block, fold)
+    RI.check_inputs(src, starts, horizon, block, fold, norm if need.feats else None,
+                    skb_table if need.skb else None)
+    if need.skb and skb_table is None:
+        # in-place pass: an ELTRA fitted on real data (six classes) comes as a FoldEltra and is
+        # checked like the cached outputs; a simulator-trained state (five classes) passes
+        if isinstance(eltra, RI.FoldEltra):
+            RI.check_eltra(eltra, block, fold)
+            eltra, ecfg = eltra.state, eltra.ecfg
+        elif ecfg is None or ecfg.n_regimes == RI.REAL_REGIMES:
+            raise PermissionError("an ELTRA with the real-data classes must be a FoldEltra "
+                                  "(real_inputs.train_eltra_fold)")
+        if not 1 <= ecfg.window <= T_MAX:
+            raise ValueError(f"ELTRA window {ecfg.window} outside [1, {T_MAX}]")
     starts = jnp.asarray(starts, jnp.int32)
     E, H = starts.shape[0], horizon
     hrs = starts[:, None] + jnp.arange(H)[None]  # [E, H]
@@ -184,7 +269,9 @@ def make_market(starts, src: RealSource, horizon: int, need: Need, eltra: EltraS
     ci = jnp.where(ok, sl, 0)
     g = lambda a: a[hrs[..., None], ci]  # noqa: E731
     N = sl.shape[-1]
-    if need.skb:
+    if need.skb and skb_table is not None:
+        skb = jnp.where(ok[..., None], jnp.asarray(skb_table.values)[hrs], 0.0)
+    elif need.skb:
         T = ecfg.window
 
         def one(hc):

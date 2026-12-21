@@ -1,0 +1,57 @@
+NOT A RESULT: throughput and wiring of real-data training; no return, no comparison
+real source: 74472 hours x 159 columns, 20 slots; computing M1 features
+full development source 64.3s, 5.21 GiB of arrays
+real source: 64272 hours x 148 columns, 20 slots; computing M1 features
+fold 8 train source 57.2s, 4.19 GiB of arrays
+starts: {'block': 'train', 'fold': 8, 'horizon': 168, 'admissible': 42592, 'inside_block': 55345, 'first': 8759, 'last': 64079}
+eltra fold 8: 616178 labelled windows of 1093641; classes [71547, 16926, 28692, 5223, 61592, 37460]
+skb cache stored c253229a60ab
+skb cache hit c253229a60ab
+fit hrl2 5min seed 0 train/8: 3 updates, 5,511 ticks/s (update), 5,480 with the market pass, compile 2.4s, finite True
+  sim hrl2 5min: 2,700 ticks/s; replay/sim 2.04
+fit flat hourly seed 0 train/8: 3 updates, 18,726 ticks/s (update), 17,345 with the market pass, compile 1.5s, finite True
+  sim flat hourly: 16,488 ticks/s; replay/sim 1.14
+fit hrl2_no_eltra hourly seed 0 train/8: 3 updates, 5,760 ticks/s (update), 5,600 with the market pass, compile 2.9s, finite True
+  sim hrl2_no_eltra hourly: 6,117 ticks/s; replay/sim 0.94
+fit hrl2 hourly seed 0 train/8: 3 updates, 5,709 ticks/s (update), 5,673 with the market pass, compile 2.9s, finite True
+  sim hrl2 hourly: 2,653 ticks/s; replay/sim 2.15
+{
+ "inputs": {
+  "rate_5min_planning": 9700.0,
+  "rate_5min_xl0": 12173.806910203855,
+  "eltra_samples_per_s_xl0": 212139.0,
+  "eltra_samples": 640000,
+  "fit_ticks": 10000000,
+  "fits": 90,
+  "check_fits": 6,
+  "eltra_fits": 9,
+  "eltra_s_each_planning": 57.0,
+  "sources_per_cycle": 27,
+  "eval_overhead_h": 2.0,
+  "price_usd_per_h": 0.89
+ },
+ "real_over_sim_hrl2_5min": 2.041364939160351,
+ "planning": {
+  "rate": 9700.0,
+  "gpu_h_per_fit": 0.28636884306987404,
+  "fits_h": 27.491408934707906,
+  "eltra_h": 0.1425,
+  "sources_and_caches_h": 0.5285694386693649,
+  "eval_overhead_h": 2.0,
+  "gpu_h_cycle": 30.16247837337727,
+  "usd_cycle": 26.84460575230577
+ },
+ "xl0_measured": {
+  "rate": 12173.806910203855,
+  "gpu_h_per_fit": 0.22817659243876268,
+  "fits_h": 21.904952874121218,
+  "eltra_h": 0.03718313778553428,
+  "sources_and_caches_h": 0.5285694386693649,
+  "eval_overhead_h": 2.0,
+  "gpu_h_cycle": 24.470705450576116,
+  "usd_cycle": 21.778927851012742
+ },
+ "gpu_h_cycle_in_plan": 30.0,
+ "note": "estimate: GPU rates of the simulator (XL-0 measured; planning for comparison) times the replay/simulator ratio measured on this CPU, capped at 1; the GPU rate of training on the replay has not been measured"
+}
+wrote /tmp/real-smoke/report.json

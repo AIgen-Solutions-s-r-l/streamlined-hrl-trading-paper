@@ -1,0 +1,240 @@
+{
+ "label": "NOT A RESULT: throughput and wiring of real-data training; no return, no comparison",
+ "commit": "3172c5fa4ffe0f4849e41aa7cfc85fd5d3abdfd0",
+ "fold": 8,
+ "envs": 128,
+ "horizon": 168,
+ "updates": 3,
+ "host": "s03",
+ "cpus": 96,
+ "jax": "0.12.1",
+ "device": "cpu:0",
+ "dev_only": true,
+ "steps": {
+  "verify_copy_s": 1.4607643759809434,
+  "build_source_full_s": 64.25615482591093,
+  "build_source_train_s": 57.239489648956805,
+  "normalizer_s": 1.0627194680273533,
+  "eltra_fit_s": 18.315376255195588,
+  "eltra_banks_s": 11.856365244835615,
+  "skb_cache_s": 13.236435506958514,
+  "skb_cache_hit_s": 0.05256972601637244
+ },
+ "copy": {
+  "end": "2026-07-01T00:00:00+00:00",
+  "total_bytes": 2676083277,
+  "columns": 159
+ },
+ "source_full": {
+  "hours": 74472,
+  "cut_at_hour": 74472,
+  "dev_source": "dev_copy",
+  "columns": 159,
+  "slots": 20,
+  "tradable_slot_hours": 1409005,
+  "ranked_slot_hours": 1409005
+ },
+ "device_bytes_full": 5596422492,
+ "source": {
+  "hours": 64272,
+  "cut_at_hour": 64272,
+  "dev_source": "dev_copy",
+  "columns": 148,
+  "slots": 20,
+  "tradable_slot_hours": 1205005,
+  "ranked_slot_hours": 1205005
+ },
+ "device_bytes": 4496212624,
+ "starts": {
+  "block": "train",
+  "fold": 8,
+  "horizon": 168,
+  "admissible": 42592,
+  "inside_block": 55345,
+  "first": 8759,
+  "last": 64079
+ },
+ "eltra": {
+  "fold": 8,
+  "windows": 1093641,
+  "labelled_windows": 616178,
+  "n_train": 256,
+  "n_calib": 64,
+  "window_bars": 962,
+  "ecfg": "EltraConfig(window=24, n_features=50, hidden=64, layers=2, dropout=0.2, n_regimes=6, target_horizon=24, lr=0.001, batch=256, steps=40, conf_steps=10, train_paths=256, calib_paths=64, alpha=(1.0, 1.0, 1.0))",
+  "train_rows": [
+   8760,
+   64272
+  ],
+  "class_counts": [
+   71547,
+   16926,
+   28692,
+   5223,
+   61592,
+   37460
+  ]
+ },
+ "eltra_rate": {
+  "steps": 50,
+  "compile_and_run_s": 2.577647374011576,
+  "run_s": 1.1387350442819297,
+  "s_per_step": 0.022774700885638596,
+  "m1_config_s": 56.93675221409649,
+  "note": "M1's configuration: 2,000 + 500 steps of batch 256 (EltraConfig defaults)"
+ },
+ "skb_cache": {
+  "key": "c253229a60ab3630e8aed752b584cc9b756d3b46eed249ac1e3960bd93123f3d",
+  "windows": 1205005,
+  "windows_per_s": 91036.97134825443,
+  "hours": [
+   23,
+   64272
+  ],
+  "bytes": 46275840
+ },
+ "fits": [
+  {
+   "arm": "hrl2",
+   "mode": "5min",
+   "seed": 0,
+   "block": "train",
+   "fold": 8,
+   "n_envs": 128,
+   "horizon": 168,
+   "updates": 3,
+   "params_finite": true,
+   "bad_rollouts": 0,
+   "compile_s": 2.3794036647304893,
+   "update_s": 7.803965962026268,
+   "market_s": 0.04457866493612528,
+   "timed_updates": 2,
+   "ticks_per_s": 5511.044026751899,
+   "ticks_per_s_with_market": 5479.7420469844865,
+   "n_params": {
+    "eoa": 30725,
+    "spa": 45229
+   },
+   "stats": null,
+   "eoa_assets": 1,
+   "sim_ticks_per_s": 2699.6858430510165,
+   "real_over_sim": 2.041364939160351
+  },
+  {
+   "arm": "flat",
+   "mode": "hourly",
+   "seed": 0,
+   "block": "train",
+   "fold": 8,
+   "n_envs": 128,
+   "horizon": 168,
+   "updates": 3,
+   "params_finite": true,
+   "bad_rollouts": 0,
+   "compile_s": 1.4870732496492565,
+   "update_s": 2.2967418800108135,
+   "market_s": 0.18278725864365697,
+   "timed_updates": 2,
+   "ticks_per_s": 18725.656711496682,
+   "ticks_per_s_with_market": 17345.22870876142,
+   "n_params": {
+    "flat": 97515
+   },
+   "stats": null,
+   "eoa_assets": 20,
+   "sim_ticks_per_s": 16487.69041453343,
+   "real_over_sim": 1.135735584590462
+  },
+  {
+   "arm": "hrl2_no_eltra",
+   "mode": "hourly",
+   "seed": 0,
+   "block": "train",
+   "fold": 8,
+   "n_envs": 128,
+   "horizon": 168,
+   "updates": 3,
+   "params_finite": true,
+   "bad_rollouts": 0,
+   "compile_s": 2.8953116447664797,
+   "update_s": 7.467312378343195,
+   "market_s": 0.21251945942640305,
+   "timed_updates": 2,
+   "ticks_per_s": 5759.501922637174,
+   "ticks_per_s_with_market": 5600.122620977926,
+   "n_params": {
+    "eoa": 33027,
+    "spa": 97709
+   },
+   "stats": null,
+   "eoa_assets": 20,
+   "sim_ticks_per_s": 6117.407189378095,
+   "real_over_sim": 0.941493960486664
+  },
+  {
+   "arm": "hrl2",
+   "mode": "hourly",
+   "seed": 0,
+   "block": "train",
+   "fold": 8,
+   "n_envs": 128,
+   "horizon": 168,
+   "updates": 3,
+   "params_finite": true,
+   "bad_rollouts": 0,
+   "compile_s": 2.8714623041450977,
+   "update_s": 7.533254842273891,
+   "market_s": 0.0482669691555202,
+   "timed_updates": 2,
+   "ticks_per_s": 5709.0860325943995,
+   "ticks_per_s_with_market": 5672.739730849805,
+   "n_params": {
+    "eoa": 30403,
+    "spa": 45229
+   },
+   "stats": null,
+   "eoa_assets": 20,
+   "sim_ticks_per_s": 2653.156477890222,
+   "real_over_sim": 2.1518090169842674
+  }
+ ],
+ "gpu_estimate": {
+  "inputs": {
+   "rate_5min_planning": 9700.0,
+   "rate_5min_xl0": 12173.806910203855,
+   "eltra_samples_per_s_xl0": 212139.0,
+   "eltra_samples": 640000,
+   "fit_ticks": 10000000,
+   "fits": 90,
+   "check_fits": 6,
+   "eltra_fits": 9,
+   "eltra_s_each_planning": 57.0,
+   "sources_per_cycle": 27,
+   "eval_overhead_h": 2.0,
+   "price_usd_per_h": 0.89
+  },
+  "real_over_sim_hrl2_5min": 2.041364939160351,
+  "planning": {
+   "rate": 9700.0,
+   "gpu_h_per_fit": 0.28636884306987404,
+   "fits_h": 27.491408934707906,
+   "eltra_h": 0.1425,
+   "sources_and_caches_h": 0.5285694386693649,
+   "eval_overhead_h": 2.0,
+   "gpu_h_cycle": 30.16247837337727,
+   "usd_cycle": 26.84460575230577
+  },
+  "xl0_measured": {
+   "rate": 12173.806910203855,
+   "gpu_h_per_fit": 0.22817659243876268,
+   "fits_h": 21.904952874121218,
+   "eltra_h": 0.03718313778553428,
+   "sources_and_caches_h": 0.5285694386693649,
+   "eval_overhead_h": 2.0,
+   "gpu_h_cycle": 24.470705450576116,
+   "usd_cycle": 21.778927851012742
+  },
+  "gpu_h_cycle_in_plan": 30.0,
+  "note": "estimate: GPU rates of the simulator (XL-0 measured; planning for comparison) times the replay/simulator ratio measured on this CPU, capped at 1; the GPU rate of training on the replay has not been measured"
+ }
+}
