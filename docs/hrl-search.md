@@ -895,5 +895,28 @@ the observation accounting and the ledger transitions before any freeze.
 
 ## Amendments
 
-None yet. Each amendment: date, what changed, why, and whether any outcome of this programme had
-been seen.
+Each amendment: date, what changed, why, and whether any outcome of this programme had been seen.
+
+### A1, 2026-12-21: real-data training infrastructure and the date cut (§8.3 items 1, 2, 3, 9)
+
+- **What.** The four items are built (`docs/decisions/DATA.md` and `docs/decisions/XL.md`, sections
+  of this date). Development loaders stop reading at 2026-07-01 at the disk read, metadata
+  included; GPU pods receive a development-only copy of the panel and run with `HRL_DEV_ONLY=1`.
+  The bullet of §1 on loaders that read 2026-H2 describes the runs made before this change; the
+  paper must still state it.
+- **Choices that bind the real-data cycles.** Training episodes come from the folds' `train` and
+  `validation` blocks (the confirmation fit: [2019-01-01, 2026-06-01)) and never contain a slot
+  changing asset (§8.3 item 2: episodes are cut, not re-evaluated by asset identity). Per fold, the
+  normaliser and ELTRA are fitted on the `train` block; ELTRA has the six causal classes, so its
+  outputs have nine dimensions. Replay features are computed per row on a 64-bar window.
+- **GPU estimate of §8.2 row 4.** On this CPU, PPO through the replay ran faster per simulated
+  hour than in the simulator with the same arm, batch and horizon (hrl2 at 5 minutes: 1.84 times;
+  `experiments/xl/runs/real-smoke-2026-12-21/`, NOT A RESULT). The planning rate is therefore not
+  lowered: 29.6 GPU-h for the fits, the ELTRA fits and evaluation. Each fold now needs three
+  replay sources bounded at its blocks' ends, each with its ELTRA-output cache: at this CPU's
+  rates (27.5 s and 23.7 s), 27 of them add 0.38 h of pod time. About 30 GPU-h (27 USD) per
+  real-data cycle, unchanged. The GPU rate on the replay is still not measured. The replay's
+  arrays take 5.2 GiB of device memory for the whole development period (4.2 GiB for fold 8's
+  train block) per process.
+- **Not a relaxation.** No rule of §§2, 4, 5 or 9 changes. No outcome of this programme had been
+  seen; the smoke run computed no return and compared no arms.
