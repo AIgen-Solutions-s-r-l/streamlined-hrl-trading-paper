@@ -1,0 +1,19 @@
+[2026-12-21T15:07:39] [shard 2]   H_r2_s0 checkpoint 93/465: validation IS s0 32.741 bp
+[2026-12-21T15:14:50] [shard 2]   H_r2_s0 checkpoint 232/465: validation IS s0 30.877 bp
+[2026-12-21T15:26:46] [shard 2]   H_r2_s0 checkpoint 465/465: validation IS s0 30.716 bp
+[2026-12-21T15:26:46] [shard 2] fit H_r2_s0: 9,999,360 simulated hours in 1401.6s, compile 29.8s
+W1221 15:27:21.160283     741 bfc_allocator.cc:603] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+[2026-12-21T15:32:39] [shard 2]   F_r2_s0 checkpoint 93/465: validation IS s0 35.305 bp
+[2026-12-21T15:40:25] [shard 2]   F_r2_s0 checkpoint 232/465: validation IS s0 37.681 bp
+[2026-12-21T15:53:21] [shard 2]   F_r2_s0 checkpoint 465/465: validation IS s0 37.605 bp
+[2026-12-21T15:53:21] [shard 2] fit F_r2_s0: 9,999,360 simulated hours in 1521.6s, compile 21.0s
+[2026-12-21T16:00:43] [shard 2]   H_r2_s2 checkpoint 93/465: validation IS s2 32.520 bp
+[2026-12-21T16:07:54] [shard 2]   H_r2_s2 checkpoint 232/465: validation IS s2 31.410 bp
+[2026-12-21T16:19:50] [shard 2]   H_r2_s2 checkpoint 465/465: validation IS s2 31.649 bp
+[2026-12-21T16:19:50] [shard 2] fit H_r2_s2: 9,999,360 simulated hours in 1401.4s, compile 17.8s
+[2026-12-21T16:20:23] [shard 2] eval H seed 2: dev IS 32.252 bp
+[2026-12-21T16:26:04] [shard 2]   F_r1_s2 checkpoint 93/465: validation IS s2 36.925 bp
+[2026-12-21T16:33:51] [shard 2]   F_r1_s2 checkpoint 232/465: validation IS s2 30.887 bp
+[2026-12-21T16:46:49] [shard 2]   F_r1_s2 checkpoint 465/465: validation IS s2 30.277 bp
+[2026-12-21T16:46:49] [shard 2] fit F_r1_s2: 9,999,360 simulated hours in 1522.2s, compile 13.9s
+[2026-12-21T16:47:24] [shard 2] eval F seed 2: dev IS 32.018 bp

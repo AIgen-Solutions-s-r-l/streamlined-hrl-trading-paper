@@ -97,6 +97,9 @@ hrl-search/runs/*/*
 !hrl-search/runs/*/SOURCE_COMMIT
 !hrl-search/runs/*/spend.jsonl
 !hrl-search/runs/*/job.log
+!hrl-search/runs/*/raw-SHA256SUMS
+!hrl-search/runs/*/logs/
+!hrl-search/runs/*/logs/*
 # the rate pilot of cycle mandate-rates: one directory per number of environments
 !hrl-search/runs/mandate-rates-gpu/envs*.log
 !hrl-search/runs/mandate-rates-gpu/envs*/
