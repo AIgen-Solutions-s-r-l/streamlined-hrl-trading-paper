@@ -19,6 +19,7 @@ import json
 import math
 import os
 import subprocess
+import threading
 import uuid
 from pathlib import Path
 
@@ -114,35 +115,98 @@ def validate(row: dict) -> None:
         d = row["usd_delta"]
         if not (isinstance(d, (int, float)) and not isinstance(d, bool) and math.isfinite(d)):
             raise ValueError("a correction's usd_delta must be finite")
+    if "billed_in" in row and row["kind"] != "confirmation_result":
+        raise ValueError("only a confirmation result may name the row that billed its pods")
+    if row.get("pods") is not None:
+        ids = [x.get("pod") for x in row["pods"]]
+        if not ids or not all(ids) or len(set(ids)) != len(ids):
+            raise ValueError("every billed pod needs a distinct id")
+
+
+def check_relations(row: dict, rows: list[dict]) -> None:
+    """Invariants between a new row and the ledger it joins (checked by `append` under the lock,
+    for every writer): unique row id; a closing row closes an open reservation of its own run;
+    a correction of spend targets a charged row and keeps it non-negative; `billed_in` names a
+    closed exploration row; no pod is charged twice."""
+    if any(r.get("row_id") == row["row_id"] for r in rows):
+        raise ValueError(f"row_id {row['row_id']} is already in the ledger")
+    if "closes" in row:
+        tgt = [r for r in open_reservations(rows) if r["row_id"] == row["closes"]]
+        if not tgt or tgt[0].get("run_id") != row.get("run_id"):
+            raise PermissionError(f"{row['closes']} is not an open reservation of run "
+                                  f"{row.get('run_id')!r}")
+    if row["kind"] == "correction" and row.get("usd_delta") is not None:
+        tgt = [r for r in _charge_rows(rows) if r.get("row_id") == row.get("corrects")]
+        if not tgt:
+            raise ValueError(f"no charged row {row.get('corrects')} to correct")
+        prev = sum(float(r.get("usd_delta") or 0.0) for r in rows
+                   if r.get("kind") == "correction" and r.get("corrects") == row["corrects"])
+        if row_usd(tgt[0])[0] + prev + row["usd_delta"] < -1e-9:
+            raise ValueError("a correction cannot make a charge negative")
+        if not row.get("reason"):
+            raise ValueError("a correction needs a reason")
+    if "billed_in" in row:
+        if not any(r.get("row_id") == row["billed_in"] and r.get("kind") == "exploration"
+                   and r.get("status") in CLOSED for r in rows):
+            raise ValueError(f"billed_in {row['billed_in']} is not a closed exploration row")
+    if row.get("pods") is not None:
+        again = sorted({x["pod"] for x in row["pods"]} & _charged_pods(rows))
+        if again:
+            raise PermissionError(f"pods {again[:3]} are already charged in the ledger")
+
+
+_LOCKS: dict[str, threading.RLock] = {}
+_HELD = threading.local()
 
 
 @contextlib.contextmanager
 def locked(path: Path | str | None = None):
     """Exclusive lock on `<ledger>.lock` for a read-check-append sequence, so that two processes
-    cannot both pass a check (e.g. the attempt cap) before either has written its row."""
+    (flock) or threads (a lock per ledger) cannot both pass a check (e.g. the attempt cap)
+    before either has written its row. Re-entrant within a thread, so `append` takes it too."""
     path = Path(path) if path is not None else DEFAULT_LEDGER
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path.with_name(path.name + ".lock"), "a") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        try:
-            yield path
-        finally:
-            fcntl.flock(f, fcntl.LOCK_UN)
+    key = str(path.resolve())
+    rl = _LOCKS.setdefault(key, threading.RLock())
+    with rl:
+        depth = getattr(_HELD, "d", {})
+        _HELD.d = depth
+        if depth.get(key, 0):
+            depth[key] += 1
+            try:
+                yield path
+            finally:
+                depth[key] -= 1
+            return
+        with open(path.with_name(path.name + ".lock"), "a") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            depth[key] = 1
+            try:
+                yield path
+            finally:
+                depth[key] = 0
+                fcntl.flock(f, fcntl.LOCK_UN)
 
 
 def append(row: dict, path: Path | str | None = None) -> dict:
-    """Validate and append one row (exclusive lock, fsync). Returns the row as written."""
+    """Validate and append one row (exclusive lock, every relation checked against the rows
+    already written, fsync). Returns the row as written."""
     path = Path(path) if path is not None else DEFAULT_LEDGER
     row = dict(row)
     row.setdefault("ts", dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
     row.setdefault("row_id", uuid.uuid4().hex)
     validate(row)
-    line = json.dumps(row, sort_keys=True, default=str)
+    line = json.dumps(row, sort_keys=True, default=str, allow_nan=False)
     if "\n" in line:
         raise ValueError("ledger row serialises to more than one line")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists() and any(r.get("row_id") == row["row_id"] for r in read(path)):
-        raise ValueError(f"row_id {row['row_id']} is already in the ledger")
+    with locked(path):
+        rows = budget_rows(path) if is_production(path) else read(path)
+        check_relations(row, rows)
+        _write_line(path, line)
+    return row
+
+
+def _write_line(path: Path, line: str) -> None:
     with open(path, "a", encoding="utf-8") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         try:
@@ -151,7 +215,6 @@ def append(row: dict, path: Path | str | None = None) -> dict:
             os.fsync(f.fileno())
         finally:
             fcntl.flock(f, fcntl.LOCK_UN)
-    return row
 
 
 def read(path: Path | str | None = None) -> list[dict]:
@@ -272,7 +335,8 @@ def _require_synced(p: Path) -> None:
         except subprocess.CalledProcessError as e:
             raise PermissionError("the authoritative ledger (origin/v2) cannot be read: fetch "
                                   "first; no admission without it") from e
-        if [r.get("row_id") for r in read(p)] != [r.get("row_id") for r in hist]:
+        canon = lambda rs: [json.dumps(r, sort_keys=True, default=str) for r in rs]  # noqa: E731
+        if canon(read(p)) != canon(hist):
             raise PermissionError("the local ledger differs from origin/v2's: merge its rows (or "
                                   "fetch) before reserving")
 
@@ -314,7 +378,8 @@ def reserve(run_id: str, cycle: str, estimate_usd: float, *, config: dict, seeds
     if not isinstance(run_id, str) or not run_id.strip():
         raise ValueError("run_id must be a non-empty string")
     with locked(path) as p:
-        _require_synced(p)
+        if float(estimate_usd) > 0:  # a zero reservation (local CPU run) cannot move the cap
+            _require_synced(p)
         rows = budget_rows(p)
         if any(r.get("run_id") == run_id for r in open_reservations(rows)):
             raise PermissionError(f"run {run_id!r} already has an open reservation")
@@ -340,11 +405,23 @@ def check_launch(reservation: str, path: Path | str | None = None) -> dict:
     if rows is None:
         budget_rows(p)  # raises without origin/v2
         rows = committed_rows("origin/v2")
-    run = [r for r in open_reservations(rows) if r["row_id"] == reservation]
+    opened = open_reservations(rows)
+    run = [r for r in opened if r["row_id"] == reservation]
     if not run:
         raise PermissionError(f"{reservation} is not an open reservation"
                               + (" on origin/v2 (merge it first)" if is_production(p) else ""))
-    return run[0]
+    r = run[0]
+    if not (r.get("gpus") and float(r.get("reserve_usd") or 0) > 0 and r.get("max_minutes")):
+        raise PermissionError(f"{reservation} reserves no pod time (gpus, a positive amount and "
+                              "the launcher's --max-minutes are required)")
+    # the merged history may hold reservations admitted on different machines: this one may
+    # launch only if it fits under the cap after the billed spend and every reservation before it
+    billed = budget(rows)["billed_usd"]
+    before = sum(float(x["reserve_usd"]) for x in opened[:opened.index(r) + 1])
+    if billed + before > CAP_USD + 1e-9:
+        raise BudgetExceeded(f"the history on origin/v2 is over the cap at {reservation}: billed "
+                             f"{billed:.2f} + reservations up to it {before:.2f} USD")
+    return r
 
 
 def _charged_pods(rows: list[dict]) -> set:

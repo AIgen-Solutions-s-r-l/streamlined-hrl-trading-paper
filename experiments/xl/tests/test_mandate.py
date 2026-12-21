@@ -232,17 +232,46 @@ def test_fills_never_exceed_or_reverse_the_remainder_even_for_a_greedy_executor(
     assert (np.sign(np.asarray(p.filled)) * np.sign(np.asarray(p.q)) >= 0).all()
 
 
-def test_gross_cap_binding_is_flagged_even_when_another_leg_hides_it():
-    """A buy scaled down by the gross check while a sale elsewhere lowers the final gross: the
-    flag must still be raised (it is computed from the holdings the slice could reach)."""
+def test_gross_scaling_is_detected_from_the_slices_own_requests():
+    """The detector rebuilds envs_xl's requests before its gross check: without a binding cap they
+    equal the fills exactly (no flag, for any mix of market and passive orders); a cap that scales
+    a buy is flagged even when a passive sale elsewhere ends the slice below the cap."""
+    rc, pe, be = cell()
+    env = be.env
+    ep = first(eps(rc, pe, 1))
+    s = be.start(ep, pe)
+    s = env._plan_hour(s, jax.random.PRNGKey(3), pe)
+    rng = np.random.default_rng(1)
+    for _ in range(10):
+        R = jnp.asarray(rng.normal(0, 3e3, 4), jnp.float32)
+        st = s._replace(parent=R, remaining=R, pos=jnp.full(4, 2e3, jnp.float32),
+                        sub=jnp.int32(rng.integers(0, be.L)))
+        a, p_ = (jnp.asarray(rng.uniform(size=4), jnp.float32) for _ in range(2))
+        _, _, info = env._slice(st, a, p_, pe._replace(max_gross=jnp.float32(1e6)))
+        assert not bool(T.gross_scaled(st, a, p_, info, pe._replace(max_gross=jnp.float32(1e6))))
+    # holdings near the cap: a buy of asset 0 is scaled, a resting sale of asset 1 lowers the gross
+    v, pf = env._value(s, pe)
+    pos = jnp.array([0.0, 1.0, 0.0, 0.0], jnp.float32) * 0.95 * v / pf
+    R = jnp.array([0.3, -0.9, 0.0, 0.0], jnp.float32) * v / pf
+    st = s._replace(pos=pos, cash=v - jnp.sum(pos * pf), cash_lo=jnp.float32(0.0), parent=R,
+                    remaining=R, resting=jnp.zeros(4), queue=jnp.zeros(4), depth=jnp.zeros(4),
+                    sub=jnp.int32(0))
+    pe1 = pe._replace(max_gross=jnp.float32(1.0), participation=jnp.float32(1e9))
+    a, p_ = jnp.array([1.0, 0.0, 0.0, 0.0]), jnp.array([0.0, 1.0, 0.0, 0.0])
+    _, _, info = env._slice(st, a, p_, pe1)
+    assert abs(float(info.mkt_fill[0])) < 0.3 * float(v / pf[0]) * 0.99  # the buy was scaled
+    assert float(info.gross) < 1.0  # and the slice ends below the cap
+    assert bool(T.gross_scaled(st, a, p_, info, pe1))
+
+
+def test_gross_cap_binding_is_flagged_on_episodes():
     rc, pe, be = cell()
     ep = eps(rc, pe, 1)
     pol = T.control("immediate")
     out, _, _ = run(pol, ep, be, pe._replace(max_gross=jnp.float32(0.6)))
     assert bool(out.gross_bound.all())
-    # just above every reachable gross: no flag
-    out, _, _ = run(pol, ep, be, pe._replace(max_gross=jnp.float32(1.3)))
-    assert not bool(out.gross_bound.any()) and float(out.max_gross.max()) < 1.3
+    out, _, _ = run(pol, ep, be, pe)
+    assert not bool(out.gross_bound.any())
 
 
 def test_episode_must_hold_whole_directives():

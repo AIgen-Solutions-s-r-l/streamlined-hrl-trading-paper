@@ -9,11 +9,11 @@
         # production: the local ledger must equal origin/v2's; merge the row on v2 before the pod
     uv run python tools/hrl_ledger.py launch-check --reservation <row_id>
         # the reservation is open and merged on origin/v2; prints the launcher's --max-minutes
-    uv run python tools/hrl_ledger.py close --reservation <row_id> --spend-file <out>/spend.jsonl \\
+    uv run python tools/hrl_ledger.py close --reservation <row_id> --launcher-out <launcher --out> \\
         [--outcome <run dir>/summary.json] [--status ok|failed|abandoned] [--reason "..."]
         # after the pod ends: billed GPU-hours and USD of every pod of the run (rejected, failed,
         # idle and timed-out pods included) from tools/runpod_job.py's spend file
-    uv run python tools/hrl_ledger.py cancel --reservation <row_id> --reason "..."
+    uv run python tools/hrl_ledger.py cancel --reservation <row_id> --launcher-out <dir> --reason "..."
         # a reservation whose pod never started (nothing billed)
     uv run python tools/hrl_ledger.py enter-billed --run-id <id> --cycle <c> --spend-file <f> \\
         [--run <launcher --name>] --status ok|failed|abandoned [--outcome f.json] [--reason "..."]
@@ -65,6 +65,8 @@ def main(argv=None) -> int:
     c = sub.add_parser("close")
     c.add_argument("--reservation", required=True)
     c.add_argument("--spend-file", type=Path, default=None)
+    c.add_argument("--launcher-out", type=Path, default=None,
+                   help="the launcher's --out: its spend.jsonl, and pod.json, whose pod must be billed")
     c.add_argument("--run", default=None, help="the launcher's --name (default: the run id)")
     c.add_argument("--gpu-hours", type=float, default=None)
     c.add_argument("--usd", type=float, default=None)
@@ -86,9 +88,12 @@ def main(argv=None) -> int:
     e.add_argument("--commit", default=None)
     lc = sub.add_parser("launch-check")
     lc.add_argument("--reservation", required=True)
+    lc.add_argument("--no-fetch", action="store_true", help="do not fetch origin/v2 first")
     cn = sub.add_parser("cancel")
     cn.add_argument("--reservation", required=True)
     cn.add_argument("--reason", required=True)
+    cn.add_argument("--launcher-out", type=Path, required=True,
+                    help="the launcher's --out; refused if it shows a deployed pod")
     k = sub.add_parser("correct")
     k.add_argument("--corrects", required=True)
     k.add_argument("--usd-delta", type=float, required=True)
@@ -109,11 +114,15 @@ def main(argv=None) -> int:
                               pod_timeout_min=row.get("pod_timeout_min"))))
         return 0
     if a.cmd == "launch-check":
+        if not a.no_fetch and LG.is_production(path):
+            LG._git("fetch", "-q", "origin", "v2")  # a stale origin/v2 could hide a later close
         r = LG.check_launch(a.reservation, path)
         print(json.dumps(dict(row_id=r["row_id"], run_id=r["run_id"], reserve_usd=r["reserve_usd"],
                               max_minutes=r.get("max_minutes"), gpus=r.get("gpus"))))
         return 0
     if a.cmd == "cancel":
+        if (a.launcher_out / "pod.json").exists() or (a.launcher_out / "spend.jsonl").exists():
+            raise SystemExit(f"{a.launcher_out} shows a deployed pod: close with its billing")
         row = LG.cancel(a.reservation, a.reason, path=path)
         print(json.dumps(dict(row_id=row["row_id"], status=row["status"])))
         return 0
@@ -122,8 +131,16 @@ def main(argv=None) -> int:
         if not res:
             raise SystemExit(f"no row {a.reservation}")
         extra = {}
+        if a.launcher_out is not None:
+            a.spend_file = a.launcher_out / "spend.jsonl"
         if a.spend_file is not None:
             b = LG.billed_from_spend(LG.spend_rows(a.spend_file, a.run or res[0]["run_id"]))
+            pj = (a.launcher_out or a.spend_file.parent) / "pod.json"
+            if pj.exists():  # the accepted pod (written at deployment) must be among the billed
+                last = json.loads(pj.read_text())["pod"]["id"]
+                if last not in {x["pod"] for x in b["pods"]}:
+                    raise SystemExit(f"pod {last} of {pj} has no billing row: the reservation "
+                                     "stays open until the provider's billing is reconciled")
             gh, usd, st = b["gpu_hours"], b["usd"], b["status"]
             extra.update(pods=b["pods"], pod_hours=b["pod_hours"])
         else:

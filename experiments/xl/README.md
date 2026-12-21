@@ -88,10 +88,32 @@ summary is labelled NOT A RESULT.
 | `xl/analysis.py` | per-unit (seed x path set) summaries, paired descriptive intervals |
 | `xl/confirm.py` | guard of the HRL search's confirmation stream (`docs/hrl-search.md`, section 5): the `confirm` key stream and training seeds 1,000,000-1,999,999 are refused without an authorisation from `open_confirmation(..., spend_alpha=True)`, which records the attempt and its alpha in the ledger |
 | `xl/ledger.py` | append-only run ledger of the HRL search (`results/hrl-search/ledger.jsonl`; the authoritative copy is the one on `origin/v2`), validated rows, clean-checkout and commit checks |
-| `xl/mandate.py` | the HRL search's mandate task: directive generator and the cost-free reference portfolio that fixes one tape of parent orders for every arm (the rest of the task is not written yet) |
+| `xl/mandate.py` | the HRL search's mandate task: directive generator and the cost-free reference portfolio that fixes one tape of parent orders for every arm |
+| `xl/mtask.py` | the mandate task in the simulator (`docs/hrl-search.md`, sections 4.3-4.6): execution account (funding line, `max_gross = 2`, ruin off), the tape issued online from the reference portfolio, settlement at the deadline (worst-of price, one uncapped market order from envs_xl's price identity, carried and permanent impact), per-parent shortfall with its cost and timing parts, the four controls slice by slice, the equal-weight secondary tape, `cost_scale`, the measures (pooled and directive-level IS, unfilled fraction, ADV terciles, CVaR95, MRE) |
+| `xl/marms.py` | arms H (a configurable chain of hourly-or-slower levels above a per-asset 5-minute level) and F (per asset, every slice, the union of H's inputs, hidden size matched to H's parameters within 5 %), M1's GRU or a feed-forward net, the shortfall reward, PPO trajectories per level, the change-parity list |
 | `run_xl.py` | the experiments, merge and summaries |
+| `run_mandate.py` | one exploration cycle of the mandate task: controls, the three-rate check, fits with checkpoints and validation selection, evaluation on the development set (base, doubled costs, equal-weight tape), merge and summary with D, its cost and timing parts, `MRE_dev`, every control's IS and N1-N5 (descriptive); refuses the confirmation stream and seeds |
+| `tools/hrl_ledger.py` | the operator's entry to the ledger: status, reserve (admission against 1,000 USD), launch-check, close from the launcher's spend file, cancel, hand entry, correction |
 | `tools/xl_sizing.py` | work per experiment, CPU rates (from `xl0`), GPU estimate from M1's RTX 4090 rates; output `tools/xl_sizing.txt`, `.json`, `_budget.json` |
 | `runs/` | the smoke run's summaries (NOT A RESULT) and the CPU benchmark used by the sizing |
+
+## Mandate task (HRL search, `docs/hrl-search.md`)
+
+```bash
+uv run python run_mandate.py --scale smoke --out /tmp/mandate-smoke            # NOT A RESULT
+uv run python run_mandate.py --scale full --stage controls --out <dir>          # CPU, minutes
+uv run python run_mandate.py --scale full --stage bench --out <dir>             # CPU throughput
+uv run python run_mandate.py --scale learn --out <dir>                          # learning check
+# one simulator cycle on one pod with 5 GPUs: see docs/decisions/XL.md (2026-12-21)
+```
+
+Exploration only. Pools: `rl_train` sub-stream 2s for seed s; validation: `validation`; the
+development evaluation set (common to every arm, control and seed): `eval` sub-stream 0, 256
+episodes of 168 hours. A directory holds one experiment (`manifest.json`: code commit, scale, arms
+configuration, seeds, options). Local CPU runs may write their ledger rows (`--ledger production
+--run-id <id> --cycle <cycle>`); GPU runs need `--reservation <row id>` of a reservation merged on
+`v2` (`tools/hrl_ledger.py reserve`, then `launch-check`), and are closed with the launcher's
+billed hours (`tools/hrl_ledger.py close --spend-file`).
 
 ## Tests
 
@@ -104,3 +126,5 @@ summary is labelled NOT A RESULT.
 | `test_confirm.py` | the confirmation guard: `split_key`, `fit` and evaluation refuse the reserved stream and seeds without an authorisation; one seed per confirmation fit, bound to its own pool (2s) and set (2s + 1); refusal without the explicit flag; the design fixed by venue; one attempt per candidate and venue; serialised simulator attempts; caps, alpha sum <= 0.05 and stop states after a pass; a result needs its registration in the seal; strict decision inputs; whole blocks only; the real-data seal closes registration; the status computed by the decision rule; results close the authorisation; forged or altered authorisations; production history on `origin/v2`, clean tree, no untracked files, code equal to the opening commit (temporary repository); concurrent openings serialised; cache namespace per attempt; duplicate result keys; ledger validation; directive generator known answers and reference-portfolio parents |
 | `test_campaign.py` | path sets deterministic and disjoint, conditions share paths, cache round trip (float16), cache namespace by content and shape check, divergence counted as failure, run manifests and dependency checks, the budget admission gate and resume, sharding helpers |
 | `test_real.py` | (panel needed) episode starts only in the folds' test blocks, never the final test; the source is cut before `unused`/`final_test` and starts are validated; slots = point-in-time ranks; a month boundary (no purchase of entering assets, rank swaps keep holdings); baselines and a policy on the replay (cash constant, feasible allocations); positions change by fills |
+| `test_mandate.py` | the mandate task: settlement = an uncapped market order at constant prices with a nonzero prior displacement, plus the worst-of adjustment; a remainder never gains; every unit filled or settled once; costs counted once (account cash = tape + shortfall); one tape for every arm and control; fills never exceed or reverse the remainder (greedy executor); fail-closed gross flag; equal-weight tape; the controls against hand-computed schedules; the hourly slice re-sends what the cap leaves; cost scaling; F never sees less than H; parameters within 5 % (levels, network types, inputs); the deadline override identical for H and F; PPO's re-evaluation equals the rollout; no look-ahead (future keys and market arrays; the hour's own plan) |
+| `test_hrl_ledger.py` | reservations, admission against the cap, closing with billed hours, the launcher's spend file, pods charged once, bounded corrections, cancel, production admission fail-closed and serialised through `origin/v2`, the operator's command line, run_mandate's guards (reserved stream and seeds, duplicate seeds, single writer, manifest), the GPU estimate's barrier |

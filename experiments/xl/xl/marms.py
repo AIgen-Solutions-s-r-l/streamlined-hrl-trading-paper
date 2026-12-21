@@ -105,8 +105,8 @@ class ArmsCfg:
         if not h.cadences or h.cadences[-1] != 1 or len(h.upper_hidden) != len(h.cadences):
             raise ValueError("H's upper levels: the last cadence is 1 hour, one hidden size each")
         for a, b in zip(h.cadences[:-1], h.cadences[1:]):
-            if a % b:
-                raise ValueError(f"cadence {b} h does not divide {a} h")
+            if a % b or a <= b:
+                raise ValueError(f"cadences must decrease, each dividing the one above: {a} h, {b} h")
         if 24 % h.cadences[0]:
             raise ValueError("the top cadence must divide 24 hours (directives are daily)")
 
@@ -500,11 +500,14 @@ def trajectories(arm: Arm, st: T.Steps, aux_h, aux_s, sh: Shared) -> dict:
     out["lo"] = ppo_mod.Traj(_per_asset_seq(x), _per_asset_seq(a), _per_asset_seq(logp),
                              _per_asset_seq(v), _per_asset_seq(r), _per_asset_seq(done),
                              _per_asset_seq(pmask), _per_asset_seq(vmask))
-    r_h = r.sum((1, 2))  # [H]
+    r_t = r.sum(2).reshape(H * L)  # every asset's executing reward, per slice
+    g_s = P.gamma ** (1.0 / L)
     for i, c in enumerate(arm.cfg.h.cadences):
         o, aa, lp, vv = aux_h[i]
         sel = slice(None, None, c)
-        rr = r_h.reshape(H // c, c).sum(1)
+        # the period's rewards discounted to its start at the executing level's per-slice rate,
+        # so both arms value a cost by when it is paid (review cycle 2, finding 50)
+        rr = (r_t.reshape(H // c, c * L) * g_s ** jnp.arange(c * L, dtype=F32)).sum(1)
         dn = st.is_dl.reshape(H // c, c).any(1).at[-1].set(True).astype(F32)
         pm = (st.active_h & ~st.is_dl)[sel].astype(F32)
         vm = st.active_h[sel].astype(F32)
@@ -580,7 +583,8 @@ def make_update(arm: Arm, backend, pe, tape: str = "mandate"):
         p = out.parents
         m = p.q != 0
         is_bp = 1e4 * jnp.sum(jnp.where(m, p.S, 0.0)) / jnp.maximum(jnp.sum(jnp.where(m, p.notional, 0.0)), TINY)
-        log = dict(train_is_bp=is_bp, bad=jnp.mean(out.bad.astype(F32)),
+        log = dict(train_is_bp=is_bp, bad=jnp.sum(out.bad.astype(F32)),
+                   gross_bound=jnp.sum(out.gross_bound.astype(F32)),
                    **{f"{lv}_stats": stats[lv] for lv in arm.levels()})
         return new_p, new_o, log
 
@@ -618,8 +622,12 @@ def parity_list(cfg: ArmsCfg, n: int) -> list[dict]:
     rows = []
     for f in dataclasses.fields(Shared):
         v, d = getattr(cfg.shared, f.name), getattr(base.shared, f.name)
+        F_ = "applied (same value)"
+        if f.name == "slice_assets" and asymmetric(cfg, n):
+            F_ += ("; NOT PARITY: H's upper levels learn from every asset, F and H's slice level "
+                   "from a subset")
         rows.append(dict(field=f"shared.{f.name}", default=_js(d), value=_js(v), changed=v != d,
-                         H="applied", F="applied (same value)"))
+                         H="applied", F=F_))
     for f in dataclasses.fields(HCfg):
         v, d = getattr(cfg.h, f.name), getattr(base.h, f.name)
         rows.append(dict(field=f"h.{f.name}", default=_js(d), value=_js(v), changed=v != d,
@@ -628,6 +636,12 @@ def parity_list(cfg: ArmsCfg, n: int) -> list[dict]:
     rows.append(dict(field="f.hidden", default="matched", value=hid, changed=bool(cfg.f.hidden),
                      H=f"{ch} parameters", F=f"{cf} parameters ({cf / ch - 1:+.1%})"))
     return rows
+
+
+def asymmetric(cfg: ArmsCfg, n: int) -> bool:
+    """A subset of assets in the slice level's PPO batch while H's upper levels see every asset's
+    reward (review cycle 2, finding 51): not a parity configuration."""
+    return 0 < cfg.shared.slice_assets < n
 
 
 def _js(v):

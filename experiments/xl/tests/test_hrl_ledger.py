@@ -54,7 +54,8 @@ def test_reservation_lifecycle_and_rows(tmp_path):
 
 def test_admission_against_the_cap(tmp_path):
     p = tmp_path / "ledger.jsonl"
-    LG.enter_billed("xl0", "xl", "ok", gpu_hours=300.0, usd=600.0, outcome={"rates": "x"}, path=p, **KW)
+    LG.enter_billed("xl0", "xl", "ok", gpu_hours=300.0, usd=600.0, outcome={"rates": "x"}, path=p,
+                    **KW)
     r = LG.reserve("big", "c", 100.0, path=p, **KW)  # 600 + 200 <= 1000
     with pytest.raises(LG.BudgetExceeded):  # 600 billed + 200 reserved + 2 x 101 > 1000
         LG.reserve("next", "c", 101.0, path=p, **KW)
@@ -140,8 +141,13 @@ def test_operator_command_line(tmp_path, capsys):
     with pytest.raises(ValueError):
         hrl_ledger.main(["--ledger", str(p), "close", "--reservation", rid, "--spend-file", str(spend),
                          "--run", "misspelled", "--reason", "x"])
+    with pytest.raises(SystemExit):  # a launcher directory with a deployed pod
+        hrl_ledger.main(["--ledger", str(p), "cancel", "--reservation", rid, "--reason", "x",
+                         "--launcher-out", str(tmp_path)])
+    empty = tmp_path / "never"
+    empty.mkdir()
     assert hrl_ledger.main(["--ledger", str(p), "cancel", "--reservation", rid, "--reason",
-                            "pod never started"]) == 0
+                            "pod never started", "--launcher-out", str(empty)]) == 0
     capsys.readouterr()
     assert LG.budget(LG.read(p))["open_reservations"] == []
 
@@ -176,7 +182,33 @@ def test_rows_that_would_bypass_the_lifecycle_are_refused(tmp_path):
                        gpu_hours=None, outcome=None, status="running"), p)
     with pytest.raises(ValueError):  # row ids are unique
         LG.append(dict(base, row_id=r["row_id"]), p)
+    with pytest.raises(ValueError):  # a direct correction cannot invent headroom
+        LG.append(dict(base, corrects="nonexistent", usd_delta=-800.0, reason="x"), p)
+    with pytest.raises(PermissionError):  # a direct closing row of another run
+        LG.append(dict(kind="exploration", run_id="other", commit="abc", config={}, seeds=[],
+                       data={}, gpu_hours=1.0, usd=1.0, outcome={}, status="ok",
+                       closes=r["row_id"]), p)
+    with pytest.raises(ValueError):  # billed_in only on confirmation results
+        LG.close(r["row_id"], "ok", gpu_hours=100.0, usd=100.0, outcome={}, path=p,
+                 billed_in="missing")
+    with pytest.raises(ValueError):  # strict JSON
+        LG.close(r["row_id"], "ok", gpu_hours=1.0, usd=1.0, outcome={"d": float("nan")}, path=p)
     assert LG.budget(LG.read(p))["open_reservations"] == ["c1"]
+
+
+def test_launch_check_needs_pod_time_and_the_cap_over_the_merged_history(tmp_path):
+    p = tmp_path / "ledger.jsonl"
+    z = LG.reserve("zero", "c", 0.0, path=p, **KW)
+    with pytest.raises(PermissionError):  # no pod time reserved
+        LG.check_launch(z["row_id"], p)
+    LG.enter_billed("old", "xl", "ok", gpu_hours=900 / 0.89, usd=900.0, outcome={}, path=p, **KW)
+    a = LG.reserve("a", "c", 40.0, path=p, gpus=1, **KW)  # 900 + 80 <= 1000
+    assert LG.check_launch(a["row_id"], p)["run_id"] == "a"
+    # a second reservation admitted elsewhere against the same history, merged later
+    b = dict(a, run_id="b", row_id="b" * 32)
+    LG._write_line(p, json.dumps(b, sort_keys=True))
+    with pytest.raises(LG.BudgetExceeded):
+        LG.check_launch(b["row_id"], p)
 
 
 def test_production_admission_is_fail_closed_and_serialised(tmp_path, monkeypatch):
@@ -198,7 +230,7 @@ def test_production_admission_is_fail_closed_and_serialised(tmp_path, monkeypatc
     with pytest.raises(PermissionError):  # no origin/v2: no admission
         LG.reserve("c1", "c", 1.0, **KW)
     git("update-ref", "refs/remotes/origin/v2", "HEAD")
-    r = LG.reserve("c1", "c", 1.0, **KW)
+    r = LG.reserve("c1", "c", 1.0, gpus=1, **KW)
     with pytest.raises(PermissionError):  # unmerged local rows: no second reservation
         LG.reserve("c2", "c", 1.0, **KW)
     with pytest.raises(PermissionError):  # the pod waits for the reservation on origin/v2
@@ -208,6 +240,7 @@ def test_production_admission_is_fail_closed_and_serialised(tmp_path, monkeypatc
     git("update-ref", "refs/remotes/origin/v2", "HEAD")
     assert LG.check_launch(r["row_id"])["run_id"] == "c1"
     LG.reserve("c2", "c", 1.0, **KW)
+    LG.reserve("cpu", "c", 0.0, **KW)  # a zero reservation (local CPU run) needs no sync
 
 
 def test_campaign_script_guards(tmp_path, monkeypatch):

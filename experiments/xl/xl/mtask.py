@@ -281,6 +281,31 @@ def _same_side(x, q):
     return sg * jnp.maximum(sg * x, 0.0)
 
 
+def gross_scaled(s, aggr, passive, info, pe: EnvParams):
+    """Did envs_xl's gross-exposure check scale a fill of this slice? The slice's requests before
+    that check are rebuilt from the state before the slice with envs_xl's own formulas (market:
+    aggr x remaining, capped by participation; passive: queue, side flow and the room left by the
+    market fill) and compared with the fills (tested: equal whenever the cap cannot bind). This
+    detects actual scaling only, so it is the same rule for every executor whatever its hourly
+    allocation."""
+    j = s.sub
+    vol, fb = s.vol[j], s.flow_bid[j]
+    cap = pe.participation * vol
+    R = s.remaining
+    mreq = aggr * R
+    mpre = jnp.sign(mreq) * jnp.minimum(jnp.abs(mreq), cap)
+    mk, ps = info.mkt_fill, info.pas_fill
+    pt = passive * (R - mk)
+    requeue = jnp.abs(pt) > jnp.abs(s.resting) * (1.0 + 1e-6)
+    q0 = jnp.where(requeue, s.depth, s.queue)
+    flow = vol * jnp.where(pt > 0, fb, 1.0 - fb)
+    ppre = jnp.sign(pt) * jnp.minimum(jnp.minimum(jnp.abs(pt), jnp.maximum(flow - q0, 0.0)),
+                                      jnp.maximum(cap - jnp.abs(mk), 0.0))
+    short = lambda got, want: jnp.abs(got) < jnp.abs(want) * (1.0 - 1e-5) - 1e-6  # noqa: E731
+    at_cap = info.gross >= pe.max_gross * (1.0 - GROSS_TOL)
+    return jnp.any(short(mk, mpre)) | jnp.any(short(ps, ppre)) | at_cap
+
+
 def settle(env, s, r, B, side, pe: EnvParams):
     """Settlement of remainders r [N] (signed like their parents, side = sgn(q)) at the current
     moment: one uncapped market order of |r| per asset at the worst-of price, from envs_xl's
@@ -398,11 +423,6 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             # the parent's remainder: what was not given to this hour, plus envs_xl's own remainder
             # of the hour's quantity (which never crosses zero), so it never reverses
             rem_now = _same_side(rem - qty_h + s.remaining, q)
-            pos_b = backend.pos(s)
-            # fail-closed gross check: if the holdings reachable by this slice's fills could touch
-            # the cap, envs_xl's gross scaling could bind (it scales only when they do), so flag
-            pot = jnp.sum(jnp.maximum(jnp.abs(pos_b), jnp.abs(pos_b + s.remaining)) * pf)
-            gb = gb | (pot >= pe.max_gross * (1.0 - GROSS_TOL) * jnp.maximum(vv, TINY))
             ms = MSlice(j=j, hour=mh, rem=rem_now, qty_h=qty_h, rem_h=s.remaining,
                         pos=backend.pos(s), px=pf, mid=pf * (1.0 + s.d), value=vv,
                         sub_ret=o.sub_ret, volume=o.volume, half_spread=o.half_spread)
@@ -417,7 +437,9 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             passive = jnp.where(act, passive, 0.0)
             worked = act & (jnp.abs(s.remaining) > 0)
             d0 = s.d
+            s_pre = s
             s, _, info = env._slice(s, aggr, passive, pe)
+            gb = gb | gross_scaled(s_pre, aggr, passive, info, pe)
             s = s._replace(sub=jnp.minimum(s.sub + 1, L - 1))
             mk, ps = info.mkt_fill, info.pas_fill
             d1 = d0 + khat * mk
@@ -433,7 +455,6 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             filled_h = filled_h + fill
             rem_after = _same_side(rem - qty_h + s.remaining, q)
             gm = jnp.maximum(gm, info.gross)
-            gb = gb | (info.gross >= pe.max_gross * (1.0 - GROSS_TOL))
             # inventory against the TWAP schedule at the end of this slice
             e = ((h - iss) * L + j + 1).astype(F32)
             n_tot = (D * L).astype(F32)
