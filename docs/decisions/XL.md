@@ -1406,7 +1406,8 @@ tests (`test_review3.py`).
   (commit "a record at a scale other than full is never champion-eligible") and the smoke run
   repeated (`mandate-review3-smoke-2`). Both rows stay in the ledger.
 - **Cost of a cycle** (CPU, `--stage bench`, 16 environments, median of 3 PPO iterations at the full
-  scale's shapes; `results/hrl-search/cpu-bench-review3{,-cm,-split}-2026-12-21/`; the host was
+  scale's shapes; `results/hrl-search/cpu-bench-review3{,-cm,-split}-2026-12-21/`, repeated at the
+  rebased commit in `cpu-bench-review3-rebased{,-cm,-split}-2026-12-21/` within 2 %; the host was
   shared, so the ratios are indicative): H 19.1 s per iteration (139 simulated hours/s), F 24.2 s
   (109), compute-matched F 46.1 s (58; 32 optimizer calls per batch against 16), split-embedding
   F 31.4 s (85). A cycle that runs the compute-matched F as its flat arm therefore costs about 1.9
