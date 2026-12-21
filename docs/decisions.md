@@ -333,6 +333,15 @@ the arms H and F (`xl/marms.py`), the campaign script (`run_mandate.py`) and the
   applied or answered, the partial ones stated as limits (launcher-side enforcement of
   reservations, the initial-pace difference between H and F, provider reconciliation).
 
+## 2026-12-21: XL campaign written up; XL-3 (c) run on CPU (issues #1, #8)
+
+Exploratory: no claim of the paper rests on it (`docs/protocol-xl.md`). Write-up
+`docs/xl-results.md`, numbers from `checks/xl_results.py`. XL-3 (c) runs alone through a new
+`run_xl.py --experiment xl3c`, on CPU, from the development-only copy of the panel, in a new
+directory; the campaign's files are only read. The exposure checks beside every contrast were
+chosen after the summaries had been read, and are descriptive. Details and reasons:
+`docs/decisions/XL.md`, section of this date.
+
 ## 2026-12-21: HRL search, mandate task on the replay and the walk-forward campaign (issues #1, #8)
 
 The building step of the HRL search on real data (`docs/hrl-search.md` §4.3-4.6, §5.3, §5.5, §8.3

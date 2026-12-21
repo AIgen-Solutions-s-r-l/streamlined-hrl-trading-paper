@@ -87,6 +87,46 @@ size of a simulator cycle stands (`docs/hrl-search.md`, amendment A2).
   the next cycle varies H's design (inputs, levels) under change parity.
 - **Reservation.** Estimate 9 USD (reserved 18 USD), run `mandate-sim-c01`.
 
+## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
+
+**Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the
+date cut at the disk read existed, `docs/hrl-search.md` A1). Committed before the run. Part of
+cycle `xl`: it completes the campaign `xl-2026-12-21` and trains nothing.
+
+- **What runs.** `run_xl.py --experiment xl3c --scale full`, a standalone entry added for this run
+  (XL-3 (c) alone), in a new directory `results/xl/xl3c-2026-12-21/`, with `--deps` the
+  campaign's XL-1, XL-2 and XL-3 directories rebuilt from the release `xl-2026-12-21` (archives
+  checked against `results/xl/xl-2026-12-21/raw-SHA256SUMS`; the campaign's files are only read).
+  CPU of host s01, nothing billed. `HRL_DEV_ONLY=1`, `HRL_DATA_DIR` = the development-only copy of
+  the panel built on this host with `envs_real/dev_copy.py` and checked with `--verify` (rows
+  before 2026-07-01 only, 159 columns).
+- **Policies.** XL-2's fits (those XL-3 (a) evaluates): `hrl2` with ELTRA 64/24, 128/72, 256/168
+  and `hrl2_no_eltra`, 5 seeds each; `hrl2_filter` is not replayed (its regime input is the
+  simulator's model-based filter, undefined on real data; `docs/decisions/XL.md`). XL-3 (b)'s
+  stress-trained `hrl2_stress@h64T24` and `hrl2_no_eltra_stress`, 5 seeds each. 30 policies in all,
+  with the simulator's normaliser and ELTRA (XL-1, seed 0), as the campaign used them. Non-RL
+  baselines: `equal_weight`, `buy_and_hold`, `cash` and the v1 rules.
+- **Episodes.** 54 non-overlapping 720-hour episodes, six tiling each of the nine folds' `test`
+  blocks (2022-01-01 to 2026-07-01; `xl.real.eval_starts`, validated by `make_market`). Slot view of
+  preset m (20 slots by point-in-time rank), hourly cadence, item B's cost model (`envs_real`:
+  VWAP fills, 1 % participation, square-root impact, item B's fees and spreads). Units: seed x
+  fold (6 episodes each).
+- **What is varied.** Nothing.
+- **What it can show.** How these simulator-trained policies and the rules behave on the replay
+  (net return, drawdown, CVaR, turnover, gross exposure, shortfall), and the transfer gap, real
+  minus simulated base condition, per arm, as a descriptive number.
+- **What it cannot show.** Anything confirmatory. The test blocks are development data that the
+  edge search and earlier replays have used. No policy was fitted on real data. The folds are
+  consecutive half-years of one market path, not independent draws, so intervals over seed x fold
+  units are descriptive only. Nothing of 2026-H2 is read.
+- **Reservation.** Estimate 0 USD (local CPU), run `xl3c-cpu-2026-12-21`, opened before the run and
+  closed after it with 0 GPU-hours.
+
+**As run** (2026-12-21, commit `57b1cdd`, CPU of s01, 15.7 minutes, nothing billed): 1 run, 0
+failed. 30 policies (6 labels x 5 seeds) and 8 rules on the 54 episodes, no non-finite episode.
+Ledger rows `958a3d66` (reservation) and `2e995360` (closed, 0 GPU-h). Outcomes, exploratory:
+`docs/xl-results.md`, Section 4 (c).
+
 ## Cycle `mandate-real-build` (2026-12-21): building the mandate task on the replay
 
 **Plan** (section 8.2, row 2, CPU part; section 8.3, items 5 and 6 on the replay). Committed

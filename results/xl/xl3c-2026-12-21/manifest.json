@@ -1,0 +1,12 @@
+{
+ "experiment": "xl3c",
+ "scale": "full",
+ "nshards": 1,
+ "deps": {
+  "xl1": "~/.cache/hrl-paper/xl-release-2026-12-21/x/xl-2026-12-21/xl1",
+  "xl2": "~/.cache/hrl-paper/xl-release-2026-12-21/x/xl-2026-12-21/xl2",
+  "xl3": "~/.cache/hrl-paper/xl-release-2026-12-21/x/xl-2026-12-21/xl3"
+ },
+ "data_dir": "~/.cache/hrl-paper/dev-2026-07-01",
+ "dev_only": "1"
+}

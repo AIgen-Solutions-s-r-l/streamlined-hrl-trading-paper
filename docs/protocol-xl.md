@@ -304,7 +304,15 @@ Each amendment: date, what changed, why, and whether any outcome had been seen.
 - *Billed.* 11.58 GPU-h for the campaign's pod (10.31 USD), against 17.0 GPU-h estimated from
   XL-0's rates; with the pilot, the rejected pod and the failed start, 12.7 GPU-h and 11.30 USD in
   all, against the target of 33.7 GPU-h. The script's own counter gives 11.49 device-hours.
-- *Not run.* XL-3 (c), the simulator-trained policies on the real-data replay (amendment of
-  2026-12-21 above).
-- *Status of the outcomes.* Exploratory, as this plan says. They are written up in
-  `docs/xl-results.md` when that file exists; until then the summaries are the record.
+- *Not run with the campaign.* XL-3 (c), the simulator-trained policies on the real-data replay
+  (amendment of 2026-12-21 above).
+- *XL-3 (c), run afterwards on CPU (added the same evening).* After the campaign, on one CPU
+  host, nothing billed: `run_xl.py --experiment xl3c` (a standalone entry that reads the
+  campaign's XL-1, XL-2 and XL-3 directories, rebuilt from the release, and trains nothing),
+  from the development-only copy of the panel with `HRL_DEV_ONLY=1`, as this plan defines (c):
+  XL-2's policies (less `hrl2_filter`, whose input needs the simulator's model) and XL-3 (b)'s,
+  the non-RL baselines, item B's cost model, 54 episodes of 720 hours inside the nine folds'
+  test blocks. Plan in `docs/hrl-search-cycles.md`, ledger run `xl3c-cpu-2026-12-21` (0 GPU-h),
+  outputs `results/xl/xl3c-2026-12-21/`.
+- *Status of the outcomes.* Exploratory, as this plan says. Written up in `docs/xl-results.md`
+  (numbers from `checks/xl_results.py`, output `checks/xl_results.out`).

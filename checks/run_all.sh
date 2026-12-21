@@ -2,7 +2,8 @@
 # Re-runs every check that needs only committed files, in pinned environments, and fails if a
 # script fails or if any committed output changes. Nothing is trained or backtested. About a minute.
 # Needs: git, uv (it fetches Python and the packages), network for the packages on the first run.
-# Not run here, because they need a download: checks/m1_results.py (GitHub release, 430 MB) and
+# Not run here, because they need a download: checks/m1_results.py (GitHub release, 430 MB),
+# checks/xl_results.py (GitHub release xl-2026-12-21, 347 MB; usage in its header) and
 # checks/basis_audit.py (Binance archive). See README.md.
 set -uo pipefail
 cd "$(dirname "$0")/.."
