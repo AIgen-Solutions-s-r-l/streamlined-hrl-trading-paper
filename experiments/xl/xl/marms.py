@@ -36,6 +36,7 @@ from __future__ import annotations
 import dataclasses
 import json
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import NamedTuple
 
 import jax
@@ -55,6 +56,11 @@ INPUTS = {"feats": N_FEATURES, "eltra": 8, "none": 1}
 SKB_DIM = INPUTS["eltra"]
 NETS = ("gru", "mlp")
 PARAM_TOL = 0.05
+LAMBDA_CLOCKS = ("hour", "decision")
+DISCOUNTS = ("gamma", "none")
+INIT_PACES = ("matched", "default")
+F_EMBEDDINGS = ("joint", "split")
+PACE_FILE = Path(__file__).with_name("pace_calibration.json")
 
 
 # ------------------------------------------------------------------------------------------------
@@ -74,6 +80,21 @@ class Shared:
     n_envs: int = 128  # environments per PPO iteration
     slice_assets: int = 0  # asset sequences per environment in the slice level's PPO batch (0: all)
     ppo: PPOConfig = field(default_factory=PPOConfig)
+    # Attribution controls (docs/hrl-search.md, amendment A3; review 3, findings 5-7, 9). Each is
+    # one value used by both arms; the first four defaults are those of every cycle from A3 on.
+    init_pace: str = "matched"  # "matched": H's actor biases set by the committed calibration
+    #   (xl/pace_calibration.json) so that untrained H and untrained F realise the same market
+    #   and passive fills in each directive's first hour; F keeps zero offsets. "default": none
+    lambda_clock: str = "hour"  # "hour": GAE lambda is ppo.gae_lambda per hour at every level
+    #   (lambda ** (1/12) per slice, lambda ** c per c-hour decision); "decision": per decision
+    discount: str = "gamma"  # "gamma": ppo.gamma per hour; "none": undiscounted shortfall
+    tuning_seed: int = 900  # the learning-rate check's seed, never an assessment seed; -1: the
+    #   first assessment seed is tuned and assessed (as before A3)
+    validation_controls: bool = True  # every control on the validation set too; the final and
+    #   the validation-selected checkpoints evaluated and reported separately
+    fixed_pace: bool = True  # the fixed-pace control family (mtask.FIXED_PACE) is run
+    passive: bool = True  # False: both arms send market orders only
+    queue_reset: bool = False  # True: a resting order loses its queue position when the mid moves
 
 
 @dataclass(frozen=True)
@@ -89,6 +110,11 @@ class HCfg:
 @dataclass(frozen=True)
 class FCfg:
     hidden: int = 0  # 0: matched to H's parameter count (within PARAM_TOL)
+    # stronger flat challengers (amendment A3; review 3, findings 6 and "checks that held"):
+    embedding: str = "joint"  # "split": separate per-asset (slice) and global (hourly) embeddings,
+    #   half of the hidden width each, so F's local capacity is not diluted by one projection
+    compute_matched: bool = False  # True: F takes as many optimizer steps per batch as H's levels
+    #   together (its PPO epochs times the number of H's levels)
 
 
 @dataclass(frozen=True)
@@ -110,9 +136,28 @@ class ArmsCfg:
                 raise ValueError(f"cadences must decrease, each dividing the one above: {a} h, {b} h")
         if 24 % h.cadences[0]:
             raise ValueError("the top cadence must divide 24 hours (directives are daily)")
-        if type(s.slice_assets) is not int or s.slice_assets < 0:
-            raise ValueError(f"slice_assets must be a non-negative integer (0: all assets), "
-                             f"not {s.slice_assets!r}")
+        for name, v, allowed in (("init_pace", s.init_pace, INIT_PACES),
+                                 ("lambda_clock", s.lambda_clock, LAMBDA_CLOCKS),
+                                 ("discount", s.discount, DISCOUNTS),
+                                 ("f.embedding", self.f.embedding, F_EMBEDDINGS)):
+            if v not in allowed:
+                raise ValueError(f"{name} must be one of {allowed}: {v!r}")
+        for name in ("validation_controls", "fixed_pace", "passive", "queue_reset"):
+            if not isinstance(getattr(s, name), bool):
+                raise ValueError(f"shared.{name} must be a bool")
+        if not isinstance(self.f.compute_matched, bool):
+            raise ValueError("f.compute_matched must be a bool")
+        if not (isinstance(s.tuning_seed, int) and -1 <= s.tuning_seed < 1_000_000):
+            raise ValueError("shared.tuning_seed is an exploration seed, or -1")
+        if not isinstance(s.slice_assets, int) or isinstance(s.slice_assets, bool) \
+                or s.slice_assets < 0:
+            raise ValueError(f"shared.slice_assets must be an integer >= 0: {s.slice_assets!r}")
+
+    def check_n(self, n: int) -> None:
+        """Checks that need the number of assets (review 3, finding 11)."""
+        self.check()
+        if not 0 <= self.shared.slice_assets <= n:
+            raise ValueError(f"shared.slice_assets must lie in [0, {n}]: {self.shared.slice_assets}")
 
 
 def cfg_to_dict(cfg: ArmsCfg) -> dict:
@@ -248,7 +293,32 @@ def net_init(key, kind: str, d_in: int, d_act: int, hidden: int) -> dict:
 
 
 def hidden_of(p: dict) -> int:
-    return p["emb"]["w"].shape[1]
+    if "emb" in p:
+        return p["emb"]["w"].shape[1]
+    return p["emb_l"]["w"].shape[1] + p["emb_g"]["w"].shape[1]
+
+
+def split_widths(hidden: int) -> tuple[int, int]:
+    """(local, global) embedding widths of the split-embedding F: half each."""
+    return hidden - hidden // 2, hidden // 2
+
+
+def f_pre(p: dict, x_step, pre_h):
+    """F's embedding pre-activation at a slice: x_step [n, o_s] (per asset), pre_h the hourly
+    part's contribution computed once per hour (`f_pre_h`)."""
+    if "emb" in p:
+        o_s = x_step.shape[-1]
+        return x_step @ p["emb"]["w"][:o_s] + pre_h + p["emb"]["b"]
+    loc = x_step @ p["emb_l"]["w"] + p["emb_l"]["b"]
+    return jnp.concatenate([loc, jnp.broadcast_to(pre_h, loc.shape[:-1] + pre_h.shape[-1:])], -1)
+
+
+def f_pre_h(p: dict, u):
+    """The hourly part's contribution to F's embedding: joint, u @ W[o_s:]; split, the global
+    embedding u @ W_g + b_g."""
+    if "emb" in p:
+        return u @ p["emb"]["w"][-u.shape[-1]:]
+    return u @ p["emb_g"]["w"] + p["emb_g"]["b"]
 
 
 def net_step_pre(kind: str, p: dict, h, pre):
@@ -284,9 +354,7 @@ def seq_apply_split(kind: str, L: int):
     """As seq_apply for F's SplitObs: the hourly part's embedding once per hour (same arithmetic
     as concatenating it to every slice; tested)."""
     def f(p, obs: SplitObs):
-        o_s = obs.step.shape[-1]
-        w, b = p["emb"]["w"], p["emb"]["b"]
-        pre = obs.step @ w[:o_s] + jnp.repeat(obs.hourly @ w[o_s:], L, axis=1) + b
+        pre = f_pre(p, obs.step, jnp.repeat(f_pre_h(p, obs.hourly), L, axis=1))
 
         def one(x):
             def st(h, z):
@@ -312,8 +380,15 @@ def init_h(key, cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> dict:
 
 def init_f(key, cfg: ArmsCfg, n: int, hidden: int, skb_dim: int = SKB_DIM) -> dict:
     d = obs_dims(cfg, n, skb_dim)
-    return {"f": net_init(jax.random.fold_in(key, 200), cfg.shared.net, d["f_step"] + d["f_hourly"],
-                          2, hidden)}
+    p = net_init(jax.random.fold_in(key, 200), cfg.shared.net, d["f_step"] + d["f_hourly"], 2, hidden)
+    if cfg.f.embedding == "split":
+        hl, hg = split_widths(hidden)
+        k = jax.random.split(jax.random.fold_in(key, 201), 2)
+        s2 = jnp.sqrt(2.0)
+        p = {k_: v for k_, v in p.items() if k_ != "emb"}
+        p["emb_l"] = _dense(k[0], d["f_step"], hl, s2)
+        p["emb_g"] = _dense(k[1], d["f_hourly"], hg, s2)
+    return {"f": p}
 
 
 def count(fn, *args) -> int:
@@ -344,10 +419,29 @@ def f_hidden(cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> tuple[int, int, in
 # ------------------------------------------------------------------------------------------------
 # Policies
 # ------------------------------------------------------------------------------------------------
-def _sample(kind, p, h, x, key, det):
+def fix_passive(mean, log_std, passive: bool):
+    """With passive orders off, the executing level's passive coordinate is a constant N(0, 1)
+    draw: its mean and log-std are fixed at 0 in the rollout and in PPO's re-evaluation, so the
+    unused head adds nothing to the likelihood ratio and gets no gradient (review of A3, B17)."""
+    if passive:
+        return mean, log_std
+    return mean.at[..., 1].set(0.0), log_std.at[1].set(0.0)
+
+
+def _sample(kind, p, h, x, key, det, passive: bool | None = None):
     h, mean, log_std, v = net_step(kind, p, h, x)
+    if passive is not None:
+        mean, log_std = fix_passive(mean, log_std, passive)
     a = sample_action(key, mean, log_std, det)
     return h, a, gaussian_logp(mean, log_std, a), v
+
+
+def _guard(share, *raw):
+    """The share, or NaN everywhere if any raw output (unbounded action, log-probability, value,
+    hidden state) is non-finite: the sigmoid maps an infinite action to a valid endpoint, so the
+    episode's non-finite flag must see the raw outputs (review 3, finding 3)."""
+    ok = jnp.all(jnp.stack([jnp.all(jnp.isfinite(x)) for x in raw]))
+    return jnp.where(ok, share, jnp.nan)
 
 
 def policy_h(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool) -> T.Policy:
@@ -375,7 +469,7 @@ def policy_h(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool
             dec = (mh.h % c) == 0
             obs = flat(upper_parts(mh, horizon, None if i == 0 else above))
             h_new, a, logp, v = _sample(kind, params[f"up{i}"], hu[i], obs, ks[i], det)
-            s = jax.nn.sigmoid(a)
+            s = _guard(jax.nn.sigmoid(a), a, logp, v, h_new)
             hu2.append(jnp.where(dec, h_new, hu[i]))
             aux.append((obs, a, logp, v))
             if i < nl - 1:
@@ -390,8 +484,10 @@ def policy_h(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool
         hu, hl, allot, rp = pc
         obs = per_asset(lower_parts(ms, L))
         keys = jax.random.split(key, n)
-        hl, a, logp, v = jax.vmap(lambda h, x, k: _sample(kind, params["lo"], h, x, k, det))(hl, obs, keys)
-        return (jax.nn.sigmoid(a[:, 0]), jax.nn.sigmoid(a[:, 1]), (hu, hl, allot, rp),
+        hl, a, logp, v = jax.vmap(lambda h, x, k: _sample(kind, params["lo"], h, x, k, det,
+                                                          cfg.shared.passive))(hl, obs, keys)
+        g = lambda x: _guard(x, a, logp, v, hl)  # noqa: E731
+        return (g(jax.nn.sigmoid(a[:, 0])), g(jax.nn.sigmoid(a[:, 1])), (hu, hl, allot, rp),
                 (obs, a, logp, v))
 
     def remap(pc, src, new):
@@ -400,7 +496,7 @@ def policy_h(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool
         return (hu, g(hl), tuple(g(a) for a in allot), g(rp))
 
     return T.Policy(init, hour, sl, override=True, cadences=tuple(cads), slice_level=True,
-                    remap=remap)
+                    remap=remap, passive=cfg.shared.passive, queue_reset=cfg.shared.queue_reset)
 
 
 def policy_f(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool) -> T.Policy:
@@ -408,35 +504,91 @@ def policy_f(params: dict, cfg: ArmsCfg, n: int, horizon: int, L: int, det: bool
     p = params["f"]
     hid = hidden_of(p)
 
+    w_h = hid if "emb" in p else p["emb_g"]["w"].shape[1]  # the hourly part's width
+
     def init(_n):
-        return (jnp.zeros((n, hid), F32), jnp.zeros((hid,), F32))
+        return (jnp.zeros((n, hid), F32), jnp.zeros((w_h,), F32))
 
     def hour(pc, mh: T.MHour, key):
         h, _ = pc
         u = flat(f_hourly_parts(mh, horizon))
-        o_h = u.shape[0]
-        pre_h = u @ p["emb"]["w"][-o_h:]  # the hourly inputs' share of the embedding, once per hour
-        return jnp.ones_like(mh.rem), (h, pre_h), u
+        pre_h = f_pre_h(p, u)  # the hourly inputs' share of the embedding, once per hour
+        return _guard(jnp.ones_like(mh.rem), pre_h), (h, pre_h), u
 
     def sl(pc, ms: T.MSlice, key):
         h, pre_h = pc
         x = per_asset(f_step_parts(ms, L))
-        o_s = x.shape[1]
-        pre = x @ p["emb"]["w"][:o_s] + pre_h + p["emb"]["b"]
+        pre = f_pre(p, x, pre_h)
         keys = jax.random.split(key, n)
 
         def one(hh, z, k):
             hh, mean, log_std, v = net_step_pre(kind, p, hh, z)
+            mean, log_std = fix_passive(mean, log_std, cfg.shared.passive)
             a = sample_action(k, mean, log_std, det)
             return hh, a, gaussian_logp(mean, log_std, a), v
         h, a, logp, v = jax.vmap(one)(h, pre, keys)
-        return jax.nn.sigmoid(a[:, 0]), jax.nn.sigmoid(a[:, 1]), (h, pre_h), (x, a, logp, v)
+        g = lambda z: _guard(z, a, logp, v, h)  # noqa: E731
+        return g(jax.nn.sigmoid(a[:, 0])), g(jax.nn.sigmoid(a[:, 1])), (h, pre_h), (x, a, logp, v)
 
     def remap(pc, src, new):
         h, pre_h = pc
         return (jnp.where(new[:, None], 0.0, h[src]), pre_h)
 
-    return T.Policy(init, hour, sl, override=True, slice_level=True, remap=remap)
+    return T.Policy(init, hour, sl, override=True, slice_level=True, remap=remap,
+                    passive=cfg.shared.passive, queue_reset=cfg.shared.queue_reset)
+
+
+
+# ------------------------------------------------------------------------------------------------
+# Matched initial pace (amendment A3; review 3, finding 5)
+# ------------------------------------------------------------------------------------------------
+def pace_key(cfg: ArmsCfg, n: int) -> dict:
+    """What a matched-pace calibration depends on: H's structure, the market inputs, the asset
+    count and the execution settings that change fills."""
+    return dict(n=int(n), net=cfg.shared.net, inputs=cfg.shared.inputs,
+                cadences=list(cfg.h.cadences), upper_hidden=list(cfg.h.upper_hidden),
+                lower_hidden=int(cfg.h.lower_hidden), passive=bool(cfg.shared.passive),
+                queue_reset=bool(cfg.shared.queue_reset), f_embedding=cfg.f.embedding,
+                f_hidden=int(f_hidden(cfg, n)[0]))
+
+
+PACE_BOUND = 8.0
+
+
+def pace_offsets(cfg: ArmsCfg, n: int, path: Path | None = None) -> dict:
+    """H's committed actor-bias offsets {level: [offset per action]} for this configuration
+    (`checks/hrl_pace_calibration.py` writes them). No calibration: refused (fail-closed)."""
+    f = path or PACE_FILE
+    rows = json.loads(f.read_text())["calibrations"] if f.exists() else []
+    key = pace_key(cfg, n)
+    hit = [r for r in rows if r["key"] == key]
+    if len(hit) != 1:
+        raise ValueError(f"no matched-pace calibration for {key} in {f.name} ({len(hit)} found): "
+                         "run checks/hrl_pace_calibration.py for it, or set "
+                         "shared.init_pace = 'default'")
+    r = hit[0]
+    off = r.get("h_offsets")
+    want = {f"up{i}": 1 for i in range(len(cfg.h.cadences))} | {"lo": 2}
+    ok = (isinstance(off, dict) and set(off) == set(want)
+          and all(isinstance(off[k], list) and len(off[k]) == m for k, m in want.items())
+          and all(isinstance(x, (int, float)) and abs(x) <= PACE_BOUND for v in off.values() for x in v))
+    if not ok:
+        raise ValueError(f"the matched-pace calibration for {key} has malformed offsets: {off}")
+    if (r.get("check") or {}).get("passed") is not True:
+        raise ValueError(f"the matched-pace calibration for {key} did not pass its predeclared "
+                         "check on the stream pace_check")
+    return off
+
+
+def apply_offsets(params: dict, off: dict) -> dict:
+    """Add {level: offsets} to each level's actor bias (`a.b`); a single offset applies to every
+    action of the level."""
+    out = dict(params)
+    for lv, o in off.items():
+        b = params[lv]["a"]["b"]
+        o = jnp.broadcast_to(jnp.asarray(o, F32), b.shape) if len(o) == 1 else jnp.asarray(o, F32)
+        out[lv] = dict(params[lv], a=dict(params[lv]["a"], b=b + o))
+    return out
 
 
 class Arm(NamedTuple):
@@ -452,8 +604,14 @@ class Arm(NamedTuple):
         return tuple(f"up{i}" for i in range(len(self.cfg.h.cadences))) + ("lo",)
 
     def init(self, key) -> dict:
-        return (init_h(key, self.cfg, self.n, self.skb_dim) if self.name == "H"
-                else init_f(key, self.cfg, self.n, self.f_hidden, self.skb_dim))
+        """The initial parameters; with `shared.init_pace == "matched"` H's actor biases carry the
+        committed calibration's offsets (F's are zero: F is the reference pace)."""
+        if self.name == "F":
+            return init_f(key, self.cfg, self.n, self.f_hidden, self.skb_dim)
+        p = init_h(key, self.cfg, self.n, self.skb_dim)
+        if self.cfg.shared.init_pace == "matched":
+            p = apply_offsets(p, pace_offsets(self.cfg, self.n))
+        return p
 
     def policy(self, params, horizon, L, det) -> T.Policy:
         fn = policy_h if self.name == "H" else policy_f
@@ -461,7 +619,9 @@ class Arm(NamedTuple):
 
 
 def make_arms(cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> tuple[Arm, Arm, dict]:
-    cfg.check()
+    cfg.check_n(n)
+    if cfg.shared.init_pace == "matched":
+        pace_offsets(cfg, n)  # fail-closed: no calibration, no matched initialisation
     hid, cf, ch = f_hidden(cfg, n, skb_dim)
     return (Arm("H", cfg, n, 0, skb_dim), Arm("F", cfg, n, hid, skb_dim),
             dict(h_params=ch, f_params=cf, f_hidden=hid, ratio=cf / ch))
@@ -479,6 +639,18 @@ def market_inputs(ep, cfg: ArmsCfg):
 # ------------------------------------------------------------------------------------------------
 # Rewards and trajectories
 # ------------------------------------------------------------------------------------------------
+def level_lambda(arm: "Arm", level: str, L: int) -> float:
+    """GAE lambda of a level: per decision (as before A3), or on the common hourly clock
+    (`shared.lambda_clock == "hour"`: lambda ** (hours per decision), so a residual h hours away
+    has the same trace weight at every level; review 3, finding 6)."""
+    lam = arm.cfg.shared.ppo.gae_lambda
+    if arm.cfg.shared.lambda_clock == "decision":
+        return lam
+    if level in ("lo", "f"):
+        return lam ** (1.0 / L)
+    return lam ** arm.cfg.h.cadences[int(level[2:])]
+
+
 def slice_rewards(st: T.Steps, sh: Shared) -> jax.Array:
     """[H, L, N] reward of the executing level (H's slice level and F alike)."""
     v = jnp.maximum(st.v_ref, TINY)[:, None, None]
@@ -518,7 +690,7 @@ def trajectories(arm: Arm, st: T.Steps, aux_h, aux_s, sh: Shared) -> dict:
                              _per_asset_seq(v), _per_asset_seq(r), _per_asset_seq(done),
                              _per_asset_seq(pmask), _per_asset_seq(vmask))
     r_t = r.sum(2).reshape(H * L)  # every asset's executing reward, per slice
-    g_s = P.gamma ** (1.0 / L)
+    g_s = 1.0 if sh.discount == "none" else P.gamma ** (1.0 / L)
     for i, c in enumerate(arm.cfg.h.cadences):
         o, aa, lp, vv = aux_h[i]
         sel = slice(None, None, c)
@@ -533,6 +705,8 @@ def trajectories(arm: Arm, st: T.Steps, aux_h, aux_s, sh: Shared) -> dict:
 
 
 def level_gamma(arm: Arm, level: str, L: int) -> float:
+    if arm.cfg.shared.discount == "none":
+        return 1.0
     g = arm.cfg.shared.ppo.gamma
     if level in ("lo", "f"):
         return g ** (1.0 / L)
@@ -541,7 +715,15 @@ def level_gamma(arm: Arm, level: str, L: int) -> float:
 
 def level_apply(arm: Arm, level: str, L: int):
     kind = arm.cfg.shared.net
-    return seq_apply_split(kind, L) if level == "f" else seq_apply(kind)
+    f = seq_apply_split(kind, L) if level == "f" else seq_apply(kind)
+    if level not in ("lo", "f") or arm.cfg.shared.passive:
+        return f
+
+    def g(p, obs):
+        mean, log_std, v = f(p, obs)
+        mean, log_std = fix_passive(mean, log_std, False)
+        return mean, log_std, v
+    return g
 
 
 # ------------------------------------------------------------------------------------------------
@@ -569,6 +751,25 @@ def _take_assets(tr, sel):
     return jax.tree_util.tree_map(f, tr)
 
 
+def level_ppo(arm: Arm, level: str, L: int) -> PPOConfig:
+    """The PPO configuration of one level: the shared one with the level's GAE lambda, and for the
+    compute-matched F its epochs times the number of H's levels (as many optimizer steps per batch
+    as H's levels together; review 3, finding 6)."""
+    P = arm.cfg.shared.ppo
+    ep = P.epochs * (len(arm.cfg.h.cadences) + 1) if (arm.name == "F" and arm.cfg.f.compute_matched) \
+        else P.epochs
+    return dataclasses.replace(P, gae_lambda=float(level_lambda(arm, level, L)), epochs=ep)
+
+
+def steps_per_batch(arm: Arm, L: int = 12) -> dict:
+    """Optimizer steps per PPO iteration, per level."""
+    return {lv: level_ppo(arm, lv, L).epochs * level_ppo(arm, lv, L).minibatches for lv in arm.levels()}
+
+
+def _all_finite(tree):
+    return jnp.all(jnp.stack([jnp.all(jnp.isfinite(x)) for x in jax.tree_util.tree_leaves(tree)]))
+
+
 def make_update(arm: Arm, backend, pe, tape: str = "mandate"):
     """update(params, opt, ep [E], policy_key, u, lr) -> (params, opt, log): one PPO iteration of
     every level on one batch of episodes of the simulator (stochastic policies). The replay's
@@ -578,10 +779,14 @@ def make_update(arm: Arm, backend, pe, tape: str = "mandate"):
 
 def _make_update(arm: Arm, backend, pe, tape: str, runner):
     """The update through a task's episode `runner` (unchecked: `make_update` for the simulator,
-    `mtask_real.make_update` for the replay wrap it)."""
+    `mtask_real.make_update` for the replay wrap it). The log counts, per iteration, the failed
+    rollouts (non-finite, gross-scaled, non-positive price) and the levels whose losses,
+    parameters or optimizer state (Adam's moments, which a non-finite gradient makes non-finite)
+    are non-finite after the update."""
     rc = backend.rc
     H, L, n = rc.horizon, backend.L, backend.n
     sh = arm.cfg.shared
+    arm.cfg.check_n(n)
     K = sh.slice_assets or n
 
     def update(params, opt_states, ep, policy_key, u, lr):
@@ -597,13 +802,22 @@ def _make_update(arm: Arm, backend, pe, tape: str, runner):
 
         out, trajs = jax.vmap(roll)(ep, jax.random.split(k_roll, E))
         sel = jax.vmap(lambda k: jax.random.permutation(k, n)[:K])(jax.random.split(k_sel, E))
-        new_p, new_o, stats = {}, {}, {}
+        new_p, new_o, stats, bad_lv = {}, {}, {}, []
         for i, lv in enumerate(arm.levels()):
             tr = trajs[lv]
             tr = _take_assets(tr, sel) if lv in ("lo", "f") else tr
+            P_lv = level_ppo(arm, lv, L)
+            n_seq = tr.reward.shape[0]  # static: refused at trace time (review 3, finding 11)
+            if n_seq % P_lv.minibatches:
+                raise ValueError(f"level {lv}: {n_seq} sequences are not a multiple of "
+                                 f"{P_lv.minibatches} minibatches")
             new_p[lv], new_o[lv], stats[lv] = ppo_mod.update(
                 params[lv], opt_states[lv], tr, jax.random.fold_in(k_upd, i),
-                level_apply(arm, lv, L), opt, sh.ppo, level_gamma(arm, lv, L), sh.ppo.ent_coef)
+                level_apply(arm, lv, L), opt, P_lv, level_gamma(arm, lv, L), sh.ppo.ent_coef)
+            bad_lv.append(~(_all_finite(stats[lv]) & _all_finite(new_p[lv])
+                            & _all_finite(new_o[lv])))
+        mass = {f"{lv}_mask": jnp.stack([trajs[lv].pmask.sum(), trajs[lv].vmask.sum()])
+                for lv in arm.levels()}  # policy and value mask mass per level (finding 6)
         p = out.parents
         m = p.q != 0
         if hasattr(p, "excluded"):  # the replay: parents excluded by market data are not scored
@@ -611,7 +825,9 @@ def _make_update(arm: Arm, backend, pe, tape: str, runner):
         is_bp = 1e4 * jnp.sum(jnp.where(m, p.S, 0.0)) / jnp.maximum(jnp.sum(jnp.where(m, p.notional, 0.0)), TINY)
         log = dict(train_is_bp=is_bp, bad=jnp.sum(out.bad.astype(F32)),
                    gross_bound=jnp.sum(out.gross_bound.astype(F32)),
-                   **{f"{lv}_stats": stats[lv] for lv in arm.levels()})
+                   px_bad=jnp.sum(out.px_bad.astype(F32)),
+                   nonfinite_update=jnp.sum(jnp.stack(bad_lv).astype(F32)),
+                   **{f"{lv}_stats": stats[lv] for lv in arm.levels()}, **mass)
         return new_p, new_o, log
 
     return update
@@ -620,7 +836,8 @@ def _make_update(arm: Arm, backend, pe, tape: str, runner):
 def make_eval(arm: Arm | None, backend, pe, tape: str = "mandate", control: str | None = None,
               cfg: ArmsCfg | None = None, runner=None):
     """evaluate(params, ep [E], key) -> EpOut [E] (deterministic policies), or a control's.
-    `runner` as in `make_update`."""
+    `runner` as in `make_update`. With `control="fixed_pace"`, `params` are the member's (market,
+    passive) shares."""
     runner = T.run_episode if runner is None else runner
     rc = backend.rc
     H, L = rc.horizon, backend.L
@@ -629,7 +846,9 @@ def make_eval(arm: Arm | None, backend, pe, tape: str = "mandate", control: str 
         E = ep.key.shape[0]
 
         def one(e, k):
-            if control is not None:
+            if control == "fixed_pace":
+                pol, mk = T.fixed_pace(params[0], params[1]), None
+            elif control is not None:
                 pol, mk = T.control(control, L), None
             else:
                 pol, mk = arm.policy(params, H, L, True), market_inputs(e, arm.cfg)
@@ -663,14 +882,22 @@ def parity_list(cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> list[dict]:
     hid, cf, ch = f_hidden(cfg, n, skb_dim)
     rows.append(dict(field="f.hidden", default="matched", value=hid, changed=bool(cfg.f.hidden),
                      H=f"{ch} parameters", F=f"{cf} parameters ({cf / ch - 1:+.1%})"))
+    for name in ("embedding", "compute_matched"):
+        v, d = getattr(cfg.f, name), getattr(base.f, name)
+        rows.append(dict(field=f"f.{name}", default=_js(d), value=_js(v), changed=v != d,
+                         H="not applicable: a stronger flat challenger",
+                         F="applied" + (f" ({steps_per_batch(Arm('F', cfg, n, hid))['f']} "
+                                        "optimizer steps per batch)" if name == "compute_matched"
+                                        else "")))
     return rows
 
 
 def asymmetric(cfg: ArmsCfg, n: int) -> bool:
-    """A subset of assets in the slice level's PPO batch while H's upper levels see every asset's
-    reward (review cycle 2, finding 51): not a parity configuration. Anything but 0 or n (all
-    assets) counts as a subset."""
-    return cfg.shared.slice_assets not in (0, n)
+    """Anything but every asset in the slice level's PPO batch while H's upper levels see every
+    asset's reward (review cycle 2, finding 51): not a parity configuration. Values outside
+    [0, N] are refused by `ArmsCfg.check_n` (review 3, finding 11)."""
+    k = cfg.shared.slice_assets
+    return k not in (0, n)
 
 
 def _js(v):
@@ -694,4 +921,6 @@ __all__ = ["Shared", "HCfg", "FCfg", "ArmsCfg", "cfg_from_dict", "cfg_to_dict", 
            "obs_dims", "net_init", "net_step", "seq_apply", "seq_apply_split", "init_h", "init_f",
            "f_hidden", "policy_h", "policy_f", "Arm", "make_arms", "market_inputs",
            "slice_rewards", "trajectories", "make_init", "make_update", "make_eval",
-           "parity_list", "parity_lines", "parity_lines_rows"]
+           "parity_list", "parity_lines", "parity_lines_rows", "pace_key", "pace_offsets",
+           "apply_offsets", "level_lambda", "level_ppo", "steps_per_batch", "split_widths",
+           "fix_passive", "PACE_BOUND"]

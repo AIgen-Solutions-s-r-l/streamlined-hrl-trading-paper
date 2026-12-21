@@ -18,7 +18,10 @@ XL_SEED = 20261218  # root of every XL key stream (M1 uses 20261217; XL paths ar
 # Disjoint key streams (protocol: training, validation and evaluation paths never overlap).
 SPLITS = {"eltra_train": 111, "eltra_calib": 112, "eltra_val": 113, "eltra_test": 114,
           "rl_train": 121, "rl_train_stress": 122, "validation": 131, "eval": 141,
-          "norm": 151, "confirm": 161}
+          "norm": 151, "confirm": 161,
+          # matched initial pace of the mandate arms (docs/hrl-search.md, amendment A3): the
+          # calibration's paths and a second stream for its check, used for nothing else
+          "pace_calib": 171, "pace_check": 172}
 # The HRL search's confirmation stream (docs/hrl-search.md, section 5). No exploration run may
 # use it: `split_key` refuses it, and its key comes only from `xl.confirm.confirm_key(auth)`.
 CONFIRM_SPLIT = "confirm"

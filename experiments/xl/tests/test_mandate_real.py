@@ -144,7 +144,7 @@ def world(panel):
 
 
 def small_cfg(**sh):
-    return MA.ArmsCfg(MA.Shared(inputs=sh.pop("inputs", "none"),
+    return MA.ArmsCfg(MA.Shared(inputs=sh.pop("inputs", "none"), init_pace="default",
                                 ppo=PPOConfig(epochs=1, minibatches=2), n_envs=2, **sh))
 
 
@@ -492,7 +492,7 @@ def test_cost_scale_doubles_every_cost_component_and_nothing_else(all_runs):
 @pytest.mark.parametrize("over", [dict(), dict(shared=dict(inputs="eltra")),
                                   dict(h=dict(cadences=[6, 1], upper_hidden=[64, 64]))])
 def test_parameter_counts_within_five_percent_on_the_replay(over):
-    cfg = MA.cfg_from_dict(over)
+    cfg = MA.cfg_from_dict(dict(over, shared=dict(over.get("shared", {}), init_pace="default")))
     skb = I.skb_dim(I.real_eltra_cfg()) if cfg.shared.inputs == "eltra" else MA.SKB_DIM
     assert skb == 9 or cfg.shared.inputs != "eltra"
     h, f, info = MA.make_arms(cfg, 20, skb)

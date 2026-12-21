@@ -1,0 +1,77 @@
+Initial pace of the HRL search's mandate arms, before and after matched initialisation: the
+probe of docs/hrl-search-review-impl-3.md, finding 5, and the check of the calibration
+(docs/hrl-search.md, amendment A3; checks/hrl_pace_calibration.py).
+
+matched offsets of H (xl/pace_calibration.json, default configuration): {'up0': [8.0], 'lo': [0.0, 0.0]}
+
+## review's 16 weeks (PRNGKey(31003))
+
+| Policy | First slice filled | First hour filled | first hour market | first hour passive | IS (bp) | Cost (bp) | failed episodes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Initialized H (deterministic) | 13.43% | 41.88% | 36.13% | 5.75% | 47.419 | 43.102 | 0 |
+| Initialized H (stochastic) | 12.49% | 40.24% | 34.02% | 6.22% | 48.368 | 44.137 | 0 |
+| Initialized F (deterministic) | 17.67% | 71.31% | 64.10% | 7.21% | 50.421 | 46.012 | 0 |
+| Initialized F (stochastic) | 17.46% | 71.28% | 62.39% | 8.88% | 50.052 | 45.603 | 0 |
+| Initialized H, matched (deterministic) | 17.66% | 71.29% | 64.04% | 7.25% | 50.409 | 46.000 | 0 |
+| Initialized H, matched (stochastic) | 17.46% | 71.25% | 62.34% | 8.90% | 50.042 | 45.592 | 0 |
+| Fixed H shares 1/2, 1/2, 1/2 | 13.43% | 41.88% | 36.13% | 5.74% | 47.419 | 43.103 | 0 |
+| Fixed F shares 1/2, 1/2 | 17.67% | 71.31% | 64.07% | 7.24% | 50.414 | 46.005 | 0 |
+| Fixed F shares 1/4, 1/6 | 13.43% | 70.52% | 59.28% | 11.24% | 48.499 | 43.737 | 0 |
+| Fixed F shares both 1 - 0.5^(1/24) | 4.02% | 39.19% | 23.87% | 15.32% | 42.818 | 37.576 | 0 |
+| TWAP to the deadline (control) | 1.52% | 18.24% | 18.24% | 0.00% | 42.156 | 41.522 | 0 |
+
+Stochastic first-hour gap H - F (pp), pooled: default market -28.371, passive -2.665; matched market -0.053, passive +0.022. Largest cell gap: default 43.389, matched 0.110 pp.
+IS(F) - IS(H) of the untrained policies: deterministic +3.001 bp before, +0.011 after; stochastic +1.684 before, +0.010 after.
+
+## pace_calib (128 episodes)
+
+| Policy | First slice filled | First hour filled | first hour market | first hour passive | IS (bp) | Cost (bp) | failed episodes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Initialized H (deterministic) | 14.27% | 42.96% | 36.96% | 6.00% | 32.891 | 31.786 | 0 |
+| Initialized H (stochastic) | 13.33% | 41.73% | 35.10% | 6.63% | 33.800 | 32.595 | 0 |
+| Initialized F (deterministic) | 18.78% | 73.67% | 66.06% | 7.62% | 35.903 | 34.803 | 0 |
+| Initialized F (stochastic) | 18.48% | 73.64% | 64.18% | 9.46% | 35.549 | 34.350 | 0 |
+| Initialized H, matched (deterministic) | 18.78% | 73.65% | 65.99% | 7.67% | 35.891 | 34.790 | 0 |
+| Initialized H, matched (stochastic) | 18.48% | 73.61% | 64.14% | 9.47% | 35.542 | 34.342 | 0 |
+| Fixed H shares 1/2, 1/2, 1/2 | 14.27% | 42.96% | 36.97% | 5.99% | 32.891 | 31.787 | 0 |
+| Fixed F shares 1/2, 1/2 | 18.78% | 73.67% | 66.02% | 7.66% | 35.895 | 34.794 | 0 |
+| Fixed F shares 1/4, 1/6 | 14.27% | 72.82% | 61.05% | 11.77% | 33.787 | 32.474 | 0 |
+| Fixed F shares both 1 - 0.5^(1/24) | 4.15% | 40.19% | 24.24% | 15.95% | 28.098 | 26.243 | 0 |
+| TWAP to the deadline (control) | 1.49% | 17.97% | 17.97% | 0.00% | 29.314 | 29.255 | 0 |
+
+Stochastic first-hour gap H - F (pp), pooled: default market -29.079, passive -2.829; matched market -0.037, passive +0.007. Largest cell gap: default 42.994, matched 0.060 pp.
+IS(F) - IS(H) of the untrained policies: deterministic +3.012 bp before, +0.012 after; stochastic +1.750 before, +0.007 after.
+
+## pace_check (128 episodes)
+
+| Policy | First slice filled | First hour filled | first hour market | first hour passive | IS (bp) | Cost (bp) | failed episodes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Initialized H (deterministic) | 14.31% | 42.93% | 36.90% | 6.03% | 36.459 | 33.822 | 0 |
+| Initialized H (stochastic) | 13.44% | 41.71% | 35.06% | 6.65% | 37.533 | 34.584 | 0 |
+| Initialized F (deterministic) | 18.81% | 73.69% | 66.03% | 7.66% | 39.080 | 36.871 | 0 |
+| Initialized F (stochastic) | 18.55% | 73.66% | 64.18% | 9.48% | 38.752 | 36.453 | 0 |
+| Initialized H, matched (deterministic) | 18.81% | 73.67% | 65.96% | 7.71% | 39.068 | 36.858 | 0 |
+| Initialized H, matched (stochastic) | 18.54% | 73.63% | 64.14% | 9.49% | 38.746 | 36.446 | 0 |
+| Fixed H shares 1/2, 1/2, 1/2 | 14.31% | 42.93% | 36.91% | 6.02% | 36.461 | 33.823 | 0 |
+| Fixed F shares 1/2, 1/2 | 18.81% | 73.69% | 65.99% | 7.70% | 39.072 | 36.862 | 0 |
+| Fixed F shares 1/4, 1/6 | 14.31% | 72.86% | 60.95% | 11.91% | 36.894 | 34.517 | 0 |
+| Fixed F shares both 1 - 0.5^(1/24) | 4.11% | 40.16% | 24.20% | 15.96% | 31.848 | 28.348 | 0 |
+| TWAP to the deadline (control) | 1.44% | 17.32% | 17.32% | 0.00% | 34.274 | 31.377 | 0 |
+
+Stochastic first-hour gap H - F (pp), pooled: default market -29.118, passive -2.836; matched market -0.038, passive +0.007. Largest cell gap: default 42.295, matched 0.064 pp.
+IS(F) - IS(H) of the untrained policies: deterministic +2.621 bp before, +0.012 after; stochastic +1.219 before, +0.007 after.
+
+Matched residual by cell on pace_check (stochastic; H - F, pp): deadline h, ADV tercile
+    D2_t0   weight 0.082  market -0.012  passive +0.005
+    D2_t1   weight 0.079  market -0.037  passive +0.009
+    D2_t2   weight 0.081  market -0.049  passive +0.001
+    D6_t0   weight 0.085  market -0.014  passive +0.006
+    D6_t1   weight 0.086  market -0.044  passive +0.013
+    D6_t2   weight 0.088  market -0.059  passive +0.007
+    D12_t0  weight 0.081  market -0.013  passive +0.005
+    D12_t1  weight 0.084  market -0.043  passive +0.012
+    D12_t2  weight 0.087  market -0.064  passive +0.011
+    D24_t0  weight 0.081  market -0.011  passive +0.004
+    D24_t1  weight 0.084  market -0.040  passive +0.007
+    D24_t2  weight 0.082  market -0.061  passive +0.004
+

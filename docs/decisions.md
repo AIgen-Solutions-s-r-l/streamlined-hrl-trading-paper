@@ -367,3 +367,26 @@ walk-forward campaign (`run_mandate_real.py`). Details, reasons and the review's
   measured by a one-GPU pilot first.
 - **Adversarial review.** Codex, two cycles (xhigh, then high): 27 and 20 findings; every one
   applied or answered, the partial ones stated as limits.
+## 2026-12-21: HRL search, review 3 of the mandate implementation applied; amendment A3 (issues #1, #8)
+
+Review 3 (`docs/hrl-search-review-impl-3.md`, Codex, 12 findings, "do not freeze") is applied in
+`experiments/xl` (runner, task, arms, guard, ledger), and the programme is tightened by amendment
+A3 (`docs/hrl-search.md`). Details, tests and the answers to the review of this revision:
+`docs/decisions/XL.md`, section "review 3 applied".
+
+- **Why.** The runner could certify inconsistent evidence, and differences between the arms
+  (initial pace, credit horizon, optimizer steps, F's single projection, passive fills and
+  settlement) could produce a positive D that is not a benefit of the hierarchy. Every change makes
+  such a result harder to obtain by accident.
+- **New defaults** (A3): matched initial pace calibrated on a stream of its own, lambda on a common
+  hourly clock, the rate check on a tuning seed that is never assessed, every control also on
+  validation, the final and selected checkpoints reported apart, a fixed-pace control family.
+- **New rules** (A3): the frozen F is the best complete flat variant, stronger challengers
+  included (no tolerance); a pass needs no price violation, explicit gross evidence and H below the
+  best fixed-pace member chosen on validation; attribution to the hierarchy needs D at or above the
+  MRE with passive orders off, against the compute-matched F and against the split-embedding F.
+- **Not relaxed:** endpoint, controls, MRE, α spending, stop rules.
+- **Cycle `mandate-sim-01`** ran on the code as reviewed: kept in the ledger, diagnostics only.
+  Its outcome was not read for this change.
+- CPU only; nothing trained beyond smoke scale. `xl.confirm` now refuses the real-data venue, as
+  amendment A4 asks of the next code change.

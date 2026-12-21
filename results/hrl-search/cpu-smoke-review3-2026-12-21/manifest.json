@@ -1,0 +1,146 @@
+{
+ "arms": {
+  "f": {
+   "compute_matched": false,
+   "embedding": "joint",
+   "hidden": 0
+  },
+  "h": {
+   "cadences": [
+    1
+   ],
+   "lower_hidden": 64,
+   "upper_hidden": [
+    64
+   ]
+  },
+  "shared": {
+   "discount": "gamma",
+   "fit_hours": 1344,
+   "fixed_pace": true,
+   "init_pace": "matched",
+   "inputs": "feats",
+   "lambda_clock": "hour",
+   "lambda_speed": 0.0,
+   "lrs": [
+    0.0001,
+    0.0003,
+    0.001
+   ],
+   "n_envs": 4,
+   "net": "gru",
+   "passive": true,
+   "ppo": {
+    "clip": 0.2,
+    "ent_coef": 0.0,
+    "epochs": 1,
+    "gae_lambda": 0.95,
+    "gamma": 0.9995,
+    "hidden": 64,
+    "max_grad_norm": 0.5,
+    "minibatches": 2,
+    "reward_scale_execution": 1000.0,
+    "reward_scale_portfolio": 100.0,
+    "vf_coef": 0.5
+   },
+   "queue_reset": false,
+   "reward_scale": 10000.0,
+   "reward_timing": 1.0,
+   "slice_assets": 0,
+   "tuning_seed": 900,
+   "validation_controls": true
+  }
+ },
+ "code": "db6e2ae96ef8ad8a",
+ "dev_set": {
+  "condition": "base",
+  "episodes": 4,
+  "horizon": 168,
+  "index": 141,
+  "preset": "m",
+  "root": 20261218,
+  "split": "eval",
+  "sub": 0,
+  "variant": "base"
+ },
+ "env": {
+  "backend": "cpu",
+  "deps": {
+   "envs-xl": "0.1.0",
+   "jax": "0.12.1",
+   "jax-cuda12-plugin": null,
+   "jaxlib": "0.12.1",
+   "numpy": "2.5.5",
+   "optax": "0.2.9"
+  },
+  "matmul_precision": "None",
+  "prng": "threefry2x32",
+  "uv_lock": "94df2b92801955c9",
+  "x64": false
+ },
+ "jax": "0.12.1",
+ "lr_check": true,
+ "normalizer": "065928b6b56a6012",
+ "nshards": 1,
+ "pace": {
+  "lo": [
+   0.0,
+   0.0
+  ],
+  "up0": [
+   8.0
+  ]
+ },
+ "plan": {
+  "arms_config_sha": "bca74d90dc467446",
+  "legacy_tuning": false,
+  "lrs": [
+   0.0001,
+   0.0003,
+   0.001
+  ],
+  "rate_check": true,
+  "scale": "smoke",
+  "seeds": [
+   0,
+   1
+  ],
+  "tuning_seed": 900
+ },
+ "reservation": null,
+ "scale": {
+  "cache_dtype": "float16",
+  "checkpoints": [
+   0.5,
+   1.0
+  ],
+  "epochs": 1,
+  "eval_episodes": 4,
+  "fit_hours": 1344,
+  "horizon": 168,
+  "init_pace": null,
+  "lrs": null,
+  "minibatches": 2,
+  "n_envs": 4,
+  "name": "smoke",
+  "norm_episodes": 4,
+  "preset": "m",
+  "seeds": [
+   0,
+   1
+  ],
+  "val_episodes": 4,
+  "variant": "base"
+ },
+ "seeds": [
+  0,
+  1
+ ],
+ "source": {
+  "clean": true,
+  "commit": "1530c691824e7538e25f483fd70a292f06e879bd",
+  "tree": "e3b0c44298fc1c14"
+ },
+ "xl1": null,
+ "xl1_sha": null
+}

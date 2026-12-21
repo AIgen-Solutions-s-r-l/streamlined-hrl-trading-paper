@@ -377,6 +377,9 @@ def reserve(run_id: str, cycle: str, estimate_usd: float, *, config: dict, seeds
     launcher's `--max-minutes` (setup, rejected pods and watchdog margins deducted)."""
     if not isinstance(run_id, str) or not run_id.strip():
         raise ValueError("run_id must be a non-empty string")
+    if is_mandate_cycle(config) and (not seeds or any(k not in config for k in PLAN_KEYS)):
+        raise ValueError(f"a mandate cycle's reservation names its plan: seeds and {PLAN_KEYS} in "
+                         "its config (amendment A3); a bench or controls run names its stage")
     with locked(path) as p:
         if float(estimate_usd) > 0:  # a zero reservation (local CPU run) cannot move the cap
             _require_synced(p)
@@ -439,11 +442,54 @@ def _check_pods(rows: list[dict], pods) -> None:
         raise PermissionError(f"pods {again[:3]} are already charged in the ledger")
 
 
+PLAN_KEYS = ("scale", "tuning_seed", "lrs", "arms_config_sha", "rate_check")
+
+
+MANDATE_SCRIPT = "experiments/xl/run_mandate.py"
+
+
+def is_mandate_cycle(config: dict) -> bool:
+    """A reservation of a mandate cycle (run_mandate.py's `all` or `merge`, or no stage named)."""
+    return isinstance(config, dict) and config.get("script") == MANDATE_SCRIPT \
+        and config.get("stage") in (None, "all", "merge")
+
+
+def check_plan(reservation_row: dict, outcome) -> None:
+    """An outcome that carries its run's plan (run_mandate.py's summary) must be the plan its
+    reservation made (review 3, finding 10): the seeds exactly, and every plan key the
+    reservation's config names; a complete outcome's units must be the planned seeds. A
+    reservation that names a plan (every mandate reservation since amendment A3) needs an outcome
+    with its plan, unless the run closes without an outcome (failed or abandoned, with a reason).
+    A shortened run cannot close as its reservation's."""
+    cfg = reservation_row.get("config") or {}
+    planned = is_mandate_cycle(cfg) and all(k in cfg for k in PLAN_KEYS)
+    if outcome is None:
+        return
+    if not isinstance(outcome, dict) or "plan" not in outcome:
+        if planned:
+            raise PermissionError("this reservation names a plan: its outcome must carry the run's plan")
+        return
+    plan = outcome["plan"] or {}
+    want = reservation_row.get("seeds") or []
+    if want and [int(x) for x in plan.get("seeds", [])] != [int(x) for x in want]:
+        raise PermissionError(f"the outcome's seeds {plan.get('seeds')} are not the reservation's "
+                              f"{want}")
+    cfg = reservation_row.get("config") or {}
+    diff = [k for k in PLAN_KEYS if k in cfg and json.dumps(cfg[k]) != json.dumps(plan.get(k))]
+    if diff:
+        raise PermissionError(f"the outcome's plan differs from the reservation's in {diff}")
+    if outcome.get("complete") is True and \
+            [int(u) for u in outcome.get("units") or []] != [int(x) for x in plan.get("seeds", [])]:
+        raise PermissionError(f"a complete outcome's units {outcome.get('units')} are not its plan's "
+                              f"seeds {plan.get('seeds')}")
+
+
 def close(reservation: str, status: str, *, gpu_hours: float, usd: float, outcome,
           path: Path | str | None = None, reason: str | None = None, commit: str | None = None,
           pods: list[dict] | None = None, **extra) -> dict:
     """Close a `running` row with the billed GPU-hours (including failed, idle and timed-out pods)
-    and USD, and the outcome (or null with a reason). A pod already charged is refused."""
+    and USD, and the outcome (or null with a reason). A pod already charged is refused; an outcome
+    whose plan is not the reservation's is refused (`check_plan`)."""
     if status not in CLOSED:
         raise ValueError(f"status must be one of {CLOSED}")
     if not (_num(gpu_hours) and _num(usd)):
@@ -457,6 +503,7 @@ def close(reservation: str, status: str, *, gpu_hours: float, usd: float, outcom
             raise PermissionError(f"{reservation} is not an open reservation")
         _check_pods(rows, pods)
         r0 = run[0]
+        check_plan(r0, outcome)
         row = dict(kind="exploration", run_id=r0["run_id"], cycle=r0.get("cycle"),
                    commit=commit or r0["commit"], config=r0["config"], seeds=r0["seeds"],
                    data=r0["data"], gpu_hours=float(gpu_hours), usd=float(usd), outcome=outcome,

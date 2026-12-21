@@ -1,0 +1,81 @@
+Matched initial pace of the HRL search's mandate arms: calibration and its check
+(docs/hrl-search.md, amendment A3; docs/hrl-search-review-impl-3.md, finding 5).
+calibration: pace_calib, 128 episodes, initialisations of seeds (800, 801, 802, 803); check: pace_check, 128 episodes, seeds (804, 805, 806, 807); stochastic policies
+
+[default] coarse scan of the hour-level offset (slice offsets 0): 0.0: 1.025e-01, 1.0: 3.573e-02, 2.0: 8.800e-03, 3.0: 1.690e-03, 4.0: 2.723e-04, 5.0: 4.044e-05, 6.0: 5.905e-06, 7.0: 9.144e-07, 8.0: 1.739e-07
+[default] offsets {"up0": [8.0], "lo": [0.0, 0.0]}; objective 1.739e-07 after 29 candidates
+  first hour, all cells, pace_calib: F market 0.6418 passive 0.0946; H market 0.6414 passive 0.0947
+  cell (deadline h, ADV tercile): weight | F market, passive | H - F market, passive (pp)
+    D2_t0   0.085 | 0.4080 0.0176 | -0.012 +0.005
+    D2_t1   0.089 | 0.7205 0.0769 | -0.040 +0.011
+    D2_t2   0.087 | 0.8084 0.1818 | -0.056 +0.003
+    D6_t0   0.084 | 0.3879 0.0148 | -0.011 +0.004
+    D6_t1   0.079 | 0.7271 0.0816 | -0.042 +0.008
+    D6_t2   0.077 | 0.7998 0.1911 | -0.060 +0.005
+    D12_t0  0.088 | 0.4050 0.0165 | -0.014 +0.006
+    D12_t1  0.085 | 0.7241 0.0792 | -0.040 +0.010
+    D12_t2  0.087 | 0.7955 0.1906 | -0.058 +0.007
+    D24_t0  0.080 | 0.4018 0.0179 | -0.013 +0.005
+    D24_t1  0.078 | 0.7395 0.0807 | -0.040 +0.010
+    D24_t2  0.081 | 0.7990 0.1926 | -0.056 +0.004
+  residual on pace_calib: largest cell gap 0.060 pp (market), 0.011 pp (passive); pooled -0.037, +0.007 pp
+  check on pace_check (seeds (804, 805, 806, 807)): pooled -0.019, -0.011 pp; largest cell 0.031, 0.034 pp (without the offsets: pooled -29.094, -2.853 pp); acceptance (pooled 0.25 pp, cell 1 pp): PASSED
+
+[passive_off] coarse scan of the hour-level offset (slice offsets 0): 0.0: 1.243e-01, 1.0: 4.272e-02, 2.0: 1.048e-02, 3.0: 1.994e-03, 4.0: 3.195e-04, 5.0: 4.647e-05, 6.0: 6.503e-06, 7.0: 9.033e-07, 8.0: 1.278e-07
+[passive_off] offsets {"up0": [8.0], "lo": [0.03125, 0.0]}; objective 4.153e-08 after 24 candidates
+  first hour, all cells, pace_calib: F market 0.7314 passive 0.0000; H market 0.7314 passive 0.0000
+  cell (deadline h, ADV tercile): weight | F market, passive | H - F market, passive (pp)
+    D2_t0   0.085 | 0.4219 0.0000 | +0.013 +0.000
+    D2_t1   0.089 | 0.7886 0.0000 | +0.016 +0.000
+    D2_t2   0.087 | 0.9870 0.0000 | -0.031 +0.000
+    D6_t0   0.084 | 0.3996 0.0000 | +0.008 +0.000
+    D6_t1   0.079 | 0.8007 0.0000 | +0.012 +0.000
+    D6_t2   0.077 | 0.9880 0.0000 | -0.033 +0.000
+    D12_t0  0.088 | 0.4177 0.0000 | +0.010 +0.000
+    D12_t1  0.085 | 0.7962 0.0000 | +0.008 +0.000
+    D12_t2  0.087 | 0.9826 0.0000 | -0.027 +0.000
+    D24_t0  0.080 | 0.4159 0.0000 | +0.011 +0.000
+    D24_t1  0.078 | 0.8115 0.0000 | +0.021 +0.000
+    D24_t2  0.081 | 0.9887 0.0000 | -0.030 +0.000
+  residual on pace_calib: largest cell gap 0.033 pp (market), 0.000 pp (passive); pooled -0.002, +0.000 pp
+  check on pace_check (seeds (804, 805, 806, 807)): pooled -0.002, +0.000 pp; largest cell 0.034, 0.000 pp (without the offsets: pooled -31.710, +0.000 pp); acceptance (pooled 0.25 pp, cell 1 pp): PASSED
+
+[queue_reset] coarse scan of the hour-level offset (slice offsets 0): 0.0: 1.032e-01, 1.0: 3.601e-02, 2.0: 8.890e-03, 3.0: 1.711e-03, 4.0: 2.758e-04, 5.0: 4.061e-05, 6.0: 5.904e-06, 7.0: 9.135e-07, 8.0: 1.732e-07
+[queue_reset] offsets {"up0": [8.0], "lo": [0.0, 0.0]}; objective 1.732e-07 after 29 candidates
+  first hour, all cells, pace_calib: F market 0.6443 passive 0.0919; H market 0.6439 passive 0.0920
+  cell (deadline h, ADV tercile): weight | F market, passive | H - F market, passive (pp)
+    D2_t0   0.085 | 0.4086 0.0169 | -0.011 +0.004
+    D2_t1   0.089 | 0.7228 0.0744 | -0.039 +0.010
+    D2_t2   0.087 | 0.8138 0.1764 | -0.057 +0.005
+    D6_t0   0.084 | 0.3884 0.0142 | -0.011 +0.004
+    D6_t1   0.079 | 0.7299 0.0785 | -0.043 +0.010
+    D6_t2   0.077 | 0.8046 0.1863 | -0.060 +0.005
+    D12_t0  0.088 | 0.4057 0.0158 | -0.014 +0.006
+    D12_t1  0.085 | 0.7267 0.0765 | -0.040 +0.010
+    D12_t2  0.087 | 0.7993 0.1868 | -0.057 +0.007
+    D24_t0  0.080 | 0.4022 0.0174 | -0.013 +0.006
+    D24_t1  0.078 | 0.7422 0.0776 | -0.040 +0.010
+    D24_t2  0.081 | 0.8031 0.1885 | -0.055 +0.003
+  residual on pace_calib: largest cell gap 0.060 pp (market), 0.010 pp (passive); pooled -0.037, +0.007 pp
+  check on pace_check (seeds (804, 805, 806, 807)): pooled -0.019, -0.011 pp; largest cell 0.032, 0.032 pp (without the offsets: pooled -29.205, -2.733 pp); acceptance (pooled 0.25 pp, cell 1 pp): PASSED
+
+[split_f] coarse scan of the hour-level offset (slice offsets 0): 0.0: 1.024e-01, 1.0: 3.569e-02, 2.0: 8.781e-03, 3.0: 1.681e-03, 4.0: 2.690e-04, 5.0: 3.914e-05, 6.0: 5.411e-06, 7.0: 7.217e-07, 8.0: 9.243e-08
+[split_f] offsets {"up0": [8.0], "lo": [0.0, 0.0]}; objective 9.243e-08 after 29 candidates
+  first hour, all cells, pace_calib: F market 0.6417 passive 0.0947; H market 0.6414 passive 0.0947
+  cell (deadline h, ADV tercile): weight | F market, passive | H - F market, passive (pp)
+    D2_t0   0.085 | 0.4079 0.0176 | -0.009 +0.003
+    D2_t1   0.089 | 0.7204 0.0770 | -0.030 +0.001
+    D2_t2   0.087 | 0.8083 0.1820 | -0.042 -0.010
+    D6_t0   0.084 | 0.3879 0.0148 | -0.008 +0.001
+    D6_t1   0.079 | 0.7270 0.0817 | -0.029 -0.004
+    D6_t2   0.077 | 0.7997 0.1913 | -0.044 -0.010
+    D12_t0  0.088 | 0.4050 0.0165 | -0.010 +0.002
+    D12_t1  0.085 | 0.7240 0.0793 | -0.026 -0.003
+    D12_t2  0.087 | 0.7953 0.1908 | -0.041 -0.010
+    D24_t0  0.080 | 0.4017 0.0180 | -0.010 +0.003
+    D24_t1  0.078 | 0.7394 0.0808 | -0.028 -0.002
+    D24_t2  0.081 | 0.7989 0.1928 | -0.042 -0.010
+  residual on pace_calib: largest cell gap 0.044 pp (market), 0.010 pp (passive); pooled -0.027, -0.003 pp
+  check on pace_check (seeds (804, 805, 806, 807)): pooled -0.044, +0.013 pp; largest cell 0.074, 0.018 pp (without the offsets: pooled -29.118, -2.829 pp); acceptance (pooled 0.25 pp, cell 1 pp): PASSED
+
+written: experiments/xl/xl/pace_calibration.json (4 configurations, 4 passed their check)

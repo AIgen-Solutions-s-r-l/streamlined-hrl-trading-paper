@@ -194,6 +194,9 @@ def arms_cfg(sc: RScale, path: Path | None) -> MA.ArmsCfg:
     if sc.lrs is not None:
         sh.setdefault("lrs", list(sc.lrs))
     sh.setdefault("ppo", dataclasses.asdict(PPOConfig(epochs=sc.epochs, minibatches=sc.minibatches)))
+    # matched initial pace is calibrated for the simulator only; the replay venue is withdrawn
+    # (docs/hrl-search.md, A4), so its runner keeps the uncalibrated start, a labelled departure
+    sh.setdefault("init_pace", "default")
     cfg = MA.cfg_from_dict(d)
     if not 0 <= cfg.shared.slice_assets <= N_SLOTS:
         raise ValueError(f"shared.slice_assets must be in [0, {N_SLOTS}] (0: every asset)")

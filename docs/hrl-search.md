@@ -954,6 +954,167 @@ Each amendment: date, what changed, why, and whether any outcome of this program
   third; it stays an option for exploration, to be applied to both arms.
 - **Outcomes seen.** The rates above only. No outcome of H against F exists.
 
+### A3, 2026-12-21: review 3 of the mandate implementation; attribution controls; tighter rules
+
+- **Why.** Review 3 of the mandate implementation (`docs/hrl-search-review-impl-3.md`, Codex,
+  12 findings, verdict "do not freeze") found that the runner could certify inconsistent
+  evidence, and that several differences between the arms could produce a positive D that is not
+  a benefit of the hierarchy: H started at a slower execution pace than F (a gap of about 3 bp at
+  initialisation, the size of the minimum relevant effect, and a slower fixed flat rule beat both
+  untrained arms); H's upper level had a much longer credit horizon, because GAE's lambda applied
+  per decision; the validation rule had no validation control; passive fills and settlement
+  offered simulator-specific shortcuts, including a negative settlement price in a constructed
+  state; and the flat-champion tolerance of one `MRE_dev` could consume the whole minimum win.
+  The defects are fixed in code (`docs/decisions/XL.md`, section "review 3 applied"); this
+  amendment changes the rules.
+- **Outcomes seen.** None of H against F. Cycle `mandate-sim-01` ran on the code as reviewed; its
+  outcome was not read for this amendment, and no choice below uses it. The calibration of
+  matched initial pace and the pace probe (below) use untrained policies and fixed rules only.
+- **Tightening only.** The endpoint (§4.3), the mandatory controls (§4.4), the minimum relevant
+  effect (§4.5), the error spending (§5.4) and the stop rules (§9) are unchanged. Every change
+  below adds a condition or removes a tolerance.
+
+**1. Conventions ratified** (review 3, finding 12, and the six readings recorded when the task
+was built, `docs/decisions/XL.md`, 2026-12-21):
+
+- *Deadline hour.* Every executor works the whole remaining parent in its deadline hour. For the
+  learned arms (H, F and every learned variant) the market share is at least the TWAP pace over
+  the hour's remaining slices, `1 / (slices left in the hour)`. The mandatory controls keep their
+  own definitions (§4.4): the floor is specific to the learned arms and is not imposed on
+  passive-first. The fixed-pace family (item 5) is defined with the learned arms' floor, since it
+  is F's action with constant shares.
+- *Last directive.* It settles at the end of its own deadline hour, as every directive, at the
+  latest at the episode's last slice.
+- *Validation measure.* "Mean IS on validation" is the pooled IS of §4.3 over the validation set's
+  scored parents.
+- *ADV units.* ADV at arrival is the asset's ADV in units times `B`, in arrival currency; the N1
+  terciles are formed once over every scored parent, ties by asset index. N1's tercile margins are
+  reported, not only its booleans.
+- *Rehearsal and development set.* The development set (`eval` sub-stream 0) is the one common set
+  of exploration cycles and of the flat champion. The §5.2 rehearsal uses per-seed sets `2s + 1`.
+- *Billing units.* `gpu_hours` in the ledger is billed pod-hours times GPUs; `pod_hours` and `usd`
+  are recorded with it.
+- *Secondary tape.* The equal-weight rebalances have the primary tape's deadlines `D_k`.
+- *Reporting.* Decisions are reported both as scheduled calls and as active decisions (inside a
+  window, on an asset with something left); fit time is reported end to end (validation, market
+  generation and checkpoints included) next to PPO time; FLOPs are labelled as not measured.
+
+**2. Defaults of every cycle from now on and of any frozen candidate.** A cycle may depart from
+one of them only as a sensitivity named in its committed plan; a frozen candidate may not depart
+from any.
+
+- *Matched initial pace* (`shared.init_pace = "matched"`). H's actor biases carry offsets,
+  calibrated on the key stream `pace_calib` (used for nothing else) with initialisations that are
+  neither assessment nor tuning seeds, so that untrained H realises, in expectation over its
+  exploration noise, the same market and passive fills as untrained F in each directive's first
+  hour, by deadline and by ADV tercile (ADV at arrival in currency, terciles as N1's). F keeps
+  zero offsets: it is the reference. The match requires a saturated hour-level share at the start
+  (F at zero bias completes almost every liquid parent in its first hour, which H can match only by
+  giving that hour almost the whole remainder); that handicap is H's. The residual is reported
+  with its sign, not assumed to favour either arm. Each calibration is checked, with an
+  acceptance fixed before the check ran, on a second stream (`pace_check`) with other
+  initialisations: H − F per leg within 0.25 pp pooled and 1 pp in every cell, no failed episode; a
+  calibration that fails it cannot be used. The calibration, its check and the probe are
+  committed (`checks/hrl_pace_calibration.py`, `checks/hrl_pace_probe.py`, their `.out` files,
+  `experiments/xl/xl/pace_calibration.json`). A calibration is bound to H's structure, F's
+  embedding and width, the inputs and the execution settings; any other configuration cannot run
+  with matched pace until the same script has calibrated and checked it.
+- *Common advantage clock* (`shared.lambda_clock = "hour"`). GAE's lambda is 0.95 per hour at
+  every level: `0.95^(1/12)` per 5-minute slice and `0.95^c` per c-hour decision, so a cost h hours
+  away from a decision boundary has the same trace weight at every level. Within an upper level's
+  period its rewards are aggregated with gamma but without lambda decay, so the weights of a cost
+  that falls inside a period still differ between levels; lambda = 1 at every level
+  (`shared.ppo.gae_lambda = 1`) removes that difference and is a reported sensitivity, as is the
+  undiscounted shortfall (`shared.discount = "none"`).
+- *Tuning apart from assessment* (`shared.tuning_seed`, default 900). The learning-rate check runs
+  on a tuning seed that is never an assessment seed; assessment seeds are trained once, at the
+  chosen rate. A rate is eligible only if its fit has no recorded failure (§5.5 below); if no rate
+  is eligible, the cycle stops.
+- *Validation controls* (`shared.validation_controls = true`). Every control, mandatory and
+  fixed-pace, is evaluated on the validation episodes too. Summaries report the final checkpoint
+  and the validation-selected checkpoint separately. A cycle's branch rule compares an arm's
+  validation IS with the validation TWAP, never with the development TWAP.
+
+**3. The checkpoint of a frozen candidate.** The freeze fixes the training budget, and the policy
+evaluated is the final checkpoint at that budget, for H and for F. Nothing is selected inside a
+confirmation attempt: no checkpoint, no rate, no seed. The exploration replicate of §5.2 uses the
+same rule.
+
+**4. Flat champion (§4.4), replaced.** The tolerance of one `MRE_dev` is removed. The frozen F is
+the complete flat variant with the lowest mean development IS of its final checkpoints (the
+policy item 3 freezes) among every eligible flat variant run on the common development set, the
+stronger challengers included: the joint-embedding F of §4.4, the split-embedding F
+(`f.embedding = "split"`: separate per-asset and global embeddings, half of the hidden width each)
+and the compute-matched F (`f.compute_matched = true`: as many optimizer calls per batch as H's
+levels together), each within ±5 % of H's parameters. "Complete" means every planned seed of the
+variant's cycle valid, an eligible rate and valid controls; "eligible" adds that the record departs
+from none of item 2's defaults and none of the programme's fixed rules (passive orders on, no queue
+reset, gamma, every asset in the batch); the summary's `flat_record` states both. A variant found
+under a sensitivity is run again under eligible settings before it can rank. If the lowest is not
+the candidate's F, that variant replaces it, under change parity: H receives the variant's shared
+configuration and the pair is run again before the freeze. No confirmation quantity enters this
+rule.
+
+**5. What a pass needs (§5.5), added.** All of these, on the attempt's own data:
+
+- *No positive-price violation.* Every fill and every settlement of every executor executes at a
+  positive, finite price. The response is fixed now: an episode with a violation is a failed
+  episode (never repriced, clipped or dropped), and the attempt is invalid.
+- *Explicit gross evidence.* The attempt's statistics carry the number of episodes in which the
+  gross check scaled a leg (`n_gross_scaled_episodes`) and the number with a price violation
+  (`n_price_violation_episodes`), counted for H, F and every control; a record without them is
+  malformed, and a positive count makes the attempt invalid. The gross flag of an ordinary slice
+  is envs_xl's own per-leg scaling decision; an ordinary slice's nearness to the cap is reported
+  apart and decides nothing.
+- *H beats the fixed-pace family.* The fixed-pace family is constant market and passive shares of
+  the whole remainder at every slice, with the learned arms' deadline floor, on the grid market
+  `1 − 0.5^(1/48)`, `1 − 0.5^(1/24)`, `1 − 0.5^(1/12)` × passive `0`, `1 − 0.5^(1/24)`, `0.5`
+  (`xl.mtask.FIXED_PACE`). Its best member is the one with the lowest pooled validation IS; it is
+  never chosen on evaluation data. H's mean IS must be below that member's IS on the attempt's
+  sets (`beats_fixed_pace`), or the attempt fails.
+- *Explicit fit evidence.* A fit with any recorded failure (non-finite raw action, value,
+  log-probability, loss, parameter or optimizer state; a gross-scaled, price-violating, short or
+  non-finite training or validation episode, the initial validation included) is a failed fit.
+  The statistics carry the numbers of failed, planned and completed fits; a failed fit, or fewer
+  completed fits than planned, makes the attempt invalid.
+- *Settlement at the cap.* The settlement has no gross check; a settlement that leaves gross over
+  value at the cap (within 10⁻⁴) is a failed episode, as in the code before review 3.
+
+`xl.confirm.decide` encodes these.
+
+**6. What the paper may claim (§7), added.** A confirmed pass may be attributed to the hierarchy
+only if, on development data and as predeclared at the freeze, each of three attribution checks
+is complete and passes: with passive orders off for both arms (`shared.passive = false`), against
+the compute-matched F, and against the split-embedding F. Each check runs the frozen recipe
+(final checkpoints) on the freeze's exploration seeds; it passes only if D is at or above the
+minimum relevant effect and every gate of §5.5 holds on it as point values (N1-N5 with N3, the
+doubled costs, the fixed-pace family), so that a weak flat comparator cannot carry it. The freeze
+PR contains the checks; they spend no α. If any fails, or was not run, the paper may say only that
+the frozen H policy beat the frozen F policy in this simulator, and it must list which explanation
+was not excluded (passive fills and queues, optimizer calls, F's local capacity). The
+compute-matched F matches the number of optimizer calls per batch, not the parameter updates per
+block or the work per call; the paper says so. The queue reset on repricing (`shared.queue_reset`,
+implemented outside `envs_xl`), lambda = 1 and the undiscounted shortfall are reported with them,
+as sensitivities.
+
+**7. Disclosure, added to §4.3's secondary measures.** By parent size tercile and by deadline,
+for H, F and TWAP: the residual before settlement, the settlement's cost and timing parts, the
+passive share of the filled notional, the lowest execution price over B and the largest settled
+residual over expected slice volume. Exploration summaries, the freeze and the attempt's report
+carry them (`disclosures` in `run_mandate.py`'s summary).
+
+**8. Cycle `mandate-sim-01`.** It ran on the code as reviewed. It stays in the ledger, with its
+rows and outcome unchanged, and counts as a cycle and as runs. Its numbers are engineering
+diagnostics only: no design choice, branch decision, power analysis or flat-champion entry may use
+them, and its plan's stop-or-go rule is not applied. The next simulator cycle is planned under this
+amendment's defaults.
+
+**Cost.** The tuning seed adds one fit per arm to a cycle (8 instead of 7 fit budgets per arm at
+three rates and five seeds, about +14 % of training); validation controls add the controls' and the
+final checkpoints' evaluations; a compute-matched F doubles F's optimizer calls per batch at the
+default two-level H (on CPU its PPO iteration took 1.9 times the joint F's; `docs/decisions/XL.md`).
+Section 8.2's estimates are replaced by measured rates before the next reservation, as before.
+
 ### A4, 2026-12-21: the real-data venue is withdrawn from this programme (author's decision)
 
 (A3 is the tightening that follows `docs/hrl-search-review-impl-3.md`; its pull request was open

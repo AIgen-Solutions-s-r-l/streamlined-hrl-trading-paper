@@ -1,0 +1,67 @@
+{
+ "host": "s02",
+ "cpu_count": 64,
+ "backend": "cpu",
+ "n_envs": 16,
+ "horizon": 168,
+ "slice_assets": 0,
+ "params": {
+  "h_params": 141166,
+  "f_params": 141454,
+  "f_hidden": 77,
+  "ratio": 1.0020401513112223
+ },
+ "optimizer_steps_per_batch": {
+  "H": {
+   "up0": 16,
+   "lo": 16
+  },
+  "F": {
+   "f": 16
+  }
+ },
+ "arms": {
+  "H": {
+   "compile_s": 8.867676874622703,
+   "update_s": 19.249450215138495,
+   "program_mb": 918.7570915222168,
+   "flops_per_update": null,
+   "market_s": 0.30866186134517193,
+   "ticks_per_s": 139.64035180007662,
+   "ticks_per_s_total": 137.43657820797563
+  },
+  "F": {
+   "compile_s": 7.4754845798015594,
+   "update_s": 24.2284405939281,
+   "program_mb": 1425.8968391418457,
+   "flops_per_update": null,
+   "market_s": 0.352244233712554,
+   "ticks_per_s": 110.9439953256274,
+   "ticks_per_s_total": 109.35415424135701
+  }
+ },
+ "flops": "not measured: XLA's cost analysis counts a loop body once",
+ "gpu_estimate": {
+  "rates": {
+   "H": {
+    "cpu_ratio": 1046.0505941560295,
+    "latency": 9638.888888888889,
+    "used": 1046.0505941560295
+   },
+   "F": {
+    "cpu_ratio": 832.3110158090606,
+    "latency": 9638.888888888889,
+    "used": 832.3110158090606
+   }
+  },
+  "fits": {
+   "H": 8,
+   "F": 8
+  },
+  "gpu_hours_work": 55.134849949308546,
+  "pod_wall_h": 13.783712487327136,
+  "pod_billed_gpu_h": 68.91856243663568,
+  "usd": 61.33752056860576,
+  "assumptions": "fit 10,000,000 h, 5 assessment seeds, 3 rates on a separate tuning seed, 5 GPUs, eval and overhead +15%, 0.89 USD/GPU-h; NOT MEASURED ON A GPU"
+ }
+}

@@ -86,7 +86,41 @@ size of a simulator cycle stands (`docs/hrl-search.md`, amendment A2).
   changes training (budget, rates, reward scale) for both arms before anything else. If both do,
   the next cycle varies H's design (inputs, levels) under change parity.
 - **Reservation.** Estimate 9 USD (reserved 18 USD), run `mandate-sim-c01`.
+- **Status after review 3** (amendment A3 of `docs/hrl-search.md`, 2026-12-21). The cycle ran on
+  the code that review 3 reviewed. It stays in the ledger and counts; its numbers are engineering
+  diagnostics only, and its stop-or-go rule above is not applied. The next simulator cycle is
+  planned under A3's defaults.
 
+## Cycle `mandate-review3` (2026-12-21): CPU checks of the revision after review 3
+
+**Plan** (section 8.2, row 2, CPU part; amendment A3). Committed before any of its ledger runs.
+
+- **What is built.** Review 3's fixes and A3's attribution controls (`docs/decisions/XL.md`,
+  "review 3 applied").
+- **What runs, on CPU only** (nothing billed, no GPU, nothing trained beyond smoke scale):
+  1. a smoke run of `run_mandate.py` end to end (4 environments, 2 PPO iterations per fit, the
+     tuning seed apart, every control on validation, the fixed-pace family): it checks the code
+     path; its numbers are not results;
+  2. the controls on the development and validation sets at full scale, which must reproduce the
+     committed controls of cycle `mandate-build` to the last digit wherever no fix changes them;
+  3. CPU throughput of H, F and the compute-matched F (one PPO iteration), for the change in a
+     cycle's cost;
+  4. two numerical checks under `checks/`, which are scripts rather than ledger runs: the matched
+     initial pace's calibration on the stream `pace_calib`, and the untrained-pace probe of review
+     3, finding 5, before and after it, on the review's weeks, `pace_calib` and `pace_check`.
+     Untrained policies and fixed rules only.
+- **What is varied.** Nothing is compared: no trained arm is evaluated, and no outcome of H against
+  F is computed or read, including cycle `mandate-sim-01`'s.
+
+**As run** (2026-12-21, CPU, nothing billed): 11 runs, 0 failed, 0 abandoned, 0 GPU-hours.
+Before the rebase onto `v2` (commits `1530c69` and `8ab4938`, not on any branch afterwards):
+`mandate-review3-smoke`, `-controls`, `-bench-default`, `-bench-cm`, `-bench-split`, `-smoke-2`
+(the second smoke run repeats the first after a label fix). At the rebased commit `6f42e8d`:
+`-smoke-rebased`, `-controls-rebased`, `-bench-default-rebased`, `-bench-cm-rebased`,
+`-bench-split-rebased`; the smoke run and the controls reproduce the pre-rebase ones bit for bit.
+The controls reproduce `mandate-build`'s (to the last digit with the stored denominator), the
+calibration's four configurations pass their check, and the probe reproduces review 3's table.
+Outputs: `results/hrl-search/cpu-*-review3*-2026-12-21/`, `checks/hrl_pace_*.out`.
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the

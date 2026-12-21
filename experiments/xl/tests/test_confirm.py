@@ -41,7 +41,9 @@ def _stats(**over):
     s = dict(complete=True, n_units=N_SIM, n_failed_episodes=0, p_value=0.001, mean_d=2.0,
              mre=1.0, n1_completion=True, n2_beats_controls=True, n3_flat_competent=True,
              n4_tail=True, n5_cost_not_timing=True, mean_d_cost2x=0.5,
-             both_quarters_positive=True)
+             both_quarters_positive=True, beats_fixed_pace=True, n_gross_scaled_episodes=0,
+             n_price_violation_episodes=0, n_failed_fits=0, n_planned_fits=2 * N_SIM,
+             n_completed_fits=2 * N_SIM)
     s.update(over)
     return s
 
@@ -65,12 +67,27 @@ def test_decision_rule_needs_every_condition():
     assert d() == "pass" and d("real") == "pass"
     for k, v in [("p_value", 0.02), ("mean_d", 0.9), ("n1_completion", False),
                  ("n2_beats_controls", False), ("n4_tail", False), ("n5_cost_not_timing", False),
-                 ("mean_d_cost2x", 0.0)]:
+                 ("mean_d_cost2x", 0.0), ("beats_fixed_pace", False)]:
         assert d(**{k: v}) == "fail", k
     assert d("real", both_quarters_positive=False) == "fail"
     assert d(n3_flat_competent=False) == "invalid"
     assert d(n_units=N_SIM - 1) == "invalid"
     assert d(n_failed_episodes=1) == "invalid"  # no imputation: any failed episode invalidates
+    # explicit gross and price evidence (review 3, findings 4 and 9): a positive count is invalid
+    # even when the caller says complete; a record without the counts is malformed
+    assert d(n_gross_scaled_episodes=1) == "invalid"
+    assert d(n_price_violation_episodes=2) == "invalid"
+    # a failed fit with no failed episode (e.g. a non-finite optimizer state), or a missing fit
+    assert d(n_failed_fits=1) == "invalid"
+    assert d(n_completed_fits=2 * N_SIM - 1) == "invalid"
+    for k in ("n_gross_scaled_episodes", "n_price_violation_episodes", "beats_fixed_pace",
+              "n_failed_fits", "n_planned_fits", "n_completed_fits"):
+        s = _stats()
+        del s[k]
+        with pytest.raises(ValueError):
+            CF.decide(s, "sim", 0.01, N_SIM)
+    with pytest.raises(ValueError):  # the reviewed counterexample: an extra flag is not evidence
+        CF.decide(_stats(gross_bound=True), "sim", 0.01, N_SIM)
     assert CF.decide({"complete": False, "n_units": 0}, "sim", 0.01, N_SIM) == "invalid"
     with pytest.raises(ValueError):
         CF.decide({"complete": True, "p_value": 0.0}, "sim", 0.01, N_SIM)
@@ -217,10 +234,8 @@ def test_design_is_fixed_by_the_venue(tmp_path):
         _open(p, seeds=block(0, CF.SIM_SEEDS[0] - 1))
     with pytest.raises(ValueError):
         _open(p, seeds=block(0, CF.SIM_SEEDS[1] + 1))
-    with pytest.raises(ValueError):
-        _open(p, venue="real", seeds=block(0, CF.REAL_SEEDS + 1))
-    r = _open(p, venue="real")
-    assert r.planned_units == CF.REAL_UNITS
+    with pytest.raises(PermissionError):  # amendment A4: the real-data venue is withdrawn
+        _open(p, venue="real")
 
 
 def test_one_attempt_per_candidate_serialised_attempts_and_caps(tmp_path):
@@ -237,7 +252,8 @@ def test_one_attempt_per_candidate_serialised_attempts_and_caps(tmp_path):
         _close(p, a, p_value=0.5)
     with pytest.raises(PermissionError):
         _open(p, "cand-renamed", seeds=block(9))
-    _open(p, "cand-0", venue="real", seeds=block(6, CF.REAL_SEEDS))  # separate venue
+    with pytest.raises(PermissionError):  # the other venue is withdrawn (A4)
+        _open(p, "cand-0", venue="real", seeds=block(6, CF.REAL_SEEDS))
 
 
 def test_seeds_must_be_fresh_confirmation_seeds(tmp_path):
@@ -275,13 +291,8 @@ def test_stop_states_after_a_pass(tmp_path):
     assert _close(p, a)["status"] == "pass"
     with pytest.raises(PermissionError):
         _open(p, "cand-B", seeds=block(1))  # no simulator attempt after a simulator pass
-    with pytest.raises(PermissionError):
-        _open(p, "cand-B", venue="real", seeds=block(1, CF.REAL_SEEDS))  # only the passing one
-    r = _open(p, "cand-A", venue="real", seeds=block(2, CF.REAL_SEEDS))
-    CF.seal_real_data(author_opens_2026h2=True, ledger=p, commit="test")
-    assert CF.record_result(r, _real_stats(), 1.0, commit="test")["status"] == "pass"
-    with pytest.raises(PermissionError):
-        _open(p, "cand-C", venue="real", seeds=block(3, CF.REAL_SEEDS))
+    with pytest.raises(PermissionError):  # A4: not even the passing candidate goes to real data
+        _open(p, "cand-A", venue="real", seeds=block(2, CF.REAL_SEEDS))
 
 
 def test_forged_or_altered_authorisation_is_refused(tmp_path):
@@ -300,42 +311,28 @@ def test_forged_or_altered_authorisation_is_refused(tmp_path):
 # ------------------------------------------------------------------------------------------------
 # Real data: the seal
 # ------------------------------------------------------------------------------------------------
-def test_real_data_registration_closes_at_the_seal(tmp_path):
+def test_the_real_data_venue_is_withdrawn(tmp_path):
+    """Amendment A4: no real-data opening, no seal; a real-data registration smuggled into the
+    ledger cannot record a result (it would need the seal, which cannot be written)."""
     p = tmp_path / "ledger.jsonl"
     R = CF.REAL_SEEDS
-    with pytest.raises(PermissionError):
-        CF.seal_real_data(author_opens_2026h2=True, ledger=p, commit="test")  # nobody registered
-    r1 = _open(p, "cand-A", venue="real", seeds=block(0, R))
-    with pytest.raises(PermissionError):
-        CF.record_result(r1, _real_stats(), 1.0, commit="test")  # no seal yet
-    with pytest.raises(PermissionError):
-        CF.seal_real_data(ledger=p, commit="test")  # no explicit flag
-    seal = CF.seal_real_data(author_opens_2026h2=True, ledger=p, commit="test")
-    assert seal["candidates"] == ["cand-A"] and seal["opens"] == [r1.row_id]
-    with pytest.raises(PermissionError):  # a slot is still free, but 2026-H2 is open
-        _open(p, "cand-B", venue="real", seeds=block(1, R))
+    for cand in ("cand-A", "cand-B"):
+        with pytest.raises(PermissionError):
+            _open(p, cand, venue="real", seeds=block(0, R))
     with pytest.raises(PermissionError):
         CF.seal_real_data(author_opens_2026h2=True, ledger=p, commit="test")
-    with pytest.raises(PermissionError):
-        CF.confirm_key(r1)  # the key stream is the simulator's
-    assert CF.record_result(r1, _real_stats(p_value=0.3), 1.0, commit="test")["status"] == "fail"
-
-
-def test_a_result_needs_its_registration_in_the_seal(tmp_path):
-    """Review cycle 2, D: a registration outside the seal cannot record a result."""
-    p = tmp_path / "ledger.jsonl"
-    R = CF.REAL_SEEDS
-    r1 = _open(p, "cand-A", venue="real", seeds=block(0, R))
-    CF.seal_real_data(author_opens_2026h2=True, ledger=p, commit="test")
-    # a registration smuggled in after the seal (e.g. by merging concurrent branches)
-    row = dict(LG.read(p)[0], row_id="f" * 32, candidate="cand-B", seeds=list(block(1, R)),
-               attempt=3, venue_attempt=2, run_id="confirm-03-cand-B")
+    sim = _open(p, "cand-S")
+    row = dict(LG.read(p)[0], row_id="f" * 32, candidate="cand-R", seeds=list(block(1, R)),
+               venue="real", attempt=2, venue_attempt=1, alpha=CF.ALPHA["real"][0],
+               planned_units=CF.REAL_UNITS, run_id="confirm-02-cand-R")
     LG.append(row, p)
-    smuggled = CF.ConfirmAuth("f" * 32, "cand-B", "real", 3, 2, row["alpha"], block(1, R),
+    smuggled = CF.ConfirmAuth("f" * 32, "cand-R", "real", 2, 1, row["alpha"], block(1, R),
                               CF.REAL_UNITS, str(p))
     with pytest.raises(PermissionError):
         CF.record_result(smuggled, _real_stats(), 1.0, commit="test")
-    assert CF.record_result(r1, _real_stats(), 1.0, commit="test")["status"] == "pass"
+    with pytest.raises(PermissionError):
+        CF.seal_real_data(author_opens_2026h2=True, ledger=p, commit="test")
+    assert sim.venue == "sim"
 
 
 # ------------------------------------------------------------------------------------------------

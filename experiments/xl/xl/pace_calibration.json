@@ -1,0 +1,281 @@
+{
+ "note": "Matched initial pace of the mandate arms (docs/hrl-search.md, amendment A3): H's actor-bias offsets; F's are zero. Written by checks/hrl_pace_calibration.py.",
+ "calibrations": [
+  {
+   "key": {
+    "n": 20,
+    "net": "gru",
+    "inputs": "feats",
+    "cadences": [
+     1
+    ],
+    "upper_hidden": [
+     64
+    ],
+    "lower_hidden": 64,
+    "passive": true,
+    "queue_reset": false,
+    "f_embedding": "joint",
+    "f_hidden": 77
+   },
+   "name": "default",
+   "h_offsets": {
+    "up0": [
+     8.0
+    ],
+    "lo": [
+     0.0,
+     0.0
+    ]
+   },
+   "stream": "pace_calib",
+   "episodes": 128,
+   "init_seeds": [
+    800,
+    801,
+    802,
+    803
+   ],
+   "policies": "stochastic",
+   "objective": 1.73916683208731e-07,
+   "residual": {
+    "max_abs_mkt": 0.0006027729692107409,
+    "max_abs_pas": 0.00010550026526646994,
+    "all_mkt": -0.0003662819867626954,
+    "all_pas": 6.575118046339701e-05
+   },
+   "f_first_hour": {
+    "mkt": 0.6417665587182223,
+    "pas": 0.09461624500115744
+   },
+   "h_first_hour": {
+    "mkt": 0.6414002767314596,
+    "pas": 0.09468199618162083
+   },
+   "check": {
+    "stream": "pace_check",
+    "init_seeds": [
+     804,
+     805,
+     806,
+     807
+    ],
+    "episodes": 128,
+    "all_mkt": -0.0001928044342923707,
+    "all_pas": -0.00010912991812656037,
+    "max_abs_mkt": 0.00030989872837272614,
+    "max_abs_pas": 0.0003416836342932661,
+    "accept_pooled": 0.0025,
+    "accept_cell": 0.01,
+    "passed": true
+   }
+  },
+  {
+   "key": {
+    "n": 20,
+    "net": "gru",
+    "inputs": "feats",
+    "cadences": [
+     1
+    ],
+    "upper_hidden": [
+     64
+    ],
+    "lower_hidden": 64,
+    "passive": false,
+    "queue_reset": false,
+    "f_embedding": "joint",
+    "f_hidden": 77
+   },
+   "name": "passive_off",
+   "h_offsets": {
+    "up0": [
+     8.0
+    ],
+    "lo": [
+     0.03125,
+     0.0
+    ]
+   },
+   "stream": "pace_calib",
+   "episodes": 128,
+   "init_seeds": [
+    800,
+    801,
+    802,
+    803
+   ],
+   "policies": "stochastic",
+   "objective": 4.152637284555865e-08,
+   "residual": {
+    "max_abs_mkt": 0.0003329402744677301,
+    "max_abs_pas": 0.0,
+    "all_mkt": -1.782456500065699e-05,
+    "all_pas": 0.0
+   },
+   "f_first_hour": {
+    "mkt": 0.7314101624599221,
+    "pas": 0.0
+   },
+   "h_first_hour": {
+    "mkt": 0.7313923378949214,
+    "pas": 0.0
+   },
+   "check": {
+    "stream": "pace_check",
+    "init_seeds": [
+     804,
+     805,
+     806,
+     807
+    ],
+    "episodes": 128,
+    "all_mkt": -2.135735868635802e-05,
+    "all_pas": 0.0,
+    "max_abs_mkt": 0.00033933513219153166,
+    "max_abs_pas": 0.0,
+    "accept_pooled": 0.0025,
+    "accept_cell": 0.01,
+    "passed": true
+   }
+  },
+  {
+   "key": {
+    "n": 20,
+    "net": "gru",
+    "inputs": "feats",
+    "cadences": [
+     1
+    ],
+    "upper_hidden": [
+     64
+    ],
+    "lower_hidden": 64,
+    "passive": true,
+    "queue_reset": true,
+    "f_embedding": "joint",
+    "f_hidden": 77
+   },
+   "name": "queue_reset",
+   "h_offsets": {
+    "up0": [
+     8.0
+    ],
+    "lo": [
+     0.0,
+     0.0
+    ]
+   },
+   "stream": "pace_calib",
+   "episodes": 128,
+   "init_seeds": [
+    800,
+    801,
+    802,
+    803
+   ],
+   "policies": "stochastic",
+   "objective": 1.7323866698484684e-07,
+   "residual": {
+    "max_abs_mkt": 0.0005987852044218034,
+    "max_abs_pas": 0.00010398786241619384,
+    "all_mkt": -0.00036566446172503486,
+    "all_pas": 6.55525785105554e-05
+   },
+   "f_first_hour": {
+    "mkt": 0.6442901369682327,
+    "pas": 0.09194294886133927
+   },
+   "h_first_hour": {
+    "mkt": 0.6439244725065076,
+    "pas": 0.09200850143984983
+   },
+   "check": {
+    "stream": "pace_check",
+    "init_seeds": [
+     804,
+     805,
+     806,
+     807
+    ],
+    "episodes": 128,
+    "all_mkt": -0.0001943091549674314,
+    "all_pas": -0.00010824645707405156,
+    "max_abs_mkt": 0.00031626540127827063,
+    "max_abs_pas": 0.00032261865240063026,
+    "accept_pooled": 0.0025,
+    "accept_cell": 0.01,
+    "passed": true
+   }
+  },
+  {
+   "key": {
+    "n": 20,
+    "net": "gru",
+    "inputs": "feats",
+    "cadences": [
+     1
+    ],
+    "upper_hidden": [
+     64
+    ],
+    "lower_hidden": 64,
+    "passive": true,
+    "queue_reset": false,
+    "f_embedding": "split",
+    "f_hidden": 103
+   },
+   "name": "split_f",
+   "h_offsets": {
+    "up0": [
+     8.0
+    ],
+    "lo": [
+     0.0,
+     0.0
+    ]
+   },
+   "stream": "pace_calib",
+   "episodes": 128,
+   "init_seeds": [
+    800,
+    801,
+    802,
+    803
+   ],
+   "policies": "stochastic",
+   "objective": 9.243137398997761e-08,
+   "residual": {
+    "max_abs_mkt": 0.00044367125707600596,
+    "max_abs_pas": 0.00010475024785217002,
+    "all_mkt": -0.00026523201024586385,
+    "all_pas": -3.2432392607847915e-05
+   },
+   "f_first_hour": {
+    "mkt": 0.6416655087417055,
+    "pas": 0.09471442857422868
+   },
+   "h_first_hour": {
+    "mkt": 0.6414002767314596,
+    "pas": 0.09468199618162083
+   },
+   "check": {
+    "stream": "pace_check",
+    "init_seeds": [
+     804,
+     805,
+     806,
+     807
+    ],
+    "episodes": 128,
+    "all_mkt": -0.0004374263046975635,
+    "all_pas": 0.0001334632136948677,
+    "max_abs_mkt": 0.0007403588204802913,
+    "max_abs_pas": 0.00018498810737821447,
+    "accept_pooled": 0.0025,
+    "accept_cell": 0.01,
+    "passed": true
+   }
+  }
+ ]
+}
