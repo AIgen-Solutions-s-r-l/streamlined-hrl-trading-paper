@@ -1,0 +1,28 @@
+[2026-12-21T13:13:55] [shard 2] xl4lr scale=full shard 2/3 devices=['cuda:0']
+[2026-12-21T13:14:04] [shard 2] cache train/base/s/h64T24_s0_vol: 3 blocks, 1,105,920 windows in 8.2s (incl. compile)
+[2026-12-21T13:14:55] [shard 2]   hrl2@lr0.0003 s/hourly checkpoint 11/11: validation net return -0.0084
+[2026-12-21T13:14:55] [shard 2] fit hrl2@lr0.0003 s/hourly seeds [0]: 1,013,760 ticks in 8.2s (124,221/s), compile 18.2s
+[2026-12-21T13:15:34] [shard 2]   flat@lr0.0003 s/hourly checkpoint 11/11: validation net return -0.0065
+[2026-12-21T13:15:34] [shard 2] fit flat@lr0.0003 s/hourly seeds [0]: 1,013,760 ticks in 7.8s (130,545/s), compile 13.0s
+[2026-12-21T13:17:55] [shard 2]   hrl2@lr0.0003 s/5min checkpoint 11/11: validation net return -0.0084
+[2026-12-21T13:17:55] [shard 2] fit hrl2@lr0.0003 s/5min seeds [0]: 1,013,760 ticks in 91.7s (11,052/s), compile 21.1s
+[2026-12-21T13:20:08] [shard 2]   flat@lr0.0003 s/5min checkpoint 11/11: validation net return -0.0093
+[2026-12-21T13:20:08] [shard 2] fit flat@lr0.0003 s/5min seeds [0]: 1,013,760 ticks in 86.7s (11,694/s), compile 15.9s
+[2026-12-21T13:20:51] [shard 2]   hrl2@lr0.0003 m/hourly checkpoint 11/11: validation net return -0.0055
+[2026-12-21T13:20:51] [shard 2] fit hrl2@lr0.0003 m/hourly seeds [0]: 1,013,760 ticks in 12.0s (84,281/s), compile 15.9s
+[2026-12-21T13:21:24] [shard 2]   flat@lr0.0003 m/hourly checkpoint 11/11: validation net return -0.0053
+[2026-12-21T13:21:24] [shard 2] fit flat@lr0.0003 m/hourly seeds [0]: 1,013,760 ticks in 8.7s (115,898/s), compile 11.3s
+[2026-12-21T13:23:43] [shard 2]   hrl2@lr0.0003 m/5min checkpoint 11/11: validation net return -0.0056
+[2026-12-21T13:23:43] [shard 2] fit hrl2@lr0.0003 m/5min seeds [0]: 1,013,760 ticks in 92.4s (10,967/s), compile 19.7s
+[2026-12-21T13:26:00] [shard 2]   flat@lr0.0003 m/5min checkpoint 11/11: validation net return -0.0059
+[2026-12-21T13:26:00] [shard 2] fit flat@lr0.0003 m/5min seeds [0]: 1,013,760 ticks in 87.5s (11,589/s), compile 16.5s
+[2026-12-21T13:26:17] [shard 2] cache train/base/l/h64T24_s0_vol: 3 blocks, 27,648,000 windows in 17.0s (incl. compile)
+[2026-12-21T13:27:30] [shard 2]   hrl2@lr0.0003 l/hourly checkpoint 11/11: validation net return -0.0035
+[2026-12-21T13:27:30] [shard 2] fit hrl2@lr0.0003 l/hourly seeds [0]: 1,013,760 ticks in 12.5s (81,197/s), compile 20.2s
+[2026-12-21T13:28:21] [shard 2]   flat@lr0.0003 l/hourly checkpoint 11/11: validation net return -0.0036
+[2026-12-21T13:28:21] [shard 2] fit flat@lr0.0003 l/hourly seeds [0]: 1,013,760 ticks in 9.6s (106,127/s), compile 14.4s
+[2026-12-21T13:30:46] [shard 2]   hrl2@lr0.0003 l/5min checkpoint 11/11: validation net return -0.0036
+[2026-12-21T13:30:46] [shard 2] fit hrl2@lr0.0003 l/5min seeds [0]: 1,013,760 ticks in 96.2s (10,540/s), compile 20.9s
+[2026-12-21T13:33:00] [shard 2]   flat@lr0.0003 l/5min checkpoint 11/11: validation net return -0.0024
+[2026-12-21T13:33:00] [shard 2] fit flat@lr0.0003 l/5min seeds [0]: 1,013,760 ticks in 90.4s (11,218/s), compile 18.5s
+[2026-12-21T13:33:00] [shard 2] xl4lr shard 2 done in 1144s

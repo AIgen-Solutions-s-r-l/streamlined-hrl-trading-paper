@@ -1,0 +1,626 @@
+{
+ "experiment": "xl0",
+ "scale": "full",
+ "status": "EXPLORATORY (docs/protocol-xl.md, DRAFT). Not a result of the paper; no claim may rest on it. Intervals are descriptive (unadjusted, no significance, no equivalence).",
+ "xl0": [
+  {
+   "device": {
+    "backend": "gpu",
+    "n_devices": 1,
+    "devices": [
+     "cuda:0"
+    ],
+    "device_kinds": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax_version": "0.12.1"
+   },
+   "eltra": [
+    {
+     "h": 64,
+     "T": 24,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.11931574903428555,
+     "samples_per_s": 214556.75555993707,
+     "compile_s": 7.52363043196965,
+     "memory_mb": 109.59292221069336,
+     "flops_fwd": 3390464,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 4516232.6501185745
+    },
+    {
+     "h": 128,
+     "T": 24,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.15022337797563523,
+     "samples_per_s": 170412.89009059608,
+     "compile_s": 19.821416907943785,
+     "memory_mb": 207.42226791381836,
+     "flops_fwd": 12318720,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 1878370.4136529083
+    },
+    {
+     "h": 256,
+     "T": 24,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.21802622301038355,
+     "samples_per_s": 117417.06867426123,
+     "compile_s": 17.810817860998213,
+     "memory_mb": 423.61831283569336,
+     "flops_fwd": 46788608,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 932715.3001490792
+    }
+   ],
+   "train": [
+    {
+     "arm": "hrl2",
+     "preset": "s",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 8.061816236004233,
+     "ticks_per_s": 11431.667170533061,
+     "compile_s": 24.710012383991852,
+     "market_ticks_per_s": 1493069.3057032959,
+     "market_s": 0.061725198989734054,
+     "memory_mb": 1108.6985359191895,
+     "eoa_assets": 1,
+     "params": {
+      "eoa": 30661,
+      "spa": 32653
+     },
+     "flops_fwd": {
+      "eoa": 60288,
+      "spa": 64256
+     },
+     "peak_bytes_in_use": 1186558464
+    },
+    {
+     "arm": "flat",
+     "preset": "m",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 0.7364328829571605,
+     "ticks_per_s": 125143.78721103509,
+     "compile_s": 14.645589658990502,
+     "market_ticks_per_s": 969570.1524072986,
+     "market_s": 0.09505243098828942,
+     "memory_mb": 911.864688873291,
+     "eoa_assets": 20,
+     "params": {
+      "flat": 97515
+     },
+     "flops_fwd": {
+      "flat": 193920
+     },
+     "peak_bytes_in_use": 1450188544
+    },
+    {
+     "arm": "hrl2",
+     "preset": "m",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.314029920962639,
+     "ticks_per_s": 12600.440659377331,
+     "compile_s": 25.13958380802069,
+     "market_ticks_per_s": 1676163.9577234946,
+     "market_s": 0.05498268804512918,
+     "memory_mb": 1187.7172660827637,
+     "eoa_assets": 1,
+     "params": {
+      "eoa": 30661,
+      "spa": 43949
+     },
+     "flops_fwd": {
+      "eoa": 60288,
+      "spa": 86784
+     },
+     "peak_bytes_in_use": 1450188544
+    },
+    {
+     "arm": "flat",
+     "preset": "l",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 0.914891357999295,
+     "ticks_per_s": 100733.27198273854,
+     "compile_s": 15.767231257050298,
+     "market_ticks_per_s": 537472.3776199765,
+     "market_s": 0.17146927700378,
+     "memory_mb": 4222.943111419678,
+     "eoa_assets": 21,
+     "params": {
+      "flat": 369035
+     },
+     "flops_fwd": {
+      "flat": 736640
+     },
+     "peak_bytes_in_use": 6881956608
+    },
+    {
+     "arm": "hrl3",
+     "preset": "l",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.677284682984464,
+     "ticks_per_s": 12004.244183397113,
+     "compile_s": 31.856487345998175,
+     "market_ticks_per_s": 1555420.0944340874,
+     "market_s": 0.05925087397918105,
+     "memory_mb": 1585.503963470459,
+     "eoa_assets": 1,
+     "params": {
+      "eoa": 30661,
+      "spa": 100429,
+      "taa": 106891
+     },
+     "flops_fwd": {
+      "eoa": 60288,
+      "spa": 199424,
+      "taa": 212352
+     },
+     "peak_bytes_in_use": 6881956608
+    }
+   ],
+   "env": {
+    "s/hourly": {
+     "xla_flops_per_env_hour": 8272.5859375,
+     "xla_bytes_per_env_hour": 1739.84375,
+     "hours_per_s_unroll1": 3153389.112560509
+    },
+    "s/5min": {
+     "xla_flops_per_env_hour": 32318.0390625,
+     "xla_bytes_per_env_hour": 5426.5390625,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 358562.21099480777,
+     "hours_per_s_unroll12": 408914.5507890582
+    },
+    "m/hourly": {
+     "xla_flops_per_env_hour": 31796.921875,
+     "xla_bytes_per_env_hour": 7649.28125,
+     "hours_per_s_unroll1": 2905159.8923759074
+    },
+    "m/5min": {
+     "xla_flops_per_env_hour": 129694.71875,
+     "xla_bytes_per_env_hour": 24732.7265625,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 459315.0291921483,
+     "hours_per_s_unroll12": 749559.525288078
+    },
+    "l/hourly": {
+     "xla_flops_per_env_hour": 144356.25,
+     "xla_bytes_per_env_hour": 29638.90625,
+     "hours_per_s_unroll1": 3217023.549151377
+    },
+    "l/5min": {
+     "xla_flops_per_env_hour": 627047.375,
+     "xla_bytes_per_env_hour": 120851.1015625,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 453164.9119126484,
+     "hours_per_s_unroll12": 868929.8931549577
+    }
+   },
+   "env_rbg": {
+    "s/hourly": {
+     "xla_flops_per_env_hour": 7398.4375,
+     "xla_bytes_per_env_hour": 1981.21875,
+     "hours_per_s_unroll1": 2825453.640332164
+    },
+    "s/5min": {
+     "xla_flops_per_env_hour": 22104.3984375,
+     "xla_bytes_per_env_hour": 8101.4765625,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 539650.7192572285,
+     "hours_per_s_unroll12": 1122465.6767094834
+    },
+    "m/hourly": {
+     "xla_flops_per_env_hour": 21018.46875,
+     "xla_bytes_per_env_hour": 9588.65625,
+     "hours_per_s_unroll1": 2147433.31753162
+    },
+    "m/5min": {
+     "xla_flops_per_env_hour": 82917.375,
+     "xla_bytes_per_env_hour": 36018.3515625,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 430249.93308800587,
+     "hours_per_s_unroll12": 654006.3629036683
+    },
+    "l/hourly": {
+     "xla_flops_per_env_hour": 85860.8359375,
+     "xla_bytes_per_env_hour": 38556.21875,
+     "hours_per_s_unroll1": 2385934.1560949357
+    },
+    "l/5min": {
+     "xla_flops_per_env_hour": 392711.28125,
+     "xla_bytes_per_env_hour": 167934.96875,
+     "note": "the 12-slice scan body is counted once by cost_analysis",
+     "hours_per_s_unroll1": 474770.62111718813,
+     "hours_per_s_unroll12": 759460.2371202728
+    }
+   }
+  },
+  {
+   "device": {
+    "backend": "gpu",
+    "n_devices": 1,
+    "devices": [
+     "cuda:0"
+    ],
+    "device_kinds": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax_version": "0.12.1"
+   },
+   "eltra": [
+    {
+     "h": 64,
+     "T": 72,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.3308367900317535,
+     "samples_per_s": 77379.54414786496,
+     "compile_s": 15.191037836950272,
+     "memory_mb": 303.21377182006836,
+     "flops_fwd": 10136576,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 1444473.0612931475
+    },
+    {
+     "h": 128,
+     "T": 72,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.44620766094885767,
+     "samples_per_s": 57372.39012338284,
+     "compile_s": 21.478215223061852,
+     "memory_mb": 599.3597679138184,
+     "flops_fwd": 36820992,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 771507.1902328713
+    },
+    {
+     "h": 256,
+     "T": 72,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.7029432710260153,
+     "samples_per_s": 36418.301526144875,
+     "compile_s": 20.273613777011633,
+     "memory_mb": 1200.6532249450684,
+     "flops_fwd": 139833344,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 313631.011724975
+    }
+   ],
+   "train": [
+    {
+     "arm": "hrl2",
+     "preset": "s",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 0.8066268439870328,
+     "ticks_per_s": 114253.57423572375,
+     "compile_s": 22.024200816988014,
+     "market_ticks_per_s": 1543167.2656575758,
+     "market_s": 0.05972132901661098,
+     "memory_mb": 374.6396293640137,
+     "eoa_assets": 4,
+     "params": {
+      "eoa": 30339,
+      "spa": 32653
+     },
+     "flops_fwd": {
+      "eoa": 59648,
+      "spa": 64256
+     },
+     "peak_bytes_in_use": 1918893312
+    },
+    {
+     "arm": "flat",
+     "preset": "s",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.208823603927158,
+     "ticks_per_s": 12784.332793188878,
+     "compile_s": 22.109446650953032,
+     "market_ticks_per_s": 1149691.7509799695,
+     "market_s": 0.08016061689704657,
+     "memory_mb": 1423.4792976379395,
+     "eoa_assets": 1,
+     "params": {
+      "flat": 44043
+     },
+     "flops_fwd": {
+      "flat": 87040
+     },
+     "peak_bytes_in_use": 1918893312
+    },
+    {
+     "arm": "hrl2_no_eltra",
+     "preset": "m",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 1.248980064992793,
+     "ticks_per_s": 73788.2073406286,
+     "compile_s": 20.994099876028486,
+     "market_ticks_per_s": 909158.2066568801,
+     "market_s": 0.1013684959616512,
+     "memory_mb": 2534.588779449463,
+     "eoa_assets": 20,
+     "params": {
+      "eoa": 33027,
+      "spa": 97709
+     },
+     "flops_fwd": {
+      "eoa": 65024,
+      "spa": 194304
+     },
+     "peak_bytes_in_use": 3114879232
+    },
+    {
+     "arm": "flat",
+     "preset": "m",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.611990542034619,
+     "ticks_per_s": 12107.214202524014,
+     "compile_s": 19.58434445306193,
+     "market_ticks_per_s": 979035.1869045706,
+     "market_s": 0.09413349104579538,
+     "memory_mb": 2642.941867828369,
+     "eoa_assets": 1,
+     "params": {
+      "flat": 101419
+     },
+     "flops_fwd": {
+      "flat": 201728
+     },
+     "peak_bytes_in_use": 3265354496
+    },
+    {
+     "arm": "hrl2",
+     "preset": "l",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.656455060001463,
+     "ticks_per_s": 12036.902101268572,
+     "compile_s": 26.69164729199838,
+     "market_ticks_per_s": 1567121.2258598746,
+     "market_s": 0.05880846898071468,
+     "memory_mb": 1582.8083839416504,
+     "eoa_assets": 1,
+     "params": {
+      "eoa": 30661,
+      "spa": 100429
+     },
+     "flops_fwd": {
+      "eoa": 60288,
+      "spa": 199424
+     },
+     "peak_bytes_in_use": 3265354496
+    },
+    {
+     "arm": "hrl2_cap",
+     "preset": "l",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 8.15307210793253,
+     "ticks_per_s": 11303.714572858118,
+     "compile_s": 25.894886796013452,
+     "market_ticks_per_s": 1722711.0384469745,
+     "market_s": 0.05349707405548543,
+     "memory_mb": 2057.9346046447754,
+     "eoa_assets": 1,
+     "params": {
+      "eoa": 67493,
+      "spa": 172045
+     },
+     "flops_fwd": {
+      "eoa": 133440,
+      "spa": 342144
+     },
+     "peak_bytes_in_use": 3265354496
+    }
+   ]
+  },
+  {
+   "device": {
+    "backend": "gpu",
+    "n_devices": 1,
+    "devices": [
+     "cuda:0"
+    ],
+    "device_kinds": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax_version": "0.12.1"
+   },
+   "eltra": [
+    {
+     "h": 64,
+     "T": 168,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 0.8687638179399073,
+     "samples_per_s": 29467.157208163982,
+     "compile_s": 15.24898294499144,
+     "memory_mb": 700.0262718200684,
+     "flops_fwd": 23628800,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 644036.6003751488
+    },
+    {
+     "h": 128,
+     "T": 168,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 1.1333442470058799,
+     "samples_per_s": 22588.01777803279,
+     "compile_s": 20.799630368012004,
+     "memory_mb": 1383.2347679138184,
+     "flops_fwd": 85825536,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 316863.25650368555
+    },
+    {
+     "h": 256,
+     "T": 168,
+     "batch": 512,
+     "samples": 25600,
+     "wall_s": 1.713594694971107,
+     "samples_per_s": 14939.355306787784,
+     "compile_s": 18.813128070905805,
+     "memory_mb": 2757.9972190856934,
+     "flops_fwd": 325922816,
+     "infer_windows": 65536,
+     "infer_windows_per_s": 130594.8580947367
+    }
+   ],
+   "train": [
+    {
+     "arm": "flat",
+     "preset": "s",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 0.6902751930756494,
+     "ticks_per_s": 133511.96874012522,
+     "compile_s": 15.034908531000838,
+     "market_ticks_per_s": 1055453.8978105527,
+     "market_s": 0.0873178830370307,
+     "memory_mb": 249.47804641723633,
+     "eoa_assets": 4,
+     "params": {
+      "flat": 43211
+     },
+     "flops_fwd": {
+      "flat": 85376
+     },
+     "peak_bytes_in_use": 4334811392
+    },
+    {
+     "arm": "hrl2",
+     "preset": "m",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 1.171706467983313,
+     "ticks_per_s": 78654.51161895653,
+     "compile_s": 20.48667891207151,
+     "market_ticks_per_s": 1597206.273578313,
+     "market_s": 0.05770075006876141,
+     "memory_mb": 1868.833896636963,
+     "eoa_assets": 20,
+     "params": {
+      "eoa": 30339,
+      "spa": 43949
+     },
+     "flops_fwd": {
+      "eoa": 59648,
+      "spa": 86784
+     },
+     "peak_bytes_in_use": 4334811392
+    },
+    {
+     "arm": "hrl2_filter",
+     "preset": "m",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 1.1382216769270599,
+     "ticks_per_s": 80968.41051983045,
+     "compile_s": 17.96147903497331,
+     "market_ticks_per_s": 1311147.791486326,
+     "market_s": 0.07028955896385014,
+     "memory_mb": 1870.591709136963,
+     "eoa_assets": 20,
+     "params": {
+      "eoa": 30339,
+      "spa": 43949
+     },
+     "flops_fwd": {
+      "eoa": 59648,
+      "spa": 86784
+     },
+     "peak_bytes_in_use": 4334811392
+    },
+    {
+     "arm": "hrl2",
+     "preset": "l",
+     "mode": "hourly",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 1.1492973710410297,
+     "ticks_per_s": 80188.1239113266,
+     "compile_s": 21.33219163189642,
+     "market_ticks_per_s": 1571072.0875456156,
+     "market_s": 0.0586605800781399,
+     "memory_mb": 2352.3593406677246,
+     "eoa_assets": 21,
+     "params": {
+      "eoa": 30339,
+      "spa": 100429
+     },
+     "flops_fwd": {
+      "eoa": 59648,
+      "spa": 199424
+     },
+     "peak_bytes_in_use": 4334811392
+    },
+    {
+     "arm": "flat",
+     "preset": "l",
+     "mode": "5min",
+     "n_envs": 128,
+     "horizon": 720,
+     "ticks": 92160,
+     "wall_s": 7.837883024010807,
+     "ticks_per_s": 11758.277039562121,
+     "compile_s": 18.986664386931807,
+     "market_ticks_per_s": 514026.9623631749,
+     "market_s": 0.1792902060551569,
+     "memory_mb": 8377.916286468506,
+     "eoa_assets": 1,
+     "params": {
+      "flat": 388299
+     },
+     "flops_fwd": {
+      "flat": 775168
+     },
+     "peak_bytes_in_use": 11237746176
+    }
+   ]
+  }
+ ],
+ "throughput": {}
+}

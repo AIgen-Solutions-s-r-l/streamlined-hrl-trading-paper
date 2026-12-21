@@ -1,0 +1,10 @@
+[2026-12-21T14:51:09] [shard 1] xl5 scale=full shard 1/3 devices=['cuda:0']
+[2026-12-21T14:53:28] [shard 1]   hrl3@h64T24 l/5min checkpoint 11/54: validation net return -0.0038
+[2026-12-21T14:55:46] [shard 1]   hrl3@h64T24 l/5min checkpoint 27/54: validation net return -0.0032
+[2026-12-21T14:59:37] [shard 1]   hrl3@h64T24 l/5min checkpoint 54/54: validation net return -0.0026
+[2026-12-21T14:59:37] [shard 1] fit hrl3@h64T24 l/5min seeds [1, 4]: 9,953,280 ticks in 451.8s (22,031/s), compile 22.7s
+[2026-12-21T15:02:41] [shard 1]   hrl2_cap@h64T24 l/5min checkpoint 11/54: validation net return -0.0038
+[2026-12-21T15:05:16] [shard 1]   hrl2_cap@h64T24 l/5min checkpoint 27/54: validation net return -0.0037
+[2026-12-21T15:09:37] [shard 1]   hrl2_cap@h64T24 l/5min checkpoint 54/54: validation net return -0.0030
+[2026-12-21T15:09:37] [shard 1] fit hrl2_cap@h64T24 l/5min seeds [1, 4]: 9,953,280 ticks in 509.5s (19,537/s), compile 26.2s
+[2026-12-21T15:10:12] [shard 1] xl5 shard 1 done in 1142s

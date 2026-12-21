@@ -292,3 +292,19 @@ Each amendment: date, what changed, why, and whether any outcome had been seen.
   start failed).
 - *Outcomes seen.* None of XL-1 to XL-5. The repeated XL-0 inside the campaign gave rates within a
   few percent of the pilot's.
+
+**2026-12-21, evening: the campaign as run.**
+
+- *Run.* One pod with three RTX 4090, commit `889dd88`, from 11:57 to 15:47 UTC: XL-0 (repeated
+  across the shards), XL-1, XL-2, XL-3 (a) and (b), XL-4lr, XL-4, XL-5 and XL-5ext, every unit
+  completed, exit status 0. No cut rule was applied. Outputs: `results/xl/xl-2026-12-21/` (one
+  directory per experiment: summary, configuration, manifest, logs); the raw files (fits,
+  per-episode evaluations) are in the GitHub release `xl-2026-12-21`, with checksums in
+  `results/xl/xl-2026-12-21/raw-SHA256SUMS`.
+- *Billed.* 11.58 GPU-h for the campaign's pod (10.31 USD), against 17.0 GPU-h estimated from
+  XL-0's rates; with the pilot, the rejected pod and the failed start, 12.7 GPU-h and 11.30 USD in
+  all, against the target of 33.7 GPU-h. The script's own counter gives 11.49 device-hours.
+- *Not run.* XL-3 (c), the simulator-trained policies on the real-data replay (amendment of
+  2026-12-21 above).
+- *Status of the outcomes.* Exploratory, as this plan says. They are written up in
+  `docs/xl-results.md` when that file exists; until then the summaries are the record.

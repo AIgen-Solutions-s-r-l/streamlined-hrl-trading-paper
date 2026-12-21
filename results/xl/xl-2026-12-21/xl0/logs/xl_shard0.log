@@ -1,0 +1,11 @@
+[2026-12-21T11:57:35] [shard 0] xl0 scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T11:57:57] [shard 0] xl0 ELTRA h=64 T=24: 214,557 samples/s (compile 7.5s)
+[2026-12-21T11:58:22] [shard 0] xl0 ELTRA h=128 T=24: 170,413 samples/s (compile 19.8s)
+[2026-12-21T11:58:50] [shard 0] xl0 ELTRA h=256 T=24: 117,417 samples/s (compile 17.8s)
+[2026-12-21T11:59:51] [shard 0] xl0 train hrl2 s/5min: 11,432 ticks/s, market 1,493,069/s (compile 24.7s, mem 1109 MB)
+[2026-12-21T12:00:20] [shard 0] xl0 train flat m/hourly: 125,144 ticks/s, market 969,570/s (compile 14.6s, mem 912 MB)
+[2026-12-21T12:01:14] [shard 0] xl0 train hrl2 m/5min: 12,600 ticks/s, market 1,676,164/s (compile 25.1s, mem 1188 MB)
+[2026-12-21T12:01:43] [shard 0] xl0 train flat l/hourly: 100,733 ticks/s, market 537,472/s (compile 15.8s, mem 4223 MB)
+[2026-12-21T12:02:45] [shard 0] xl0 train hrl3 l/5min: 12,004 ticks/s, market 1,555,420/s (compile 31.9s, mem 1586 MB)
+[2026-12-21T12:04:40] [shard 0] xl0 env: {"s/hourly": {"xla_flops_per_env_hour": 8272.5859375, "xla_bytes_per_env_hour": 1739.84375, "hours_per_s_unroll1": 3153389.112560509}, "s/5min": {"xla_flops_per_env_hour": 32318.0390625, "xla_bytes_per_env_hour": 5426.5390625, "note": "the 12-slice scan body is counted once by cost_analysis", "hours
+[2026-12-21T12:06:34] [shard 0] xl0 shard 0 done in 539s

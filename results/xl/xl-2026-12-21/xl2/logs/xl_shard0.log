@@ -1,0 +1,37 @@
+[2026-12-21T12:31:32] [shard 0] xl2 scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T12:31:51] [shard 0] cache train/base/m/h64T24_s0_vol: 18 blocks, 33,177,600 windows in 18.7s (incl. compile)
+[2026-12-21T12:31:58] [shard 0] cache val/base/m/h64T24_s0_vol: 1 blocks, 460,800 windows in 7.8s (incl. compile)
+[2026-12-21T12:32:11] [shard 0] cache eval0/base/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 12.8s (incl. compile)
+[2026-12-21T12:32:14] [shard 0] cache eval1/base/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.2s (incl. compile)
+[2026-12-21T12:32:16] [shard 0] cache eval2/base/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.2s (incl. compile)
+[2026-12-21T12:33:15] [shard 0] cache train/base/m/h128T72_s0_vol: 18 blocks, 33,177,600 windows in 58.9s (incl. compile)
+[2026-12-21T12:33:24] [shard 0] cache val/base/m/h128T72_s0_vol: 1 blocks, 460,800 windows in 9.5s (incl. compile)
+[2026-12-21T12:33:38] [shard 0] cache eval0/base/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 14.3s (incl. compile)
+[2026-12-21T12:33:42] [shard 0] cache eval1/base/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.8s (incl. compile)
+[2026-12-21T12:33:46] [shard 0] cache eval2/base/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 4.0s (incl. compile)
+[2026-12-21T12:38:12] [shard 0] cache train/base/m/h256T168_s0_vol: 18 blocks, 33,177,600 windows in 265.5s (incl. compile)
+[2026-12-21T12:38:24] [shard 0] cache val/base/m/h256T168_s0_vol: 1 blocks, 460,800 windows in 11.7s (incl. compile)
+[2026-12-21T12:38:47] [shard 0] cache eval0/base/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 23.6s (incl. compile)
+[2026-12-21T12:39:00] [shard 0] cache eval1/base/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 13.0s (incl. compile)
+[2026-12-21T12:39:13] [shard 0] cache eval2/base/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 13.0s (incl. compile)
+[2026-12-21T12:40:11] [shard 0]   hrl2@h64T24 m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T12:40:32] [shard 0]   hrl2@h64T24 m/hourly checkpoint 27/54: validation net return -0.0041
+[2026-12-21T12:41:08] [shard 0]   hrl2@h64T24 m/hourly checkpoint 54/54: validation net return -0.0022
+[2026-12-21T12:41:09] [shard 0] fit hrl2@h64T24 m/hourly seeds [0, 3]: 9,953,280 ticks in 67.6s (147,180/s), compile 19.1s
+[2026-12-21T12:42:25] [shard 0]   hrl2@h128T72 m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T12:42:46] [shard 0]   hrl2@h128T72 m/hourly checkpoint 27/54: validation net return -0.0040
+[2026-12-21T12:43:22] [shard 0]   hrl2@h128T72 m/hourly checkpoint 54/54: validation net return -0.0022
+[2026-12-21T12:43:22] [shard 0] fit hrl2@h128T72 m/hourly seeds [0, 3]: 9,953,280 ticks in 67.5s (147,399/s), compile 15.5s
+[2026-12-21T12:44:39] [shard 0]   hrl2@h256T168 m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T12:45:00] [shard 0]   hrl2@h256T168 m/hourly checkpoint 27/54: validation net return -0.0040
+[2026-12-21T12:45:36] [shard 0]   hrl2@h256T168 m/hourly checkpoint 54/54: validation net return -0.0022
+[2026-12-21T12:45:36] [shard 0] fit hrl2@h256T168 m/hourly seeds [0, 3]: 9,953,280 ticks in 67.5s (147,368/s), compile 15.1s
+[2026-12-21T12:46:52] [shard 0]   hrl2_no_eltra m/hourly checkpoint 11/54: validation net return -0.0057
+[2026-12-21T12:47:15] [shard 0]   hrl2_no_eltra m/hourly checkpoint 27/54: validation net return -0.0043
+[2026-12-21T12:47:54] [shard 0]   hrl2_no_eltra m/hourly checkpoint 54/54: validation net return -0.0027
+[2026-12-21T12:47:54] [shard 0] fit hrl2_no_eltra m/hourly seeds [0, 3]: 9,953,280 ticks in 71.3s (139,614/s), compile 17.1s
+[2026-12-21T12:49:20] [shard 0]   hrl2_filter@h64T24 m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T12:49:42] [shard 0]   hrl2_filter@h64T24 m/hourly checkpoint 27/54: validation net return -0.0041
+[2026-12-21T12:50:18] [shard 0]   hrl2_filter@h64T24 m/hourly checkpoint 54/54: validation net return -0.0023
+[2026-12-21T12:50:18] [shard 0] fit hrl2_filter@h64T24 m/hourly seeds [0, 3]: 9,953,280 ticks in 67.4s (147,694/s), compile 16.1s
+[2026-12-21T12:50:50] [shard 0] xl2 shard 0 done in 1158s

@@ -1,0 +1,10 @@
+[2026-12-21T11:57:45] [shard 2] xl0 scale=full shard 2/3 devices=['cuda:0']
+[2026-12-21T11:58:18] [shard 2] xl0 ELTRA h=64 T=168: 29,467 samples/s (compile 15.2s)
+[2026-12-21T11:58:49] [shard 2] xl0 ELTRA h=128 T=168: 22,588 samples/s (compile 20.8s)
+[2026-12-21T11:59:19] [shard 2] xl0 ELTRA h=256 T=168: 14,939 samples/s (compile 18.8s)
+[2026-12-21T11:59:47] [shard 2] xl0 train flat s/hourly: 133,512 ticks/s, market 1,055,454/s (compile 15.0s, mem 249 MB)
+[2026-12-21T12:00:29] [shard 2] xl0 train hrl2 m/hourly: 78,655 ticks/s, market 1,597,206/s (compile 20.5s, mem 1869 MB)
+[2026-12-21T12:01:09] [shard 2] xl0 train hrl2_filter m/hourly: 80,968 ticks/s, market 1,311,148/s (compile 18.0s, mem 1871 MB)
+[2026-12-21T12:01:50] [shard 2] xl0 train hrl2 l/hourly: 80,188 ticks/s, market 1,571,072/s (compile 21.3s, mem 2352 MB)
+[2026-12-21T12:02:27] [shard 2] xl0 train flat l/5min: 11,758 ticks/s, market 514,027/s (compile 19.0s, mem 8378 MB)
+[2026-12-21T12:02:27] [shard 2] xl0 shard 2 done in 282s

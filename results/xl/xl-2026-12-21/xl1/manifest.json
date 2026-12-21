@@ -1,0 +1,6 @@
+{
+ "experiment": "xl1",
+ "scale": "full",
+ "nshards": 3,
+ "deps": {}
+}
