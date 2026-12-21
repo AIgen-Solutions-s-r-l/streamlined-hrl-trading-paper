@@ -18,7 +18,10 @@ XL_SEED = 20261218  # root of every XL key stream (M1 uses 20261217; XL paths ar
 # Disjoint key streams (protocol: training, validation and evaluation paths never overlap).
 SPLITS = {"eltra_train": 111, "eltra_calib": 112, "eltra_val": 113, "eltra_test": 114,
           "rl_train": 121, "rl_train_stress": 122, "validation": 131, "eval": 141,
-          "norm": 151}
+          "norm": 151, "confirm": 161}
+# The HRL search's confirmation stream (docs/hrl-search.md, section 5). No exploration run may
+# use it: `split_key` refuses it, and its key comes only from `xl.confirm.confirm_key(auth)`.
+CONFIRM_SPLIT = "confirm"
 
 # The longest ELTRA window of the plan is T = 168, so every XL run uses the warm-up it needs
 # (protocol: warmup >= FEATURE_LOOKBACK + T - 1 = 217). One warm-up for all runs keeps every
@@ -38,6 +41,9 @@ SWITCHES = {"base": (0, 0, 0, 0), "crash": (1, 0, 0, 0), "vol_shift": (0, 1, 0, 
 
 
 def split_key(split: str, root: int = XL_SEED) -> jax.Array:
+    if split == CONFIRM_SPLIT:
+        raise PermissionError("the confirmation stream is reserved: use "
+                              "xl.confirm.confirm_key(auth) after open_confirmation(...)")
     return jax.random.fold_in(jax.random.PRNGKey(root), SPLITS[split])
 
 
@@ -144,7 +150,7 @@ def eltra_cfg(h: int, T: int, **kw) -> EltraConfig:
     return EltraConfig(window=T, hidden=h, **kw)
 
 
-__all__ = ["XL_SEED", "SPLITS", "WARMUP", "T_MAX", "VOLUME_FEATURES", "CONDITIONS", "SWITCHES",
+__all__ = ["XL_SEED", "SPLITS", "CONFIRM_SPLIT", "WARMUP", "T_MAX", "VOLUME_FEATURES", "CONDITIONS", "SWITCHES",
            "split_key", "RunCfg", "Scale", "SCALES", "run_cfg", "eltra_cfg", "n_assets",
            "eoa_assets_for", "EltraConfig", "PPOConfig", "M1Env", "FEATURE_LOOKBACK",
            "N_FEATURES"]

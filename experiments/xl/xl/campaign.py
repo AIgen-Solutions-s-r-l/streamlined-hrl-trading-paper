@@ -39,7 +39,8 @@ from m1.market import Normalizer  # noqa: E402
 from . import analysis as AN  # noqa: E402
 from . import arms as A  # noqa: E402
 from . import baselines as BL  # noqa: E402
-from .config import CONDITIONS, SWITCHES, RunCfg, Scale, split_key  # noqa: E402
+from . import confirm as CF  # noqa: E402
+from .config import CONDITIONS, CONFIRM_SPLIT, SWITCHES, RunCfg, Scale, split_key  # noqa: E402
 from .market import MarketEp, Need, make_market  # noqa: E402
 
 SW_TABLE = jnp.asarray([SWITCHES[c] for c in CONDITIONS], jnp.float32)
@@ -119,12 +120,16 @@ class DataSet:
     cond: str  # condition, or "random": one drawn per episode
     n_eps: int
     chunk: int  # episodes per block (a training block = one PPO iteration)
+    # confirmation attempts only (docs/hrl-search.md): the ConfirmAuth that unlocks the stream
+    auth: CF.ConfirmAuth | None = dataclasses.field(default=None, repr=False)
 
     @property
     def n_blocks(self) -> int:
         return self.n_eps // self.chunk
 
     def key(self):
+        if self.split == CONFIRM_SPLIT:
+            return CF.confirm_key(self.auth, self.sub)
         k = split_key(self.split)
         return k if self.sub is None else jax.random.fold_in(k, self.sub)
 
@@ -155,6 +160,24 @@ def val_set(sc: Scale) -> DataSet:
 def eval_sets(sc: Scale, cond: str = "base") -> list[DataSet]:
     return [DataSet(f"eval{s}", "eval", s, cond, sc.eval_episodes, _chunk(sc.eval_episodes, sc))
             for s in range(sc.eval_sets)]
+
+
+def confirm_sets(auth: CF.ConfirmAuth, seed: int, n_train: int, chunk_train: int, n_eval: int,
+                 chunk_eval: int, cond: str = "base") -> tuple[DataSet, DataSet]:
+    """The HRL search's confirmation data of one seed s (docs/hrl-search.md, section 5.1): its
+    training pool (sub-stream 2s) and its evaluation set (2s + 1), named by seed so that results
+    of different seeds never share a key."""
+    seed = int(seed)
+    for n, c in ((n_train, chunk_train), (n_eval, chunk_eval)):
+        if c <= 0 or n % c:
+            raise ValueError(f"{n} episodes are not a whole number of blocks of {c}")
+    if seed not in auth.seeds:
+        raise PermissionError(f"seed {seed} is not a seed of confirmation {auth.row_id}")
+    tr = DataSet(f"confirm_train_s{seed}", CONFIRM_SPLIT, 2 * seed, "base", n_train, chunk_train,
+                 auth=auth)
+    ev = DataSet(f"confirm_eval_s{seed}", CONFIRM_SPLIT, 2 * seed + 1, cond, n_eval, chunk_eval,
+                 auth=auth)
+    return tr, ev
 
 
 def _chunk(n: int, sc: Scale) -> int:
@@ -203,6 +226,10 @@ def fingerprint(rc: RunCfg, pe, ds: DataSet, eref: EltraRef) -> str:
     from .config import SPLITS  # noqa: PLC0415
     h.update(repr((eref.ecfg, rc.preset, rc.horizon, rc.warmup, ds.split, SPLITS[ds.split], ds.sub,
                    ds.cond, ds.chunk, XL_SEED, str(jax.config.jax_default_prng_impl))).encode())
+    if ds.split == CONFIRM_SPLIT:  # each attempt has its own paths (other sets: hash unchanged)
+        h.update(repr(("confirm_attempt", ds.auth.attempt if ds.auth else None,
+                       ds.auth.row_id if ds.auth else None,
+                       CF.key_root(ds.auth.ledger) if ds.auth else None)).encode())
     return h.hexdigest()[:16]
 
 
@@ -293,10 +320,13 @@ def n_updates_for(ticks: int, rc: RunCfg) -> int:
 
 def fit(ctx: Ctx, label: str, spec: A.ArmSpec, rc: RunCfg, pe, backend, pool: DataSet,
         val: DataSet | None, seeds: list[int], lrs, eref: EltraRef | None, norm, n_updates: int,
-        start_update: int = 0, init=None, ckpts=()) -> dict:
+        start_update: int = 0, init=None, ckpts=(), auth: CF.ConfirmAuth | None = None) -> dict:
     """Train `spec` for seeds (vmapped) on PPO iterations start_update .. start_update + n_updates
     - 1 of `pool` (block u = iteration u). init: (params, opt_states) stacked over seeds to
-    continue a fit. Validation of every checkpoint (deterministic policies)."""
+    continue a fit. Validation of every checkpoint (deterministic policies). Seeds of the HRL
+    search's confirmation range are refused unless `auth` covers them, and a confirmation seed s
+    trains alone on its own pool (xl.confirm.check_fit; build the sets with `confirm_sets`)."""
+    CF.check_fit(seeds, pool, val, auth)
     S = len(seeds)
     n = backend.n
     pkeys = jnp.stack([jax.random.fold_in(jax.random.fold_in(jax.random.PRNGKey(0), 99), s)
@@ -361,8 +391,13 @@ def fit(ctx: Ctx, label: str, spec: A.ArmSpec, rc: RunCfg, pe, backend, pool: Da
 def evaluate_params(ctx: Ctx, ev, params, seeds, rc: RunCfg, pe, sets: list[DataSet], need: Need,
                     eref, norm, key=None) -> dict:
     """{(seed, set, cond): per-episode metrics} for stacked params [S] (deterministic policies)."""
+    CF.check_eval(seeds, sets)
     key = jax.random.PRNGKey(4) if key is None else key
     out: dict = {}
+    names = [(ds.name, ds.cond) for ds in sets]
+    if len(set(names)) != len(names):
+        raise ValueError(f"evaluation sets with the same (name, condition) would overwrite each "
+                         f"other's results: {names}")
     for ds in sets:
         if eref is not None and need.skb:
             wait_cache(ctx, rc, pe, ds, eref)
@@ -390,6 +425,10 @@ def evaluate_arm(ctx: Ctx, spec: A.ArmSpec, rc, pe, backend, params, seeds, sets
 
 
 def evaluate_baseline(ctx: Ctx, rule: str, rc, pe, backend, sets) -> dict:
+    CF.check_eval_baseline(sets)
+    names = [(ds.name, ds.cond) for ds in sets]
+    if len(set(names)) != len(names):
+        raise ValueError(f"evaluation sets with the same (name, condition): {names}")
     ev = jax.jit(BL.make_eval(rule, backend, pe))
     need = Need(rules=rule in BL.V1_RULES)
     out = {}

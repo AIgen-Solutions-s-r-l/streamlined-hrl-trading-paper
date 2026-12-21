@@ -15,5 +15,8 @@ Modules:
     baselines  non-RL baselines (equal weight + TWAP, M1's v1 rules per asset, cash)
     real       slot view of the real-data replay (point-in-time top-20) and its market data
     analysis   per-unit summaries and paired descriptive intervals
+    confirm    guard of the HRL search's confirmation stream and seeds (docs/hrl-search.md)
+    ledger     append-only run ledger of the HRL search
+    mandate    the HRL search's mandate task: directive generator, reference-portfolio parents
 """
 from . import paths  # noqa: F401
