@@ -63,6 +63,8 @@ from m1.eltra import EltraState, count_params  # noqa: E402
 from m1.profiling import device_info, eltra_forward_flops, latency, policy_forward_flops  # noqa: E402
 
 EXPERIMENTS = ("xl0", "xl1", "xl2", "xl3", "xl4lr", "xl4", "xl5", "xl5ext")
+# Run alone, never by `all`: xl3c is XL-3 (c) from a finished campaign's xl1, xl2 and xl3
+STANDALONE = ("xl3c",)
 LR_DEFAULT = 3e-4  # the middle of M1's grid; XL tunes only in xl4lr
 LR_GRID = (1e-4, 3e-4, 1e-3)
 GRID = [(h, T) for h in (64, 128, 256) for T in (24, 72, 168)]
@@ -510,6 +512,30 @@ def load_policies(d: Path, prefix: str) -> list[dict]:
     return [C.load(f) for f in sorted((d / "raw").glob(f"{prefix}_*_shard*.pkl"))]
 
 
+def stacked_policies(d: Path, prefix: str, seeds, E_by: dict) -> list[tuple]:
+    """The fitted policies in `d`'s raw files `<prefix>_*_shard*.pkl`, consolidated by label over
+    the shard files and restricted to `seeds`: [(record, spec, ELTRA ref or None, params stacked
+    over seeds, seeds)], labels sorted, seeds ascending."""
+    by_label: dict = {}
+    for r in load_policies(d, prefix):
+        for i, s in enumerate(r["seeds"]):
+            if s in seeds:
+                by_label.setdefault(r["label"], (r, []))[1].append(
+                    (s, jax.tree_util.tree_map(lambda a, i=i: np.asarray(a)[i], r["params"])))
+    out = []
+    for label in sorted(by_label):
+        r, items = by_label[label]
+        items.sort(key=lambda x: x[0])
+        if len({s for s, _ in items}) != len(items):
+            raise SystemExit(f"seed listed twice for {label} in {d}")
+        e = E_by.get(r["eltra"]) if r["eltra"] else None
+        if r["eltra"] and e is None:
+            raise SystemExit(f"{label}: ELTRA {r['eltra']} not loaded")
+        params = jax.tree_util.tree_map(lambda *a: jnp.stack(a), *[p for _, p in items])
+        out.append((r, A.ARMS[r["arm"]], e, params, [s for s, _ in items]))
+    return out
+
+
 def run_xl3(ctx, args) -> None:
     sc = ctx.scale
     rc, pe, be = sim_cell(sc, "m", False)
@@ -525,22 +551,8 @@ def run_xl3(ctx, args) -> None:
     seeds = ctx.my_seeds(range(sc.seeds))
     # (a) XL-2's policies under every condition: consolidated by label over XL-2's shard files, so
     # the shard counts of XL-2 and XL-3 need not match
-    by_label: dict = {}
-    for r in load_policies(dep(ctx, "xl2"), "xl2"):
-        for i, s in enumerate(r["seeds"]):
-            if s in seeds:
-                by_label.setdefault(r["label"], (r, []))[1].append(
-                    (s, jax.tree_util.tree_map(lambda a, i=i: np.asarray(a)[i], r["params"])))
     pols = []
-    for label in sorted(by_label):
-        r, items = by_label[label]
-        items.sort(key=lambda x: x[0])
-        if len({s for s, _ in items}) != len(items):
-            raise SystemExit(f"xl3: seed listed twice for {label} in {dep(ctx, 'xl2')}")
-        spec = A.ARMS[r["arm"]]
-        e = E_by.get(r["eltra"]) if r["eltra"] else None
-        params = jax.tree_util.tree_map(lambda *a: jnp.stack(a), *[p for _, p in items])
-        ss = [s for s, _ in items]
+    for r, spec, e, params, ss in stacked_policies(dep(ctx, "xl2"), "xl2", seeds, E_by):
         res = C.evaluate_arm(ctx, spec, rc, pe, be, params, ss, conds, e, norm)
         C.save(dict(label=r["label"], arm=r["arm"], eltra=r["eltra"], seeds=ss, eval=res),
                ctx.out / "raw" / f"xl3a_{r['label']}{ctx.tag}.pkl")
@@ -562,10 +574,21 @@ def run_xl3(ctx, args) -> None:
     if args.no_real:
         ctx.log("xl3c skipped (--no-real)")
         return
+    sim_to_real(ctx, rc, norm, pols)
+
+
+def sim_to_real(ctx, rc, norm, pols, required: bool = False) -> None:
+    """XL-3 (c): the simulator-trained policies `pols` [(label, spec, ELTRA ref, params stacked
+    over seeds, seeds)] and the non-RL baselines (shard 0) on the replay, episodes tiling the
+    folds' development test blocks; writes raw/xl3c<tag>.pkl. Without the panel: skipped, or an
+    error if `required`."""
+    sc = ctx.scale
     try:
         from xl import real as R  # noqa: PLC0415
         src, info = R.build_source(log=ctx.log)
     except FileNotFoundError as e:
+        if required:
+            raise SystemExit(f"xl3c: real panel not found ({e})") from e
         ctx.log(f"xl3c skipped: real panel not found ({e})")
         return
     starts = R.eval_starts(rc.horizon, max_per_fold=None if sc.name == "full" else 1)
@@ -602,6 +625,28 @@ def run_xl3(ctx, args) -> None:
                               for f in sorted(set(folds))}
     C.save(dict(starts=starts, eval=real_res, source=info | {"symbols": None}),
            ctx.out / "raw" / f"xl3c{ctx.tag}.pkl")
+
+
+def run_xl3c(ctx, args) -> None:
+    """XL-3 (c) alone, from a finished campaign (`--deps <xl1> <xl2> <xl3>`, each run with or
+    without --no-real): XL-2's policies (those XL-3 (a) evaluates) and XL-3 (b)'s stress-trained
+    policies, read from their raw files, and the non-RL baselines, on the replay. Nothing is
+    trained and nothing is evaluated in the simulator; the dependencies' directories are only
+    read. Needs HRL_DEV_ONLY=1 (the panel must be a development-only copy)."""
+    from envs_real import data as D  # noqa: PLC0415
+    if os.environ.get(D.DEV_ONLY_ENV) != "1":
+        raise SystemExit(f"xl3c: set {D.DEV_ONLY_ENV}=1 and HRL_DATA_DIR to the development-only "
+                         "copy of the panel (envs_real/dev_copy.py)")
+    sc = ctx.scale
+    rc = run_cfg(sc, "m", False)
+    E_by = {e.name: e for e in (load_eltra(ctx, *hT) for hT in DIAG)}
+    norm = load_norm(ctx)
+    seeds = ctx.my_seeds(range(sc.seeds))
+    pols = [(r["label"], spec, e, params, ss)
+            for pre, name in (("xl2", "xl2"), ("xl3b", "xl3"))
+            for r, spec, e, params, ss in stacked_policies(dep(ctx, name), pre, seeds, E_by)]
+    ctx.log(f"xl3c: {len(pols)} policies: {[(p[0], p[4]) for p in pols]}")
+    sim_to_real(ctx, rc, norm, pols, required=True)
 
 
 CELLS = [(p, ex) for p in ("s", "m", "l") for ex in (False, True)]
@@ -784,6 +829,34 @@ def contrasts(summ: dict, specs, preset="m", mode="hourly") -> list[dict]:
     return out
 
 
+def real_report(out: Path, summ: dict, S: dict) -> list[str]:
+    """XL-3 (c)'s raw files in `out` -> S["real"] (per-unit summaries), S["real_source"] and the
+    markdown table against the simulator's base condition in `summ`; [] if there are none."""
+    real = [C.load(f) for f in sorted((out / "raw").glob("xl3c_shard*.pkl"))]
+    if not real:
+        return []
+    acc: dict = {}
+    for r in real:  # accumulate over shard files (each holds its own seeds)
+        for lab, res in r["eval"].items():
+            for k in res:
+                if k in acc.get(lab, {}):
+                    raise ValueError(f"xl3c: unit {k} of {lab} in two shard files")
+            acc.setdefault(lab, {}).update(res)
+    rs = C.summarize(acc)
+    S["real"] = {lab: {f"{u[0]}|{u[1]}": s for u, s in v["real"].items()}
+                 for lab, v in rs.items()}
+    S["real_source"] = dict(real[0]["source"], starts=[list(map(int, x)) for x in real[0]["starts"]])
+    L = ["", "## Sim-to-real (replay, folds' development test blocks)", "",
+         "| arm | units | real net return | sim base net return | gap (real - sim) |",
+         "|---|---|---|---|---|"]
+    for lab, v in sorted(rs.items()):
+        rn = np.mean([u["net_return"] for u in v["real"].values()])
+        sim = summ.get((lab, "m", "hourly"), {}).get("base")
+        sn = np.mean([u["net_return"] for u in sim.values()]) if sim else float("nan")
+        L.append(f"| {lab} | {len(v['real'])} | {rn:+.4f} | {sn:+.4f} | {rn - sn:+.4f} |")
+    return L
+
+
 def merge(exp: str, out: Path, sc, ctx_deps) -> None:
     S: dict = dict(experiment=exp, scale=sc.name, status=STATUS)
     L = []
@@ -822,6 +895,11 @@ def merge(exp: str, out: Path, sc, ctx_deps) -> None:
         S["selection"] = merge_xl4lr(out)
         L += [f"- {k}: lr {v['lr']:g} (validation net return {v['validation_net_return']})"
               for k, v in S["selection"].items()]
+    elif exp == "xl3c":  # the simulator's base condition comes from the campaign's XL-3
+        summ = C.summarize(collect(ctx_deps["xl3"], ["xl3a", "xl3b", "xl3base"]))
+        L += real_report(out, summ, S)
+        if "real" not in S:
+            raise SystemExit(f"{out}: no xl3c raw file to merge")
     else:
         pre = {"xl2": ["xl2"], "xl3": ["xl3a", "xl3b", "xl3base"], "xl4": ["xl4", "xl4base"],
                "xl5": ["xl5"], "xl5ext": ["xl5ext"]}[exp]
@@ -847,26 +925,7 @@ def merge(exp: str, out: Path, sc, ctx_deps) -> None:
                                       {k: v for k, v in u["base"].items()}, m)
                         cs.append(dict(a=lab, b=lab, cond="crash - base", metric=m, **d))
             cs += contrasts(summ, specs)
-            real = [C.load(f) for f in sorted((out / "raw").glob("xl3c_shard*.pkl"))]
-            if real:
-                acc: dict = {}
-                for r in real:  # accumulate over shard files (each holds its own seeds)
-                    for lab, res in r["eval"].items():
-                        for k in res:
-                            if k in acc.get(lab, {}):
-                                raise ValueError(f"xl3c: unit {k} of {lab} in two shard files")
-                        acc.setdefault(lab, {}).update(res)
-                rs = C.summarize(acc)
-                S["real"] = {lab: {f"{u[0]}|{u[1]}": s for u, s in v["real"].items()}
-                             for lab, v in rs.items()}
-                L += ["", "## Sim-to-real (replay, folds' development test blocks)", "",
-                      "| arm | units | real net return | sim base net return | gap (real - sim) |",
-                      "|---|---|---|---|---|"]
-                for lab, v in sorted(rs.items()):
-                    rn = np.mean([u["net_return"] for u in v["real"].values()])
-                    sim = summ.get((lab, "m", "hourly"), {}).get("base")
-                    sn = np.mean([u["net_return"] for u in sim.values()]) if sim else float("nan")
-                    L.append(f"| {lab} | {len(v['real'])} | {rn:+.4f} | {sn:+.4f} | {rn - sn:+.4f} |")
+            L += real_report(out, summ, S)
         elif exp == "xl4":
             for p in ("s", "m", "l"):
                 for m in ("is_bps", "net_return"):
@@ -962,9 +1021,9 @@ def git_info() -> dict:
 
 
 RUNNERS = dict(xl0=run_xl0, xl1=run_xl1, xl2=run_xl2, xl3=run_xl3, xl4lr=run_xl4lr, xl4=run_xl4,
-               xl5=run_xl5, xl5ext=run_xl5ext)
+               xl5=run_xl5, xl5ext=run_xl5ext, xl3c=run_xl3c)
 DEPS = dict(xl0=(), xl1=(), xl2=("xl1",), xl3=("xl1", "xl2"), xl4lr=("xl1",), xl4=("xl1", "xl4lr"),
-            xl5=("xl1", "xl4"), xl5ext=("xl1", "xl4", "xl5"))
+            xl5=("xl1", "xl4"), xl5ext=("xl1", "xl4", "xl5"), xl3c=("xl1", "xl2", "xl3"))
 
 
 def _wait(files, timeout_s: float, what: str) -> None:
@@ -985,6 +1044,10 @@ def manifest_of(exp: str, sc, nshards: int, args, deps: dict) -> dict:
         m["cells"] = args.cells
     if exp == "xl3":
         m["no_real"] = bool(args.no_real)
+    if exp == "xl3c":  # the panel it replays
+        from envs_real import data as D  # noqa: PLC0415
+        m["data_dir"] = str(D.data_dir().resolve())
+        m["dev_only"] = os.environ.get(D.DEV_ONLY_ENV)
     if exp == "xl0":
         m["bench"] = {k: getattr(args, k, None) for k in (
             "bench_envs", "bench_horizon", "bench_updates", "bench_eltra_steps", "bench_arms",
@@ -1106,7 +1169,7 @@ def run_one(exp: str, args, out: Path, deps: dict, cache: Path | None) -> None:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--experiment", required=True, choices=EXPERIMENTS + ("all",))
+    ap.add_argument("--experiment", required=True, choices=EXPERIMENTS + STANDALONE + ("all",))
     ap.add_argument("--scale", required=True, choices=sorted(SCALES))
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--deps", type=Path, nargs="*", default=[],
