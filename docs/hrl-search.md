@@ -953,3 +953,47 @@ Each amendment: date, what changed, why, and whether any outcome of this program
   program then takes 15.3 of the card's 24 GiB and the number of updates per fit would fall by a
   third; it stays an option for exploration, to be applied to both arms.
 - **Outcomes seen.** The rates above only. No outcome of H against F exists.
+
+### A4, 2026-12-21: the real-data venue is withdrawn from this programme (author's decision)
+
+(A3 is the tightening that follows `docs/hrl-search-review-impl-3.md`; its pull request was open
+when this amendment was written.)
+
+- **Decision.** On 2026-12-21, at about 17:50 UTC, the author decided to withdraw the real-data
+  venue: no mandate cycle on the replay, no real-data confirmation attempt, and 2026-H2 is not
+  opened for this search. He chose it among three options put to him (withdraw; a new replay cost
+  model in which the speed of execution has a price, under a new protocol; a descriptive replay
+  check only), after the design review `docs/hrl-search-replay-endpoint.md` (Codex), which
+  recommends the withdrawal.
+- **Why.** On the replay the cost of a parent is charged on the dollars traded, with one impact
+  term for the whole parent (section 4.3), so every executor that completes pays almost the same
+  cost: 33.99, 34.01 and 34.00 bp for the three controls on the development folds (cycle
+  `mandate-real-build`). The review bounded what any two schedules could differ by in cost, giving
+  both sides the future and fewer constraints: at most 1.21 bp on the development tape, where
+  conditions 2 and N5 of section 5.5 together need 1.51 bp. A pass there would have to come from
+  the price moves between arrival and fill, which N5 excludes. The endpoint cannot measure on the
+  replay what it was chosen to measure. This says nothing about which learned arm would have a
+  lower shortfall there.
+- **What had been seen.** The replay's fixed-rule controls and the review's cost envelope. No
+  learned arm has been trained or evaluated on the replay beyond smoke runs that computed no
+  comparison, and no row of 2026-H2 has been read for this programme. The diagnosis was prompted
+  by the controls, which are outcomes; that is why this is a withdrawal and not a new endpoint.
+- **What changes.**
+  - Sections 0 (decision 1, "hierarchical RL is tried on real data"), 5.3, the real-data part of
+    5.4 and 5.5, rows 4 and the real-data part of row 5 of section 8.2, steps 5 and 6 of
+    section 8.4, and the real-data clause of stop rule 1 no longer apply.
+  - The two real-data attempts and their alpha of 0.02 lapse. They are not transferred: the
+    simulator keeps at most three attempts at 0.01 each.
+  - No real-data candidate is registered and no seal is written. `xl.confirm` must refuse
+    `venue="real"`; that guard is added with the next code change and tested.
+  - The budget cap stays at 1,000 USD; the amounts planned for the real-data rows are not
+    reallocated by this amendment.
+  - Section 7 is narrowed: a confirmed pass supports a claim about the simulator's mandate task
+    only. The paper states the original plan, this withdrawal with its reason and its date, and
+    that no learned agent was compared on real data.
+- **What does not change.** The simulator task, its endpoint, controls, minimum relevant effect,
+  pass conditions, error spending per attempt and stop rules. The replay code, its controls, the
+  ledger rows and the XL record are kept. No replacement endpoint on real data is authorised
+  here: any such study would be a new programme with its own protocol.
+- **A scope reduction, not a relaxation.** Nothing that could make a pass easier is changed; a
+  venue on which a pass could have been claimed is removed.
