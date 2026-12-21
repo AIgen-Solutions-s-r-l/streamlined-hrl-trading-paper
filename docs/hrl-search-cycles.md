@@ -121,6 +121,28 @@ Before the rebase onto `v2` (commits `1530c69` and `8ab4938`, not on any branch 
 The controls reproduce `mandate-build`'s (to the last digit with the stored denominator), the
 calibration's four configurations pass their check, and the probe reproduces review 3's table.
 Outputs: `results/hrl-search/cpu-*-review3*-2026-12-21/`, `checks/hrl_pace_*.out`.
+## Cycle `mandate-a5` (2026-12-21): CPU checks of the common reference pace (amendment A5)
+
+**Plan** (amendment A5; section 8.2, row 2, CPU part). Committed before any of its runs and before
+the calibration against the reference ran.
+
+- **What is built.** `shared.init_pace = "common"` as the default (`xl/marms.py`, `xl/pace.py`),
+  its calibration and checks (`checks/hrl_pace_common.py`, `xl/pace_common.json`), the
+  non-degeneracy measure, the probe's new rows, and the runner's eligibility under the new default.
+- **What runs, on CPU only** (nothing billed, no GPU, nothing trained beyond smoke scale):
+  1. the `experiments/xl` test suite;
+  2. two numerical checks under `checks/`, scripts rather than ledger runs: the common pace's
+     calibration with its check, residuals and non-degeneracy (`hrl_pace_common.py`), and the probe
+     (`hrl_pace_probe.py`) with the common rows added. Untrained policies and fixed rules only;
+  3. a smoke run of `run_mandate.py` end to end (ledger run `mandate-a5-smoke`): it checks the code
+     path; its numbers are not results;
+  4. the controls on the development and validation sets at full scale (`mandate-a5-controls`),
+     which must reproduce the committed controls of cycle `mandate-review3` to the last digit:
+     this change does not touch them.
+- **What is varied.** Nothing is compared: no trained arm is evaluated, and no outcome under
+  `results/hrl-search/runs/` is read.
+- **Reservation.** Estimate 0 USD (local CPU), closed with 0 GPU-hours.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the

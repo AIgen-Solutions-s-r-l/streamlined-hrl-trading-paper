@@ -1158,3 +1158,104 @@ when this amendment was written.)
   here: any such study would be a new programme with its own protocol.
 - **A scope reduction, not a relaxation.** Nothing that could make a pass easier is changed; a
   venue on which a pass could have been claimed is removed.
+
+### A5, 2026-12-21: a common reference pace for both arms, and a non-degeneracy check (author's decision)
+
+**Decision.** On 2026-12-21, at about 21:00 UTC, the author decided that both arms start from the
+same predeclared moderate pace, that no level starts saturated, and that this is recorded as a
+dated repair with an adversarial review before any cycle runs. He chose it among three options put
+to him: a common moderate reference pace for both arms; keep A3 as it is; ask for a review first.
+
+**What had been seen, and by whom.** No outcome of H against F on the corrected code: none exists.
+The operator who proposed the change had seen the diagnostics of cycle `mandate-sim-01`, run on the
+earlier code with unmatched pace (`docs/hrl-search-cycles.md`: development D = −0.01 bp, both arms
+between TWAP and passive-first). A3's author had not seen them. The defect below is a property of
+A3's committed calibration (untrained policies and fixed rules only), not of any outcome.
+
+**The defect.** A3 item 2 made "matched initial pace" a default of every cycle and of any frozen
+candidate: H's actor biases get offsets so that untrained H realises untrained F's first-hour
+fills, and F keeps zero offsets. The committed calibration (`xl/pace_calibration.json`) sets H's
+upper-level offset to +8.0, the bound, in all four calibrated configurations. With unit
+exploration noise in logit space, the hour share H's upper level hands down is then between 0.9976
+and 0.99995 (2.5 % and 97.5 % points; standard deviation 0.0007, against 0.21 at zero offset). The
+control removes the pace confound by making H start as F with an upper level that cannot explore.
+A null under it would not test the hierarchy, and A3 says a frozen candidate may not depart from it.
+
+**Not a tightening.** This amendment does not add a condition to a rule that stands: it repairs a
+control that removed the confound by disabling the treatment. It changes a default, and §0 allows
+only tightenings after an outcome has been seen; the author decided it as a repair, with what had
+been seen stated above, and every other rule of A3 stands (item 6 below).
+
+**1. Common reference pace (`shared.init_pace = "common"`), the default of every cycle from now on
+and of any frozen candidate.** Fixed here, before any calibration against it ran:
+
+- *Reference schedule:* the central member of the fixed-pace family (`xl.mtask.FIXED_PACE`,
+  `fixed_m1_p1`): market share and passive share both `1 − 0.5^(1/24)` of the remainder at every
+  slice, with the learned arms' deadline floor. It is the grid's centre, chosen without any arm's
+  or control's outcome. It is not the family's best member on validation (that is
+  `fixed_m0_p2`, cycle `mandate-review3`), and it may not be changed by any control's or arm's
+  shortfall.
+- *F* gets actor-bias offsets (market, passive) so that untrained F, in expectation over its
+  exploration noise, realises the reference's market and passive fills in each directive's first
+  hour, by deadline and by ADV tercile (A3's cells, objective and helper, with the reference in
+  F's place).
+- *H*: its upper levels keep zero offset (expected hour share one half); its slice level gets the
+  offsets (market, passive) that realise the same first-hour fills. If, and only if, the
+  acceptance (item 3) cannot be met at zero, the smallest upper offset on the ladder 1, 2, 3
+  (logit units) at which it is met is used, never more. The rung used is reported with why.
+- *Search*, the same for both arms: a coarse scan of one offset common to both legs (−6 to +1 in
+  steps of 0.5), then A3's pattern search on (market, passive) from step 0.25 to 1/32, offsets in
+  [−8, 8], common random numbers; on `pace_calib`, 128 episodes, initialisations of seeds 800-803.
+
+**2. Non-degeneracy check, the same for both arms and every level.** Defined here, before it was
+computed. For every action head of every level (H: the upper level's hour-share head, the slice
+level's market and passive heads; F: its market and passive heads; a passive head is fixed by
+construction when passive orders are off and is then not measured): every other head, of its own
+level and of the others, is held at its mean (log-std −30), the head keeps its own exploration
+noise, and the arm runs 16 noise draws on the same episodes. For each scored parent, the realised
+first-hour fill (market plus passive units filled in the directive's first hour, over `|q|`) has a
+16th and an 84th percentile over the 16 draws; the measure is their difference, weighted by
+arrival notional `|q| B` over the scored parents of 32 episodes of `pace_check` (the first eight of
+each of the check's initialisations, seeds 804-807). **Every head of both arms must reach 1 pp.**
+Reason for the threshold: 1 pp is the per-cell tolerance within which the calibration calls two
+paces equal (A3's acceptance); a head whose own noise moves the first-hour fills by less starts
+below the precision at which the control equates the arms, so its exploration cannot change what
+the control measures. The same quantity is reported for A3's `"matched"` calibration and for no
+offsets (`"default"`), so that the defect is on record as a number.
+
+**3. Acceptance, fixed before the check ran.** On `pace_check`, 128 episodes, initialisations of
+seeds 804-807, stochastic policies, common random numbers:
+
+- fills (A3's acceptance, per leg: pooled within 0.25 pp and within 1 pp in every cell, no failed
+  episode), for F against the reference, for H against the reference, and for H against F;
+- the residual at initialisation: `|IS(F) − IS(H)|` of the untrained stochastic policies is at
+  most a quarter of `MRE_dev`, `3.7279 / 4 = 0.93` bp (`MRE_dev` from cycle `mandate-review3`'s
+  committed TWAP control).
+
+The rung is the smallest of 0, 1, 2, 3 at which all of these hold; the non-degeneracy check (item
+2) must then hold for every head. If no rung meets them, the configuration has no passing
+calibration: it is reported, nothing else is adjusted to meet them, and it cannot run with
+`"common"` (the runner refuses it). The residual is also reported with its sign, deterministic and
+stochastic, on `pace_calib`, `pace_check` and the review's 16 weeks, next to the reference rule's
+own IS.
+
+**4. Configurations.** Every configuration A3 calibrated (default; passive orders off; queue
+reset; split-embedding F) is calibrated and checked by `checks/hrl_pace_common.py` into
+`xl/pace_common.json`. The compute-matched F has the default's calibration key (its structure and
+width are the joint F's; only its optimizer calls differ), so it uses the default's calibration.
+A calibration is bound to its key (A3's: H's structure, inputs, F's embedding and width, passive
+and queue settings) and to the reference; the runner refuses any other.
+
+**5. A3's matched pace becomes a sensitivity.** `"matched"` is kept as a named setting. A run with
+it is a labelled departure, never champion-eligible. The freeze must report D under it, on
+development data, next to the attribution checks of A3 item 6; it does not gate the attribution,
+because under it the upper level cannot explore (item 2 measures how little), so a failure there
+would not separate "the hierarchy does not help" from "the hierarchy was switched off".
+`"default"` (no offsets) stays a named setting too.
+
+**6. Everything else in A3 stands**: the conventions of item 1, the other defaults of item 2
+(common advantage clock, tuning seed apart, validation controls), the final-checkpoint rule, the
+flat champion rule, the pass conditions of item 5 with the fixed-pace family as a control a pass
+must beat, the attribution checks and the disclosures. Both arms now start near a strong fixed
+rule. A pass must still beat the fixed-pace family's best member on validation (A3 item 5), so
+starting near one of its members earns nothing by itself.
