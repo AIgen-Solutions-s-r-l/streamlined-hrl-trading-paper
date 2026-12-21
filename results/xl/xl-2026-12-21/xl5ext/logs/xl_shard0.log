@@ -1,0 +1,7 @@
+[2026-12-21T15:10:16] [shard 0] xl5ext scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T15:12:05] [shard 0] cache train/base/l/h64T24_s0_vol: 37 blocks, 340,992,000 windows in 109.2s (incl. compile)
+[2026-12-21T15:28:41] [shard 0]   hrl3_ext@h64T24 l/5min checkpoint 163/163: validation net return -0.0006
+[2026-12-21T15:28:41] [shard 0] fit hrl3_ext@h64T24 l/5min seeds [0]: 10,045,440 ticks in 936.1s (10,731/s), compile 24.0s
+[2026-12-21T15:45:15] [shard 0]   hrl2_ext@h64T24 l/5min checkpoint 163/163: validation net return -0.0007
+[2026-12-21T15:45:15] [shard 0] fit hrl2_ext@h64T24 l/5min seeds [0]: 10,045,440 ticks in 920.5s (10,912/s), compile 18.6s
+[2026-12-21T15:45:43] [shard 0] xl5ext shard 0 done in 2127s

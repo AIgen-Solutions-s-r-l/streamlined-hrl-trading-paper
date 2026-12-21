@@ -1,0 +1,411 @@
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+[2026-12-21T11:57:35] [shard 0] xl0 scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T11:57:57] [shard 0] xl0 ELTRA h=64 T=24: 214,557 samples/s (compile 7.5s)
+[2026-12-21T11:58:22] [shard 0] xl0 ELTRA h=128 T=24: 170,413 samples/s (compile 19.8s)
+[2026-12-21T11:58:50] [shard 0] xl0 ELTRA h=256 T=24: 117,417 samples/s (compile 17.8s)
+[2026-12-21T11:59:51] [shard 0] xl0 train hrl2 s/5min: 11,432 ticks/s, market 1,493,069/s (compile 24.7s, mem 1109 MB)
+[2026-12-21T12:00:20] [shard 0] xl0 train flat m/hourly: 125,144 ticks/s, market 969,570/s (compile 14.6s, mem 912 MB)
+[2026-12-21T12:01:14] [shard 0] xl0 train hrl2 m/5min: 12,600 ticks/s, market 1,676,164/s (compile 25.1s, mem 1188 MB)
+[2026-12-21T12:01:43] [shard 0] xl0 train flat l/hourly: 100,733 ticks/s, market 537,472/s (compile 15.8s, mem 4223 MB)
+[2026-12-21T12:02:45] [shard 0] xl0 train hrl3 l/5min: 12,004 ticks/s, market 1,555,420/s (compile 31.9s, mem 1586 MB)
+[2026-12-21T12:04:40] [shard 0] xl0 env: {"s/hourly": {"xla_flops_per_env_hour": 8272.5859375, "xla_bytes_per_env_hour": 1739.84375, "hours_per_s_unroll1": 3153389.112560509}, "s/5min": {"xla_flops_per_env_hour": 32318.0390625, "xla_bytes_per_env_hour": 5426.5390625, "note": "the 12-slice scan body is counted once by cost_analysis", "hours
+[2026-12-21T12:06:34] [shard 0] xl0 shard 0 done in 539s
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+-> /root/repo/results/xl/xl-2026-12-21/xl0/summary.md
+[2026-12-21T12:06:34] [shard 0] xl1 scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T12:07:05] [shard 0] xl1 banks: train 98 paths, val/test 25, calib 8 (x m 20 assets, 961 bars) in 30.8s
+[2026-12-21T12:07:15] [shard 0] xl1 reference filter: {"vol": 0.1274, "novol": 0.7169}
+[2026-12-21T12:09:01] [shard 0]   ELTRA h=256 T=168 epoch 1: val log-loss 0.7869 (102.1s)
+[2026-12-21T12:10:34] [shard 0]   ELTRA h=256 T=168 epoch 2: val log-loss 0.7946 (92.2s)
+[2026-12-21T12:12:06] [shard 0]   ELTRA h=256 T=168 epoch 3: val log-loss 0.8111 (92.3s)
+[2026-12-21T12:13:32] [shard 0] xl1 h256T168_s0_vol: test log-loss 0.7990, balanced acc 0.592, 3 epochs, 369s
+[2026-12-21T12:15:10] [shard 0]   ELTRA h=256 T=168 epoch 1: val log-loss 0.9327 (97.4s)
+[2026-12-21T12:16:42] [shard 0]   ELTRA h=256 T=168 epoch 2: val log-loss 0.9545 (92.4s)
+[2026-12-21T12:18:15] [shard 0]   ELTRA h=256 T=168 epoch 3: val log-loss 0.9740 (92.3s)
+[2026-12-21T12:19:29] [shard 0] xl1 h256T168_s0_novol: test log-loss 0.9437, balanced acc 0.520, 3 epochs, 353s
+[2026-12-21T12:19:29] [shard 0] xl1 shard 0 done in 775s
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+-> /root/repo/results/xl/xl-2026-12-21/xl1/summary.md
+[2026-12-21T12:31:32] [shard 0] xl2 scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T12:31:51] [shard 0] cache train/base/m/h64T24_s0_vol: 18 blocks, 33,177,600 windows in 18.7s (incl. compile)
+[2026-12-21T12:31:58] [shard 0] cache val/base/m/h64T24_s0_vol: 1 blocks, 460,800 windows in 7.8s (incl. compile)
+[2026-12-21T12:32:11] [shard 0] cache eval0/base/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 12.8s (incl. compile)
+[2026-12-21T12:32:14] [shard 0] cache eval1/base/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.2s (incl. compile)
+[2026-12-21T12:32:16] [shard 0] cache eval2/base/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.2s (incl. compile)
+[2026-12-21T12:33:15] [shard 0] cache train/base/m/h128T72_s0_vol: 18 blocks, 33,177,600 windows in 58.9s (incl. compile)
+[2026-12-21T12:33:24] [shard 0] cache val/base/m/h128T72_s0_vol: 1 blocks, 460,800 windows in 9.5s (incl. compile)
+[2026-12-21T12:33:38] [shard 0] cache eval0/base/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 14.3s (incl. compile)
+[2026-12-21T12:33:42] [shard 0] cache eval1/base/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.8s (incl. compile)
+[2026-12-21T12:33:46] [shard 0] cache eval2/base/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 4.0s (incl. compile)
+[2026-12-21T12:38:12] [shard 0] cache train/base/m/h256T168_s0_vol: 18 blocks, 33,177,600 windows in 265.5s (incl. compile)
+[2026-12-21T12:38:24] [shard 0] cache val/base/m/h256T168_s0_vol: 1 blocks, 460,800 windows in 11.7s (incl. compile)
+[2026-12-21T12:38:47] [shard 0] cache eval0/base/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 23.6s (incl. compile)
+[2026-12-21T12:39:00] [shard 0] cache eval1/base/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 13.0s (incl. compile)
+[2026-12-21T12:39:13] [shard 0] cache eval2/base/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 13.0s (incl. compile)
+[2026-12-21T12:40:11] [shard 0]   hrl2@h64T24 m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T12:40:32] [shard 0]   hrl2@h64T24 m/hourly checkpoint 27/54: validation net return -0.0041
+[2026-12-21T12:41:08] [shard 0]   hrl2@h64T24 m/hourly checkpoint 54/54: validation net return -0.0022
+[2026-12-21T12:41:09] [shard 0] fit hrl2@h64T24 m/hourly seeds [0, 3]: 9,953,280 ticks in 67.6s (147,180/s), compile 19.1s
+[2026-12-21T12:42:25] [shard 0]   hrl2@h128T72 m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T12:42:46] [shard 0]   hrl2@h128T72 m/hourly checkpoint 27/54: validation net return -0.0040
+[2026-12-21T12:43:22] [shard 0]   hrl2@h128T72 m/hourly checkpoint 54/54: validation net return -0.0022
+[2026-12-21T12:43:22] [shard 0] fit hrl2@h128T72 m/hourly seeds [0, 3]: 9,953,280 ticks in 67.5s (147,399/s), compile 15.5s
+[2026-12-21T12:44:39] [shard 0]   hrl2@h256T168 m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T12:45:00] [shard 0]   hrl2@h256T168 m/hourly checkpoint 27/54: validation net return -0.0040
+[2026-12-21T12:45:36] [shard 0]   hrl2@h256T168 m/hourly checkpoint 54/54: validation net return -0.0022
+[2026-12-21T12:45:36] [shard 0] fit hrl2@h256T168 m/hourly seeds [0, 3]: 9,953,280 ticks in 67.5s (147,368/s), compile 15.1s
+[2026-12-21T12:46:52] [shard 0]   hrl2_no_eltra m/hourly checkpoint 11/54: validation net return -0.0057
+[2026-12-21T12:47:15] [shard 0]   hrl2_no_eltra m/hourly checkpoint 27/54: validation net return -0.0043
+[2026-12-21T12:47:54] [shard 0]   hrl2_no_eltra m/hourly checkpoint 54/54: validation net return -0.0027
+[2026-12-21T12:47:54] [shard 0] fit hrl2_no_eltra m/hourly seeds [0, 3]: 9,953,280 ticks in 71.3s (139,614/s), compile 17.1s
+[2026-12-21T12:49:20] [shard 0]   hrl2_filter@h64T24 m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T12:49:42] [shard 0]   hrl2_filter@h64T24 m/hourly checkpoint 27/54: validation net return -0.0041
+[2026-12-21T12:50:18] [shard 0]   hrl2_filter@h64T24 m/hourly checkpoint 54/54: validation net return -0.0023
+[2026-12-21T12:50:18] [shard 0] fit hrl2_filter@h64T24 m/hourly seeds [0, 3]: 9,953,280 ticks in 67.4s (147,694/s), compile 16.1s
+[2026-12-21T12:50:50] [shard 0] xl2 shard 0 done in 1158s
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+-> /root/repo/results/xl/xl-2026-12-21/xl2/summary.md
+[2026-12-21T12:50:54] [shard 0] xl3 scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T12:50:56] [shard 0] cache eval0/crash/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.2s (incl. compile)
+[2026-12-21T12:50:58] [shard 0] cache eval1/crash/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.2s (incl. compile)
+[2026-12-21T12:51:00] [shard 0] cache eval2/crash/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:03] [shard 0] cache eval0/vol_shift/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:05] [shard 0] cache eval1/vol_shift/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:07] [shard 0] cache eval2/vol_shift/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:09] [shard 0] cache eval0/liquidity_drought/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:12] [shard 0] cache eval1/liquidity_drought/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:14] [shard 0] cache eval2/liquidity_drought/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:16] [shard 0] cache eval0/corr_breakdown/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:19] [shard 0] cache eval1/corr_breakdown/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:21] [shard 0] cache eval2/corr_breakdown/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:23] [shard 0] cache eval0/all/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:25] [shard 0] cache eval1/all/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:28] [shard 0] cache eval2/all/m/h64T24_s0_vol: 2 blocks, 1,440,000 windows in 2.3s (incl. compile)
+[2026-12-21T12:51:32] [shard 0] cache eval0/crash/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:51:36] [shard 0] cache eval1/crash/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:51:39] [shard 0] cache eval2/crash/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:51:43] [shard 0] cache eval0/vol_shift/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:51:47] [shard 0] cache eval1/vol_shift/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:51:51] [shard 0] cache eval2/vol_shift/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:51:55] [shard 0] cache eval0/liquidity_drought/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:51:59] [shard 0] cache eval1/liquidity_drought/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:52:03] [shard 0] cache eval2/liquidity_drought/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:52:07] [shard 0] cache eval0/corr_breakdown/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:52:11] [shard 0] cache eval1/corr_breakdown/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:52:15] [shard 0] cache eval2/corr_breakdown/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:52:19] [shard 0] cache eval0/all/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:52:23] [shard 0] cache eval1/all/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:52:27] [shard 0] cache eval2/all/m/h128T72_s0_vol: 2 blocks, 1,440,000 windows in 3.9s (incl. compile)
+[2026-12-21T12:52:40] [shard 0] cache eval0/crash/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:52:52] [shard 0] cache eval1/crash/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:53:05] [shard 0] cache eval2/crash/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:53:18] [shard 0] cache eval0/vol_shift/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:53:31] [shard 0] cache eval1/vol_shift/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:53:44] [shard 0] cache eval2/vol_shift/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:53:57] [shard 0] cache eval0/liquidity_drought/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:54:10] [shard 0] cache eval1/liquidity_drought/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:54:23] [shard 0] cache eval2/liquidity_drought/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:54:36] [shard 0] cache eval0/corr_breakdown/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:54:49] [shard 0] cache eval1/corr_breakdown/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:55:02] [shard 0] cache eval2/corr_breakdown/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:55:15] [shard 0] cache eval0/all/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:55:28] [shard 0] cache eval1/all/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:55:40] [shard 0] cache eval2/all/m/h256T168_s0_vol: 2 blocks, 1,440,000 windows in 12.9s (incl. compile)
+[2026-12-21T12:55:53] [shard 0] cache train_stress/random/m/h64T24_s0_vol: 18 blocks, 33,177,600 windows in 12.1s (incl. compile)
+[2026-12-21T13:02:22] [shard 0]   hrl2_stress@h64T24 m/hourly checkpoint 11/54: validation net return -0.0052
+[2026-12-21T13:02:43] [shard 0]   hrl2_stress@h64T24 m/hourly checkpoint 27/54: validation net return -0.0039
+[2026-12-21T13:03:19] [shard 0]   hrl2_stress@h64T24 m/hourly checkpoint 54/54: validation net return -0.0017
+[2026-12-21T13:03:19] [shard 0] fit hrl2_stress@h64T24 m/hourly seeds [0, 3]: 9,953,280 ticks in 67.4s (147,739/s), compile 14.6s
+[2026-12-21T13:04:54] [shard 0]   hrl2_no_eltra_stress m/hourly checkpoint 11/54: validation net return -0.0054
+[2026-12-21T13:05:17] [shard 0]   hrl2_no_eltra_stress m/hourly checkpoint 27/54: validation net return -0.0041
+[2026-12-21T13:05:56] [shard 0]   hrl2_no_eltra_stress m/hourly checkpoint 54/54: validation net return -0.0020
+[2026-12-21T13:05:56] [shard 0] fit hrl2_no_eltra_stress m/hourly seeds [0, 3]: 9,953,280 ticks in 71.0s (140,183/s), compile 14.7s
+[2026-12-21T13:13:54] [shard 0] xl3c skipped (--no-real)
+[2026-12-21T13:13:54] [shard 0] xl3 shard 0 done in 1380s
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+-> /root/repo/results/xl/xl-2026-12-21/xl3/summary.md
+[2026-12-21T13:13:55] [shard 0] xl4lr scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T13:14:03] [shard 0] cache train/base/s/h64T24_s0_vol: 4 blocks, 1,474,560 windows in 8.0s (incl. compile)
+[2026-12-21T13:14:10] [shard 0] cache val/base/s/h64T24_s0_vol: 1 blocks, 92,160 windows in 6.9s (incl. compile)
+[2026-12-21T13:15:02] [shard 0]   hrl2@lr0.001 s/hourly checkpoint 11/11: validation net return -0.0079
+[2026-12-21T13:15:02] [shard 0] fit hrl2@lr0.001 s/hourly seeds [0]: 1,013,760 ticks in 8.0s (126,758/s), compile 20.5s
+[2026-12-21T13:15:49] [shard 0]   flat@lr0.001 s/hourly checkpoint 11/11: validation net return -0.0078
+[2026-12-21T13:15:50] [shard 0] fit flat@lr0.001 s/hourly seeds [0]: 1,013,760 ticks in 7.5s (134,504/s), compile 13.7s
+[2026-12-21T13:18:09] [shard 0]   hrl2@lr0.001 s/5min checkpoint 11/11: validation net return -0.0079
+[2026-12-21T13:18:09] [shard 0] fit hrl2@lr0.001 s/5min seeds [0]: 1,013,760 ticks in 88.7s (11,435/s), compile 21.7s
+E1221 13:18:32.880282    2707 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	clone
+*** End stack trace ***
+
+E1221 13:18:32.881041    2808 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	clone
+*** End stack trace ***
+
+E1221 13:18:32.881284    2748 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	clone
+*** End stack trace ***
+
+E1221 13:18:32.882402    2812 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	clone
+*** End stack trace ***
+
+E1221 13:18:32.885881    2755 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	clone
+*** End stack trace ***
+
+E1221 13:18:32.886256    2736 status_macros.cc:58] INTERNAL: RET_CHECK failure (external/xla+/xla/service/gpu/thunk_emitter.cc:2063) LayoutUtil::LayoutsInShapesEqual( instr->operand(0)->shape(), instr->shape(), Layout::Equal().MinorToMajorOnly()) 
+=== Source Location Trace: === 
+external/xla+/xla/status_macros.cc:81
+
+*** Begin stack trace ***
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	clone
+*** End stack trace ***
+
+[2026-12-21T13:20:19] [shard 0]   flat@lr0.001 s/5min checkpoint 11/11: validation net return -0.0117
+[2026-12-21T13:20:19] [shard 0] fit flat@lr0.001 s/5min seeds [0]: 1,013,760 ticks in 82.2s (12,331/s), compile 17.0s
+[2026-12-21T13:21:07] [shard 0]   hrl2@lr0.001 m/hourly checkpoint 11/11: validation net return -0.0055
+[2026-12-21T13:21:07] [shard 0] fit hrl2@lr0.001 m/hourly seeds [0]: 1,013,760 ticks in 11.8s (85,923/s), compile 19.5s
+[2026-12-21T13:21:40] [shard 0]   flat@lr0.001 m/hourly checkpoint 11/11: validation net return -0.0067
+[2026-12-21T13:21:40] [shard 0] fit flat@lr0.001 m/hourly seeds [0]: 1,013,760 ticks in 8.4s (120,618/s), compile 12.3s
+[2026-12-21T13:23:56] [shard 0]   hrl2@lr0.001 m/5min checkpoint 11/11: validation net return -0.0055
+[2026-12-21T13:23:56] [shard 0] fit hrl2@lr0.001 m/5min seeds [0]: 1,013,760 ticks in 89.5s (11,329/s), compile 19.0s
+[2026-12-21T13:26:10] [shard 0]   flat@lr0.001 m/5min checkpoint 11/11: validation net return -0.0080
+[2026-12-21T13:26:10] [shard 0] fit flat@lr0.001 m/5min seeds [0]: 1,013,760 ticks in 83.8s (12,098/s), compile 16.1s
+[2026-12-21T13:26:30] [shard 0] cache train/base/l/h64T24_s0_vol: 4 blocks, 36,864,000 windows in 19.2s (incl. compile)
+[2026-12-21T13:26:38] [shard 0] cache val/base/l/h64T24_s0_vol: 1 blocks, 2,304,000 windows in 8.0s (incl. compile)
+[2026-12-21T13:27:37] [shard 0]   hrl2@lr0.001 l/hourly checkpoint 11/11: validation net return -0.0036
+[2026-12-21T13:27:37] [shard 0] fit hrl2@lr0.001 l/hourly seeds [0]: 1,013,760 ticks in 11.9s (85,168/s), compile 22.6s
+[2026-12-21T13:28:21] [shard 0]   flat@lr0.001 l/hourly checkpoint 11/11: validation net return -0.0042
+[2026-12-21T13:28:21] [shard 0] fit flat@lr0.001 l/hourly seeds [0]: 1,013,760 ticks in 9.1s (111,059/s), compile 14.4s
+[2026-12-21T13:30:43] [shard 0]   hrl2@lr0.001 l/5min checkpoint 11/11: validation net return -0.0036
+[2026-12-21T13:30:43] [shard 0] fit hrl2@lr0.001 l/5min seeds [0]: 1,013,760 ticks in 93.3s (10,867/s), compile 20.7s
+[2026-12-21T13:32:59] [shard 0]   flat@lr0.001 l/5min checkpoint 11/11: validation net return -0.0051
+[2026-12-21T13:32:59] [shard 0] fit flat@lr0.001 l/5min seeds [0]: 1,013,760 ticks in 86.5s (11,724/s), compile 18.3s
+[2026-12-21T13:32:59] [shard 0] xl4lr shard 0 done in 1145s
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+-> /root/repo/results/xl/xl-2026-12-21/xl4lr/summary.md
+[2026-12-21T13:33:29] [shard 0] xl4 scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T13:33:32] [shard 0] cache train/base/s/h64T24_s0_vol: 14 blocks, 5,160,960 windows in 2.4s (incl. compile)
+[2026-12-21T13:33:44] [shard 0] cache eval0/base/s/h64T24_s0_vol: 2 blocks, 288,000 windows in 12.2s (incl. compile)
+[2026-12-21T13:33:46] [shard 0] cache eval1/base/s/h64T24_s0_vol: 2 blocks, 288,000 windows in 1.8s (incl. compile)
+[2026-12-21T13:33:48] [shard 0] cache eval2/base/s/h64T24_s0_vol: 2 blocks, 288,000 windows in 1.8s (incl. compile)
+[2026-12-21T13:34:31] [shard 0]   hrl2@h64T24 s/hourly checkpoint 11/54: validation net return -0.0081
+[2026-12-21T13:34:45] [shard 0]   hrl2@h64T24 s/hourly checkpoint 27/54: validation net return -0.0061
+[2026-12-21T13:35:08] [shard 0]   hrl2@h64T24 s/hourly checkpoint 54/54: validation net return -0.0033
+[2026-12-21T13:35:08] [shard 0] fit hrl2@h64T24 s/hourly seeds [0, 3]: 9,953,280 ticks in 43.2s (230,609/s), compile 19.6s
+[2026-12-21T13:36:06] [shard 0]   flat s/hourly checkpoint 11/54: validation net return -0.0065
+[2026-12-21T13:36:18] [shard 0]   flat s/hourly checkpoint 27/54: validation net return -0.0034
+[2026-12-21T13:36:39] [shard 0]   flat s/hourly checkpoint 54/54: validation net return -0.0010
+[2026-12-21T13:36:39] [shard 0] fit flat s/hourly seeds [0, 3]: 9,953,280 ticks in 36.4s (273,462/s), compile 13.0s
+[2026-12-21T13:41:23] [shard 0]   hrl2@h64T24 s/5min checkpoint 11/54: validation net return -0.0081
+[2026-12-21T13:43:28] [shard 0]   hrl2@h64T24 s/5min checkpoint 27/54: validation net return -0.0061
+[2026-12-21T13:46:57] [shard 0]   hrl2@h64T24 s/5min checkpoint 54/54: validation net return -0.0033
+[2026-12-21T13:46:57] [shard 0] fit hrl2@h64T24 s/5min seeds [0, 3]: 9,953,280 ticks in 409.8s (24,290/s), compile 20.9s
+[2026-12-21T13:49:34] [shard 0]   flat s/5min checkpoint 11/54: validation net return -0.0092
+[2026-12-21T13:51:36] [shard 0]   flat s/5min checkpoint 27/54: validation net return -0.0029
+[2026-12-21T13:55:01] [shard 0]   flat s/5min checkpoint 54/54: validation net return -0.0005
+[2026-12-21T13:55:01] [shard 0] fit flat s/5min seeds [0, 3]: 9,953,280 ticks in 404.1s (24,631/s), compile 19.4s
+[2026-12-21T13:59:08] [shard 0]   hrl2@h64T24 m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T13:59:30] [shard 0]   hrl2@h64T24 m/hourly checkpoint 27/54: validation net return -0.0041
+[2026-12-21T14:00:05] [shard 0]   hrl2@h64T24 m/hourly checkpoint 54/54: validation net return -0.0022
+[2026-12-21T14:00:05] [shard 0] fit hrl2@h64T24 m/hourly seeds [0, 3]: 9,953,280 ticks in 67.5s (147,365/s), compile 15.7s
+[2026-12-21T14:00:57] [shard 0]   flat m/hourly checkpoint 11/54: validation net return -0.0052
+[2026-12-21T14:01:11] [shard 0]   flat m/hourly checkpoint 27/54: validation net return -0.0034
+[2026-12-21T14:01:34] [shard 0]   flat m/hourly checkpoint 54/54: validation net return -0.0019
+[2026-12-21T14:01:34] [shard 0] fit flat m/hourly seeds [0, 3]: 9,953,280 ticks in 40.3s (246,852/s), compile 11.9s
+[2026-12-21T14:05:54] [shard 0]   hrl2@h64T24 m/5min checkpoint 11/54: validation net return -0.0057
+[2026-12-21T14:08:00] [shard 0]   hrl2@h64T24 m/5min checkpoint 27/54: validation net return -0.0048
+[2026-12-21T14:11:31] [shard 0]   hrl2@h64T24 m/5min checkpoint 54/54: validation net return -0.0035
+[2026-12-21T14:11:32] [shard 0] fit hrl2@h64T24 m/5min seeds [0, 3]: 9,953,280 ticks in 415.7s (23,944/s), compile 20.3s
+[2026-12-21T14:13:59] [shard 0]   flat m/5min checkpoint 11/54: validation net return -0.0057
+[2026-12-21T14:16:03] [shard 0]   flat m/5min checkpoint 27/54: validation net return -0.0014
+[2026-12-21T14:19:32] [shard 0]   flat m/5min checkpoint 54/54: validation net return -0.0003
+[2026-12-21T14:19:32] [shard 0] fit flat m/5min seeds [0, 3]: 9,953,280 ticks in 409.6s (24,303/s), compile 16.8s
+[2026-12-21T14:23:29] [shard 0] cache train/base/l/h64T24_s0_vol: 14 blocks, 129,024,000 windows in 38.3s (incl. compile)
+[2026-12-21T14:23:42] [shard 0] cache eval0/base/l/h64T24_s0_vol: 2 blocks, 7,200,000 windows in 12.6s (incl. compile)
+[2026-12-21T14:23:46] [shard 0] cache eval1/base/l/h64T24_s0_vol: 2 blocks, 7,200,000 windows in 3.9s (incl. compile)
+[2026-12-21T14:23:51] [shard 0] cache eval2/base/l/h64T24_s0_vol: 2 blocks, 7,200,000 windows in 4.8s (incl. compile)
+[2026-12-21T14:24:42] [shard 0]   hrl2@h64T24 l/hourly checkpoint 11/54: validation net return -0.0036
+[2026-12-21T14:25:05] [shard 0]   hrl2@h64T24 l/hourly checkpoint 27/54: validation net return -0.0032
+[2026-12-21T14:25:44] [shard 0]   hrl2@h64T24 l/hourly checkpoint 54/54: validation net return -0.0025
+[2026-12-21T14:25:44] [shard 0] fit hrl2@h64T24 l/hourly seeds [0, 3]: 9,953,280 ticks in 71.7s (138,888/s), compile 20.9s
+[2026-12-21T14:26:57] [shard 0]   flat l/hourly checkpoint 11/54: validation net return -0.0035
+[2026-12-21T14:27:17] [shard 0]   flat l/hourly checkpoint 27/54: validation net return -0.0025
+[2026-12-21T14:27:51] [shard 0]   flat l/hourly checkpoint 54/54: validation net return -0.0015
+[2026-12-21T14:27:52] [shard 0] fit flat l/hourly seeds [0, 3]: 9,953,280 ticks in 58.2s (171,071/s), compile 16.1s
+[2026-12-21T14:32:48] [shard 0]   hrl2@h64T24 l/5min checkpoint 11/54: validation net return -0.0037
+[2026-12-21T14:35:03] [shard 0]   hrl2@h64T24 l/5min checkpoint 27/54: validation net return -0.0031
+[2026-12-21T14:38:50] [shard 0]   hrl2@h64T24 l/5min checkpoint 54/54: validation net return -0.0023
+[2026-12-21T14:38:50] [shard 0] fit hrl2@h64T24 l/5min seeds [0, 3]: 9,953,280 ticks in 442.4s (22,498/s), compile 19.0s
+W1221 14:39:42.994360    2787 bfc_allocator.cc:603] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+W1221 14:39:43.588800    2787 bfc_allocator.cc:504] Allocator (GPU_0_bfc) ran out of memory trying to allocate 4.18GiB from the lower end with freed_by_count=0. The caller indicates that this is not a failure, but this may mean that there could be performance gains if more memory were available.
+W1221 14:39:46.621003     732 bfc_allocator.cc:603] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+[2026-12-21T14:41:27] [shard 0]   flat l/5min checkpoint 11/54: validation net return -0.0024
+[2026-12-21T14:43:39] [shard 0]   flat l/5min checkpoint 27/54: validation net return -0.0008
+[2026-12-21T14:47:19] [shard 0]   flat l/5min checkpoint 54/54: validation net return -0.0002
+[2026-12-21T14:47:20] [shard 0] fit flat l/5min seeds [0, 3]: 9,953,280 ticks in 429.6s (23,170/s), compile 17.7s
+[2026-12-21T14:50:55] [shard 0] xl4 shard 0 done in 4646s
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+-> /root/repo/results/xl/xl-2026-12-21/xl4/summary.md
+[2026-12-21T14:51:05] [shard 0] xl5 scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T14:53:19] [shard 0]   hrl3@h64T24 l/5min checkpoint 11/54: validation net return -0.0036
+[2026-12-21T14:55:36] [shard 0]   hrl3@h64T24 l/5min checkpoint 27/54: validation net return -0.0032
+[2026-12-21T14:59:26] [shard 0]   hrl3@h64T24 l/5min checkpoint 54/54: validation net return -0.0025
+[2026-12-21T14:59:26] [shard 0] fit hrl3@h64T24 l/5min seeds [0, 3]: 9,953,280 ticks in 448.0s (22,218/s), compile 22.8s
+[2026-12-21T15:02:33] [shard 0]   hrl2_cap@h64T24 l/5min checkpoint 11/54: validation net return -0.0037
+[2026-12-21T15:05:05] [shard 0]   hrl2_cap@h64T24 l/5min checkpoint 27/54: validation net return -0.0032
+[2026-12-21T15:09:20] [shard 0]   hrl2_cap@h64T24 l/5min checkpoint 54/54: validation net return -0.0024
+[2026-12-21T15:09:20] [shard 0] fit hrl2_cap@h64T24 l/5min seeds [0, 3]: 9,953,280 ticks in 500.5s (19,888/s), compile 22.2s
+[2026-12-21T15:09:53] [shard 0] xl5 shard 0 done in 1129s
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+-> /root/repo/results/xl/xl-2026-12-21/xl5/summary.md
+[2026-12-21T15:10:16] [shard 0] xl5ext scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T15:12:05] [shard 0] cache train/base/l/h64T24_s0_vol: 37 blocks, 340,992,000 windows in 109.2s (incl. compile)
+[2026-12-21T15:28:41] [shard 0]   hrl3_ext@h64T24 l/5min checkpoint 163/163: validation net return -0.0006
+[2026-12-21T15:28:41] [shard 0] fit hrl3_ext@h64T24 l/5min seeds [0]: 10,045,440 ticks in 936.1s (10,731/s), compile 24.0s
+[2026-12-21T15:45:15] [shard 0]   hrl2_ext@h64T24 l/5min checkpoint 163/163: validation net return -0.0007
+[2026-12-21T15:45:15] [shard 0] fit hrl2_ext@h64T24 l/5min seeds [0]: 10,045,440 ticks in 920.5s (10,912/s), compile 18.6s
+[2026-12-21T15:45:43] [shard 0] xl5ext shard 0 done in 2127s
+-> /root/repo/results/xl/xl-2026-12-21/xl5ext/summary.md

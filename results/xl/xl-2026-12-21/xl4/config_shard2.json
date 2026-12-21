@@ -1,0 +1,71 @@
+{
+ "experiment": "xl4",
+ "scale": {
+  "name": "full",
+  "seeds": 5,
+  "n_envs": 128,
+  "horizon": 720,
+  "fit_ticks": 5000000,
+  "checkpoints": [
+   0.2,
+   0.5,
+   1.0
+  ],
+  "val_episodes": 64,
+  "eval_sets": 3,
+  "eval_episodes": 200,
+  "ppo": {
+   "gamma": 0.9995,
+   "gae_lambda": 0.95,
+   "clip": 0.2,
+   "vf_coef": 0.5,
+   "ent_coef": 0.0,
+   "max_grad_norm": 0.5,
+   "epochs": 4,
+   "minibatches": 4,
+   "hidden": 64,
+   "reward_scale_portfolio": 100.0,
+   "reward_scale_execution": 1000.0
+  },
+  "eltra_years_train": 8.0,
+  "eltra_years_eval": 2.0,
+  "eltra_epochs": 15,
+  "eltra_patience": 2,
+  "eltra_batch": 512,
+  "eltra_val_windows": 16384,
+  "eltra_calib_paths": 8,
+  "eltra_conf_steps": 2000,
+  "eltra_seeds_diag": 3,
+  "lr_check_ticks": 1000000,
+  "ext_ticks": 10000000,
+  "ext_seeds": 3,
+  "latency_reps": 200,
+  "cache_dtype": "float16"
+ },
+ "git": {
+  "commit": "889dd8805561c3d372b79cb1aacd5f826c8ca62a",
+  "dirty": false
+ },
+ "devices": {
+  "backend": "gpu",
+  "n_devices": 1,
+  "devices": [
+   "cuda:0"
+  ],
+  "device_kinds": [
+   "NVIDIA GeForce RTX 4090"
+  ],
+  "jax_version": "0.12.1"
+ },
+ "python": "3.12.16",
+ "shard": 2,
+ "nshards": 3,
+ "deps": {
+  "xl1": "/root/repo/results/xl/xl-2026-12-21/xl1",
+  "xl4lr": "/root/repo/results/xl/xl-2026-12-21/xl4lr"
+ },
+ "xl_seed": 20261218,
+ "warmup": 217,
+ "status": "EXPLORATORY (docs/protocol-xl.md, DRAFT). Not a result of the paper; no claim may rest on it. Intervals are descriptive (unadjusted, no significance, no equivalence).",
+ "started": "2026-12-21T13:33:30"
+}

@@ -1,0 +1,57 @@
+[2026-12-21T12:50:58] [shard 1] xl3 scale=full shard 1/3 devices=['cuda:0']
+[2026-12-21T12:50:59] [shard 1] cache eval0/crash/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:00] [shard 1] cache eval1/crash/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:01] [shard 1] cache eval2/crash/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:03] [shard 1] cache eval0/vol_shift/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:04] [shard 1] cache eval1/vol_shift/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:05] [shard 1] cache eval2/vol_shift/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:06] [shard 1] cache eval0/liquidity_drought/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:07] [shard 1] cache eval1/liquidity_drought/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:08] [shard 1] cache eval2/liquidity_drought/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:09] [shard 1] cache eval0/corr_breakdown/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:10] [shard 1] cache eval1/corr_breakdown/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:11] [shard 1] cache eval2/corr_breakdown/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:13] [shard 1] cache eval0/all/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:14] [shard 1] cache eval1/all/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:15] [shard 1] cache eval2/all/m/h64T24_s0_vol: 1 blocks, 720,000 windows in 1.1s (incl. compile)
+[2026-12-21T12:51:17] [shard 1] cache eval0/crash/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:19] [shard 1] cache eval1/crash/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:21] [shard 1] cache eval2/crash/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:23] [shard 1] cache eval0/vol_shift/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:25] [shard 1] cache eval1/vol_shift/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 2.0s (incl. compile)
+[2026-12-21T12:51:27] [shard 1] cache eval2/vol_shift/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:28] [shard 1] cache eval0/liquidity_drought/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:30] [shard 1] cache eval1/liquidity_drought/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:32] [shard 1] cache eval2/liquidity_drought/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:34] [shard 1] cache eval0/corr_breakdown/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:36] [shard 1] cache eval1/corr_breakdown/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:38] [shard 1] cache eval2/corr_breakdown/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:40] [shard 1] cache eval0/all/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:42] [shard 1] cache eval1/all/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:44] [shard 1] cache eval2/all/m/h128T72_s0_vol: 1 blocks, 720,000 windows in 1.9s (incl. compile)
+[2026-12-21T12:51:50] [shard 1] cache eval0/crash/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.4s (incl. compile)
+[2026-12-21T12:51:57] [shard 1] cache eval1/crash/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.4s (incl. compile)
+[2026-12-21T12:52:03] [shard 1] cache eval2/crash/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.4s (incl. compile)
+[2026-12-21T12:52:10] [shard 1] cache eval0/vol_shift/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.4s (incl. compile)
+[2026-12-21T12:52:16] [shard 1] cache eval1/vol_shift/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.4s (incl. compile)
+[2026-12-21T12:52:23] [shard 1] cache eval2/vol_shift/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.4s (incl. compile)
+[2026-12-21T12:52:29] [shard 1] cache eval0/liquidity_drought/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.4s (incl. compile)
+[2026-12-21T12:52:35] [shard 1] cache eval1/liquidity_drought/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.5s (incl. compile)
+[2026-12-21T12:52:42] [shard 1] cache eval2/liquidity_drought/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.4s (incl. compile)
+[2026-12-21T12:52:48] [shard 1] cache eval0/corr_breakdown/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.5s (incl. compile)
+[2026-12-21T12:52:55] [shard 1] cache eval1/corr_breakdown/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.5s (incl. compile)
+[2026-12-21T12:53:01] [shard 1] cache eval2/corr_breakdown/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.5s (incl. compile)
+[2026-12-21T12:53:08] [shard 1] cache eval0/all/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.5s (incl. compile)
+[2026-12-21T12:53:14] [shard 1] cache eval1/all/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.5s (incl. compile)
+[2026-12-21T12:53:21] [shard 1] cache eval2/all/m/h256T168_s0_vol: 1 blocks, 720,000 windows in 6.5s (incl. compile)
+[2026-12-21T12:53:33] [shard 1] cache train_stress/random/m/h64T24_s0_vol: 18 blocks, 33,177,600 windows in 12.6s (incl. compile)
+[2026-12-21T13:00:30] [shard 1]   hrl2_stress@h64T24 m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T13:00:51] [shard 1]   hrl2_stress@h64T24 m/hourly checkpoint 27/54: validation net return -0.0040
+[2026-12-21T13:01:26] [shard 1]   hrl2_stress@h64T24 m/hourly checkpoint 54/54: validation net return -0.0018
+[2026-12-21T13:01:26] [shard 1] fit hrl2_stress@h64T24 m/hourly seeds [1, 4]: 9,953,280 ticks in 66.6s (149,491/s), compile 15.8s
+[2026-12-21T13:03:01] [shard 1]   hrl2_no_eltra_stress m/hourly checkpoint 11/54: validation net return -0.0056
+[2026-12-21T13:03:23] [shard 1]   hrl2_no_eltra_stress m/hourly checkpoint 27/54: validation net return -0.0039
+[2026-12-21T13:04:01] [shard 1]   hrl2_no_eltra_stress m/hourly checkpoint 54/54: validation net return -0.0019
+[2026-12-21T13:04:01] [shard 1] fit hrl2_no_eltra_stress m/hourly seeds [1, 4]: 9,953,280 ticks in 69.1s (144,129/s), compile 15.0s
+[2026-12-21T13:05:25] [shard 1] xl3c skipped (--no-real)
+[2026-12-21T13:05:25] [shard 1] xl3 shard 1 done in 867s

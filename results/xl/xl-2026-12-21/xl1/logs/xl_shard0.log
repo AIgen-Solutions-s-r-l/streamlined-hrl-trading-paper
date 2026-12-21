@@ -1,0 +1,12 @@
+[2026-12-21T12:06:34] [shard 0] xl1 scale=full shard 0/3 devices=['cuda:0']
+[2026-12-21T12:07:05] [shard 0] xl1 banks: train 98 paths, val/test 25, calib 8 (x m 20 assets, 961 bars) in 30.8s
+[2026-12-21T12:07:15] [shard 0] xl1 reference filter: {"vol": 0.1274, "novol": 0.7169}
+[2026-12-21T12:09:01] [shard 0]   ELTRA h=256 T=168 epoch 1: val log-loss 0.7869 (102.1s)
+[2026-12-21T12:10:34] [shard 0]   ELTRA h=256 T=168 epoch 2: val log-loss 0.7946 (92.2s)
+[2026-12-21T12:12:06] [shard 0]   ELTRA h=256 T=168 epoch 3: val log-loss 0.8111 (92.3s)
+[2026-12-21T12:13:32] [shard 0] xl1 h256T168_s0_vol: test log-loss 0.7990, balanced acc 0.592, 3 epochs, 369s
+[2026-12-21T12:15:10] [shard 0]   ELTRA h=256 T=168 epoch 1: val log-loss 0.9327 (97.4s)
+[2026-12-21T12:16:42] [shard 0]   ELTRA h=256 T=168 epoch 2: val log-loss 0.9545 (92.4s)
+[2026-12-21T12:18:15] [shard 0]   ELTRA h=256 T=168 epoch 3: val log-loss 0.9740 (92.3s)
+[2026-12-21T12:19:29] [shard 0] xl1 h256T168_s0_novol: test log-loss 0.9437, balanced acc 0.520, 3 epochs, 353s
+[2026-12-21T12:19:29] [shard 0] xl1 shard 0 done in 775s

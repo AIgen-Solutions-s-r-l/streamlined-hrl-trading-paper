@@ -1,0 +1,10 @@
+{
+ "experiment": "xl3",
+ "scale": "full",
+ "nshards": 3,
+ "deps": {
+  "xl1": "/root/repo/results/xl/xl-2026-12-21/xl1",
+  "xl2": "/root/repo/results/xl/xl-2026-12-21/xl2"
+ },
+ "no_real": true
+}
