@@ -1,0 +1,24 @@
+envs 32: exit 0
+| `f.hidden` | `matched` | `77` | no | 141166 parameters | 141454 parameters (+0.2%) |
+[2026-12-21T14:46:04] [shard 0] bench H: {'compile_s': 25.648639711085707, 'update_s': 2.2916003968566656, 'program_mb': 1647.6167945861816, 'flops_per_update': 5763673088.0, 'market_s': 0.013834923971444368, 'ticks_per_s': 2345.958748904972, 'ticks_per_s_total': 2331.8806437254316}
+[2026-12-21T14:46:38] [shard 0] bench F: {'compile_s': 24.886288775596768, 'update_s': 2.2640258697792888, 'program_mb': 2615.5840950012207, 'flops_per_update': 9381726208.0, 'market_s': 0.014041806105524302, 'ticks_per_s': 2374.5311711142617, 'ticks_per_s_total': 2359.8947726221236}
+envs 64: exit 0
+| `f.hidden` | `matched` | `77` | no | 141166 parameters | 141454 parameters (+0.2%) |
+[2026-12-21T14:47:27] [shard 0] bench H: {'compile_s': 24.80876031704247, 'update_s': 2.4991413741372526, 'program_mb': 3291.939182281494, 'flops_per_update': 11522764800.0, 'market_s': 0.02499452093616128, 'ticks_per_s': 4302.277618732865, 'ticks_per_s_total': 4259.675566987364}
+[2026-12-21T14:47:59] [shard 0] bench F: {'compile_s': 22.13735581608489, 'update_s': 2.625507075805217, 'program_mb': 5227.876453399658, 'flops_per_update': 36970807296.0, 'market_s': 0.02451408701017499, 'ticks_per_s': 4095.2089213861545, 'ticks_per_s_total': 4057.3260888894324}
+envs 128: exit 0
+| `f.hidden` | `matched` | `77` | no | 141166 parameters | 141454 parameters (+0.2%) |
+[2026-12-21T14:48:51] [shard 0] bench H: {'compile_s': 26.765629365108907, 'update_s': 3.0348854470066726, 'program_mb': 6580.564670562744, 'flops_per_update': 23038322688.0, 'market_s': 0.04278951417654753, 'ticks_per_s': 7085.605165496291, 'ticks_per_s_total': 6987.0926173869675}
+[2026-12-21T14:49:26] [shard 0] bench F: {'compile_s': 22.89432428777218, 'update_s': 3.2629200918599963, 'program_mb': 10452.442859649658, 'flops_per_update': 53996711936.0, 'market_s': 0.04500817507505417, 'ticks_per_s': 6590.415760914896, 'ticks_per_s_total': 6500.745561790691}
+envs 192: exit 0
+| `f.hidden` | `matched` | `77` | no | 141166 parameters | 141454 parameters (+0.2%) |
+[2026-12-21T14:50:21] [shard 0] bench H: {'compile_s': 27.359838023316115, 'update_s': 3.4066423317417502, 'program_mb': 9869.209201812744, 'flops_per_update': 34552320000.0, 'market_s': 0.06309920083731413, 'ticks_per_s': 9468.560787685667, 'ticks_per_s_total': 9296.369685503365}
+[2026-12-21T14:50:59] [shard 0] bench F: {'compile_s': 23.48396963113919, 'update_s': 3.848526557907462, 'program_mb': 15677.028308868408, 'flops_per_update': 86154534912.0, 'market_s': 0.06297260895371437, 'ticks_per_s': 8381.389478454937, 'ticks_per_s_total': 8246.45452395281}
+envs 256: exit 1
+  File "/root/repo/experiments/xl/.venv/lib/python3.12/site-packages/jax/_src/api.py", line 2867, in block_until_ready
+    xc.batched_block_until_ready(arrays)
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 20.22GiB with allocator GPU_0_bfc on device 0. [tf-allocator-allocation-error=''] [executable_name='jit_update']
+../../results/hrl-search/runs/mandate-rates-gpu/envs128/bench.json
+../../results/hrl-search/runs/mandate-rates-gpu/envs192/bench.json
+../../results/hrl-search/runs/mandate-rates-gpu/envs32/bench.json
+../../results/hrl-search/runs/mandate-rates-gpu/envs64/bench.json

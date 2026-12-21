@@ -55,6 +55,38 @@ jobs, with the same rates). Outcomes: `docs/decisions/XL.md` (2026-12-21) and
   budget can pay (hours per fit, seeds, environments per program), the same for both arms.
 - **Reservation.** Estimate 1.5 USD (reserved 3 USD), run `mandate-rates-gpu`.
 
+**As run** (2026-12-21, commit `493d8ba`, one RTX 4090, 9 minutes of pod, 0.15 GPU-h, 0.13 USD):
+1 run, 0 failed. H runs at 2.3k, 4.3k, 7.0k, 9.3k and 10.8k simulated hours per second with 32, 64,
+128, 192 and 256 environments, F at 2.4k, 4.1k, 6.5k and 8.2k; F runs out of memory at 256. The
+size of a simulator cycle stands (`docs/hrl-search.md`, amendment A2).
+
+## Cycle `mandate-sim-01` (2026-12-21): the programme's default arms on the simulator's mandate task
+
+**Plan** (section 8.2, row 3; section 8.4, step 4). Committed before its run.
+
+- **What runs.** `run_mandate.py --scale full` once: H and F with the defaults of `xl/marms.py`
+  (H: one hourly GRU level above the per-asset 5-minute GRU level; F: per-asset 5-minute GRU with
+  the union of H's inputs, parameters within 0.2 % of H's; inputs: M1's 50 features; no ELTRA),
+  five seeds (0 to 4), 10M simulated hours per fit, 128 environments, the three-rate check on
+  seed 0 for both arms, selection of each seed's checkpoint on validation, evaluation on the
+  development set (base costs, doubled costs, the equal-weight tape), and the four controls.
+  One pod with three RTX 4090 (`NSHARDS=3`).
+- **What is varied.** Nothing. This is the baseline cycle: every later cycle changes one stated
+  thing against it.
+- **What it can show.** Whether both arms learn on the programme's task at this budget (learning
+  curves on validation against their initial policies and against the controls); a first
+  development estimate of D with its cost and timing parts; the spread of D over seeds, which the
+  power analysis of section 5.2 needs; which of N1 to N5 are far from being met.
+- **What it cannot show.** Anything confirmatory: the estimate is on development data, with five
+  seeds, and counts as exploration. The code that runs was changed after its second adversarial
+  review and not reviewed again; a third review of the merged code is requested in parallel, and a
+  defect found there invalidates this cycle's numbers, which is recorded in the ledger if it
+  happens. The matched-initial-pace check required before any freeze is not part of this cycle.
+- **Stop or go after it.** If neither arm beats TWAP on validation at 10M hours, the next cycle
+  changes training (budget, rates, reward scale) for both arms before anything else. If both do,
+  the next cycle varies H's design (inputs, levels) under change parity.
+- **Reservation.** Estimate 9 USD (reserved 18 USD), run `mandate-sim-c01`.
+
 ## Infrastructure runs (2026-12-21): the launcher's own tests
 
 Not a cycle: these pods ran no experiment code. They are entered in the ledger by hand because
