@@ -915,3 +915,333 @@ The rate pilot: the same three steps with `--gpu-count 1`, a reservation of a fe
 `--cmd 'cd experiments/xl && uv sync --extra cuda -q && uv run python run_mandate.py --scale full
 --stage bench --bench-envs 128 --bench-reps 3 --out ../../results/hrl-search/runs/mandate-rates-gpu
 --reservation <R>'`. A cycle needs its plan committed first (`docs/hrl-search-cycles.md`).
+
+## 2026-12-21: HRL search, the mandate task on the replay and the walk-forward campaign
+
+Building step of the HRL search on real data (`docs/hrl-search.md` §4.3-4.6, §5.3, §5.5, §6,
+§8.3 items 5 and 6; amendment A1; issues #1, #8), cycle `mandate-real-build`
+(`docs/hrl-search-cycles.md`). Code: `xl/mtask_real.py` (the replay's task, its checked PPO
+update), `run_mandate_real.py` (the campaign), tests `tests/test_mandate_real.py`. Shared files
+touched, the simulator's behaviour unchanged: `xl/marms.py` (the PPO update through an episode
+runner is private, `_make_update`, and `make_update` is it with the simulator's episode; an
+optional ELTRA output size `skb_dim`, default 8; `remap` of H's and F's per-asset states;
+`slice_assets` validated; the training log skips excluded parents when there are any) and
+`xl/mtask.py` (an optional `Policy.remap`, never called by the simulator). The simulator's tests
+pass and its committed controls reproduce exactly (every IS, summary and `MRE_dev` of
+`results/hrl-search/cpu-controls-2026-12-21/`, recomputed at the final commit). `envs_real`,
+`envs_xl`, `run_mandate.py` and `run_xl.py` are not changed. CPU only, on the development-only
+copy with `HRL_DEV_ONLY=1`; no learned arm was trained beyond smoke scale. Everything below is
+exploratory.
+
+### What is shared with the simulator, so the two cannot drift apart
+
+The directive generator and the reference portfolio's formula (`xl.mandate`), what a policy sees
+(`mtask.MHour`, `MSlice`, `Policy`), the controls' slice rules (`mtask.control`), the episode
+record (`mtask.Steps`, `EpOut`, the fields of `mtask.Parents`), every measure (`pooled_is`,
+`directive_is`, `cvar95`, `unfilled_frac`, `adv_terciles`, `summary`, `mre`), the arms, their
+rewards, trajectories, PPO update and change-parity list (`xl/marms.py`, through `runner`), and
+the campaign's manifests, ledger rows, reservations and selection rule (`run_mandate.py`'s
+helpers, imported). The bar transition reuses envs_real's per-bar fill rule (`_desired_one`), its
+impact law (`_impact_total`) and its gross-cap scaling; the fill costs equal envs_real's `_COSTS`
+when sigma, ADV and the notional are the same (tested).
+
+### The six readings of the simulator build, on the replay
+
+1. *Deadline hour*: every executor works the whole remainder in the deadline hour, and the
+   learned arms' market share is at least 1 / (bars left in the hour). Same code path.
+2. *The last directive* settles at its own deadline (at the latest the episode's last bar).
+3. *Secondary tape*: equal weight over the slots tradable at the issue, L = 1, the primary
+   tape's deadlines.
+4. *Selection*: "mean IS on validation" is the pooled IS over the validation episodes' scored
+   parents.
+5. *ADV terciles (N1)*: ADV at arrival in quote notional; on the replay envs_real's as-of
+   `adv_30d` at the issue hour, which is already quote notional per day.
+6. *Development set and rehearsal*: one development evaluation set for every arm, control and
+   seed (here the folds' test blocks); it is not the §5.2 rehearsal.
+
+### How the programme's text was implemented on the replay (readings forced by the venue)
+
+- **Clock and episodes.** Decision hour h is executed in the 12 bars of hour h + 1 (envs_real's
+  clock). An episode starts at a decision whose bar closes at 00:00 UTC. The monthly top 20
+  changes at the decision hour whose bar closes at a month start (checked on the panel: every
+  rank change of the development period at a month start is at the row opening 23:00 on the last
+  day), i.e. at an issue hour, so a window never crosses a month start, as §4.3 says. Evaluation
+  episodes tile each fold's test block from its first hour, weekly, the last days dropped (as
+  §5.3 does for 2026-H2): 25 or 26 per fold, 230 in all. Training episodes: the sampler's
+  midnight starts of the fold's `train` block (A1: no slot changes asset). Validation: its
+  midnight starts of the `validation` block, taken greedily without overlap.
+- **The tape on the replay's columns.** w* is drawn over the slots tradable at the issue (slot
+  order, as `xl.mandate` says) and carried to the slot's column; the reference portfolio holds
+  units per column (asset identity), marked at the decision mark. A held column that has left the
+  top 20 has no slot: its weight is 0 and its parent a sale of the whole holding. Forced by the
+  venue: the slot view cannot hold an asset that left it.
+- **Tape computed in a pass of its own.** First implemented inside each executor's scan, the
+  parents differed between executors by float32 rounding (up to 1.5e-5 relative; XLA's fusion
+  differs per program). The reference portfolio is now one scan over the directives
+  (`reference_tape`), the same computation whatever executor follows: tapes are bit-identical
+  across executors and cost conditions (tested; checked again in every merge).
+- **Compulsory exits.** Parents of columns outside the slots are worked only by envs_real's
+  compulsory-exit pace (at least TWAP over the hour's remaining bars, of the whole remainder,
+  capped by participation), the same for every executor; the arms cannot see them (no slot).
+  They stay scored parents (§4.3 excludes parents only by the two data rules), so they add the
+  same shortfall to every executor's IS: 186 of 32,362 scored parents of the controls' set.
+- **Fills.** envs_real's per-bar rule: at the bar's VWAP, at most 1 % of its quote volume, none
+  without a trade, never more than held, never more than the parent's remainder; buys scaled by
+  envs_real's gross-cap rule with `max_gross = 2`. The cap counts as binding if it scales a fill
+  or if gross exposure at any bar's marks reaches it (the simulator's tolerance); a non-positive
+  account value is a failed episode. No passive orders, for any executor.
+- **Numerics.** Fills are accumulated per parent and per hour with compensated sums, and every
+  remainder is the parent (or the hour's quantity) minus them, so fills below a large parent's
+  float32 resolution are never lost; every settlement checks that the account holds the tape's
+  units. Sums over the replay's columns run in column order (`csum`): a pair that becomes a
+  member later in the source (its column holds zeros before) changes no earlier number, which a
+  tree reduction over a longer column axis would (review finding R09; tested bit for bit).
+- **Costs and the frozen metaorder.** Fee, half spread and impact on |x| p, times `cost_scale`.
+  sigma and ADV are envs_real's as-of values at the issue hour; Q is the parent's absolute quote
+  notional carried across its hours. Tested: each scored parent's impact equals I of its whole
+  notional (fills and settlement), whatever the split; envs_real's hourly reset gives less.
+- **Settlement.** `C_settle = |r| P_dl (fee + hs) + I(Q + |r| P_dl) - I(Q)`, times `cost_scale`,
+  with P_dl the mark at the end of the deadline hour's last bar, as §4.3 writes it for the
+  replay. §4.3's general sentence says "with P_settle in place of the benchmark"; on the replay
+  the two differ in the notional the costs are charged on (|r| P_dl against |r| P_settle) when
+  P_settle = B. Implemented as the replay's formula, which also makes the required test exact:
+  settlement = an uncapped market order of r at P_dl plus the worst-of adjustment
+  r (P_settle - P_dl). *Proposed clarification (§4.3):* "on the replay, C_settle is charged on
+  the notional |r| P_dl".
+- **Exclusion by market data.** "No trade in any bar of the window": no bar with a VWAP and
+  quote volume among the 12 D bars executed for the directive. "Its listing episode ends inside
+  the window": envs_real's `exit5` at one of those bars. Both are computed from the replay's
+  arrays only, identically for every executor (tested against an independent recomputation, on
+  the synthetic panel and on fold 0 of the real panel). An excluded parent is settled at the last
+  valid mark with the settlement's cost identity (`C_settle` on |r| times that mark; review
+  finding R15): at the deadline for a parent without trades (the gap-held mark), at the exit bar
+  for a listing end (the mark before it; a new token may follow in the same column, so nothing
+  can be settled there later). At an exit, every account and the reference portfolio write the
+  column off at that mark (envs_real's write-off, haircut 0), so holdings stay on the tape. On
+  the controls' set, 13 of 32,375 parents (0.04 %) are excluded. Excluded parents are also masked
+  out of the learning signals after the episode (no decision sees the exclusion) and out of the
+  training log's IS.
+- **Orphans.** An open parent whose column leaves its slot without a listing end would be
+  invisible to the arms. It is recorded (`orphan`) and reported: none occurred on the controls'
+  set.
+- **Shortfall.** On the replay the whole price move is timing: `timing = sum_f x_f (p_f - B) +
+  r (P_settle - B)` with p_f the bar's VWAP; cost = fees, spread and frozen impact of the fills
+  and `C_settle`.
+- **Observations.** The slice-level volume input is the previous bar's quote volume over
+  ADV / 288 and the half spread envs_real's assumed constant, as `xl.real.RealBackend` gives
+  them; everything a decision sees is from bars up to its moment (tested by perturbing every
+  market array after a decision hour, and by poisoning the panel after fold 0's training end:
+  the inputs and two PPO updates of H and F are bit-identical).
+- **Recurrent state at a month start.** In evaluation a slot can change asset at a month start
+  (training never sees it, A1). The executors' per-asset states follow their asset
+  (`mtask.Policy.remap`, called by the replay only): H's executing level (and its allotments)
+  and F gather their per-slot states by replay column and start entrants from zero; H's
+  portfolio-wide upper state is kept (review finding N13, revising the answer to R16).
+- **Doubled costs.** envs_real's `cost_scale = 2` doubles fee, spread and impact (the replay has
+  no permanent impact: prices do not react). Tested: fills unchanged, costs doubled.
+
+### Points the text does not fix, stopped on and proposed as amendments
+
+- **A. The three-rate check on fold 8 leaks across folds.** §8.2 row 4 puts the three-rate check
+  on fold 8. Fold 8's `train` block (2019-01-01 to 2025-05-02) holds the test blocks of folds 0 to
+  5 and part of fold 6's, and its `validation` block (2025-06-01 to 2025-12-02) overlaps the test
+  blocks of folds 6 and 7. A rate selected there is then used to train and evaluate folds 0 to 7,
+  so their evaluation depends, through the rate, on their own test data and later data. The rule
+  is the same for H and F, but the arms respond differently to the selection data, so it cannot
+  be shown not to favour one of them (review finding N01); either way it is leakage across folds.
+  **Stopped:** the campaign refuses a rate fold whose train or validation block overlaps or
+  follows an evaluated fold's test block (`rate_leak` lists the overlaps), unless
+  `--allow-cross-fold-rate-check` runs the text as written; every summary states it. *Proposed
+  amendment (§8.2, row 4):* "the three-rate check runs on fold 0, whose train and validation
+  blocks precede every test block" (`--rate-fold 0`), or one check per fold at three times the
+  cost of the check.
+- **B. The unit and the interval on development data.** The programme fixes the real-data test
+  for 2026-H2 (§5.3: 13 fortnights, seed-averaged, one-sided t-test) but no unit for the
+  development folds. Implemented descriptively with the same unit: per fold, fortnights of
+  consecutive weekly episodes 2u - 1, 2u (an odd last week forms no fortnight: 4 folds have one;
+  it stays in the pooled D), 113 units over the nine folds; mean, SD, the one-sided lower
+  bound at 99 % and the two-sided 95 % t-interval, under §5.3's stated independence assumption,
+  plus the weekly sensitivity. N2-N5, the doubled-cost check and the MRE are computed on the
+  same units (seed-averaged fortnight means), N1 over every parent and ADV tercile, N4 over the
+  directives (seed-averaged). Nothing of this decides anything. *Proposed clarification (§5.3):*
+  "on the development folds the unit is the fortnight of each test block, as for 2026-H2".
+- **C. C_settle on the replay** (above).
+
+### Not built here, and limits
+
+- Not built: the confirmation runners and the 2026-H2 loader (§8.3 item 8).
+- The flat champion's development set on the replay is the nine folds' test blocks (all 230
+  weeks); every arm, control and seed is evaluated on it.
+- The development set's 13 excluded parents and 186 compulsory sales are the same for every
+  executor; the compulsory sales add the same shortfall to every executor's IS.
+- Device memory on an RTX 4090 is not measured (above). The GPU rate of the replay arms is not
+  measured; the GPU estimate waits for the pilot.
+- The `experiments/data` and `experiments/envs_real` suites and `tests/test_real_synthetic.py`
+  with `HRL_DEV_ONLY=1` set: 4 failures and 7 errors (data), 6 failures (xl), all from tests that
+  build a synthetic panel that is not a development-only copy or need the full panel; the same
+  tests fail identically on `origin/v2` with the same environment. Everything else passes.
+
+### CPU runs of cycle `mandate-real-build` (exploratory; ledger rows in `results/hrl-search/ledger.jsonl`)
+
+On one 96-core CPU host shared with other jobs, from the development-only copy with
+`HRL_DEV_ONLY=1`, nothing billed. Summaries in `results/hrl-search/cpu-real-*-2026-12-21/` (raw
+files not committed). Seven runs, none failed or abandoned: the smoke run, the controls and the
+throughput bench at the first code (`0169564`, `17463b1`), the controls again after review cycle
+1 (`38904fc`), and the controls, the smoke run and the bench at the final code (`b95e9ea`, the
+`-r2`/`-r3` directories). The controls of the three code versions agree to the third decimal of
+every IS. The numbers below are the final code's.
+
+- **Smoke** (`cpu-real-smoke-r2-*`): the campaign end to end on fold 8 (2 environments, 2 PPO
+  iterations per fit, 2 validation and 2 test episodes, seeds 0 and 1, the three-rate check);
+  the merge's checks all pass. NOT A RESULT.
+- **Controls on the folds' test blocks** (`cpu-real-controls-r3-*`; 230 weekly episodes, 1,610
+  directives, 32,375 parents of which 32,362 scored, 13 excluded by market data (0.04 %), 186
+  compulsory sales, no orphan, no non-finite episode, the gross cap never bound). IS in bp of
+  arrival notional, pooled over the folds, fees included (item B's 10 bp taker fee):
+
+  | Control | IS | IS ex-fee | cost part | timing part | fee | unfilled before settlement | CVaR95 of directive IS | IS, costs x 2 | IS, equal-weight tape |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | TWAP to the deadline | 40.151 | 30.154 | 33.993 | 6.159 | 9.997 | 13.85 % | 228.6 | 74.144 | 31.634 |
+  | immediate | 40.556 | 30.556 | 34.013 | 6.543 | 10.000 | 11.23 % | 139.9 | 74.569 | 38.082 |
+  | hourly slice | 39.068 | 29.071 | 33.999 | 5.070 | 9.997 | 12.04 % | 218.1 | 73.067 | 30.613 |
+
+  `MRE_dev` (replay) = max(1 bp, 0.10 x 30.154) = **3.015 bp**. These are fixed
+  rules on development data, not arms. The cost parts are equal across the controls (34.0 bp):
+  the frozen metaorder impact does not fall when a parent is split, so on the replay executors
+  differ only by timing against the VWAP path and by what the participation cap leaves to
+  settle (11 to 14 % of the notional), as §4.2 expected. Per fold (IS, bp):
+
+  | fold | weeks | TWAP | immediate | hourly slice |
+  |---:|---:|---:|---:|---:|
+  | 0 | 25 | 32.052 | 37.572 | 33.235 |
+  | 1 | 26 | 50.077 | 45.965 | 47.993 |
+  | 2 | 25 | 45.461 | 40.895 | 43.171 |
+  | 3 | 26 | 56.145 | 54.048 | 54.494 |
+  | 4 | 26 | 42.725 | 34.293 | 41.879 |
+  | 5 | 26 | 27.347 | 35.449 | 27.146 |
+  | 6 | 25 | 43.824 | 43.733 | 42.418 |
+  | 7 | 26 | 28.950 | 32.634 | 27.622 |
+  | 8 | 25 | 33.485 | 39.861 | 32.435 |
+
+- **Throughput** (`cpu-real-bench-r2-*`; one PPO iteration on fold 8's training block, 1,847
+  admissible midnight starts, 64 environments, every slot in the executing level's batch, median
+  of 2 after compilation; the host was shared): H 615 simulated hours/s (17 s per iteration,
+  program 5.1 GB), F 393 (27 s, 7.2 GB); parameters 141,166 (H) and 141,454 (F, +0.2 %). In the
+  simulator the same arms ran at 145 and 124 (`cpu-bench-*`): the replay's bar transition is
+  lighter than envs_xl's slice.
+- **GPU estimate of one real-data cycle** (§8.2 row 4: H and F x 9 folds x 5 seeds x 10M hours,
+  the three-rate check on one unit whose selected fits are that unit's main fits, 47 fits per
+  arm; evaluation and overhead +15 %; one 5-GPU pod, phase by phase, every GPU billed). It
+  **waits for the GPU rate pilot of cycle `mandate-rates`**, whose result is not on `v2` yet. The
+  two scalings of the simulator build bracket it: M1's GPU/CPU ratio (7.6): H 4.7k, F 3.0k
+  simulated hours/s, 82 GPU-h of work, 17.5 h of pod time, **88 billed GPU-h, 78 USD**; XL-0's
+  ratio for hrl2 at m/5min (2.05): H 1.3k, F 0.8k, 306 GPU-h of work, 65 h of pod time, **325
+  billed GPU-h, 289 USD**. Either is far above the plan's 30 GPU-h (A1: 24.5); the measured
+  rates, and §8.2's cut rules in an amendment, come first.
+
+### One real-data cycle on one pod with 5 GPUs
+
+The estimate waits for the GPU rate pilot of cycle `mandate-rates` (not on `v2` when this was
+written): the reservation below must be sized from its measured rates, and §8.2's cut rules
+applied by an amendment first. The commands, with `<E>` the estimate in USD (reserved twice) and
+`<M>` the pod minutes the reservation allows:
+
+```bash
+cd experiments/xl
+# 1. reservation (production ledger, equal to origin/v2's)
+uv run python tools/hrl_ledger.py reserve --run-id mandate-real-c01 --cycle mandate-real-01 \
+    --estimate-usd <E> --gpus 5 --usd-per-gpu-hour 0.89 --seeds 0 1 2 3 4 \
+    --config '{"script": "experiments/xl/run_mandate_real.py", "scale": "full"}' \
+    --data '{"venue": "replay, development-only copy", "folds": [0, 1, 2, 3, 4, 5, 6, 7, 8], "train": "fold train blocks", "val": "fold validation blocks", "test": "fold test blocks"}'
+#    -> {"row_id": "<R>", "reserve_usd": ..., "max_minutes": <M>}; merge the row on v2, then
+uv run python tools/hrl_ledger.py launch-check --reservation <R>
+# 2. the pod: the development-only copy uploaded to a fresh directory, HRL_DEV_ONLY=1
+cd ../.. && python tools/runpod_job.py --name mandate-real-c01 --ref origin/v2 --gpu-count 5 \
+    --max-minutes <M> --reservation <R> --out ~/runpod/mandate-real-c01 \
+    --upload ~/.cache/hrl-paper/dev-2026-07-01:/root/hrl-dev-data \
+    --fetch results/hrl-search/runs/mandate-real-c01 \
+    --cmd 'export HRL_DATA_DIR=/root/hrl-dev-data HRL_DEV_ONLY=1 && cd experiments/xl && uv sync --extra cuda -q && O=../../results/hrl-search/runs/mandate-real-c01 && mkdir -p $O && export NSHARDS=5 LAUNCH_ID=$(date +%s) XLA_PYTHON_CLIENT_PREALLOCATE=false && rc=0 && pids="" && for k in 0 1 2 3 4; do SHARD=$k CUDA_VISIBLE_DEVICES=$k uv run python run_mandate_real.py --scale full --out $O --reservation <R> > $O/shard$k.out 2>&1 & pids="$pids $!"; done && for p in $pids; do wait $p || rc=1; done; exit $rc'
+# 3. close with the billed pod time of every pod of the run
+cd experiments/xl && uv run python tools/hrl_ledger.py close --reservation <R> \
+    --launcher-out ~/runpod/mandate-real-c01 \
+    --outcome ~/runpod/mandate-real-c01/mandate-real-c01/summary.json
+```
+
+The copy is 2.5 GB. A GPU rate pilot of the replay arms is the same three steps with
+`--gpu-count 1`, a reservation of a few USD, and
+`--cmd '... uv run python run_mandate_real.py --scale full --stage bench --bench-envs 128 --bench-reps 3 --out ../../results/hrl-search/runs/mandate-real-rates-gpu --reservation <R>'`
+(with the same `export HRL_DATA_DIR=/root/hrl-dev-data HRL_DEV_ONLY=1` and `--upload`). Device
+memory is a risk the pilot must measure: a process holds a fold's train and validation sources
+(about 9 GiB for fold 8) beside the update program (on this CPU at 64 environments, 5.1 GB for H
+and 7.2 GB for F). A cycle needs its plan committed first (`docs/hrl-search-cycles.md`).
+
+### Adversarial review (Codex, reasoning effort xhigh), cycle 1
+
+A read-only review with a neutral brief (`docs/hrl-search.md`, the two 2026-12-21 sections of this
+file, the reference modules and the diff), asked for anything that could favour H over F,
+leakage across folds and beyond the date cut, and differences between the replay's and the
+simulator's definitions not forced by the venue; it ran the code to reproduce its findings.
+Result: 14 BLOCKER, 13 MAJOR, confidence 97, verdict "block merge". It found no rule of the
+episode that treats H and F differently; its findings are on leakage, accounting edge cases, the
+merge's trust in its own records, and tests. "Applied" means the code changed, with a test.
+
+| # | Severity | Finding (short) | Answer |
+|---|---|---|---|
+| R01 | BLOCKER | The three-rate check on fold 8 uses data of folds 0-7's test blocks (and later) to set every fold's rate | Stopped on (point A above): implemented as written, the same for H and F, flagged in every summary (`rate_check`); amendment proposed: the check on fold 0 (`--rate-fold 0`), or one per fold |
+| R02 | BLOCKER | `slice_assets = -19` passes the parity check | Applied: `ArmsCfg.check` requires a non-negative integer, `asymmetric` counts anything but 0 or N as a subset, the campaign requires [0, 20] |
+| R03 | BLOCKER | F's flat-champion record depends on H's fit succeeding | Applied: validity per arm; F's record uses F's checks only (tested with H's evaluation diverged) |
+| R04 | BLOCKER | The tape comparison omits the notional and sigma; halving F's notionals changed D | Applied: notional, sigma and ADV in the tape; N = abs(q) B checked on every record (tested) |
+| R05 | BLOCKER | Planned episodes taken from the TWAP record; truncation passed | Applied: planned starts from the split alone (`tile_test_block`); starts, order and every parent array's shape checked (tested) |
+| R06 | BLOCKER | The merge never verifies an evaluation against its selected fit; validity fields default to success | Applied: rates re-selected from the rate fits and compared with `lr_selection.json`; each evaluation's identity (fit, rate, update, parameter and input digests, fit identity) must match; `fit_valid` has no defaults (tested) |
+| R07 | BLOCKER | A NaN shortfall left the campaign complete; `nanmean` hid directives | Applied: finite scored measures, positive notionals and cost + timing = S per record; directive IS strict (tested) |
+| R08 | BLOCKER | The public `make_update(..., runner=)` trains on a test-block batch (L30 again) | Applied: `mtask_real.make_update` validates every batch on the host and is the campaign's only update; `marms.make_update` stays the unchecked building block shared with the simulator (tested) |
+| R09 | BLOCKER | Float32 reductions depend on the block's eventual column set (later members) | Applied: column-order sums (`csum`); bit-identical episodes with and without a later-only member (tested) |
+| R10 | BLOCKER | The cut is derived from the mutable split; edited splits passed | Applied: the cut fixed in the script, the split pinned by SHA-256, block order and embargo checked (tested with three edits) |
+| R11 | BLOCKER | Manifests and caches carry no data identity | Applied: SHA-256 of every source array per (fold, block) in fits, evaluations and controls, checked by the merge; the copy's `MANIFEST.json` digest in the manifests; ELTRA's cache bound to its train source, configuration and key |
+| R12 | BLOCKER | Checkpoints escape the manifest's admission and are restored without provenance | Applied: checkpoints are manifest artifacts; a checkpoint restores only into the same fit (`fit_identity`), otherwise the run stops (tested) |
+| R13 | BLOCKER | Gross exposure above the cap at a bar is not flagged | Applied: flagged at every bar with the simulator's tolerance; a non-positive value fails the episode (tested) |
+| R14 | BLOCKER | Float32 remainders lose small fills; the account ends short | Applied: compensated fill sums, remainders derived from them, fills capped by the remainder, holdings checked at every settlement (tested) |
+| R15 | MAJOR | Exclusion waives the settlement cost in the account | Applied: settled at the last valid mark with the settlement's cost identity, still not scored |
+| R16 | MAJOR | Recurrent per-slot states carry over when a slot changes asset at a month start | Not changed: a remap by asset identity is possible for per-slot states (H's executing level, F) but not for H's upper level's whole-portfolio state, so it would treat the arms differently; both keep per-slot states and training never sees the change (A1). Stated limit; a candidate for a later cycle, applied to both arms |
+| R17 | MAJOR | The training log and rewards include excluded parents | Applied: masked out of the learning signals after the episode and out of the log's IS |
+| R18 | MAJOR | Invalid validation checkpoints are forgotten | Applied: counted per fit (`bad_val`); such a fit is not eligible and its unit is incomplete (tested) |
+| R19 | MAJOR | The ledger's `mean_d` is the pooled D | Applied: fortnight mean D and pooled D recorded separately |
+| R20 | MAJOR | Arm summaries use the first seed only | Applied: per-seed summaries and seed averages; CVaR from the directive-wise seed average |
+| R21 | MAJOR | Concurrent writers of the ELTRA-output cache | Applied: writes under a file lock (ELTRA training under its own) |
+| R22 | MAJOR | `_ROWS_SHA` keeps freed sources alive; tables reread every batch | Applied: the digest cache is cleared when sources are freed; tables kept per source |
+| R23 | MAJOR | The GPU estimate ignores the phase barrier | Applied: phase by phase, the busiest GPU, every GPU billed |
+| R24 | MAJOR | The information-parity test compared tracers and unrelated observations | Applied: concrete per-hour and per-slice observations of a replay episode, with nine-dimensional ELTRA inputs, compared by name |
+| R25 | MAJOR | The look-ahead test used an inactive hour, no inputs, no ranks | Applied: a decision inside an active window, M1's features as inputs, slots and tradability perturbed too; the fold-level part is R01 |
+| R26 | MAJOR | Constant sigma/ADV; compulsory exits checked only between executors; the real test misses exclusions | Applied: sigma and ADV move every hour (frozen values tested); the compulsory sale recomputed independently; the real-panel test covers fold 0's weeks 17-20 (exclusions present) |
+| R27 | MAJOR | The campaign's selection and merge are never executed by a test | Applied: the campaign end to end on the synthetic panel (smoke, fold 0, two seeds), the merge's rejection of six tampered artifacts, F's record without H, a foreign checkpoint refused |
+
+### Adversarial review, cycle 2 (Codex, reasoning effort high)
+
+Codex verified the revision against cycle 1 and attacked it again (it ran the code and mutated
+artifacts in memory): of R01-R27, 12 FIXED, 12 PARTIAL, 3 NOT_FIXED (R01, R08, R16); 20 new
+findings (10 BLOCKER, 8 MAJOR, 2 MINOR), confidence 97, verdict "block merge". The PARTIAL
+verdicts are covered by the new findings below. Every one is applied or answered; as the review
+protocol allows two cycles, no third external cycle was run.
+
+| # | Severity | Finding (short) | Answer |
+|---|---|---|---|
+| N01 | BLOCKER | The default campaign still leaks through the fold-8 rate check (R01) | Applied as a stop: the campaign refuses a rate fold whose train or validation block overlaps or follows an evaluated fold's test block, unless `--allow-cross-fold-rate-check` (the text as written) or `--rate-fold 0` (the proposed amendment); the author decides (point A). The smoke run (fold 8 only) is unaffected |
+| N02 | BLOCKER | F's record still depends on H's rate fits and on H's data identity | Applied: rates selected per arm (a missing arm leaves the other untouched); data identity from the run's registry `raw/sources.json`, not from the first fit read (tested) |
+| N03 | BLOCKER | Removing a directive or columns from every record passed | Applied: seven directives, the registered test source's column count, issue hours 0, 24, ... and the deadline draws recomputed from the directive key (tested) |
+| N04 | BLOCKER | A doubled-cost result could replace a base result | Applied: every result records its condition (tape, cost scale) and executor; fees must equal the condition's fee on the traded notional (tested with swapped conditions) |
+| N05 | BLOCKER | Self-consistent but foreign or incomplete fits were accepted | Applied: each fit's identity reconstructed from the configuration and the registry (arm, configuration hash, fold, seed, rate, budget, checkpoints, data); selected parameters required and finite; an exploration seed; the best checkpoint re-derived from the history (tested) |
+| N06 | BLOCKER | A checkpoint could skip the training budget | Applied: a restore needs a contiguous training log, the validation history of the checkpoints passed and a consistent best and failure count; a fit's record is validated the same way (tested) |
+| N07 | BLOCKER | The public unchecked replay update remained (R08); the wrapper admitted `validation` and `confirm_fit` | Applied: `marms.make_update` has no runner (simulator only), the runner-injectable update is private (`_make_update`), `mtask_real.make_update` accepts a development fold's `train` block only, and the bench uses it (tested) |
+| N08 | BLOCKER | No authoritative link to the current panel; evaluation inputs unverified | Applied: the registry is written at the first build of each (fold, block) and every later build must match it (a resume on other data stops); every record must carry the registered digest; evaluations record the fitted inputs' digest, compared with the fit's |
+| N09 | BLOCKER | Completion and disposition unchecked (negative or NaN unfilled passed) | Applied: finite filled, settled, unfilled and deviation; filled + settled = q, no reversal or excess; unfilled = abs(settled) B; deviation non-negative (tested) |
+| N10 | BLOCKER | Settlement could leave residual holdings against the reference (R14) | Applied: the remainder settled is the reference's target units minus the holdings, and the account is set to the target; every account ends on the reference's units bit for bit (tested) |
+| N11 | MAJOR | Notional, fees and cost lost small fills; the pace changed the cost at constant prices | Applied: compensated sums of notional, fees, spread and timing; impact telescoped on the compensated notional, charged on bars with a fill; pace invariance at constant prices tested |
+| N12 | MAJOR | H's upper levels still trained on excluded-only windows | Applied: hours without a parent left to score are inactive for the upper levels. Not changed: the upper level's action is one vector over every slot, inactive ones included, as in the simulator |
+| N13 | MAJOR | Per-slot recurrent states inherit another asset's history (R16) | Applied (revising the cycle-1 answer): `Policy.remap` moves per-asset states with their asset when slots change and zeroes entrants, for H's executing level (and its allotments) and for F alike; H's portfolio-wide state is kept, as proposed (tested). The simulator never calls it |
+| N14 | MAJOR | Under doubled costs the executors observe the base spread | Applied: they observe the effective half spread (times `cost_scale`), as envs_xl's observations do (tested) |
+| N15 | MAJOR | GPU admission accepted a zero-dollar CPU reservation | Applied: the runner also requires GPUs, a positive amount, pod minutes and this script in the reservation |
+| N16 | MAJOR | The parity test does not exercise the policies' input wiring | Partly: the builders are compared on concrete replay observations; the wiring of F's and H's network inputs to the builders is venue-independent code, tested in `tests/test_mandate.py` |
+| N17 | MAJOR | The compulsory-pace and gross tests accepted defects | Partly: the compulsory sale is now compared on traded notional and timing, reconstructed bar by bar (immediate liquidation fails it). The gross test checks the bar-level flag's wiring only; a recovering intrabar breach is not constructed |
+| N18 | MAJOR | Causality and campaign tests leave paths untested | Partly: the equal-weight tape reconstructed independently, pace invariance, the remap, six more merge mutations. Not added: perturbations inside an hour, a multi-fold selection-poisoning test (the cross-fold rate check now stops), hand-computed fortnight results with unequal notionals |
+| N19 | MINOR | The leakage note misstated the overlaps | Applied: `rate_leak` lists the actual overlaps of the rate fold's blocks with each test block |
+| N20 | MINOR | The bench omits FLOPs | Applied: reported (XLA counts a loop body once, so they are not used for sizing) |

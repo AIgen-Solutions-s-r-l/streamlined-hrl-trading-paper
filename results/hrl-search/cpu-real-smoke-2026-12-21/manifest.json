@@ -1,0 +1,105 @@
+{
+ "arms": {
+  "f": {
+   "hidden": 0
+  },
+  "h": {
+   "cadences": [
+    1
+   ],
+   "lower_hidden": 64,
+   "upper_hidden": [
+    64
+   ]
+  },
+  "shared": {
+   "fit_hours": 672,
+   "inputs": "feats",
+   "lambda_speed": 0.0,
+   "lrs": [
+    0.0001,
+    0.0003,
+    0.001
+   ],
+   "n_envs": 2,
+   "net": "gru",
+   "ppo": {
+    "clip": 0.2,
+    "ent_coef": 0.0,
+    "epochs": 1,
+    "gae_lambda": 0.95,
+    "gamma": 0.9995,
+    "hidden": 64,
+    "max_grad_norm": 0.5,
+    "minibatches": 2,
+    "reward_scale_execution": 1000.0,
+    "reward_scale_portfolio": 100.0,
+    "vf_coef": 0.5
+   },
+   "reward_scale": 10000.0,
+   "reward_timing": 1.0,
+   "slice_assets": 0
+  }
+ },
+ "costs": {
+  "cost_scale": 1.0,
+  "delist_haircut": 0.0,
+  "episode_hours": 168,
+  "exec_delay_5m": 0,
+  "fee_bps": 10.0,
+  "impact_cap": 0.1,
+  "impact_coef": 1.0,
+  "impact_exp": 0.5,
+  "initial_value": 1000000.0,
+  "lookback": 218,
+  "max_gross": 2.0,
+  "min_value_frac": 0.01,
+  "participation": 0.01
+ },
+ "folds": [
+  8
+ ],
+ "jax": "0.12.1",
+ "lr_check": true,
+ "nshards": 1,
+ "panel": {
+  "dev_only": true,
+  "dev_source": "dev_copy",
+  "n_hours": 74472
+ },
+ "rate_fold": 8,
+ "scale": {
+  "cache_dtype": "float32",
+  "checkpoints": [
+   0.5,
+   1.0
+  ],
+  "epochs": 1,
+  "eval_chunk": 2,
+  "fit_hours": 672,
+  "folds": [
+   8
+  ],
+  "horizon": 168,
+  "lrs": null,
+  "minibatches": 2,
+  "n_envs": 2,
+  "name": "smoke",
+  "seeds": [
+   0,
+   1
+  ],
+  "test_max": 2,
+  "val_max": 2,
+  "variant": "base"
+ },
+ "seeds": [
+  0,
+  1
+ ],
+ "source": {
+  "clean": true,
+  "commit": "01695644dcbaab1e3054a9cd19b71082025c984a",
+  "tree": "e3b0c44298fc1c14"
+ }
+}

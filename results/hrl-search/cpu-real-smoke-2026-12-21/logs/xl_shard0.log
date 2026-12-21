@@ -1,0 +1,37 @@
+[2026-12-21T15:31:04] [shard 0] source fold 8 train: 64272 hours x 148 columns (102s)
+[2026-12-21T15:32:40] [shard 0] source fold 8 validation: 69408 hours x 155 columns (96s)
+[2026-12-21T15:32:48] [shard 0]   H_f8_r0_s0 checkpoint 1/2: validation IS 29.326 bp
+[2026-12-21T15:32:49] [shard 0]   H_f8_r0_s0 checkpoint 2/2: validation IS 29.325 bp
+[2026-12-21T15:32:49] [shard 0] fit H_f8_r0_s0: 672 simulated hours in 0.8s, compile 2.5s
+[2026-12-21T15:32:53] [shard 0]   H_f8_r1_s0 checkpoint 1/2: validation IS 29.329 bp
+[2026-12-21T15:32:53] [shard 0]   H_f8_r1_s0 checkpoint 2/2: validation IS 29.327 bp
+[2026-12-21T15:32:53] [shard 0] fit H_f8_r1_s0: 672 simulated hours in 0.8s, compile 2.5s
+[2026-12-21T15:32:57] [shard 0]   H_f8_r2_s0 checkpoint 1/2: validation IS 29.343 bp
+[2026-12-21T15:32:58] [shard 0]   H_f8_r2_s0 checkpoint 2/2: validation IS 29.340 bp
+[2026-12-21T15:32:58] [shard 0] fit H_f8_r2_s0: 672 simulated hours in 1.1s, compile 2.3s
+[2026-12-21T15:33:04] [shard 0]   F_f8_r0_s0 checkpoint 1/2: validation IS 31.689 bp
+[2026-12-21T15:33:05] [shard 0]   F_f8_r0_s0 checkpoint 2/2: validation IS 31.689 bp
+[2026-12-21T15:33:05] [shard 0] fit F_f8_r0_s0: 672 simulated hours in 1.1s, compile 2.2s
+[2026-12-21T15:33:08] [shard 0]   F_f8_r1_s0 checkpoint 1/2: validation IS 31.695 bp
+[2026-12-21T15:33:09] [shard 0]   F_f8_r1_s0 checkpoint 2/2: validation IS 31.695 bp
+[2026-12-21T15:33:09] [shard 0] fit F_f8_r1_s0: 672 simulated hours in 1.0s, compile 1.9s
+[2026-12-21T15:33:13] [shard 0]   F_f8_r2_s0 checkpoint 1/2: validation IS 31.717 bp
+[2026-12-21T15:33:14] [shard 0]   F_f8_r2_s0 checkpoint 2/2: validation IS 31.714 bp
+[2026-12-21T15:33:14] [shard 0] fit F_f8_r2_s0: 672 simulated hours in 1.1s, compile 2.1s
+[2026-12-21T15:33:31] [shard 0] source fold 8 test: 74472 hours x 159 columns (16s)
+[2026-12-21T15:33:35] [shard 0] control twap fold 8: 2 episodes, IS 25.269 bp (4.5s)
+[2026-12-21T15:33:39] [shard 0] control immediate fold 8: 2 episodes, IS 36.953 bp (4.4s)
+[2026-12-21T15:33:44] [shard 0] control hourly fold 8: 2 episodes, IS 25.003 bp (4.7s)
+[2026-12-21T15:34:09] [shard 0] source fold 8 train: 64272 hours x 148 columns (24s)
+[2026-12-21T15:34:35] [shard 0] source fold 8 validation: 69408 hours x 155 columns (26s)
+[2026-12-21T15:34:40] [shard 0]   H_f8_r0_s1 checkpoint 1/2: validation IS 29.316 bp
+[2026-12-21T15:34:41] [shard 0]   H_f8_r0_s1 checkpoint 2/2: validation IS 29.320 bp
+[2026-12-21T15:34:41] [shard 0] fit H_f8_r0_s1: 672 simulated hours in 0.8s, compile 2.6s
+[2026-12-21T15:34:47] [shard 0]   F_f8_r0_s1 checkpoint 1/2: validation IS 31.692 bp
+[2026-12-21T15:34:47] [shard 0]   F_f8_r0_s1 checkpoint 2/2: validation IS 31.695 bp
+[2026-12-21T15:34:47] [shard 0] fit F_f8_r0_s1: 672 simulated hours in 1.0s, compile 2.0s
+[2026-12-21T15:34:59] [shard 0] source fold 8 test: 74472 hours x 159 columns (11s)
+[2026-12-21T15:35:04] [shard 0] eval H fold 8 seed 0: test IS 35.614 bp
+[2026-12-21T15:35:10] [shard 0] eval F fold 8 seed 0: test IS 36.659 bp
+[2026-12-21T15:35:10] [shard 0] eval H fold 8 seed 1: test IS 35.614 bp
+[2026-12-21T15:35:11] [shard 0] eval F fold 8 seed 1: test IS 36.658 bp

@@ -115,6 +115,14 @@ before any of its runs.
   development folds' test blocks under item B's assumed costs (fixed rules, not arms). It cannot
   show anything about H against F.
 
+**As run** (2026-12-21, CPU, nothing billed): 7 runs, 0 failed, 0 abandoned, 0 GPU-hours. The
+three planned runs at the first code (`mandate-real-build-smoke`, `-controls`, `-bench`), and,
+after the adversarial review changed the code, the controls once more after its first cycle
+(`-controls-r2`) and all three at the final code (`-controls-r3`, `-smoke-r2`, `-bench-r2`).
+Nothing else was varied; the controls' IS agree to the third decimal across the three code
+versions. Outcomes: `docs/decisions/XL.md` (2026-12-21, the replay) and
+`results/hrl-search/cpu-real-*-2026-12-21/`.
+
 ## Infrastructure runs (2026-12-21): the launcher's own tests
 
 Not a cycle: these pods ran no experiment code. They are entered in the ledger by hand because

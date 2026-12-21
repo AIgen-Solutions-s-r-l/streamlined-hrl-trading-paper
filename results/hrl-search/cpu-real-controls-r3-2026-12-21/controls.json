@@ -1,0 +1,859 @@
+{
+ "status": "EXPLORATORY (docs/hrl-search.md, section 2.1): not a finding, not an effect size. Binance spot replay of the development period under item B's assumed costs; no price reaction, no passive orders.",
+ "scale": "full",
+ "folds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "mre_dev": 3.0154484863503868,
+ "twap_is_ex_fee": 30.154484863503864,
+ "dev_set": {
+  "venue": "replay",
+  "block": "test",
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "episodes": {
+   "0": 25,
+   "1": 26,
+   "2": 25,
+   "3": 26,
+   "4": 26,
+   "5": 26,
+   "6": 25,
+   "7": 26,
+   "8": 25
+  },
+  "starts_sha": "8db858c7d87c1551",
+  "horizon": 168,
+  "costs": {
+   "episode_hours": 168,
+   "lookback": 218,
+   "initial_value": 1000000.0,
+   "max_gross": 2.0,
+   "fee_bps": 10.0,
+   "participation": 0.01,
+   "impact_coef": 1.0,
+   "impact_exp": 0.5,
+   "impact_cap": 0.1,
+   "cost_scale": 1.0,
+   "exec_delay_5m": 0,
+   "delist_haircut": 0.0,
+   "min_value_frac": 0.01
+  },
+  "condition": "base",
+  "directive_root": 20261221
+ },
+ "controls": {
+  "twap": {
+   "is_bp": {
+    "base": 40.151260045964314,
+    "cost2x": 74.14396165778989,
+    "ew": 31.633517535775653
+   },
+   "summary": {
+    "is_bp": 40.151260045964314,
+    "is_ex_fee_bp": 30.154484863503864,
+    "is_cost_bp": 33.99270155581136,
+    "is_timing_bp": 6.158558492099382,
+    "fee_bp": 9.996775182460452,
+    "unfilled_frac": 0.13845766167324253,
+    "cvar95_directive_bp": 228.61033074327273,
+    "n_parents": 32362,
+    "n_directives": 1610,
+    "inventory_dev": 0.03910138100893279,
+    "parents": 32375,
+    "scored": 32362,
+    "excluded": 13,
+    "excluded_share": 0.00040154440154440156,
+    "excluded_notional_share": 0.00042557769892688583,
+    "compulsory": 186,
+    "orphan": 0
+   },
+   "by_fold": {
+    "0": {
+     "is_bp": {
+      "base": 32.05165157419886,
+      "cost2x": 63.93536928741192,
+      "ew": 70.33307398016456
+     },
+     "summary": {
+      "is_bp": 32.05165157419886,
+      "is_ex_fee_bp": 22.074354578390658,
+      "is_cost_bp": 31.883717881992492,
+      "is_timing_bp": 0.1679336911281558,
+      "fee_bp": 9.9772969958082,
+      "unfilled_frac": 0.044590035215536075,
+      "cvar95_directive_bp": 264.1616448862089,
+      "n_parents": 3499,
+      "n_directives": 175,
+      "inventory_dev": 0.011537642870342148,
+      "parents": 3506,
+      "scored": 3499,
+      "excluded": 7,
+      "excluded_share": 0.0019965772960638907,
+      "excluded_notional_share": 0.002442598705820887,
+      "compulsory": 17,
+      "orphan": 0
+     }
+    },
+    "1": {
+     "is_bp": {
+      "base": 50.077334217653636,
+      "cost2x": 85.82151836473265,
+      "ew": 39.01072646532257
+     },
+     "summary": {
+      "is_bp": 50.077334217653636,
+      "is_ex_fee_bp": 40.07379652855617,
+      "is_cost_bp": 35.74418416224413,
+      "is_timing_bp": 14.333150131026391,
+      "fee_bp": 10.003537689097472,
+      "unfilled_frac": 0.17708051970517166,
+      "cvar95_directive_bp": 253.91589197184223,
+      "n_parents": 3658,
+      "n_directives": 182,
+      "inventory_dev": 0.04958375956289176,
+      "parents": 3658,
+      "scored": 3658,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 18,
+      "orphan": 0
+     }
+    },
+    "2": {
+     "is_bp": {
+      "base": 45.46070112428267,
+      "cost2x": 81.33963095775758,
+      "ew": 44.354839262633455
+     },
+     "summary": {
+      "is_bp": 45.46070112428267,
+      "is_ex_fee_bp": 35.465168435605584,
+      "is_cost_bp": 35.878929879866746,
+      "is_timing_bp": 9.581771239885763,
+      "fee_bp": 9.99553268867709,
+      "unfilled_frac": 0.16296512396373453,
+      "cvar95_directive_bp": 214.63346006939827,
+      "n_parents": 3525,
+      "n_directives": 175,
+      "inventory_dev": 0.044513761271824964,
+      "parents": 3525,
+      "scored": 3525,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 25,
+      "orphan": 0
+     }
+    },
+    "3": {
+     "is_bp": {
+      "base": 56.14494703689242,
+      "cost2x": 93.44746469057439,
+      "ew": 57.904761327810974
+     },
+     "summary": {
+      "is_bp": 56.14494703689242,
+      "is_ex_fee_bp": 46.134834188912194,
+      "is_cost_bp": 37.302517759289145,
+      "is_timing_bp": 18.842429231891465,
+      "fee_bp": 10.010112847980226,
+      "unfilled_frac": 0.2216442344094712,
+      "cvar95_directive_bp": 222.8563050585453,
+      "n_parents": 3665,
+      "n_directives": 182,
+      "inventory_dev": 0.0731616352726245,
+      "parents": 3665,
+      "scored": 3665,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 25,
+      "orphan": 0
+     }
+    },
+    "4": {
+     "is_bp": {
+      "base": 42.72487165636402,
+      "cost2x": 74.15063443527049,
+      "ew": 29.79182229053626
+     },
+     "summary": {
+      "is_bp": 42.72487165636402,
+      "is_ex_fee_bp": 32.72825229529002,
+      "is_cost_bp": 31.425762388612952,
+      "is_timing_bp": 11.299109387863481,
+      "fee_bp": 9.996619361074009,
+      "unfilled_frac": 0.06995370341827364,
+      "cvar95_directive_bp": 271.4012297715912,
+      "n_parents": 3657,
+      "n_directives": 182,
+      "inventory_dev": 0.01335837977608316,
+      "parents": 3657,
+      "scored": 3657,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 17,
+      "orphan": 0
+     }
+    },
+    "5": {
+     "is_bp": {
+      "base": 27.346511958165824,
+      "cost2x": 60.87442575511545,
+      "ew": 8.756181395852542
+     },
+     "summary": {
+      "is_bp": 27.346511958165824,
+      "is_ex_fee_bp": 17.348747117351827,
+      "is_cost_bp": 33.527913790705625,
+      "is_timing_bp": -6.181402053670907,
+      "fee_bp": 9.997764840813996,
+      "unfilled_frac": 0.0946805569185747,
+      "cvar95_directive_bp": 229.17027686063003,
+      "n_parents": 3669,
+      "n_directives": 182,
+      "inventory_dev": 0.026777430446815687,
+      "parents": 3669,
+      "scored": 3669,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 29,
+      "orphan": 0
+     }
+    },
+    "6": {
+     "is_bp": {
+      "base": 43.82421065432735,
+      "cost2x": 77.37011127103783,
+      "ew": 48.55910671689279
+     },
+     "summary": {
+      "is_bp": 43.82421065432735,
+      "is_ex_fee_bp": 33.833025955950035,
+      "is_cost_bp": 33.545900483594636,
+      "is_timing_bp": 10.278310168297642,
+      "fee_bp": 9.991184698377316,
+      "unfilled_frac": 0.10774562443046057,
+      "cvar95_directive_bp": 246.42320085592527,
+      "n_parents": 3514,
+      "n_directives": 175,
+      "inventory_dev": 0.025476761864443264,
+      "parents": 3520,
+      "scored": 3514,
+      "excluded": 6,
+      "excluded_share": 0.0017045454545454545,
+      "excluded_notional_share": 0.0014550064438545497,
+      "compulsory": 20,
+      "orphan": 0
+     }
+    },
+    "7": {
+     "is_bp": {
+      "base": 28.94957096304192,
+      "cost2x": 60.13223993326835,
+      "ew": -2.8004229717136186
+     },
+     "summary": {
+      "is_bp": 28.94957096304192,
+      "is_ex_fee_bp": 18.949917743650094,
+      "is_cost_bp": 31.18266879249263,
+      "is_timing_bp": -2.2330977063811934,
+      "fee_bp": 9.999653219391826,
+      "unfilled_frac": 0.1262818257189841,
+      "cvar95_directive_bp": 142.0547677379465,
+      "n_parents": 3659,
+      "n_directives": 182,
+      "inventory_dev": 0.03164177339639556,
+      "parents": 3659,
+      "scored": 3659,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 19,
+      "orphan": 0
+     }
+    },
+    "8": {
+     "is_bp": {
+      "base": 33.485212645872366,
+      "cost2x": 68.8261196125117,
+      "ew": -12.161873165309444
+     },
+     "summary": {
+      "is_bp": 33.485212645872366,
+      "is_ex_fee_bp": 23.487006305738735,
+      "is_cost_bp": 35.34090684210138,
+      "is_timing_bp": -1.8556942239833119,
+      "fee_bp": 9.998206340133633,
+      "unfilled_frac": 0.24019003832304087,
+      "cvar95_directive_bp": 176.74135975659738,
+      "n_parents": 3516,
+      "n_directives": 175,
+      "inventory_dev": 0.07460646048330082,
+      "parents": 3516,
+      "scored": 3516,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 16,
+      "orphan": 0
+     }
+    }
+   }
+  },
+  "immediate": {
+   "is_bp": {
+    "base": 40.55601180383976,
+    "cost2x": 74.56926014147092,
+    "ew": 38.08203928246458
+   },
+   "summary": {
+    "is_bp": 40.55601180383976,
+    "is_ex_fee_bp": 30.555895602146435,
+    "is_cost_bp": 34.0132483540377,
+    "is_timing_bp": 6.542763429587034,
+    "fee_bp": 10.000116201693318,
+    "unfilled_frac": 0.11232228960334639,
+    "cvar95_directive_bp": 139.9436625466995,
+    "n_parents": 32362,
+    "n_directives": 1610,
+    "inventory_dev": 0.38471698562435835,
+    "parents": 32375,
+    "scored": 32362,
+    "excluded": 13,
+    "excluded_share": 0.00040154440154440156,
+    "excluded_notional_share": 0.00042557769892688583,
+    "compulsory": 186,
+    "orphan": 0
+   },
+   "by_fold": {
+    "0": {
+     "is_bp": {
+      "base": 37.57243065656272,
+      "cost2x": 69.58080321934102,
+      "ew": 55.411587953647384
+     },
+     "summary": {
+      "is_bp": 37.57243065656272,
+      "is_ex_fee_bp": 27.577058172328837,
+      "is_cost_bp": 32.00837259582543,
+      "is_timing_bp": 5.5640581728612934,
+      "fee_bp": 9.995372484233883,
+      "unfilled_frac": 0.029961933622674793,
+      "cvar95_directive_bp": 151.1240322566075,
+      "n_parents": 3499,
+      "n_directives": 175,
+      "inventory_dev": 0.4278199945782992,
+      "parents": 3506,
+      "scored": 3499,
+      "excluded": 7,
+      "excluded_share": 0.0019965772960638907,
+      "excluded_notional_share": 0.002442598705820887,
+      "compulsory": 17,
+      "orphan": 0
+     }
+    },
+    "1": {
+     "is_bp": {
+      "base": 45.96536157531265,
+      "cost2x": 81.72648090345672,
+      "ew": 48.849908208535155
+     },
+     "summary": {
+      "is_bp": 45.96536157531265,
+      "is_ex_fee_bp": 35.961313385962,
+      "is_cost_bp": 35.76111917048644,
+      "is_timing_bp": 10.20424237221532,
+      "fee_bp": 10.004048189350645,
+      "unfilled_frac": 0.14198950170082109,
+      "cvar95_directive_bp": 153.09347398556804,
+      "n_parents": 3658,
+      "n_directives": 182,
+      "inventory_dev": 0.3631411216789573,
+      "parents": 3658,
+      "scored": 3658,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 18,
+      "orphan": 0
+     }
+    },
+    "2": {
+     "is_bp": {
+      "base": 40.894587913169524,
+      "cost2x": 76.78759471656798,
+      "ew": 34.67383105045828
+     },
+     "summary": {
+      "is_bp": 40.894587913169524,
+      "is_ex_fee_bp": 30.8958813896791,
+      "is_cost_bp": 35.89300676182956,
+      "is_timing_bp": 5.001581096349604,
+      "fee_bp": 9.998706523490425,
+      "unfilled_frac": 0.13374410859643052,
+      "cvar95_directive_bp": 153.97999628637615,
+      "n_parents": 3525,
+      "n_directives": 175,
+      "inventory_dev": 0.3659675351365412,
+      "parents": 3525,
+      "scored": 3525,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 25,
+      "orphan": 0
+     }
+    },
+    "3": {
+     "is_bp": {
+      "base": 54.0480988992459,
+      "cost2x": 91.33589797682849,
+      "ew": 54.44894822137465
+     },
+     "summary": {
+      "is_bp": 54.0480988992459,
+      "is_ex_fee_bp": 44.04225013315306,
+      "is_cost_bp": 37.28779907745956,
+      "is_timing_bp": 16.760299833507474,
+      "fee_bp": 10.005848766092843,
+      "unfilled_frac": 0.17986291749623512,
+      "cvar95_directive_bp": 159.8138908662901,
+      "n_parents": 3665,
+      "n_directives": 182,
+      "inventory_dev": 0.33890621996927917,
+      "parents": 3665,
+      "scored": 3665,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 25,
+      "orphan": 0
+     }
+    },
+    "4": {
+     "is_bp": {
+      "base": 34.29310862733494,
+      "cost2x": 65.7197395655355,
+      "ew": 25.20296746504742
+     },
+     "summary": {
+      "is_bp": 34.29310862733494,
+      "is_ex_fee_bp": 24.293856615545593,
+      "is_cost_bp": 31.426631055004158,
+      "is_timing_bp": 2.8664775178230038,
+      "fee_bp": 9.999252011789347,
+      "unfilled_frac": 0.05681331733626982,
+      "cvar95_directive_bp": 111.99296417656278,
+      "n_parents": 3657,
+      "n_directives": 182,
+      "inventory_dev": 0.4182784928210398,
+      "parents": 3657,
+      "scored": 3657,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 17,
+      "orphan": 0
+     }
+    },
+    "5": {
+     "is_bp": {
+      "base": 35.449072406833146,
+      "cost2x": 68.98940358518773,
+      "ew": 31.670265799345987
+     },
+     "summary": {
+      "is_bp": 35.449072406833146,
+      "is_ex_fee_bp": 25.45117484504139,
+      "is_cost_bp": 33.540331148591434,
+      "is_timing_bp": 1.9087413343102784,
+      "fee_bp": 9.997897561791754,
+      "unfilled_frac": 0.07363319473929787,
+      "cvar95_directive_bp": 124.92937015804681,
+      "n_parents": 3669,
+      "n_directives": 182,
+      "inventory_dev": 0.40464763478538235,
+      "parents": 3669,
+      "scored": 3669,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 29,
+      "orphan": 0
+     }
+    },
+    "6": {
+     "is_bp": {
+      "base": 43.73270934873021,
+      "cost2x": 77.32242917507246,
+      "ew": 44.89118662366868
+     },
+     "summary": {
+      "is_bp": 43.73270934873021,
+      "is_ex_fee_bp": 33.72983660078343,
+      "is_cost_bp": 33.58971989912078,
+      "is_timing_bp": 10.142989393640772,
+      "fee_bp": 10.002872747946776,
+      "unfilled_frac": 0.08705847420775056,
+      "cvar95_directive_bp": 147.54631537079183,
+      "n_parents": 3514,
+      "n_directives": 175,
+      "inventory_dev": 0.4020751409817912,
+      "parents": 3520,
+      "scored": 3514,
+      "excluded": 6,
+      "excluded_share": 0.0017045454545454545,
+      "excluded_notional_share": 0.0014550064438545497,
+      "compulsory": 20,
+      "orphan": 0
+     }
+    },
+    "7": {
+     "is_bp": {
+      "base": 32.634189825672834,
+      "cost2x": 63.80663307846365,
+      "ew": 16.208174959958775
+     },
+     "summary": {
+      "is_bp": 32.634189825672834,
+      "is_ex_fee_bp": 22.637373184326318,
+      "is_cost_bp": 31.1724431917208,
+      "is_timing_bp": 1.461746666740248,
+      "fee_bp": 9.996816641346514,
+      "unfilled_frac": 0.1034563127523339,
+      "cvar95_directive_bp": 91.16870228697769,
+      "n_parents": 3659,
+      "n_directives": 182,
+      "inventory_dev": 0.3963316684586392,
+      "parents": 3659,
+      "scored": 3659,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 19,
+      "orphan": 0
+     }
+    },
+    "8": {
+     "is_bp": {
+      "base": 39.86068932926891,
+      "cost2x": 75.2029228645529,
+      "ew": 31.45491549097201
+     },
+     "summary": {
+      "is_bp": 39.86068932926891,
+      "is_ex_fee_bp": 29.860870177240805,
+      "is_cost_bp": 35.34223375333819,
+      "is_timing_bp": 4.518455357816717,
+      "fee_bp": 9.9998191520281,
+      "unfilled_frac": 0.20367759772336297,
+      "cvar95_directive_bp": 129.08948647846825,
+      "n_parents": 3516,
+      "n_directives": 175,
+      "inventory_dev": 0.3468808611633951,
+      "parents": 3516,
+      "scored": 3516,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 16,
+      "orphan": 0
+     }
+    }
+   }
+  },
+  "hourly": {
+   "is_bp": {
+    "base": 39.06819170381814,
+    "cost2x": 73.06680538293567,
+    "ew": 30.613190294041082
+   },
+   "summary": {
+    "is_bp": 39.06819170381814,
+    "is_ex_fee_bp": 29.070887789094474,
+    "is_cost_bp": 33.99861379442827,
+    "is_timing_bp": 5.069577863735335,
+    "fee_bp": 9.997303914723666,
+    "unfilled_frac": 0.12035686810835798,
+    "cvar95_directive_bp": 218.0616992881655,
+    "n_parents": 32362,
+    "n_directives": 1610,
+    "inventory_dev": 0.05262904988399239,
+    "parents": 32375,
+    "scored": 32362,
+    "excluded": 13,
+    "excluded_share": 0.00040154440154440156,
+    "excluded_notional_share": 0.00042557769892688583,
+    "compulsory": 186,
+    "orphan": 0
+   },
+   "by_fold": {
+    "0": {
+     "is_bp": {
+      "base": 33.234712446809866,
+      "cost2x": 65.16812252801247,
+      "ew": 70.2759707212567
+     },
+     "summary": {
+      "is_bp": 33.234712446809866,
+      "is_ex_fee_bp": 23.25350274108648,
+      "is_cost_bp": 31.933409869667955,
+      "is_timing_bp": 1.3013028031892395,
+      "fee_bp": 9.981209705723387,
+      "unfilled_frac": 0.03449365839108735,
+      "cvar95_directive_bp": 245.83764150616122,
+      "n_parents": 3499,
+      "n_directives": 175,
+      "inventory_dev": 0.0393162406406417,
+      "parents": 3506,
+      "scored": 3499,
+      "excluded": 7,
+      "excluded_share": 0.0019965772960638907,
+      "excluded_notional_share": 0.002442598705820887,
+      "compulsory": 17,
+      "orphan": 0
+     }
+    },
+    "1": {
+     "is_bp": {
+      "base": 47.99252956607545,
+      "cost2x": 83.74158824234607,
+      "ew": 36.2149051891736
+     },
+     "summary": {
+      "is_bp": 47.99252956607545,
+      "is_ex_fee_bp": 37.988608677265894,
+      "is_cost_bp": 35.74905902705763,
+      "is_timing_bp": 12.243470414765158,
+      "fee_bp": 10.003920888809555,
+      "unfilled_frac": 0.154351891026769,
+      "cvar95_directive_bp": 244.26843756246922,
+      "n_parents": 3658,
+      "n_directives": 182,
+      "inventory_dev": 0.0588803969854844,
+      "parents": 3658,
+      "scored": 3658,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 18,
+      "orphan": 0
+     }
+    },
+    "2": {
+     "is_bp": {
+      "base": 43.17091906053128,
+      "cost2x": 79.04447137407892,
+      "ew": 42.07801000991116
+     },
+     "summary": {
+      "is_bp": 43.17091906053128,
+      "is_ex_fee_bp": 33.176395027956175,
+      "is_cost_bp": 35.87355247963458,
+      "is_timing_bp": 7.297366441315688,
+      "fee_bp": 9.994524032575109,
+      "unfilled_frac": 0.14275516458061302,
+      "cvar95_directive_bp": 200.52672304699482,
+      "n_parents": 3525,
+      "n_directives": 175,
+      "inventory_dev": 0.053805851448090844,
+      "parents": 3525,
+      "scored": 3525,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 25,
+      "orphan": 0
+     }
+    },
+    "3": {
+     "is_bp": {
+      "base": 54.494419836079246,
+      "cost2x": 91.79980828373309,
+      "ew": 57.344804933850305
+     },
+     "summary": {
+      "is_bp": 54.494419836079246,
+      "is_ex_fee_bp": 44.48383143793636,
+      "is_cost_bp": 37.30538875745847,
+      "is_timing_bp": 17.18903093723336,
+      "fee_bp": 10.010588398142888,
+      "unfilled_frac": 0.1945305246468008,
+      "cvar95_directive_bp": 212.48465440559042,
+      "n_parents": 3665,
+      "n_directives": 182,
+      "inventory_dev": 0.06954476085591738,
+      "parents": 3665,
+      "scored": 3665,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 25,
+      "orphan": 0
+     }
+    },
+    "4": {
+     "is_bp": {
+      "base": 41.87860805697017,
+      "cost2x": 73.30785525653248,
+      "ew": 27.227749777159733
+     },
+     "summary": {
+      "is_bp": 41.87860805697017,
+      "is_ex_fee_bp": 31.880963947903105,
+      "is_cost_bp": 31.42924715314061,
+      "is_timing_bp": 10.449360945508792,
+      "fee_bp": 9.997644109067062,
+      "unfilled_frac": 0.059609404211054304,
+      "cvar95_directive_bp": 260.0038269372907,
+      "n_parents": 3657,
+      "n_directives": 182,
+      "inventory_dev": 0.03850771252065303,
+      "parents": 3657,
+      "scored": 3657,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 17,
+      "orphan": 0
+     }
+    },
+    "5": {
+     "is_bp": {
+      "base": 27.1459950085159,
+      "cost2x": 60.67018041889243,
+      "ew": 8.956262305916097
+     },
+     "summary": {
+      "is_bp": 27.1459950085159,
+      "is_ex_fee_bp": 17.14938983435076,
+      "is_cost_bp": 33.524185891165914,
+      "is_timing_bp": -6.378191050855533,
+      "fee_bp": 9.99660517416514,
+      "unfilled_frac": 0.08041172774816413,
+      "cvar95_directive_bp": 217.9913629641826,
+      "n_parents": 3669,
+      "n_directives": 182,
+      "inventory_dev": 0.04719361268922603,
+      "parents": 3669,
+      "scored": 3669,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 29,
+      "orphan": 0
+     }
+    },
+    "6": {
+     "is_bp": {
+      "base": 42.41785249008785,
+      "cost2x": 75.96580952116747,
+      "ew": 46.27010044367836
+     },
+     "summary": {
+      "is_bp": 42.41785249008785,
+      "is_ex_fee_bp": 32.42596003861535,
+      "is_cost_bp": 33.54795695180209,
+      "is_timing_bp": 8.869895538350425,
+      "fee_bp": 9.99189245147251,
+      "unfilled_frac": 0.09220746695616297,
+      "cvar95_directive_bp": 239.25264840936129,
+      "n_parents": 3514,
+      "n_directives": 175,
+      "inventory_dev": 0.04471855439016286,
+      "parents": 3520,
+      "scored": 3514,
+      "excluded": 6,
+      "excluded_share": 0.0017045454545454545,
+      "excluded_notional_share": 0.0014550064438545497,
+      "compulsory": 20,
+      "orphan": 0
+     }
+    },
+    "7": {
+     "is_bp": {
+      "base": 27.621571584620735,
+      "cost2x": 58.80503954685724,
+      "ew": -2.7346477887119174
+     },
+     "summary": {
+      "is_bp": 27.621571584620735,
+      "is_ex_fee_bp": 17.62165302224301,
+      "is_cost_bp": 31.183467828897765,
+      "is_timing_bp": -3.5618961061282337,
+      "fee_bp": 9.999918562377728,
+      "unfilled_frac": 0.10941315044633991,
+      "cvar95_directive_bp": 132.8578017206456,
+      "n_parents": 3659,
+      "n_directives": 182,
+      "inventory_dev": 0.047853431422393386,
+      "parents": 3659,
+      "scored": 3659,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 19,
+      "orphan": 0
+     }
+    },
+    "8": {
+     "is_bp": {
+      "base": 32.43546785019102,
+      "cost2x": 67.77612418718704,
+      "ew": -11.025640355571971
+     },
+     "summary": {
+      "is_bp": 32.43546785019102,
+      "is_ex_fee_bp": 22.43703609881459,
+      "is_cost_bp": 35.340656523547715,
+      "is_timing_bp": -2.905188911013119,
+      "fee_bp": 9.998431751376424,
+      "unfilled_frac": 0.2145889404223776,
+      "cvar95_directive_bp": 168.27735358150076,
+      "n_parents": 3516,
+      "n_directives": 175,
+      "inventory_dev": 0.07344633826230182,
+      "parents": 3516,
+      "scored": 3516,
+      "excluded": 0,
+      "excluded_share": 0.0,
+      "excluded_notional_share": 0.0,
+      "compulsory": 16,
+      "orphan": 0
+     }
+    }
+   }
+  }
+ },
+ "complete": true,
+ "invalid_reasons": []
+}

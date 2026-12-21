@@ -1,0 +1,127 @@
+{
+ "argv": [
+  "run_mandate_real.py",
+  "--scale",
+  "full",
+  "--stage",
+  "bench",
+  "--bench-envs",
+  "64",
+  "--bench-reps",
+  "2",
+  "--out",
+  "../../results/hrl-search/cpu-real-bench-2026-12-21",
+  "--ledger",
+  "production",
+  "--run-id",
+  "mandate-real-build-bench",
+  "--cycle",
+  "mandate-real-build"
+ ],
+ "scale": {
+  "name": "full",
+  "n_envs": 128,
+  "fit_hours": 10000000,
+  "checkpoints": [
+   0.2,
+   0.5,
+   1.0
+  ],
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "folds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "val_max": null,
+  "test_max": null,
+  "lrs": null,
+  "epochs": 4,
+  "minibatches": 4,
+  "eval_chunk": 16,
+  "horizon": 168,
+  "variant": "base",
+  "cache_dtype": "float32"
+ },
+ "arms": {
+  "shared": {
+   "inputs": "feats",
+   "net": "gru",
+   "reward_timing": 1.0,
+   "reward_scale": 10000.0,
+   "lambda_speed": 0.0,
+   "lrs": [
+    0.0001,
+    0.0003,
+    0.001
+   ],
+   "fit_hours": 10000000,
+   "n_envs": 128,
+   "slice_assets": 0,
+   "ppo": {
+    "gamma": 0.9995,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "vf_coef": 0.5,
+    "ent_coef": 0.0,
+    "max_grad_norm": 0.5,
+    "epochs": 4,
+    "minibatches": 4,
+    "hidden": 64,
+    "reward_scale_portfolio": 100.0,
+    "reward_scale_execution": 1000.0
+   }
+  },
+  "h": {
+   "cadences": [
+    1
+   ],
+   "upper_hidden": [
+    64
+   ],
+   "lower_hidden": 64
+  },
+  "f": {
+   "hidden": 0
+  }
+ },
+ "status": "EXPLORATORY (docs/hrl-search.md, section 2.1): not a finding, not an effect size. Binance spot replay of the development period under item B's assumed costs; no price reaction, no passive orders.",
+ "commit": "17463b10fa514af054a818209cc0817b6b668268",
+ "nshards": 1,
+ "jax": "0.12.1",
+ "backend": "cpu",
+ "reservation": null,
+ "launch_id": "local",
+ "panel": {
+  "dev_source": "dev_copy",
+  "n_hours": 74472,
+  "dev_only": true
+ },
+ "costs": {
+  "episode_hours": 168,
+  "lookback": 218,
+  "initial_value": 1000000.0,
+  "max_gross": 2.0,
+  "fee_bps": 10.0,
+  "participation": 0.01,
+  "impact_coef": 1.0,
+  "impact_exp": 0.5,
+  "impact_cap": 0.1,
+  "cost_scale": 1.0,
+  "exec_delay_5m": 0,
+  "delist_haircut": 0.0,
+  "min_value_frac": 0.01
+ }
+}
