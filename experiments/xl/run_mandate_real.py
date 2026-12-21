@@ -1362,24 +1362,33 @@ def bench(ctx, sc, cfg, args) -> dict:
     return out
 
 
+# The simulator's mandate arms on one RTX 4090 at 128 environments, update plus market pass
+# (docs/hrl-search.md, amendment A2, cycle `mandate-rates`)
+A2_GPU_RATES = {"H": 6987.0, "F": 6501.0}
+
+
 def gpu_estimate(b: dict, fit_hours: int = 10_000_000, seeds: int = 5, folds: int = 9,
-                 n_rates: int = 3, gpus: int = 5, usd_per_gpu_h: float = LG.PLANNING_USD_PER_GPU_H,
+                 n_rates: int = 3, gpus: int = 3, usd_per_gpu_h: float = LG.PLANNING_USD_PER_GPU_H,
                  eval_overhead: float = 0.15) -> dict:
     """One real-data cycle (section 8.2, row 4) on one pod of `gpus` GPUs, as `run_all` assigns
     it: phase 1, the rate fits (i mod G); phase 2, the (fold, seed) units j mod G, each one H and
     one F fit (the rate unit's fits exist already). Each phase lasts as long as its busiest GPU
     and every GPU is billed for it. Evaluation and overhead are a fraction of fit time. NOT
-    MEASURED ON A GPU: two scalings of this CPU's rate bracket it (run_mandate.gpu_estimate's
-    CPU-ratio model, and XL-0's measured GPU/CPU ratio for a latency-bound cell); it is replaced
-    by the GPU rate pilot (cycle `mandate-rates`)."""
-    scal = {"m1_cpu_ratio": RM.M1_GPU_HRL2 / RM.M1_CPU_HRL2, "xl0_hrl2_m5": 12_174 / 5_945}
+    MEASURED ON A GPU for the replay. `a2_simulator_rates`: the simulator arms' measured GPU rates
+    (amendment A2), used for the replay because the replay is not slower than the simulator per
+    simulated hour on this CPU (the ratio capped at 1, as amendment A1 did); the two CPU scalings
+    (run_mandate.gpu_estimate's CPU-ratio model, XL-0's measured GPU/CPU ratio) are kept for
+    reference. A pod has at most three RTX 4090 (A2)."""
+    scal = {"m1_cpu_ratio": RM.M1_GPU_HRL2 / RM.M1_CPU_HRL2, "xl0_hrl2_m5": 12_174 / 5_945,
+            "a2_simulator_rates": None}
     fits = {a: folds * seeds - 1 + n_rates for a in b["arms"]}
     out = dict(fits=fits, assumptions=f"fit {fit_hours:,} h, {folds} folds x {seeds} seeds, {n_rates} "
                                       f"rates on one unit, {gpus} GPUs billed per phase, eval and "
                                       f"overhead +{eval_overhead:.0%}, {usd_per_gpu_h} USD/GPU-h; "
                                       "NOT MEASURED ON A GPU", scalings={})
     for name, ratio in scal.items():
-        rates = {a: r["ticks_per_s_total"] * ratio for a, r in b["arms"].items()}
+        rates = dict(A2_GPU_RATES) if ratio is None else \
+            {a: r["ticks_per_s_total"] * ratio for a, r in b["arms"].items()}
         one = {a: fit_hours / rates[a] / 3600 for a in rates}  # hours per fit on one GPU
         work = sum(fits[a] * one[a] for a in rates) * (1 + eval_overhead)
         g1 = [0.0] * gpus

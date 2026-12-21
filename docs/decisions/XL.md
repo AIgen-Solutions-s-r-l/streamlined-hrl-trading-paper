@@ -1089,7 +1089,10 @@ files not committed). Seven runs, none failed or abandoned: the smoke run, the c
 throughput bench at the first code (`0169564`, `17463b1`), the controls again after review cycle
 1 (`38904fc`), and the controls, the smoke run and the bench at the final code (`b95e9ea`, the
 `-r2`/`-r3` directories). The controls of the three code versions agree to the third decimal of
-every IS. The numbers below are the final code's.
+every IS. The numbers below are the final code's. The ledger rows name these commits as they
+were before the branch was rebased on `origin/v2`; the code under `experiments/` is identical at
+the rebased commits (`0169564` = `84c0cca`, `17463b1` = `313c1ed`, `38904fc` = `c52629e`,
+`b95e9ea` = `1ef9245`).
 
 - **Smoke** (`cpu-real-smoke-r2-*`): the campaign end to end on fold 8 (2 environments, 2 PPO
   iterations per fit, 2 validation and 2 test episodes, seeds 0 and 1, the three-rate check);
@@ -1131,49 +1134,58 @@ every IS. The numbers below are the final code's.
   lighter than envs_xl's slice.
 - **GPU estimate of one real-data cycle** (§8.2 row 4: H and F x 9 folds x 5 seeds x 10M hours,
   the three-rate check on one unit whose selected fits are that unit's main fits, 47 fits per
-  arm; evaluation and overhead +15 %; one 5-GPU pod, phase by phase, every GPU billed). It
-  **waits for the GPU rate pilot of cycle `mandate-rates`**, whose result is not on `v2` yet. The
-  two scalings of the simulator build bracket it: M1's GPU/CPU ratio (7.6): H 4.7k, F 3.0k
-  simulated hours/s, 82 GPU-h of work, 17.5 h of pod time, **88 billed GPU-h, 78 USD**; XL-0's
-  ratio for hrl2 at m/5min (2.05): H 1.3k, F 0.8k, 306 GPU-h of work, 65 h of pod time, **325
-  billed GPU-h, 289 USD**. Either is far above the plan's 30 GPU-h (A1: 24.5); the measured
-  rates, and §8.2's cut rules in an amendment, come first.
+  arm; evaluation and overhead +15 %; one pod with three RTX 4090, the provider's largest (A2),
+  phase by phase, every GPU billed). The rate pilot of cycle `mandate-rates` reached `v2` while
+  this was written (amendment A2: the simulator's H 6,987 and F 6,501 simulated hours per second
+  at 128 environments). On this CPU the replay is faster per simulated hour than the simulator
+  for both arms (4.2 and 3.2 times), so the simulator's GPU rates are used for the replay (the
+  ratio capped at 1, as A1 did): 0.40 GPU-h per H fit, 0.43 per F fit, 44.6 GPU-h of work; on
+  three GPUs the rate phase takes 0.8 h and the busiest GPU's 15 units 12.4 h, so **about 15 h of
+  pod time, 45.5 billed GPU-h, 41 USD**, before building the 27 sources per shard (about 1 minute
+  each here) and the controls. Row 4 planned 30 GPU-h (A1: 24.5). The GPU rate on the replay
+  itself, and its device memory (a fold's train and validation sources, about 9 GiB for fold 8,
+  beside F's 10.2 GiB program at 128 environments), are not measured: a one-GPU pilot of
+  `run_mandate_real.py --stage bench` comes before the first real-data cycle. (`bench.json` of
+  the bench run holds the two CPU scalings of the build, 88 to 325 billed GPU-h on five GPUs,
+  written before A2; `gpu_estimate` now adds A2's rates and three GPUs, a change after the runs
+  to that function only.)
 
-### One real-data cycle on one pod with 5 GPUs
+### One real-data cycle on one pod with 3 GPUs
 
-The estimate waits for the GPU rate pilot of cycle `mandate-rates` (not on `v2` when this was
-written): the reservation below must be sized from its measured rates, and §8.2's cut rules
-applied by an amendment first. The commands, with `<E>` the estimate in USD (reserved twice) and
-`<M>` the pod minutes the reservation allows:
+After the one-GPU pilot of the replay arms (below), with its estimate in place of the 42 USD used
+here (about 15 hours of pod time at the simulator's rates; a reservation of twice 42 USD pays 31
+hours of a 3-GPU pod). `<R>` is the reservation's row id and `<M>` its `max_minutes`:
 
 ```bash
 cd experiments/xl
 # 1. reservation (production ledger, equal to origin/v2's)
 uv run python tools/hrl_ledger.py reserve --run-id mandate-real-c01 --cycle mandate-real-01 \
-    --estimate-usd <E> --gpus 5 --usd-per-gpu-hour 0.89 --seeds 0 1 2 3 4 \
+    --estimate-usd 42 --gpus 3 --usd-per-gpu-hour 0.89 --seeds 0 1 2 3 4 \
     --config '{"script": "experiments/xl/run_mandate_real.py", "scale": "full"}' \
     --data '{"venue": "replay, development-only copy", "folds": [0, 1, 2, 3, 4, 5, 6, 7, 8], "train": "fold train blocks", "val": "fold validation blocks", "test": "fold test blocks"}'
-#    -> {"row_id": "<R>", "reserve_usd": ..., "max_minutes": <M>}; merge the row on v2, then
+#    -> {"row_id": "<R>", "reserve_usd": 84.0, "max_minutes": <M>}; merge the row on v2, then
 uv run python tools/hrl_ledger.py launch-check --reservation <R>
 # 2. the pod: the development-only copy uploaded to a fresh directory, HRL_DEV_ONLY=1
-cd ../.. && python tools/runpod_job.py --name mandate-real-c01 --ref origin/v2 --gpu-count 5 \
+cd ../.. && python tools/runpod_job.py --name mandate-real-c01 --ref origin/v2 --gpu-count 3 \
     --max-minutes <M> --reservation <R> --out ~/runpod/mandate-real-c01 \
     --upload ~/.cache/hrl-paper/dev-2026-07-01:/root/hrl-dev-data \
     --fetch results/hrl-search/runs/mandate-real-c01 \
-    --cmd 'export HRL_DATA_DIR=/root/hrl-dev-data HRL_DEV_ONLY=1 && cd experiments/xl && uv sync --extra cuda -q && O=../../results/hrl-search/runs/mandate-real-c01 && mkdir -p $O && export NSHARDS=5 LAUNCH_ID=$(date +%s) XLA_PYTHON_CLIENT_PREALLOCATE=false && rc=0 && pids="" && for k in 0 1 2 3 4; do SHARD=$k CUDA_VISIBLE_DEVICES=$k uv run python run_mandate_real.py --scale full --out $O --reservation <R> > $O/shard$k.out 2>&1 & pids="$pids $!"; done && for p in $pids; do wait $p || rc=1; done; exit $rc'
+    --cmd 'export HRL_DATA_DIR=/root/hrl-dev-data HRL_DEV_ONLY=1 && cd experiments/xl && uv sync --extra cuda -q && O=../../results/hrl-search/runs/mandate-real-c01 && mkdir -p $O && export NSHARDS=3 LAUNCH_ID=$(date +%s) XLA_PYTHON_CLIENT_PREALLOCATE=false && rc=0 && pids="" && for k in 0 1 2; do SHARD=$k CUDA_VISIBLE_DEVICES=$k uv run python run_mandate_real.py --scale full --rate-fold 0 --out $O --reservation <R> > $O/shard$k.out 2>&1 & pids="$pids $!"; done && for p in $pids; do wait $p || rc=1; done; exit $rc'
 # 3. close with the billed pod time of every pod of the run
 cd experiments/xl && uv run python tools/hrl_ledger.py close --reservation <R> \
     --launcher-out ~/runpod/mandate-real-c01 \
     --outcome ~/runpod/mandate-real-c01/mandate-real-c01/summary.json
 ```
 
-The copy is 2.5 GB. A GPU rate pilot of the replay arms is the same three steps with
+`--rate-fold 0` is the proposed amendment A; with the text as written the script stops unless
+`--allow-cross-fold-rate-check` is passed (point A). The copy is 2.5 GB. The GPU pilot of the
+replay arms is the same three steps with
 `--gpu-count 1`, a reservation of a few USD, and
 `--cmd '... uv run python run_mandate_real.py --scale full --stage bench --bench-envs 128 --bench-reps 3 --out ../../results/hrl-search/runs/mandate-real-rates-gpu --reservation <R>'`
-(with the same `export HRL_DATA_DIR=/root/hrl-dev-data HRL_DEV_ONLY=1` and `--upload`). Device
-memory is a risk the pilot must measure: a process holds a fold's train and validation sources
-(about 9 GiB for fold 8) beside the update program (on this CPU at 64 environments, 5.1 GB for H
-and 7.2 GB for F). A cycle needs its plan committed first (`docs/hrl-search-cycles.md`).
+(with the same `export HRL_DATA_DIR=/root/hrl-dev-data HRL_DEV_ONLY=1` and `--upload`). It
+measures the replay's rate and device memory (a process holds a fold's train and validation
+sources, about 9 GiB for fold 8, beside the update program). A cycle needs its plan committed
+first (`docs/hrl-search-cycles.md`).
 
 ### Adversarial review (Codex, reasoning effort xhigh), cycle 1
 

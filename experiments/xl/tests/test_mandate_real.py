@@ -1300,3 +1300,12 @@ def test_flat_record_survives_missing_h_rate_fits(campaign, tmp_path):
         next((d / "raw").glob("fit_H_f0_r*_s0.pkl")).unlink()
     s = _remerge(campaign, tmp_path / "noh", drop_h_rate)
     assert not s["complete"] and s["flat_record"]["seeds"] == [0, 1]
+
+
+def test_gpu_estimate_with_the_measured_rates_and_phases():
+    X = RMR()
+    b = dict(arms=dict(H=dict(ticks_per_s_total=615.0), F=dict(ticks_per_s_total=393.0)))
+    e = X.gpu_estimate(b)["scalings"]["a2_simulator_rates"]
+    one = 1e7 / 6987.0 / 3600 + 1e7 / 6501.0 / 3600  # one H and one F fit
+    assert e["pod_wall_h"] == pytest.approx((one + 15 * one) * 1.15)  # rate phase + 15 units on the busiest GPU
+    assert e["pod_billed_gpu_h"] == pytest.approx(3 * e["pod_wall_h"])

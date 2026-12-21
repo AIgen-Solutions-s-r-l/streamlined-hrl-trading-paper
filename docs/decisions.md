@@ -353,8 +353,9 @@ walk-forward campaign (`run_mandate_real.py`). Details, reasons and the review's
   hourly slice 39.07; `MRE_dev` = 3.015 bp. Their cost parts are equal (34.0 bp): splitting does
   not lower the frozen metaorder impact, so on the replay only timing and the participation cap
   separate executors, as §4.2 expected.
-- **Sizing.** The GPU estimate of one real-data cycle waits for the rate pilot of cycle
-  `mandate-rates`; scaled from this CPU's rates it is 88 to 325 billed GPU-h (78 to 289 USD),
-  above the 30 GPU-h of §8.2 row 4.
+- **Sizing.** With the simulator arms' GPU rates of amendment A2 (the replay is faster per
+  simulated hour on CPU), one real-data cycle on a 3-GPU pod takes about 15 hours: 45.5 billed
+  GPU-h, 41 USD, against the 30 GPU-h of §8.2 row 4. The replay's own GPU rate and memory are
+  measured by a one-GPU pilot first.
 - **Adversarial review.** Codex, two cycles (xhigh, then high): 27 and 20 findings; every one
   applied or answered, the partial ones stated as limits.
