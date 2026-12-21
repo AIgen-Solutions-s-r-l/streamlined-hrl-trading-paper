@@ -1,0 +1,22 @@
+| field | programme default | value | changed | H | F |
+|---|---|---|---|---|---|
+| `shared.inputs` | `feats` | `feats` | no | applied | applied (same value) |
+| `shared.net` | `gru` | `gru` | no | applied | applied (same value) |
+| `shared.reward_timing` | `1.0` | `1.0` | no | applied | applied (same value) |
+| `shared.reward_scale` | `10000.0` | `10000.0` | no | applied | applied (same value) |
+| `shared.lambda_speed` | `0.0` | `0.0` | no | applied | applied (same value) |
+| `shared.lrs` | `[0.0001, 0.0003, 0.001]` | `[0.0001, 0.0003, 0.001]` | no | applied | applied (same value) |
+| `shared.fit_hours` | `10000000` | `10000000` | no | applied | applied (same value) |
+| `shared.n_envs` | `128` | `128` | no | applied | applied (same value) |
+| `shared.slice_assets` | `0` | `0` | no | applied | applied (same value) |
+| `shared.ppo` | `{'gamma': 0.9995, 'gae_lambda': 0.95, 'clip': 0.2, 'vf_coef': 0.5, 'ent_coef': 0.0, 'max_grad_norm': 0.5, 'epochs': 4, 'minibatches': 4, 'hidden': 64, 'reward_scale_portfolio': 100.0, 'reward_scale_execution': 1000.0}` | `{'gamma': 0.9995, 'gae_lambda': 0.95, 'clip': 0.2, 'vf_coef': 0.5, 'ent_coef': 0.0, 'max_grad_norm': 0.5, 'epochs': 4, 'minibatches': 4, 'hidden': 64, 'reward_scale_portfolio': 100.0, 'reward_scale_execution': 1000.0}` | no | applied | applied (same value) |
+| `h.cadences` | `[1]` | `[1]` | no | applied | not applicable: the hierarchy itself |
+| `h.upper_hidden` | `[64]` | `[64]` | no | applied | not applicable: the hierarchy itself |
+| `h.lower_hidden` | `64` | `64` | no | applied | not applicable: the hierarchy itself |
+| `f.hidden` | `matched` | `77` | no | 141166 parameters | 141454 parameters (+0.2%) |
+W1221 14:47:11.797781    2477 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+W1221 14:47:12.497694    2452 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+W1221 14:47:14.997805    2429 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[2026-12-21T14:47:27] [shard 0] bench H: {'compile_s': 24.80876031704247, 'update_s': 2.4991413741372526, 'program_mb': 3291.939182281494, 'flops_per_update': 11522764800.0, 'market_s': 0.02499452093616128, 'ticks_per_s': 4302.277618732865, 'ticks_per_s_total': 4259.675566987364}
+W1221 14:47:46.997805    2410 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[2026-12-21T14:47:59] [shard 0] bench F: {'compile_s': 22.13735581608489, 'update_s': 2.625507075805217, 'program_mb': 5227.876453399658, 'flops_per_update': 36970807296.0, 'market_s': 0.02451408701017499, 'ticks_per_s': 4095.2089213861545, 'ticks_per_s_total': 4057.3260888894324}

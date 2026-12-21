@@ -1,0 +1,57 @@
+{
+ "host": "49f833f1d5ba",
+ "cpu_count": 128,
+ "backend": "gpu",
+ "n_envs": 192,
+ "horizon": 168,
+ "slice_assets": 0,
+ "params": {
+  "h_params": 141166,
+  "f_params": 141454,
+  "f_hidden": 77,
+  "ratio": 1.0020401513112223
+ },
+ "arms": {
+  "H": {
+   "compile_s": 27.359838023316115,
+   "update_s": 3.4066423317417502,
+   "program_mb": 9869.209201812744,
+   "flops_per_update": 34552320000.0,
+   "market_s": 0.06309920083731413,
+   "ticks_per_s": 9468.560787685667,
+   "ticks_per_s_total": 9296.369685503365
+  },
+  "F": {
+   "compile_s": 23.48396963113919,
+   "update_s": 3.848526557907462,
+   "program_mb": 15677.028308868408,
+   "flops_per_update": 86154534912.0,
+   "market_s": 0.06297260895371437,
+   "ticks_per_s": 8381.389478454937,
+   "ticks_per_s_total": 8246.45452395281
+  }
+ },
+ "gpu_estimate": {
+  "rates": {
+   "H": {
+    "cpu_ratio": 70756.07643766681,
+    "latency": 9638.888888888889,
+    "used": 9638.888888888889
+   },
+   "F": {
+    "cpu_ratio": 62765.013266031136,
+    "latency": 9638.888888888889,
+    "used": 9638.888888888889
+   }
+  },
+  "fits": {
+   "H": 7,
+   "F": 7
+  },
+  "gpu_hours_work": 4.639769452449567,
+  "pod_wall_h": 1.3256484149855907,
+  "pod_billed_gpu_h": 6.628242074927954,
+  "usd": 5.899135446685879,
+  "assumptions": "fit 10,000,000 h, 5 seeds, 3 rates on seed 0, 5 GPUs, eval and overhead +15%, 0.89 USD/GPU-h; NOT MEASURED ON A GPU"
+ }
+}

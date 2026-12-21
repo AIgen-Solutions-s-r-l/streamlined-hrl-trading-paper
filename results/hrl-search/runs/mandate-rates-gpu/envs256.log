@@ -1,0 +1,30 @@
+| field | programme default | value | changed | H | F |
+|---|---|---|---|---|---|
+| `shared.inputs` | `feats` | `feats` | no | applied | applied (same value) |
+| `shared.net` | `gru` | `gru` | no | applied | applied (same value) |
+| `shared.reward_timing` | `1.0` | `1.0` | no | applied | applied (same value) |
+| `shared.reward_scale` | `10000.0` | `10000.0` | no | applied | applied (same value) |
+| `shared.lambda_speed` | `0.0` | `0.0` | no | applied | applied (same value) |
+| `shared.lrs` | `[0.0001, 0.0003, 0.001]` | `[0.0001, 0.0003, 0.001]` | no | applied | applied (same value) |
+| `shared.fit_hours` | `10000000` | `10000000` | no | applied | applied (same value) |
+| `shared.n_envs` | `128` | `128` | no | applied | applied (same value) |
+| `shared.slice_assets` | `0` | `0` | no | applied | applied (same value) |
+| `shared.ppo` | `{'gamma': 0.9995, 'gae_lambda': 0.95, 'clip': 0.2, 'vf_coef': 0.5, 'ent_coef': 0.0, 'max_grad_norm': 0.5, 'epochs': 4, 'minibatches': 4, 'hidden': 64, 'reward_scale_portfolio': 100.0, 'reward_scale_execution': 1000.0}` | `{'gamma': 0.9995, 'gae_lambda': 0.95, 'clip': 0.2, 'vf_coef': 0.5, 'ent_coef': 0.0, 'max_grad_norm': 0.5, 'epochs': 4, 'minibatches': 4, 'hidden': 64, 'reward_scale_portfolio': 100.0, 'reward_scale_execution': 1000.0}` | no | applied | applied (same value) |
+| `h.cadences` | `[1]` | `[1]` | no | applied | not applicable: the hierarchy itself |
+| `h.upper_hidden` | `[64]` | `[64]` | no | applied | not applicable: the hierarchy itself |
+| `h.lower_hidden` | `64` | `64` | no | applied | not applicable: the hierarchy itself |
+| `f.hidden` | `matched` | `77` | no | 141166 parameters | 141454 parameters (+0.2%) |
+[2026-12-21T14:51:56] [shard 0] bench H: {'compile_s': 27.689428801182657, 'update_s': 3.904774700757116, 'program_mb': 13157.85251235962, 'flops_per_update': 46068117504.0, 'market_s': 0.08023791620507836, 'ticks_per_s': 11014.207808624904, 'ticks_per_s_total': 10792.437599052153}
+W1221 14:52:21.552841    5294 hlo_rematerialization.cc:3925] Can't reduce memory use below 16.59GiB (17813074472 bytes) by rematerialization; only reduced to 20.22GiB (21709436912 bytes), down from 20.22GiB (21709436960 bytes) originally
+W1221 14:52:33.475538    5294 bfc_allocator.cc:743] Allocator (GPU_0_bfc) ran out of memory trying to allocate 20.22GiB (rounded to 21707944704) from the lower end requested by op 
+If this is caused by memory fragmentation, the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' may improve the situation.
+Current allocation summary follows.
+W1221 14:52:33.476119    5294 bfc_allocator.cc:754] _**________________________________________________________________________________________________*
+Traceback (most recent call last):
+  File "/root/repo/experiments/xl/run_mandate.py", line 1030, in main
+    bench(ctx, sc, cfg, args)
+  File "/root/repo/experiments/xl/run_mandate.py", line 748, in bench
+    jax.block_until_ready(params)
+  File "/root/repo/experiments/xl/.venv/lib/python3.12/site-packages/jax/_src/api.py", line 2867, in block_until_ready
+    xc.batched_block_until_ready(arrays)
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 20.22GiB with allocator GPU_0_bfc on device 0. [tf-allocator-allocation-error=''] [executable_name='jit_update']

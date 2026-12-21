@@ -1,0 +1,21 @@
+| field | programme default | value | changed | H | F |
+|---|---|---|---|---|---|
+| `shared.inputs` | `feats` | `feats` | no | applied | applied (same value) |
+| `shared.net` | `gru` | `gru` | no | applied | applied (same value) |
+| `shared.reward_timing` | `1.0` | `1.0` | no | applied | applied (same value) |
+| `shared.reward_scale` | `10000.0` | `10000.0` | no | applied | applied (same value) |
+| `shared.lambda_speed` | `0.0` | `0.0` | no | applied | applied (same value) |
+| `shared.lrs` | `[0.0001, 0.0003, 0.001]` | `[0.0001, 0.0003, 0.001]` | no | applied | applied (same value) |
+| `shared.fit_hours` | `10000000` | `10000000` | no | applied | applied (same value) |
+| `shared.n_envs` | `128` | `128` | no | applied | applied (same value) |
+| `shared.slice_assets` | `0` | `0` | no | applied | applied (same value) |
+| `shared.ppo` | `{'gamma': 0.9995, 'gae_lambda': 0.95, 'clip': 0.2, 'vf_coef': 0.5, 'ent_coef': 0.0, 'max_grad_norm': 0.5, 'epochs': 4, 'minibatches': 4, 'hidden': 64, 'reward_scale_portfolio': 100.0, 'reward_scale_execution': 1000.0}` | `{'gamma': 0.9995, 'gae_lambda': 0.95, 'clip': 0.2, 'vf_coef': 0.5, 'ent_coef': 0.0, 'max_grad_norm': 0.5, 'epochs': 4, 'minibatches': 4, 'hidden': 64, 'reward_scale_portfolio': 100.0, 'reward_scale_execution': 1000.0}` | no | applied | applied (same value) |
+| `h.cadences` | `[1]` | `[1]` | no | applied | not applicable: the hierarchy itself |
+| `h.upper_hidden` | `[64]` | `[64]` | no | applied | not applicable: the hierarchy itself |
+| `h.lower_hidden` | `64` | `64` | no | applied | not applicable: the hierarchy itself |
+| `f.hidden` | `matched` | `77` | no | 141166 parameters | 141454 parameters (+0.2%) |
+W1221 14:48:34.397722    3625 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+[2026-12-21T14:48:51] [shard 0] bench H: {'compile_s': 26.765629365108907, 'update_s': 3.0348854470066726, 'program_mb': 6580.564670562744, 'flops_per_update': 23038322688.0, 'market_s': 0.04278951417654753, 'ticks_per_s': 7085.605165496291, 'ticks_per_s_total': 6987.0926173869675}
+W1221 14:49:07.297735    3587 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+W1221 14:49:16.478106    2975 bfc_allocator.cc:603] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+[2026-12-21T14:49:26] [shard 0] bench F: {'compile_s': 22.89432428777218, 'update_s': 3.2629200918599963, 'program_mb': 10452.442859649658, 'flops_per_update': 53996711936.0, 'market_s': 0.04500817507505417, 'ticks_per_s': 6590.415760914896, 'ticks_per_s_total': 6500.745561790691}

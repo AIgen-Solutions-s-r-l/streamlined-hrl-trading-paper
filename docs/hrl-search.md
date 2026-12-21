@@ -920,3 +920,36 @@ Each amendment: date, what changed, why, and whether any outcome of this program
   period (4.2 GiB for fold 8's train block) per process.
 - **Not a relaxation.** No rule of §§2, 4, 5 or 9 changes. No outcome of this programme had been
   seen; the smoke run computed no return and compared no arms.
+
+### A2, 2026-12-21: GPU rates of the mandate arms (cycle `mandate-rates`); the size of a simulator cycle stands
+
+- **What was measured.** `run_mandate.py --scale full --stage bench` on one RTX 4090, commit
+  `493d8ba`, three timed PPO iterations per arm after compilation
+  (`results/hrl-search/runs/mandate-rates-gpu/`). Simulated hours per second, update plus market
+  pass, and the compiled program's memory:
+
+  | Environments | H, hours/s | F, hours/s | H, GiB | F, GiB | H, s per update | F, s per update |
+  |---:|---:|---:|---:|---:|---:|---:|
+  | 32 | 2,332 | 2,360 | 1.6 | 2.6 | 2.29 | 2.26 |
+  | 64 | 4,260 | 4,057 | 3.2 | 5.1 | 2.50 | 2.63 |
+  | 128 | 6,987 | 6,501 | 6.4 | 10.2 | 3.03 | 3.26 |
+  | 192 | 9,296 | 8,246 | 9.6 | 15.3 | 3.41 | 3.85 |
+  | 256 | 10,792 | out of memory | 12.8 | (20.2 GiB requested) | 3.90 | - |
+
+  No arm was trained beyond the timed updates, nothing was evaluated, no shortfall was computed.
+- **What it means for §8.2 row 3.** With the programme's 128 environments, a fit of 10M simulated
+  hours takes about 0.40 GPU-h for H and 0.43 for F. A cycle has 14 such fits (the three-rate check
+  on seed 0 trains each rate for the whole budget, and its selected fit is seed 0's fit; then four
+  more seeds per arm): 5.8 GPU-h of training, before validation, evaluation, controls and
+  compilation. Row 3 planned 5.6 GPU-h per cycle. The estimates of 63 to 234 GPU-h written when the
+  task was built scaled a CPU rate and were wrong by an order of magnitude: on the GPU the rate is
+  bound by the sequential steps, not by the 20 assets in the batch.
+- **What changes.** Nothing in the size of a cycle: 128 environments, 10M hours per fit, five
+  seeds, three rates, for both arms. One thing in the launch: the provider offers no pod with more
+  than three RTX 4090, so a cycle runs on one pod with three GPUs (`NSHARDS=3`), not five. Billed
+  time is then about 3 hours of that pod, 8 to 9 GPU-h (about 8 USD) per cycle; forty cycles would
+  cost about 320 USD against the 200 of row 3, and the difference comes out of row 6.
+- **Not adopted.** 192 environments would raise the rate by a third and fits in memory, but F's
+  program then takes 15.3 of the card's 24 GiB and the number of updates per fit would fall by a
+  third; it stays an option for exploration, to be applied to both arms.
+- **Outcomes seen.** The rates above only. No outcome of H against F exists.

@@ -79,3 +79,28 @@ hrl-search/cpu-*/*
 !hrl-search/cpu-*/stats_shard0.json
 !hrl-search/cpu-*/logs/
 !hrl-search/cpu-*/logs/*
+# GPU runs of the HRL search, launched with tools/runpod_job.py under a ledger reservation: configs,
+# summaries, benchmarks and logs; raw/ (fits, evaluations) stays out.
+!hrl-search/runs/
+hrl-search/runs/*
+!hrl-search/runs/*/
+hrl-search/runs/*/*
+!hrl-search/runs/*/config.json
+!hrl-search/runs/*/config_*.json
+!hrl-search/runs/*/manifest*.json
+!hrl-search/runs/*/summary.md
+!hrl-search/runs/*/summary.json
+!hrl-search/runs/*/controls.json
+!hrl-search/runs/*/lr_selection.json
+!hrl-search/runs/*/stats_shard*.json
+!hrl-search/runs/*/shard*.out
+!hrl-search/runs/*/SOURCE_COMMIT
+!hrl-search/runs/*/spend.jsonl
+!hrl-search/runs/*/job.log
+# the rate pilot of cycle mandate-rates: one directory per number of environments
+!hrl-search/runs/mandate-rates-gpu/envs*.log
+!hrl-search/runs/mandate-rates-gpu/envs*/
+hrl-search/runs/mandate-rates-gpu/envs*/*
+!hrl-search/runs/mandate-rates-gpu/envs*/bench.json
+!hrl-search/runs/mandate-rates-gpu/envs*/config_bench.json
+!hrl-search/runs/mandate-rates-gpu/envs*/stats_shard0.json
