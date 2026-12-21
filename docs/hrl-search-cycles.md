@@ -112,6 +112,13 @@ size of a simulator cycle stands (`docs/hrl-search.md`, amendment A2).
 - **What is varied.** Nothing is compared: no trained arm is evaluated, and no outcome of H against
   F is computed or read, including cycle `mandate-sim-01`'s.
 
+**As run** (2026-12-21, commits `1530c69` and `8ab4938`, CPU, nothing billed): 6 runs, 0 failed,
+0 abandoned, 0 GPU-hours (`mandate-review3-smoke`, `-controls`, `-bench-default`, `-bench-cm`,
+`-bench-split`, `-smoke-2`; the second smoke run repeats the first after a label fix, see
+`docs/decisions/XL.md`). The controls reproduce `mandate-build`'s (to the last digit with the
+stored denominator), the calibration's four configurations pass their check, and the probe
+reproduces review 3's table. Outputs: `results/hrl-search/cpu-*-review3*-2026-12-21/`,
+`checks/hrl_pace_*.out`.
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the

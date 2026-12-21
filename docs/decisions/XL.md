@@ -1392,16 +1392,23 @@ tests (`test_review3.py`).
   denominator recomputed as `|q| B` in float64 (finding 2's fix, now the only one used) each moves
   by 0.4 to 3.2 × 10⁻⁸ bp (TWAP 37.279112941866785 → 37.27911295524962; `MRE_dev` 3.7279112941866788
   → 3.7279112955249625). No gross scaling, no price violation, no failed episode in any control.
-  The controls' outputs are in `results/hrl-search/cpu-controls-review3-2026-12-21/`.
-- **Smoke run** (`results/hrl-search/cpu-smoke-review3-2026-12-21/`): end to end, complete, every
-  gate computed. NOT A RESULT (4 episodes, 2 PPO iterations per fit).
+  The fixed-pace family's best member on validation is market `1 − 0.5^(1/48)`, passive 0.5
+  (validation 30.612 bp; development 32.328 bp, against passive-first's 30.602 and TWAP's 37.279):
+  fixed rules, not arms. Outputs: `results/hrl-search/cpu-controls-review3-2026-12-21/`.
+- **Smoke runs** (`results/hrl-search/cpu-smoke-review3-final-2026-12-21/`): end to end, complete,
+  every gate computed. NOT A RESULT (4 episodes, 2 PPO iterations per fit). The first smoke run
+  (`cpu-smoke-review3-2026-12-21/`, ledger run `mandate-review3-smoke`) labelled its flat record
+  champion-eligible although its development set is not the common one; the label was fixed
+  (commit "a record at a scale other than full is never champion-eligible") and the smoke run
+  repeated (`mandate-review3-smoke-2`). Both rows stay in the ledger.
 - **Cost of a cycle** (CPU, `--stage bench`, 16 environments, median of 3 PPO iterations at the full
-  scale's shapes; the host was shared, so the ratios are indicative): H 19.5 s per iteration
-  (136 simulated hours/s), F 24.4 s (108), compute-matched F 45.9 s (58; 32 optimizer calls per
-  batch against 16), split-embedding F 30.9 s (86). A cycle that runs the compute-matched F as its
-  flat arm therefore costs about 1.9 times as much F training on CPU; its GPU rate is not measured
-  (the GPU rates of A2 are bound by the sequential rollout, so the ratio there is likely smaller,
-  unverified). The tuning seed adds one fit per arm (8 instead of 7 fit budgets per arm); the
+  scale's shapes; `results/hrl-search/cpu-bench-review3{,-cm,-split}-2026-12-21/`; the host was
+  shared, so the ratios are indicative): H 19.1 s per iteration (139 simulated hours/s), F 24.2 s
+  (109), compute-matched F 46.1 s (58; 32 optimizer calls per batch against 16), split-embedding
+  F 31.4 s (85). A cycle that runs the compute-matched F as its flat arm therefore costs about 1.9
+  times as much F training on CPU, the split F about 1.3 times; their GPU rates are not measured
+  (the GPU rates of A2 are bound by the sequential rollout, so the ratios there are likely
+  smaller, unverified). The tuning seed adds one fit per arm (8 instead of 7 fit budgets per arm); the
   validation controls and the final checkpoints' evaluations add evaluation time only. Nothing was
   re-measured on a GPU.
 

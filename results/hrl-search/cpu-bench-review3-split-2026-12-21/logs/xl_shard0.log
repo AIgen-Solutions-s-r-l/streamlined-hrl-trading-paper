@@ -1,0 +1,2 @@
+[2026-12-21T19:43:10] [shard 0] bench H: {'compile_s': 9.055500728078187, 'update_s': 19.185256784781814, 'program_mb': 918.7570915222168, 'flops_per_update': None, 'market_s': 0.3005474014207721, 'ticks_per_s': 140.10758522305437, 'ticks_per_s_total': 137.94657763744266}
+[2026-12-21T19:44:56] [shard 0] bench F: {'compile_s': 7.816765514202416, 'update_s': 31.40375705808401, 'program_mb': 1680.9894981384277, 'flops_per_update': None, 'market_s': 0.3874030774459243, 'ticks_per_s': 85.5948539860472, 'ticks_per_s_total': 84.5518058649228}
