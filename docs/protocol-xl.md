@@ -233,3 +233,47 @@ Each amendment: date, what changed, why, and whether any outcome had been seen.
   1,000,000 and above: `split_key`, `campaign.fit` and the evaluation functions refuse them.
 - *Outcomes seen.* None. No XL outcome had been seen by the author of this amendment. An XL-0
   throughput pilot may be running; its output was not looked at.
+
+**2026-12-21: XL-0 measured; budget from the measured rates; XL-3 (c) deferred; launch.**
+
+- *XL-0.* Run on one RTX 4090 on 2026-12-21, commit `679b3fe`: `results/xl/xl0-2026-12-21/`
+  (17.7 minutes of job). Billed for the pilot: 0.99 GPU-h. A first pod was still installing packages
+  at 0.3 MB/s after 40 minutes and was terminated before the job started (0.67 GPU-h); the second
+  ran the pilot (0.33 GPU-h).
+- *Measured rates* (one program of 128 environments, one seed, one PPO update timed, compilation
+  excluded; update plus market pass):
+  - hourly cells: 75k to 124k ticks/s (`hrl2` m 79k, `flat` m 110k);
+  - 5-minute cells: 11.1k to 12.5k ticks/s for every arm and preset. They are latency-bound, as
+    the sizing assumed (planning: 9.7k);
+  - ELTRA training: 212k samples/s (64/24), 56.8k (128/72), 15.0k (256/168). The planning ceiling
+    for 256/168 (2.29k) was 6.6 times too low;
+  - peak GPU memory: 10.5 GB (`flat`, preset l, 5-minute), so one seed per 24 GB GPU fits.
+- *Estimate from the measured rates* (`experiments/xl/tools/xl_sizing.py --gpu`, output
+  `tools/xl_sizing_gpu.txt`): XL-1 4.00, XL-2 1.18, XL-3 1.46, XL-4lr 1.00, XL-4 6.14, XL-5 1.51,
+  XL-5ext 1.73 GPU-h. Total 17.0 GPU-h, 18.0 with the pilot ($16.0), against the target of 33.7.
+  **No cut rule is applied.** The approved per-experiment estimates are
+  `experiments/xl/tools/xl_sizing_gpu_budget.json`, passed with `--budget`. The table of "Compute
+  and priority" above is superseded by these numbers.
+- *Limits of the measurement.* One update per cell was timed (under a second to a few seconds),
+  without evaluation, cache I/O or the waits between shards, so billed GPU-hours will be higher
+  than the estimate. Seeds per GPU was not measured (XL-0 has no such option): the campaign runs
+  one seed per GPU, as the script was written. While compiling the `flat` s/5-minute benchmark XLA
+  logged `INTERNAL: RET_CHECK failure (thunk_emitter.cc:2063)` several times; the run continued and
+  produced a rate. The cause was not investigated.
+- *XL-3 (c) deferred.* The replay still reads the whole panel, 2026-H2 included, into host memory
+  before it cuts (`docs/autoresearch-review-1.md`, finding 2; `docs/hrl-search.md` §8.3 item 9).
+  The campaign runs with `--no-real`. XL-3 (c) runs after the date cut at the disk read exists, on
+  the development-only copy of the panel.
+- *Launch.* One pod with five RTX 4090, one process per GPU (`experiments/xl/tools/run_shards.sh`),
+  started with `tools/runpod_job.py`, pod timeout 8 hours (at most 40 GPU-h, $35.6; the script's own
+  gate is 40.4 GPU-h):
+
+      python tools/runpod_job.py --name xl --ref <commit on v2> --gpu-count 5 --disk-gb 150 \
+          --max-minutes 480 --fetch results/xl/xl-2026-12-21 --exclude cache --out <local dir> \
+          --cmd 'bash experiments/xl/tools/run_shards.sh 5 results/xl/xl-2026-12-21 run_xl.py \
+                 --experiment all --scale full --no-real --budget tools/xl_sizing_gpu_budget.json'
+
+  `--experiment all` repeats XL-0 across the five shards before XL-1. On a pod the code is a
+  tarball without `.git`, so `run_xl.py` now records the commit the launcher passes
+  (`SOURCE_COMMIT`); no other experiment code changed.
+- *Outcomes seen.* XL-0's rates only. No outcome of XL-1 to XL-5 exists.

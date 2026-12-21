@@ -1,4 +1,4 @@
-# XL campaign sizing (CPU measured; GPU estimated, not measured)
+# XL campaign sizing (CPU measured; GPU estimated, then measured by XL-0 in Section 6)
 
 Status: sizing of `experiments/xl/run_xl.py --scale full` for the exploratory plan
 `docs/protocol-xl.md` (DRAFT), on 2026-12-17. **No GPU number below is a measurement of this
@@ -225,3 +225,43 @@ XL-3 needs XL-2's policies; XL-5 reuses XL-4's preset-l 5-minute cell):
 - One seed per GPU (`SHARD`/`NSHARDS`); the ELTRA-output cache is computed once per path set and
   shared by every seed and arm.
 - No full-scale run has been made; no number in this document is a result.
+
+## 6. XL-0 on the GPU (2026-12-21): measured rates and the estimate that replaces Section 3
+
+Run: `results/xl/xl0-2026-12-21/` (one RTX 4090, commit `679b3fe`, `--scale full`, 128 environments
+per program, one seed, one PPO update timed per cell, compilation excluded). Sizing:
+`uv run python tools/xl_sizing.py --cpu runs/bench-cpu-2026-12-17 --gpu
+../../results/xl/xl0-2026-12-21 --pilot-gpu-h 0.99 --out tools/xl_sizing_gpu.txt` (output committed,
+with `tools/xl_sizing_gpu.json` and the budget file `tools/xl_sizing_gpu_budget.json`).
+
+| Arm, cell | Planning (Section 3) | Measured, update + market pass |
+|---|---:|---:|
+| hrl2 s / m / l hourly | 116k / 64k / 50k | 109k / 79k / 77k |
+| flat s / m / l hourly | 133k / 133k / 58k | 124k / 110k / 85k |
+| hrl2 s / m / l 5 min | 9.7k | 12.3k / 12.2k / 11.7k |
+| flat s / m / l 5 min | 11k | 12.5k / 12.3k / 11.1k |
+| hrl3, hrl2_cap l 5 min | 7.9k, 8.0k | 11.7k, 11.3k |
+| hrl2_no_eltra, hrl2_filter m hourly | 38k, 63k | 75k, 78k |
+| ELTRA training 64/24, 128/72, 256/168 (samples/s) | 220k, 20.3k, 2.29k | 212k, 56.8k, 15.0k |
+
+| Experiment | GPU-h, planning | GPU-h, from measured rates |
+|---|---:|---:|
+| XL-1 | 15.77 | 4.00 |
+| XL-2 | 2.15 | 1.18 |
+| XL-3 | 2.08 | 1.46 |
+| XL-4lr | 1.09 | 1.00 |
+| XL-4 | 6.96 | 6.14 |
+| XL-5 | 2.11 | 1.51 |
+| XL-5ext | 2.28 | 1.73 |
+| **Total, with the pilot** | **34.4** (pilot 2.00) | **18.0** (pilot 0.99, billed) |
+
+- The latency model was right for the 5-minute cells; the compute ceiling was far too pessimistic
+  for large encoders, as Section 3 expected.
+- The environment alone runs 0.44M to 0.58M simulated hours/s at 5 minutes and 2.6M to 3.7M hourly,
+  so the policy, not the environment, sets the pace. Unrolling the 12-slice scan doubled the
+  environment-only rate for preset s with the `rbg` PRNG (1.08M against 0.53M); it is not adopted,
+  because the training rate is bound elsewhere.
+- Peak GPU memory 10.5 GB (`flat` l, 5 minutes).
+- These are rates of one timed update: no evaluation, cache I/O or barrier waits. Billed hours of
+  the campaign will be higher; the amendment of 2026-12-21 in `docs/protocol-xl.md` records the
+  launch and its timeout.
