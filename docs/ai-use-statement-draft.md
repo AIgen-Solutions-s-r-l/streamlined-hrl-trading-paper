@@ -27,7 +27,7 @@
   of the text; the experiment code, the data pipeline and the checks; the protocols, their
   amendments and the analysis; the launch tools and the recomputation of the campaign statistics;
   the write-up of the results; the bibliography check (metadata and abstracts, no full texts).
-- **Reviews were mostly by models.** Codex and Gemini wrote the reviews kept in
+- **Reviews were by models.** The plan of the revision, a review of v1, was written by a person (below). Codex and Gemini wrote the reviews kept in
   `docs/m1-gpu-sizing-review-codex.md`, `docs/edge-review-codex.md`, `docs/edge-review-agy.md` and
   `docs/autoresearch-review-1.md`. Several pull requests report further reviews by Codex, Gemini or
   Claude; #22 names Claude Fable. The footers name only the model that ran the task, not its
@@ -65,8 +65,8 @@
 > Claude Fable for some reviews), Codex (OpenAI; model recorded as gpt-6.3-astra) and Gemini 4
 > Carbon (Google). They drafted and revised the text, derived and checked the corrected mathematics,
 > wrote the code of the experiments and of the checks, ran the analyses, checked the references
-> against public records, and reviewed one another's work; most reviews of this version were by
-> models. The plan of the revision was written by a person. The author set the goals of the
+> against public records, and reviewed one another's work. The reviews of the changes made for this
+> version were by models; the record shows no human review of its mathematics, code or text. The plan of the revision was written by a person. The author set the goals of the
 > revision, approved the frozen protocol of the controlled comparison and took the decisions
 > attributed to the author in the repository's decision log (`docs/decisions.md`), among them the
 > removal of the figures of v1 that had no source. No AI tool is an author of this paper.

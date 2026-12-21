@@ -5,11 +5,11 @@ inputs, checks/e5_stats.out, D1 base cell (1,642 days, 2022-01-01 .. 2026-06-30)
 
 [2. spot pledged as margin: notional per leg 0.475 -> 0.95 of NAV, costs linear]
   gross 2 x (3.08 -0.02) = 6.12; costs 2 x 0.64 = 1.28; excess over the bill 6.12 - 1.28 - 4.08 = 0.76
-  rounding of the inputs moves it by at most 0.035: 0.72 .. 0.79
+  rounding of the inputs moves it by at most 0.035: 0.72 .. 0.80
   the programme's floor for E5 is 2% a year above the bill: not met even under these assumptions
 
 [3. staked ETH sleeve: 0.2375 of NAV earning 2.98% a year (external, unchecked)]
   increment 0.2375 x 2.98 = 0.7077 (-> 0.71); gross 3.08 -0.02 + 0.7077 = 3.7677 (-> 3.77)
   excess over the bill 3.7677 - 0.64 - 4.08 = -0.9523 (-> -0.95)
-  rounding of the measured inputs moves it by at most 0.020: -0.97 .. -0.93
+  rounding of the measured inputs moves it by at most 0.020: -0.98 .. -0.93
   staking yield on the sleeve needed to reach the 2% floor: (2.00 + 4.08 + 0.64 - 3.08 +0.02) / 0.2375 = 15.4% a year
