@@ -23,11 +23,14 @@ job economics "${PY[@]}" --with pyyaml==6.0.5 python checks/economics.py
 to_file() { local out=$1; shift; "$@" >"$out"; }
 job leakage_audit to_file checks/leakage_audit.out \
     "${PY[@]}" --with pandas==2.3.3 python checks/leakage_audit.py
+job v1_regime_shares "${PY[@]}" --with pandas==2.3.3 python checks/v1_regime_shares.py
 job complexity "${PY[@]}" --with torch==2.16.0 python checks/complexity.py
-# These two use the locked environments of the experiments (uv.lock).
+# These two use the locked environments of the experiments (uv.lock). carry_variants.py reads the
+# output of e5_stats.py, so it runs after it in the same job.
 job e5 in_dir experiments/data bash -c \
     'uv run -q --with scipy==1.18.1 python ../../checks/e5_prereg.py &&
-     uv run -q --with scipy==1.18.1 python ../../checks/e5_stats.py'
+     uv run -q --with scipy==1.18.1 python ../../checks/e5_stats.py &&
+     uv run -q python ../../checks/carry_variants.py'
 job m1_power in_dir experiments/m1 bash -c \
     'uv run -q python ../../checks/m1_power.py &&
      uv run -q python ../../checks/m1_power.py ../../results/m1/pilot-val-eoa-gru-2026-12-17 ../../checks/m1_power_eoa_gru.out'

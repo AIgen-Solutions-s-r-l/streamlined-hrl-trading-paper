@@ -1,5 +1,7 @@
 # Errata v1 → v2, review item E (metric consistency)
 
+> **2026-12-21.** v1 figures that these rows leave in the paper marked "unverified" have since been removed or, where committed files allow, recomputed. The current resolution is in the rows of `docs/errata.md` dated 2026-12-21.
+
 Page numbers refer to `v1/paper_overleaf_safe.pdf`. "Result file" is
 `checks/data/alphapulse_results_20250906_133138.json`, copied verbatim from AlphaPulse commit
 `7e29554d`. Numbers are from `checks/execution_units.out`.

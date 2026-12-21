@@ -264,3 +264,17 @@ metrics:
     source: checks/basis_audit.out
     status: illustrative
     description: Arithmetic on the quoted basis after assumed costs, over the 3-month bill (audit condition X1, required 2.0). Not the return of a simulated book.
+  - id: real_pledged_spot_excess_over_bill
+    value: 0.76
+    unit: percent per year of capital
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, D1 base-cell components"
+    source: checks/carry_variants.out
+    status: illustrative
+    description: Carry with spot pledged as margin for its own shorts, rejected without a backtest. Arithmetic on D1's measured funding, basis P&L and costs doubled, minus the T-bill; assumes perfect collateral credit and linear costs. Not a measured return.
+  - id: real_staked_eth_excess_over_bill
+    value: -0.95
+    unit: percent per year of capital
+    horizon: "1642 days, 2022-01-01 to 2026-06-30, D1 base-cell components"
+    source: checks/carry_variants.out
+    status: illustrative
+    description: Carry with its ETH spot sleeve staked, rejected without a backtest. Arithmetic on D1's measured components plus an external staking yield of 2.98% a year (not checked), minus the T-bill. Not a measured return.

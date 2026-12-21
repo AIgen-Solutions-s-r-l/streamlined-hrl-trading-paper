@@ -75,29 +75,30 @@ produced the numbers; a script in `checks/` is at the current commit.
 | In the paper | Script and output (`checks/`) | Data | Commit |
 |---|---|---|---|
 | Table 1 (related work) | none: `docs/bibliography-check.md` | abstracts of the cited works | – |
-| Table 2 (crash scenarios) | **none: unverified** | – | – |
 | Table in §6.3 (returns per horizon) | `economics.py` → `.out` | `checks/data/alphapulse_results_20250906_133138.json` | AlphaPulse `7e29554d` |
-| Table 3 (baseline ranking), Table 5 (by market condition) | `economics.py` → `.out` | same | AlphaPulse `7e29554d` |
-| Table 4 (Sharpe, drawdown) | `execution_units.py` → `.out`; 18 values differ from the file and are marked † | same | AlphaPulse `7e29554d` |
+| Table 2 (baseline ranking), Table 4 (by market condition) | `economics.py` → `.out` | same | AlphaPulse `7e29554d` |
+| Table 3 (Sharpe, drawdown) | `execution_units.py` → `.out` (asserts every cell in the manuscript) | same | AlphaPulse `7e29554d` |
 | Table in §8.2.3 (latency bounds); counts of §8.2 | `complexity.py` → `.out` (counts; the bounds are the decision intervals) | – | – |
-| Table 6 (regime parameters), matrix $P$ | `regime_generator.py` → `.out` | transcribed from `checks/data/alphapulse_market_simulator_7e29554d.py` | AlphaPulse `7e29554d` |
-| Table 7 (H1–H5), Table 8 (all methods), cost sensitivity, learning check, exposure regressions | `m1_results.py` → `.out` | `results/m1/m1-campaign-2026-12-18*/`; raw files in the release | `a171847` (tag `m1-protocol-frozen`) |
+| Table 5 (regime parameters), matrix $P$ | `regime_generator.py` → `.out` | transcribed from `checks/data/alphapulse_market_simulator_7e29554d.py` | AlphaPulse `7e29554d` |
+| Table 6 (H1–H5), Table 7 (all methods), cost sensitivity, learning check, exposure regressions | `m1_results.py` → `.out` | `results/m1/m1-campaign-2026-12-18*/`; raw files in the release | `a171847` (tag `m1-protocol-frozen`) |
 | §10.1, round-trip costs | `experiments/m1/tools/round_trip_cost.txt` | simulator of the comparison | – |
 | §10.2, compute and latency | none: read from `accounting.json` and `throughput.json` | `results/m1/m1-campaign-2026-12-18*/` | `a171847` |
 | §6.2, power of the controlled comparison | `m1_power.py` → `m1_power_eoa_gru.out` | `results/m1/pilot-val-eoa-gru-2026-12-17/` | `c7a3a2b` |
 | §6.2, v1's power analysis | `power_units.py` → `.out` | – | – |
-| Table 9, row E1 | `e1_stats.py` → `.out` | `results/edge/e1/ledger.jsonl.gz` | prereg. `1133bb2`, runner `77ebc3b` (the ledger holds the hashes from before a rebase; map in `docs/e1-results.md`) |
-| Table 9, row E4; Table 10, row 1 | `e4_stats.py` → `.out` | `results/edge/e4/ledger.jsonl.gz` | prereg. `823c2dd`, runner `f7da96a` |
-| Table 9, row E5; Table 10, rows 2 and 3 | `e5_stats.py` → `.out` | `results/edge/e5/ledger.jsonl.gz` | prereg. `b89bc9f`, runner `d9f1183` |
-| Table 10, row 2, Sharpe ratio as first found (post hoc) | `e4_stats.py` → `.out` | `results/edge/e4/diag_markfill/ledger.jsonl.gz` | `0d3ff76`, run from a tree recorded as not clean |
+| Table 8, row E1 | `e1_stats.py` → `.out` | `results/edge/e1/ledger.jsonl.gz` | prereg. `1133bb2`, runner `77ebc3b` (the ledger holds the hashes from before a rebase; map in `docs/e1-results.md`) |
+| Table 8, row E4; Table 9, row 1 | `e4_stats.py` → `.out` | `results/edge/e4/ledger.jsonl.gz` | prereg. `823c2dd`, runner `f7da96a` |
+| Table 8, row E5; Table 9, rows 2 and 3 | `e5_stats.py` → `.out` | `results/edge/e5/ledger.jsonl.gz` | prereg. `b89bc9f`, runner `d9f1183` |
+| Table 9, row 2, Sharpe ratio as first found (post hoc) | `e4_stats.py` → `.out` | `results/edge/e4/diag_markfill/ledger.jsonl.gz` | `0d3ff76`, run from a tree recorded as not clean |
 | Trial thresholds SR*(K) | `e5_prereg.py` → `.out` | `results/edge/trials.json` | – |
-| Table 11 (basis audit) | `basis_audit.py` → `.out` | `checks/basis_audit_manifest.json` | protocol `f5ac560`, report `0cb1772` |
-| Table 12 (TCA metrics) | definitions, no numbers | – | – |
+| Table 10 (basis audit) | `basis_audit.py` → `.out` | `checks/basis_audit_manifest.json` | protocol `f5ac560`, report `0cb1772` |
+| Table 11 (TCA metrics) | definitions, no numbers | – | – |
 | Appendix A examples | `var_cvar_example.py` → `.out` | – | – |
 | Appendix B example | `execution_units.py` → `.out` | – | – |
 | Appendix C, table and schedules | `almgren_chriss.py` → `.out` | – | – |
 | §9.3, theory (counterexamples, counts) | `m6_theory.py` → `.out`; register in `docs/claims.md` | – | – |
 | §9, scope of the v1 study (three price paths) | `leakage_audit.py` → `.out` | `checks/data/` | AlphaPulse `7e29554d` |
+| §9.2, regime shares of the v1 runs | `v1_regime_shares.py` → `.out` | `checks/data/` | AlphaPulse `7e29554d` |
+| §11.4, the two carry variants rejected without a backtest | `carry_variants.py` → `.out` | `checks/e5_stats.out`; one external input (staking yield) | – |
 | Figures 1 and 2 | diagrams, TikZ in `manuscript/paper.tex` | – | – |
 
 The headline numbers are also in `metrics/metrics.yaml`. `checks/economics.py` fails if one of them
@@ -117,9 +118,10 @@ is missing from its source or from the manuscript. Not every number in the text 
   simulator, the strategies and the result file are here, so the prices and the tables can be
   recomputed, but the runs have not been repeated. Their trade counts were not stored, so no net
   return can be given.
-- **v1 figures with no artifact at all.** They are marked "unverified" in the text: regime detection
-  accuracy, regime shares, 17,424 data points, adverse selection, Table 2, VaR validation, crypto
-  spreads, compliance and infrastructure costs, adaptation frequency.
+- **v1 figures with no artifact at all.** They were removed from the paper on 2026-12-21 (regime
+  detection accuracy, adverse selection, the crash table, VaR validation, crypto spreads and impact
+  parameters, compliance and infrastructure costs, adaptation frequency, worst drawdowns, 17,424
+  data points, v1's seed list and runtime). The errata list each with its v1 page.
 - **The M1 campaigns bit by bit.** Training runs on a GPU, and whether a second run gives the same
   weights was not tested. The stored raw outputs reproduce every statistic. Decision latencies depend
   on the machine and were measured once per campaign.
@@ -127,9 +129,10 @@ is missing from its source or from the manuscript. Not every number in the text 
   written, are lost. The logs are kept (protocol amendment A8).
 - **The real-data panel, if Binance changes its archive.** Market data are not redistributed here. The
   SHA-256 of every source file is committed, so a change would be detected, not repaired.
-- **The oracle bound of +0.078 pp, and the excess of the two ideas rejected without an audit** (0.76% and
-  −0.95% a year). They are arithmetic by language models (`docs/edge-review-agy.md`,
-  `docs/autoresearch-review-1.md`). No script here derives them, and the paper says so.
+- **The staking yield of 2.98% a year** behind one of the two rejected carry variants (§11.4) is an
+  external figure quoted by a model's review and is not checked here; `checks/carry_variants.py`
+  checks only the arithmetic. The oracle bound of +0.078 pp that a review derived is no longer
+  cited (`docs/decisions/M1.md`).
 - **Access.** This repository and its release are private today. Nobody outside the organization can
   run any of this until the author publishes them.
 

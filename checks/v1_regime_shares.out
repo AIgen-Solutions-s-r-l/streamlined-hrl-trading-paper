@@ -1,0 +1,20 @@
+regenerated runs: 12 (3 horizons x 4 market conditions), seed 42, one per scenario
+provenance: market return of every run matches the result file within 1e-9 (worst gap 7.8e-16)
+the 4 market conditions of a horizon have the same regime path (checked); so do the 3 horizons up to their length: the 7-day path is the start of the 30-day path, and that of the 90-day path
+every path starts in the sideways state (the code's default)
+
+[rows the strategies received, 12 runs, 11904 rows]
+Bear 31.1%, Bull 29.5%, Sideways 21.7%, High-vol 11.4%, Low-vol 6.4%
+  7-day runs (576 rows, 4 x 144): Bear 34.0%, Bull 25.7%, Sideways 31.2%, High-vol 4.2%, Low-vol 4.9%
+  30-day runs (2784 rows, 4 x 696): Bear 30.2%, Bull 27.7%, Sideways 22.8%, High-vol 13.1%, Low-vol 6.2%
+  90-day runs (8544 rows, 4 x 2136): Bear 31.2%, Bull 30.4%, Sideways 20.6%, High-vol 11.3%, Low-vol 6.5%
+[rows after the 20-bar warm-up, 11664 rows]
+Bear 30.7%, Bull 29.5%, Sideways 21.9%, High-vol 11.6%, Low-vol 6.3%
+[full generated paths before dropna, 12192 steps]
+Bear 31.8%, Bull 28.9%, Sideways 21.5%, High-vol 11.3%, Low-vol 6.5%
+
+v1 printed:            Bear 34.2%, Bull 31.8%, Sideways 19.4%, High-vol 8.9%, Low-vol 5.7%
+stationary law of P:   Bear 32.59%, Bull 30.12%, Sideways 19.66%, High-vol 10.70%, Low-vol 6.93%
+recount minus v1 (pp): Bear -3.1, Bull -2.3, Sideways +2.3, High-vol +2.5, Low-vol +0.7
+v1 shares reproduced at the printed precision: 0 of 5
+no counting tried here (rows seen, rows after warm-up, full paths) gives v1's shares

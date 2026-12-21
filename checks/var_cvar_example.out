@@ -29,7 +29,3 @@ asserts passed: VaR = 3.0 %, CVaR = 3.0 %, v1 strict tail set empty
 cases: 400; exact RU minimum == closed form at alpha = VaR in all cases
 max |LP - exact| = 1.776e-15
 asserts passed
-
-== v1 p. 18 VaR model validation: arithmetic only ==
-empirical q99 / model VaR - 1     = 0.8882
-(empirical q99 - model VaR) / q99 = 0.4704

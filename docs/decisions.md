@@ -209,3 +209,39 @@ to scripts, data and commits, and `checks/run_all.sh` re-runs the checks. `docs/
 says **not ready**: no human approval, unverified v1 figures still printed, private repository. No
 experiment was run. Details: `docs/decisions/F.md`, `docs/decisions/G.md`, `docs/errata/F.md`,
 `docs/errata/G.md`.
+
+## 2026-12-21: Unsourced v1 figures removed, AI-use statement, release prepared (issues #5, #11, #13)
+
+The author decided on 2026-12-21: figures printed without an artifact are removed; what committed
+files can recompute is replaced; the venues are SSRN and arXiv; the repository is to become public
+at release after a check, which this change prepares but does not perform; exploratory experiments
+on the hierarchy continue separately and are not described in the paper. Applied as follows.
+
+- **Replaced from committed files.** The 12 values of the risk table that the result file holds
+  (`checks/execution_units.py` now asserts every cell in the manuscript), and the regime shares of
+  the v1 runs, recounted from the committed simulator with seed 42 (`checks/v1_regime_shares.py`).
+- **Removed.** Spreads and impact parameters, the \$10M cost example, regime-detection accuracy,
+  the capacity inputs, adverse selection, fill-rate decay, the crash table, the VaR backtest,
+  hardware, bandwidth and co-location figures, regulatory statements and compliance costs,
+  adaptation and online-learning figures, defensive-strategy costs, the worst-drawdown column,
+  17,424 data points, v1's seed list and runtime. Each sentence that depended on them was rewritten.
+- **Oracle bound: removed, not scripted.** A script could repeat the review's dynamic programme
+  only under its own simplifications: all-or-nothing positions, no dependence on the mean-reversion
+  state, fixed per-leg costs. It would then verify arithmetic, not an upper bound on what any policy
+  can earn in the M1 environment, which has continuous weights and concave impact. `docs/m1-results.md`
+  already noted that the bound probably does not cover continuous weights, and the Codex review
+  contradicts its one-shot part. The abstract and the limitations now say that the attainable edge is
+  unknown.
+- **Rejected carry variants: scripted.** Their two figures are arithmetic on measured components,
+  so `checks/carry_variants.py` repeats it from `checks/e5_stats.out`. The external staking yield
+  is stated as an input not checked here.
+- **AI-use statement.** The text of `docs/ai-use-statement-draft.md`, completed with the author's
+  answers (AI tools used extensively for v1, text and code, tools not named in the record; the
+  revision plan written by a person), is in the paper as "Use of AI Tools". The sentences on the
+  author's reading, approval and responsibility stay in the draft, marked pending, until the
+  approval exists. arXiv asks authors to report significant use of generative AI in the work
+  (`docs/arxiv-submission.md`), which is why the statement is in the paper now.
+- **Date.** `\date{\today}` printed the day of the build, and arXiv recommends against `\today`.
+  The date is now fixed ("December 2026"); the author sets the release date.
+- **Release.** `docs/public-release-audit.md` scans the history, refs and release assets. Visibility,
+  licence and history are unchanged.
