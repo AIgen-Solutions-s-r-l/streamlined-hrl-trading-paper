@@ -35,16 +35,28 @@ package is importable once `experiments/` is on `sys.path` (the tests' `conftest
 
 ## Data
 
-`load_host(ddir=None, assets="pit20_union" | "top60" | "all" | [symbols], n_assets=None,
-eligibility="pit20" | "listed", pit_k=20, allow_partial=False)` reads
+`load_host(ddir=None, assets="pit20_dev" | "pit20_union" | "all" | [symbols], n_assets=None,
+eligibility="pit20" | "listed", pit_k=20, allow_partial=False, with_5m=True, end_hour=None)` reads
 `$HRL_DATA_DIR/panel/dense` and returns numpy arrays for the chosen columns plus `meta`
 (`symbols`, `columns`, `features`, `n_hours`, ...).
 
-**Research default:** `assets="pit20_union"` (165 columns, every pair that is ever in a monthly
-point-in-time top 20) with `eligibility="pit20"` (tradable only in the months it is a member;
-at most 20 at a time). `"top60"` is selected with hindsight over the whole period, test folds
-included: use it for diagnostics or throughput, never for results. With `"pit20"`, columns that
-leave out a monthly member raise unless `allow_partial=True`. Duplicate symbols raise.
+**Development cut** (`docs/hrl-search.md`, section 8.3, item 9; `docs/decisions/DATA.md`,
+2026-12-21). Rows at or after 2026-07-01 00:00 UTC (`dev_end_hour()`, the first hour of `unused`)
+are never read from disk: every read goes through `read_rows`, which slices the memory-mapped file
+before copying, and `end_hour` can only stop earlier. The metadata are recomputed from the rows
+read (`open_panel`): `symbols` are the pairs listed before the end, `pit_top20_union` the monthly
+top-20 members before the end, and `top60` (ranked over the whole panel) is not available.
+`dev_copy.py` writes a **development-only copy** (only the arrays the replay reads, rows before
+the cut, pairs listed before it, a manifest with SHA-256 checksums); `load_host` on the copy and
+the cut loader on the full panel return byte-identical arrays (tested). GPU pods receive the copy;
+with `HRL_DEV_ONLY=1` a panel that is not such a copy is refused.
+
+**Research default:** `assets="pit20_dev"` (159 columns: every pair that is in a monthly
+point-in-time top 20 before the cut) with `eligibility="pit20"` (tradable only in the months it is
+a member; at most 20 at a time). `"pit20_union"` is the union as built (on the full panel 165
+columns, 6 of them members only from 2026-07 on, never known before the cut); it is kept because
+the published E1 run asks for it and reproduces with it. With `"pit20"`, columns that leave out a
+monthly member raise unless `allow_partial=True`. Duplicate symbols raise.
 `to_device` puts them on the device once, as a `ReplayData` named tuple:
 
 | Field | Shape | Meaning |
@@ -69,7 +81,7 @@ clear `present`, of columns not yet `known` at the decision.
 Episodes are sampled only inside a split segment: `episode_starts(n_hours, episode_hours,
 lookback, segment, fold)` returns the decision hours whose whole episode (decisions, fills,
 final valuation) lies in `fold`'s `train`, `validation` or `test` block, or in `development`.
-`warmup`, `unused` and `final_test` raise `PermissionError`.
+`warmup`, `unused` and `final_test` raise `PermissionError`; their rows are not loaded anyway.
 
 ## Clock and actions
 

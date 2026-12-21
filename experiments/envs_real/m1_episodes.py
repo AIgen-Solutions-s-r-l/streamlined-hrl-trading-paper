@@ -139,16 +139,19 @@ def window_table(life, eligible, regime, n_hours, env: EnvConfig, segment: str,
 
 def make_source(env: EnvConfig, segment: str, fold: int | None = None,
                 eligibility: str = "pit20", strata: str = "regime", delist_haircut: float = 0.0,
-                ddir: Path | None = None) -> tuple[RealSource, dict]:
+                ddir: Path | None = None, end_hour: int | None = None
+                ) -> tuple[RealSource, dict]:
     """Load the panel (all point-in-time top-20 members) and the admissible windows of one split
-    segment. Returns the device source and a summary (window counts per stratum, assets)."""
-    host, meta = D.load_host(ddir, assets="pit20_union", eligibility=eligibility, with_5m=False)
-    dense = (ddir or D.data_dir()) / "panel" / "dense"
-    cols = np.array([meta["symbols"].index(s) for s in meta["columns"]])
-    ld = lambda name: np.asarray(np.load(dense / f"{name}.npy", mmap_mode="r")[:, cols],
-                                 np.float64)
+    segment. Returns the device source and a summary (window counts per stratum, assets).
+    Rows stop at the development cut, or earlier at `end_hour` (data.open_panel)."""
+    host, meta = D.load_host(ddir, assets="pit20_dev", eligibility=eligibility, with_5m=False,
+                             end_hour=end_hour)
+    dense, _, index, _ = D.open_panel(ddir, end_hour)
+    cols = np.array([index[s] for s in meta["columns"]])
+    T = meta["n_hours"]
+    ld = lambda name: np.asarray(D.read_rows(dense, name, T, cols), np.float64)  # noqa: E731
     close, high, low, qv = ld("h_close"), ld("h_high"), ld("h_low"), ld("h_quote_volume")
-    ep = np.asarray(np.load(dense / "h_episode.npy", mmap_mode="r")[:, cols]).astype(np.int64)
+    ep = D.read_rows(dense, "h_episode", T, cols).astype(np.int64)
     reg = host["feat"][:, :, meta["features"].index("regime")]
     regime = np.where(np.isfinite(reg), reg, -1).astype(np.int32)
     c, h, lo, v, vx, life, end_close, end_volume = _replay_arrays(close, high, low, qv, ep,
