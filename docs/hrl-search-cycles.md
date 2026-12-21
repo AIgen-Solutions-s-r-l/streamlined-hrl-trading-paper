@@ -87,6 +87,34 @@ size of a simulator cycle stands (`docs/hrl-search.md`, amendment A2).
   the next cycle varies H's design (inputs, levels) under change parity.
 - **Reservation.** Estimate 9 USD (reserved 18 USD), run `mandate-sim-c01`.
 
+## Cycle `mandate-real-build` (2026-12-21): building the mandate task on the replay
+
+**Plan** (section 8.2, row 2, CPU part; section 8.3, items 5 and 6 on the replay). Committed
+before any of its runs.
+
+- **What is built.** The replay's mandate task of section 4.3 (`experiments/xl/xl/mtask_real.py`:
+  the tape on the replay's columns, the execution account, settlement, metaorder impact frozen at
+  arrival, the exclusion rule, compulsory exits, shortfall and its cost/timing parts), the arms H
+  and F of section 4.4 on the replay (`xl/marms.py`, unchanged in behaviour for the simulator), the
+  three replay controls, and the walk-forward campaign `experiments/xl/run_mandate_real.py`.
+- **What runs, on CPU only** (nothing billed, no GPU), on the development-only copy of the panel
+  with `HRL_DEV_ONLY=1`:
+  1. a smoke run of the campaign script end to end on fold 8 (2 environments, 2 PPO iterations
+     per fit, 2 validation and 2 test episodes, seeds 0 and 1, the three-rate check): it checks
+     the code path; its numbers are not results;
+  2. the non-RL controls (TWAP to the deadline, immediate, hourly slice) on the nine folds' test
+     blocks at full scale (every weekly episode tiling each block, 25 or 26 per fold), with the
+     doubled-cost check and the equal-weight tape: their IS with the cost and timing parts, the
+     fee-exclusive TWAP IS, `MRE_dev` for the replay, the share of parents excluded by market data
+     and the unfilled fraction before settlement;
+  3. CPU throughput of one PPO iteration of H and F on fold 8's training block at the full
+     scale's shapes, for the GPU estimate of one real-data cycle (section 8.2, row 4).
+- **What is varied.** Nothing: H and F have the programme's defaults (`xl/marms.py`), and no
+  learned arm is trained beyond smoke scale.
+- **What it can show.** That the code runs on the replay, and what the fixed rules cost on the
+  development folds' test blocks under item B's assumed costs (fixed rules, not arms). It cannot
+  show anything about H against F.
+
 ## Infrastructure runs (2026-12-21): the launcher's own tests
 
 Not a cycle: these pods ran no experiment code. They are entered in the ledger by hand because
