@@ -278,6 +278,7 @@ def main():
     state_f = os.path.join(a.out, "pod.json")
     pub = open(os.path.expanduser("~/.ssh/id_ed25519.pub")).read().strip()
     pod, status, t_dep = None, "launcher-error", time.time()
+    started = bool(a.attach)  # an attached job has started; its claim stays
     try:
         if a.attach:
             st = json.load(open(state_f)); pod, t_dep, a.sha = st["pod"], st["t_deploy"], st["commit"]
@@ -298,7 +299,6 @@ def main():
                     raise SystemExit("reservation refused: " + "; ".join(bad))
                 claim(a.claims_dir, a.reservation, {"run": a.name, "out": a.out, "commit": a.sha, "claimed": iso(time.time())})
                 print(f"reservation {a.reservation} claimed: {res['reserve_usd']} USD, {res['max_minutes']} minutes", flush=True)
-            started = False
             pins = list(a.data_center)  # tried first, in order, then anywhere
             known_bad = bad_machines(a.state_dir)
             n_dep = 0
@@ -335,8 +335,6 @@ def main():
                 R.terminate(pod["id"]); log_spend(a, pod, t_dep, "rejected: " + why); pod = None
                 time.sleep(a.retry_wait)
             if pod is None:
-                if a.reservation and release_claim(a.claims_dir, a.reservation):
-                    print(f"reservation {a.reservation} released: the command never started", flush=True)
                 raise RuntimeError(f"no usable pod in {a.attempts} attempts; the command was not run")
             start(a, pod, ssh, ip, port); started = True
         t0, last_sync, fails, silent_since = time.time(), time.time(), 0, None
@@ -373,6 +371,10 @@ def main():
         if status != "pod-gone":
             print("final sync:", "ok" if fetch(a, ip, port) else "FAILED", flush=True)
     finally:
+        # whatever stopped the launch before the command started (no capacity, no usable pod, a failed
+        # upload, an interrupt), the reservation is given back; once started, the claim stays for good
+        if a.reservation and not started and release_claim(a.claims_dir, a.reservation):
+            print(f"reservation {a.reservation} released: the command never started", flush=True)
         if pod is not None:
             R.terminate(pod["id"]); time.sleep(5)
             left = [p["id"] for p in R.gql("{ myself { pods { id } } }")["myself"]["pods"]]
