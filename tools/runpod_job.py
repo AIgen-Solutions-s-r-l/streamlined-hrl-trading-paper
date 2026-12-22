@@ -25,6 +25,13 @@ one --out directory):
   own `terminateAfter` field is accepted but was not enforced in the same test, so it is not used;
 - a pod that stays unreachable for --unreachable-minutes is terminated, and --max-minutes is
   enforced whether or not the pod answers;
+- placement: every pod's machine, data centre and country are recorded; a machine whose pod was
+  rejected (no CUDA, slow network) is remembered in --state-dir and a later pod on it is terminated
+  at once; --data-center pins the first attempts to named data centres; up to --attempts pods are
+  tried, --retry-wait seconds apart (on 2026-12-22 ten pods in a row came from machines with a
+  0.2-0.5 MB/s network);
+- a reservation whose launch never started the command (no usable pod) is released, so the same
+  reservation can be launched again; once the command has started, the claim stays for good;
 - with --reservation <ledger row id> (docs/hrl-search.md, section 6) the launch needs an open
   reservation merged on origin/v2 and present in the code sent to the pod, for this run, this
   number of GPUs, at most its minutes and its price; a reservation starts one launch only (a claim
@@ -88,9 +95,37 @@ def claim(claims_dir, reservation, record):
     return f
 
 
-def deploy(a, pub):
-    """Try each GPU type on each cloud until one pod with a.gpu_count GPUs starts; wait on the account cap."""
-    q = "mutation($i: PodFindAndDeployOnDemandInput){ podFindAndDeployOnDemand(input:$i){ id costPerHr } }"
+def bad_machines(state_dir):
+    """Machines whose pods this host rejected: {machineId: {"why", "when", "data_center", "location"}}."""
+    try:
+        return json.load(open(os.path.join(state_dir, "bad_machines.json")))
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+def remember_bad(state_dir, pod, why):
+    if not pod.get("machineId"):
+        return
+    os.makedirs(state_dir, exist_ok=True)
+    d = bad_machines(state_dir)
+    d[pod["machineId"]] = {"why": why, "when": iso(time.time()), "data_center": pod.get("data_center"), "location": pod.get("location")}
+    f = os.path.join(state_dir, "bad_machines.json")
+    json.dump(d, open(f + ".tmp", "w"), indent=1); os.replace(f + ".tmp", f)
+
+
+def release_claim(claims_dir, reservation):
+    """Give a reservation back when its launch never started the command."""
+    try:
+        os.remove(os.path.join(claims_dir, reservation + ".json")); return True
+    except FileNotFoundError:
+        return False
+
+
+def deploy(a, pub, data_center=None):
+    """Try each GPU type on each cloud until one pod with a.gpu_count GPUs starts; wait on the account cap.
+    With `data_center`, only that data centre is tried, once: None is returned if it has no capacity."""
+    q = ("mutation($i: PodFindAndDeployOnDemandInput){ podFindAndDeployOnDemand(input:$i)"
+         "{ id costPerHr machineId machine { dataCenterId location } } }")
     t0 = time.time()
     life = (a.max_minutes + a.terminate_margin) * 60
     while True:
@@ -100,9 +135,13 @@ def deploy(a, pub):
                 i = {"name": a.name, "cloudType": cloud, "gpuCount": a.gpu_count, "gpuTypeId": gpu, "imageName": IMAGE,
                      "containerDiskInGb": a.disk_gb, "volumeInGb": 0, "ports": "22/tcp", "supportPublicIp": True,
                      "startSsh": True, "env": [{"key": "PUBLIC_KEY", "value": pub}], "dockerArgs": deadline_cmd(life)}
+                if data_center:
+                    i["dataCenterId"] = data_center
                 try:
-                    return R.gql(q, {"i": i})["podFindAndDeployOnDemand"] | {"cloud": cloud, "gpu_type": gpu, "gpus": a.gpu_count,
-                                                                             "self_removal_s": life}
+                    p = R.gql(q, {"i": i})["podFindAndDeployOnDemand"]
+                    m = p.pop("machine", None) or {}
+                    return p | {"cloud": cloud, "gpu_type": gpu, "gpus": a.gpu_count, "self_removal_s": life,
+                                "data_center": m.get("dataCenterId"), "location": m.get("location")}
                 except RuntimeError as e:
                     if "GPU_CONCURRENCY_EXCEEDED" in str(e):
                         capped = True; break
@@ -110,6 +149,8 @@ def deploy(a, pub):
                         raise
             if capped:
                 break
+        if data_center and not capped:
+            return None
         if time.time() - t0 > a.deploy_minutes * 60:
             raise RuntimeError(f"no pod with {a.gpu_count} x {a.gpu_type} after {a.deploy_minutes} minutes"
                                + (" (account GPU cap reached)" if capped else ""))
@@ -227,6 +268,10 @@ def main():
     ap.add_argument("--unreachable-minutes", type=int, default=30, help="terminate a pod that has not answered for this long")
     ap.add_argument("--reservation", default=None, help="ledger row id of the run's reservation (docs/hrl-search.md, section 6)")
     ap.add_argument("--claims-dir", default=os.path.expanduser("~/.local/state/hrl-search/claims"))
+    ap.add_argument("--state-dir", default=os.path.expanduser("~/.local/state/hrl-search"), help="rejected machines are remembered here")
+    ap.add_argument("--data-center", action="append", default=[], help="data centre ids tried first, in order (then anywhere)")
+    ap.add_argument("--attempts", type=int, default=10, help="pods tried until one passes the CUDA and network checks")
+    ap.add_argument("--retry-wait", type=int, default=45, help="seconds between a rejected pod and the next")
     a = ap.parse_args(); a.out = os.path.abspath(a.out); os.makedirs(a.out, exist_ok=True)
     a.gpu_type = a.gpu_type or ["NVIDIA GeForce RTX 4090"]
     clone = os.environ.get("PAPER_REPO", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -253,27 +298,47 @@ def main():
                     raise SystemExit("reservation refused: " + "; ".join(bad))
                 claim(a.claims_dir, a.reservation, {"run": a.name, "out": a.out, "commit": a.sha, "claimed": iso(time.time())})
                 print(f"reservation {a.reservation} claimed: {res['reserve_usd']} USD, {res['max_minutes']} minutes", flush=True)
-            for attempt in range(1, 6):  # a pod without CUDA or with a slow network is replaced
-                pod = deploy(a, pub); t_dep = time.time(); print("deployed", pod, flush=True)
+            started = False
+            pins = list(a.data_center)  # tried first, in order, then anywhere
+            known_bad = bad_machines(a.state_dir)
+            n_dep = 0
+            for attempt in range(1, a.attempts + 1):  # a pod without CUDA or with a slow network is replaced
+                pod = None
+                while pins and pod is None:
+                    dc = pins.pop(0); pod = deploy(a, pub, dc)
+                    if pod is None:
+                        print(f"no capacity in data centre {dc}", flush=True)
+                if pod is None:
+                    pod = deploy(a, pub)
+                t_dep = time.time(); n_dep += 1; print("deployed", pod, flush=True)
                 json.dump({"pod": pod, "t_deploy": t_dep, "commit": a.sha, "name": a.name, "reservation": a.reservation},
                           open(state_f, "w"))
+                why = None
                 if res and not price_ok(pod, res):
                     why = f"price {pod['costPerHr']} USD/h is above the reservation's {res['gpus'] * res['usd_per_gpu_hour']:.2f}"
-                    print(f"pod {pod['id']} rejected ({why}), attempt {attempt} of 5", flush=True)
-                    R.terminate(pod["id"]); log_spend(a, pod, t_dep, "rejected: " + why); pod = None
-                    continue
-                ssh, ip, port = R.wait_ssh(pod)
-                why = None if R.cuda_ok(ssh) else "CUDA does not initialize"
+                elif pod.get("machineId") in known_bad:
+                    why = f"machine {pod['machineId']} was rejected before ({known_bad[pod['machineId']]['why']})"
                 if why is None:
-                    rate = net_rate(ssh)
-                    why = None if rate >= a.min_mbps else f"download rate {rate:.1f} MB/s is below {a.min_mbps}"
+                    try:
+                        ssh, ip, port = R.wait_ssh(pod)
+                        why = None if R.cuda_ok(ssh) else "CUDA does not initialize"
+                    except TimeoutError as e:
+                        why = f"no ssh: {e}"
+                    if why is None:
+                        rate = net_rate(ssh)
+                        why = None if rate >= a.min_mbps else f"download rate {rate:.1f} MB/s is below {a.min_mbps}"
+                    if why is not None:
+                        remember_bad(a.state_dir, pod, why); known_bad = bad_machines(a.state_dir)
                 if why is None:
                     print(f"pod accepted: CUDA ok, download {rate:.0f} MB/s", flush=True); break
-                print(f"pod {pod['id']} rejected ({why}), attempt {attempt} of 5", flush=True)
+                print(f"pod {pod['id']} rejected ({why}), attempt {attempt} of {a.attempts}", flush=True)
                 R.terminate(pod["id"]); log_spend(a, pod, t_dep, "rejected: " + why); pod = None
+                time.sleep(a.retry_wait)
             if pod is None:
-                raise RuntimeError("no usable pod in 5 attempts; the command was not run")
-            start(a, pod, ssh, ip, port)
+                if a.reservation and release_claim(a.claims_dir, a.reservation):
+                    print(f"reservation {a.reservation} released: the command never started", flush=True)
+                raise RuntimeError(f"no usable pod in {a.attempts} attempts; the command was not run")
+            start(a, pod, ssh, ip, port); started = True
         t0, last_sync, fails, silent_since = time.time(), time.time(), 0, None
         while True:
             time.sleep(60)
@@ -321,7 +386,8 @@ def log_spend(a, pod, t_dep, status):
     row = {"run": a.name, "pod": pod["id"], "gpus": pod.get("gpus"), "gpu_type": pod.get("gpu_type"), "cloud": pod.get("cloud"),
            "usd_per_hour": pod["costPerHr"], "hours": round(hours, 4), "usd": round(hours * pod["costPerHr"], 3),
            "gpu_hours": round(hours * (pod.get("gpus") or 1), 4), "status": status, "commit": getattr(a, "sha", None),
-           "t_deploy": iso(t_dep), "reservation": getattr(a, "reservation", None)}
+           "t_deploy": iso(t_dep), "reservation": getattr(a, "reservation", None),
+           "machine": pod.get("machineId"), "data_center": pod.get("data_center"), "location": pod.get("location")}
     print("spend", json.dumps(row), flush=True)
     for f in filter(None, [a.ledger, os.path.join(a.out, "spend.jsonl")]):
         open(f, "a").write(json.dumps(row) + "\n")
