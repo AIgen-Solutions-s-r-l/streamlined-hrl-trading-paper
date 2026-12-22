@@ -95,6 +95,32 @@ def test_a_claim_is_released_only_by_an_explicit_call():
         J.claim(d, "r-abc", {"run": "x, again"})  # after a release the reservation can start a launch
 
 
+def test_a_refused_second_launch_does_not_release_the_first_claim():
+    """main() end to end up to the claim, with the ledger and git replaced: a reservation that has
+    started a launch refuses a second one, and that refusal leaves the claim in place."""
+    with tempfile.TemporaryDirectory() as d:
+        claims = os.path.join(d, "claims")
+        J.claim(claims, "r-abc", {"run": "mandate-x", "first": True})
+        ledger = types.SimpleNamespace(check_launch=lambda rid: dict(ROW))
+        real_run, real_load, argv = subprocess.run, J.load_ledger, sys.argv
+
+        def fake_run(cmd, *a, **k):
+            out = "0" * 40 + "\n" if "rev-parse" in cmd else '{"row_id": "r-abc"}\n' if "show" in cmd else ""
+            return types.SimpleNamespace(returncode=0, stdout=out, stderr="")
+        subprocess.run, J.load_ledger = fake_run, lambda clone: ledger
+        sys.argv = ["runpod_job.py", "--name", "mandate-x", "--ref", "x", "--cmd", "true", "--fetch", "f", "--out", os.path.join(d, "out"),
+                    "--gpu-count", "3", "--max-minutes", "120", "--reservation", "r-abc", "--claims-dir", claims, "--state-dir", d]
+        try:
+            J.main()
+        except SystemExit as e:
+            assert "already started a launch" in str(e)
+        else:
+            raise AssertionError("the second launch was not refused")
+        finally:
+            subprocess.run, J.load_ledger, sys.argv = real_run, real_load, argv
+        assert json.load(open(os.path.join(claims, "r-abc.json"))) == {"run": "mandate-x", "first": True}
+
+
 def test_ledger_module_loads_by_path():
     clone = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     m = J.load_ledger(clone)
