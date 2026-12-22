@@ -276,6 +276,150 @@
     "accept_cell": 0.01,
     "passed": true
    }
+  },
+  {
+   "key": {
+    "n": 20,
+    "net": "gru",
+    "inputs": "feats",
+    "cadences": [
+     4,
+     1
+    ],
+    "upper_hidden": [
+     64,
+     64
+    ],
+    "lower_hidden": 64,
+    "passive": true,
+    "queue_reset": false,
+    "f_embedding": "joint",
+    "f_hidden": 118
+   },
+   "name": "three_level",
+   "h_offsets": {
+    "up0": [
+     8.0
+    ],
+    "up1": [
+     8.0
+    ],
+    "lo": [
+     0.0,
+     0.0
+    ]
+   },
+   "stream": "pace_calib",
+   "episodes": 128,
+   "init_seeds": [
+    800,
+    801,
+    802,
+    803
+   ],
+   "policies": "stochastic",
+   "objective": 5.774571618757731e-07,
+   "residual": {
+    "max_abs_mkt": 0.001125353127397699,
+    "max_abs_pas": 0.00011849052920576142,
+    "all_mkt": -0.0006635043073973668,
+    "all_pas": 6.772154566876687e-05
+   },
+   "f_first_hour": {
+    "mkt": 0.6417867012376539,
+    "pas": 0.09459542411741761
+   },
+   "h_first_hour": {
+    "mkt": 0.6411231969302565,
+    "pas": 0.09466314566308638
+   },
+   "check": {
+    "stream": "pace_check",
+    "init_seeds": [
+     804,
+     805,
+     806,
+     807
+    ],
+    "episodes": 128,
+    "all_mkt": -0.0005659744174270065,
+    "all_pas": -3.8369414122108036e-05,
+    "max_abs_mkt": 0.0009535437591108309,
+    "max_abs_pas": 0.0001958995155315335,
+    "accept_pooled": 0.0025,
+    "accept_cell": 0.01,
+    "passed": true
+   }
+  },
+  {
+   "key": {
+    "n": 20,
+    "net": "gru",
+    "inputs": "eltra",
+    "cadences": [
+     1
+    ],
+    "upper_hidden": [
+     64
+    ],
+    "lower_hidden": 64,
+    "passive": true,
+    "queue_reset": false,
+    "f_embedding": "joint",
+    "f_hidden": 84
+   },
+   "name": "eltra",
+   "h_offsets": {
+    "up0": [
+     8.0
+    ],
+    "lo": [
+     0.0,
+     0.0
+    ]
+   },
+   "stream": "pace_calib",
+   "episodes": 128,
+   "init_seeds": [
+    800,
+    801,
+    802,
+    803
+   ],
+   "policies": "stochastic",
+   "objective": 9.656763720919701e-08,
+   "residual": {
+    "max_abs_mkt": 0.0004786579679203484,
+    "max_abs_pas": 0.00010059786799948567,
+    "all_mkt": -0.0002623634353534632,
+    "all_pas": -3.490053611419908e-05
+   },
+   "f_first_hour": {
+    "mkt": 0.6416541227291064,
+    "pas": 0.09472881301231445
+   },
+   "h_first_hour": {
+    "mkt": 0.6413917592937529,
+    "pas": 0.09469391247620025
+   },
+   "check": {
+    "stream": "pace_check",
+    "init_seeds": [
+     804,
+     805,
+     806,
+     807
+    ],
+    "episodes": 128,
+    "all_mkt": -8.149293239845257e-05,
+    "all_pas": -0.000222597821601625,
+    "max_abs_mkt": 0.0001409974212375209,
+    "max_abs_pas": 0.00047077241302295736,
+    "accept_pooled": 0.0025,
+    "accept_cell": 0.01,
+    "passed": true
+   },
+   "encoder": "9add3c1a9768e044"
   }
  ]
 }

@@ -90,13 +90,15 @@ def policy_key(seed: int):
     return jax.random.fold_in(jax.random.fold_in(jax.random.PRNGKey(0), 4242), seed)
 
 
-def episodes(rc, pe, stream: str, n: int, norm, chunk: int | None = None):
-    """n episodes of a pace stream (base condition), with the runner's market inputs."""
+def episodes(rc, pe, stream: str, n: int, norm, chunk: int | None = None,
+             need: Need = Need(feats=True), eref=None):
+    """n episodes of a pace stream (base condition), with the runner's market inputs: M1's
+    features by default; `need` and `eref` as the runner's for ELTRA inputs (computed in place)."""
     if stream not in STREAMS:
         raise ValueError(f"stream must be one of {STREAMS}")
     ds = C.DataSet(stream, stream, None, "base", n, chunk or n)
     keys, sw = ds.block(0)
-    return C.market(dataclasses.replace(rc, n_envs=n), pe, keys, sw, Need(feats=True), None, norm)
+    return C.market(dataclasses.replace(rc, n_envs=n), pe, keys, sw, need, eref, norm)
 
 
 def first_hour(out) -> dict:
@@ -336,10 +338,11 @@ def init_params(arm: MA.Arm, seeds=INIT_SEEDS, offsets: dict | None = None):
     return out
 
 
-def offsets_of(theta) -> dict:
-    """(hour-level bias, slice-level market bias, slice-level passive bias) -> H's offsets."""
+def offsets_of(theta, n_upper: int = 1) -> dict:
+    """(upper-level bias, slice-level market bias, slice-level passive bias) -> H's offsets. With
+    several upper levels the first is common to all of them (as A5's rungs)."""
     b_u, b_m, b_p = (float(x) for x in theta)
-    return {"up0": [b_u], "lo": [b_m, b_p]}
+    return {f"up{i}": [b_u] for i in range(n_upper)} | {"lo": [b_m, b_p]}
 
 
 def f_offsets_of(theta) -> dict:

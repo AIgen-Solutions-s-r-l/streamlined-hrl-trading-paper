@@ -2,7 +2,7 @@
 """Matched initial pace of the HRL search's mandate arms: calibration and its check
 (docs/hrl-search.md, amendment A3; docs/hrl-search-review-impl-3.md, finding 5).
 
-    cd experiments/xl && uv run python ../../checks/hrl_pace_calibration.py \
+    cd experiments/xl && uv run python ../../checks/hrl_pace_calibration.py --xl1 <XL-1 run> \
         > ../../checks/hrl_pace_calibration.out
 
 For each configuration below, H's actor-bias offsets (hour level; slice level market and
@@ -20,11 +20,17 @@ exploration). Check, with acceptance fixed before it ran (`xl.pace.ACCEPT_*`): t
 pooled within 0.25 pp and in every cell within 1 pp, and no failed episode. A configuration whose
 check fails is written with `passed: false`, and the runner refuses it.
 
+With two upper levels (`three_level`, cycle mandate-sim-08) the hour-level offset is one offset
+common to both; the search is otherwise the same. With ELTRA inputs (`eltra`, cycle mandate-sim-09)
+`--xl1` names the XL-1 run that holds the encoder (release xl-2026-12-21, archive xl1; the runner's
+own loader); the record names the encoder's digest, and the runner refuses any other encoder.
+
 Untrained policies only: nothing is trained, no trained arm is evaluated, and no H-against-F
 outcome is computed. Writes `experiments/xl/xl/pace_calibration.json`.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -47,7 +53,9 @@ E_TOTAL = int(os.environ.get("PACE_EPISODES", 128))  # 128; smaller only to test
 STREAM, CHECK = "pace_calib", "pace_check"
 CONFIGS = {"default": {}, "passive_off": {"shared": {"passive": False}},
            "queue_reset": {"shared": {"queue_reset": True}},
-           "split_f": {"f": {"embedding": "split"}}}
+           "split_f": {"f": {"embedding": "split"}},
+           "three_level": {"h": {"cadences": [4, 1], "upper_hidden": [64, 64]}},
+           "eltra": {"shared": {"inputs": "eltra"}}}
 COARSE = (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
 STEP0, STEP_MIN = 0.25, 1 / 32
 # Offsets lie in [-8, 8]: at 8 the expected share of a unit-noise sigmoid is within 1e-3 of 1, so a
@@ -68,14 +76,24 @@ def failures(ex) -> int:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--xl1", type=Path, required=True, help="XL-1 run directory (ELTRA encoder)")
+    eref, encoder = R.load_eltra_dep(ap.parse_args().xl1)
     sc = R.SCALES["full"]
     rc, pe, be = R.setup(sc)
     norm = R.fit_normalizer(sc, rc, pe)
     S = len(PC.INIT_SEEDS)
     per = E_TOTAL // S
-    data = {st: (split(PC.episodes(rc, pe, st, E_TOTAL, norm), S),
-                 jax.random.split(jax.random.PRNGKey(7), E_TOTAL).reshape(S, per, -1))
-            for st in (STREAM, CHECK)}
+    noise = jax.random.split(jax.random.PRNGKey(7), E_TOTAL).reshape(S, per, -1)
+    by_need: dict = {}
+
+    def data_of(cfg):
+        need = R.need_of(cfg)
+        if need not in by_need:
+            by_need[need] = {st: (split(PC.episodes(rc, pe, st, E_TOTAL, norm, None, need,
+                                                    eref if need.skb else None), S), noise)
+                             for st in (STREAM, CHECK)}
+        return by_need[need]
     adv = np.asarray(pe.adv)
     rows = []
     print(__doc__.split("\n\n")[0])
@@ -85,6 +103,7 @@ def main() -> int:
         t0 = time.perf_counter()
         cfg = MA.cfg_from_dict(dict(over, shared=dict(over.get("shared", {}), init_pace="default")))
         h, f, _ = MA.make_arms(cfg, be.n)
+        data, n_up = data_of(cfg), len(cfg.h.cadences)
         fn_h, fn_f = PC.rollout_fn(h, rc, be, pe, False), PC.rollout_fn(f, rc, be, pe, False)
 
         def reference(st, seeds):
@@ -96,7 +115,7 @@ def main() -> int:
         def evaluate(thetas, st=STREAM, seeds=PC.INIT_SEEDS, c_f=None):
             """Gap of each candidate against F (common episodes and noise)."""
             ep, keys = data[st]
-            ps = [p for th in thetas for p in PC.init_params(h, seeds, PC.offsets_of(th))]
+            ps = [p for th in thetas for p in PC.init_params(h, seeds, PC.offsets_of(th, n_up))]
             rep = lambda a: jnp.concatenate([a] * len(thetas))  # noqa: E731
             fh, ex = fn_h(PC.stack(ps), jax.tree_util.tree_map(rep, ep), rep(keys))
             assert failures(ex) == 0, f"H failed episodes on {st}"
@@ -135,7 +154,7 @@ def main() -> int:
                 theta, (g_best, c_best) = cand[j], res[j]
             else:
                 step /= 2
-        off = PC.offsets_of(theta)
+        off = PC.offsets_of(theta, n_up)
         # the check: another stream, other initialisations, acceptance fixed in advance
         c_fk = reference(CHECK, PC.CHECK_SEEDS)
         (g_chk, c_chk), = evaluate([theta], CHECK, PC.CHECK_SEEDS, c_fk)
@@ -171,7 +190,8 @@ def main() -> int:
                                     all_mkt=g_chk["all_mkt"], all_pas=g_chk["all_pas"],
                                     max_abs_mkt=g_chk["max_abs_mkt"], max_abs_pas=g_chk["max_abs_pas"],
                                     accept_pooled=PC.ACCEPT_POOLED, accept_cell=PC.ACCEPT_CELL,
-                                    passed=bool(passed))))
+                                    passed=bool(passed)),
+                         **(dict(encoder=encoder) if cfg.shared.inputs == "eltra" else {})))
     out = dict(note="Matched initial pace of the mandate arms (docs/hrl-search.md, amendment A3): "
                     "H's actor-bias offsets; F's are zero. Written by checks/hrl_pace_calibration.py.",
                calibrations=rows)

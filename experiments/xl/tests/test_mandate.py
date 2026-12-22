@@ -471,12 +471,13 @@ def _floor_params(arm, key=0):
     return {lv: dict(v, a=dict(v["a"], b=v["a"]["b"] - 20.0)) for lv, v in p.items()}
 
 
+@pytest.mark.parametrize("cadences", [(1,), (4, 1)])
 @pytest.mark.parametrize("name", ["H", "F"])
-def test_deadline_override_is_the_same_for_h_and_f(name):
+def test_deadline_override_is_the_same_for_h_and_f(name, cadences):
     rc, pe, be = cell()
     pe = pe._replace(participation=jnp.float32(1e9), depth_ratio=jnp.float32(1e9))
     ep = eps(rc, pe, 1)
-    cfg = small_cfg()
+    cfg = dataclasses.replace(small_cfg(), h=MA.HCfg(cadences, (64,) * len(cadences)))
     arms = dict(zip(("H", "F"), MA.make_arms(cfg, be.n)[:2]))
     arm = arms[name]
     out, _, _ = run(arm.policy(_floor_params(arm), rc.horizon, be.L, True), ep, be, pe,

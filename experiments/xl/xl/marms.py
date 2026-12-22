@@ -561,9 +561,8 @@ def pace_key(cfg: ArmsCfg, n: int) -> dict:
 PACE_BOUND = 8.0
 
 
-def pace_offsets(cfg: ArmsCfg, n: int, path: Path | None = None) -> dict:
-    """H's committed actor-bias offsets {level: [offset per action]} for this configuration
-    (`checks/hrl_pace_calibration.py` writes them). No calibration: refused (fail-closed)."""
+def pace_record(cfg: ArmsCfg, n: int, path: Path | None = None) -> dict:
+    """The one matched-pace calibration of this configuration (refused if there is none)."""
     f = path or PACE_FILE
     rows = json.loads(f.read_text())["calibrations"] if f.exists() else []
     key = pace_key(cfg, n)
@@ -572,7 +571,13 @@ def pace_offsets(cfg: ArmsCfg, n: int, path: Path | None = None) -> dict:
         raise ValueError(f"no matched-pace calibration for {key} in {f.name} ({len(hit)} found): "
                          "run checks/hrl_pace_calibration.py for it, or set "
                          "shared.init_pace = 'default'")
-    r = hit[0]
+    return hit[0]
+
+
+def pace_offsets(cfg: ArmsCfg, n: int, path: Path | None = None) -> dict:
+    """H's committed actor-bias offsets {level: [offset per action]} for this configuration
+    (`checks/hrl_pace_calibration.py` writes them). No calibration: refused (fail-closed)."""
+    r, key = pace_record(cfg, n, path), pace_key(cfg, n)
     off = r.get("h_offsets")
     want = {f"up{i}": 1 for i in range(len(cfg.h.cadences))} | {"lo": 2}
     ok = (isinstance(off, dict) and set(off) == set(want)
@@ -584,6 +589,17 @@ def pace_offsets(cfg: ArmsCfg, n: int, path: Path | None = None) -> dict:
         raise ValueError(f"the matched-pace calibration for {key} did not pass its predeclared "
                          "check on the stream pace_check")
     return off
+
+
+def check_pace_encoder(cfg: ArmsCfg, n: int, encoder: str | None) -> None:
+    """With ELTRA inputs a matched-pace calibration holds for the encoder it was made with: the
+    record names that encoder's digest, and any other encoder is refused."""
+    if cfg.shared.inputs != "eltra" or cfg.shared.init_pace != "matched":
+        return
+    want = pace_record(cfg, n).get("encoder")
+    if not want or encoder != want:
+        raise ValueError(f"the matched-pace calibration was made with the ELTRA encoder {want}, "
+                         f"not {encoder}")
 
 
 UPPER_RUNGS = (0.0, 1.0, 2.0, 3.0)  # A5: H's upper-level offset ladder (= pace.UPPER_RUNGS)
@@ -992,6 +1008,7 @@ __all__ = ["Shared", "HCfg", "FCfg", "ArmsCfg", "cfg_from_dict", "cfg_to_dict", 
            "f_hidden", "policy_h", "policy_f", "Arm", "make_arms", "market_inputs",
            "slice_rewards", "trajectories", "make_init", "make_update", "make_eval",
            "parity_list", "parity_lines", "parity_lines_rows", "pace_key", "pace_offsets",
+           "pace_record", "check_pace_encoder",
            "apply_offsets", "common_offsets", "init_offsets", "UPPER_RUNGS", "REFERENCE",
            "PACE_COMMON_FILE", "level_lambda", "level_ppo", "steps_per_batch", "split_widths",
            "fix_passive", "PACE_BOUND"]
