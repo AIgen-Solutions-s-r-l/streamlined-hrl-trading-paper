@@ -5,7 +5,8 @@ Compiled on 2026-12-18 against the release gates and the Definition of Done of
 2026-12-21 after the author's decisions of that day (`docs/decisions.md`): the unsourced v1 figures
 are removed or recomputed, the AI-use statement is in the paper without its pending sentences, the
 venues are SSRN and arXiv (`docs/arxiv-submission.md`), and the public release is prepared, not
-performed (`docs/public-release-audit.md`).
+performed (`docs/public-release-audit.md`). Updated on 2026-12-22: the HRL search has ended
+(`docs/hrl-search-results.md`), so the release no longer waits for it.
 
 **Verdict: not ready for release.** Of the eight gates, none is met, 7 are partly met and 1 is not met. Of the six
 Definition of Done items, 2 are met, 3 are partly met and 1 is not met.
@@ -19,8 +20,9 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 
 1. **Approve the manuscript and the errata** (`docs/errata.md`, `docs/errata/`). No approval is on
    record (DoD 6, gate 7).
-2. **Complete the AI-use statement.** Answered on 2026-12-21; the statement is in the paper. After
-   the reading in point 1, add the two pending sentences of `docs/ai-use-statement-draft.md`.
+2. **Complete the AI-use statement.** Answered on 2026-12-21; the statement is in the paper, brought up to
+   date with the HRL search on 2026-12-22. After the reading in point 1, add the two pending
+   sentences of `docs/ai-use-statement-draft.md`.
 3. ~~Decide what to do with the unverified v1 figures.~~ Decided on 2026-12-21 (remove; recompute
    what committed files hold) and applied: table below, last column.
 4. **Make the evidence accessible.** Decided on 2026-12-21: the repository becomes public at
@@ -31,13 +33,15 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
    30 pull-request bodies, the RunPod account balance in 18 launch logs and host paths in some logs
    and scripts. The author must then choose how to open the history (as is, rewrite, new repository
    from a snapshot or from a curated history; the audit gives the consequences of each), choose
-   licences for code, text and data, change the visibility, publish the M1 release as a full
-   release, and update the sentence of §9.7 that says the repository is private.
-5. **Accept the scope**: a proposal with two negative studies, no HRL on real data and no final
-   out-of-sample test. The author has decided (2026-12-21) to continue with exploratory
-   experiments on the hierarchy as a separate programme; they are not in the paper, which reports
-   only what exists today. If they are to be in v2, the release waits for them and for their own
-   protocol.
+   licences for code, text and data (there is no licence today), change the visibility, publish the M1
+   release and those of the HRL search as full releases, and update the sentence of §9.7 that says the repository is private.
+   The audit was made at commit `c348707`. What came after it (pull requests from #45 on, the search's
+   launch logs, its releases) has not been audited and must be before opening.
+5. **Accept the scope**: a proposal with two negative studies, a search for an advantage of the hierarchy
+   that ended without a confirmed result (§12 of the paper), no full-scale comparison of hierarchical
+   and flat agents on real data, and no final out-of-sample test. The search was the author's decision of
+   2026-12-21 and stopped by the author's decision of 2026-12-22 (amendment A7). Nothing in it is
+   pending.
 6. **Close issues #1, #4, #5, #8, #12 and #13**, or say what is missing.
 7. **Fix the release**: the date in `\date{}` (fixed to "December 2026" in the source, to be set to
    the release date), commit, tag, PDF with scalable fonts, the SSRN revision and the arXiv
@@ -47,8 +51,11 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 
 - **Final out-of-sample test on real data.** Calendar 2027 is reserved and starts in January. No rule
   qualified for it, so there is nothing to test yet.
-- **HRL on real data**, under its own preregistered protocol. Code for it exists
-  (`experiments/xl/`), with smoke runs only.
+- **HRL against a flat agent on real data**, under a new protocol. The HRL search withdrew that venue
+  (amendment A4): under the replay's cost model, the development data could not meet the minimum effect and
+  the cost condition of a pass together. The code exists
+  (`experiments/xl/`). It was run at smoke scale, and simulator-trained policies were replayed
+  as exploration (XL-3 (c)).
 - **Net return of the v1 baselines.** It needs a rerun with costs and stored trade counts. The
   comparison on the same simulator with costs (Table 7) answers the same question on another setup.
 - ~~The oracle bound of +0.078 pp.~~ Removed from the paper on 2026-12-21 with the statements
@@ -66,10 +73,10 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 | # | Gate | Status | Evidence | What is missing |
 |---|---|---|---|---|
 | 1 | Archive v1, its code and results; branch and one issue per item; do not overwrite | **partly met** | `v1/` unchanged since tag `v1-ssrn-5458097` (`git diff v1-ssrn-5458097 HEAD -- v1` is empty); branch `v2`; issues #1–#13; result file, simulator and strategies copied from AlphaPulse `7e29554d` | The script that ran the v1 study is only in the private AlphaPulse repository |
-| 2 | Correct mathematics, simulator and units; regression tests | **partly met** | M2, M3, C, D, E, M6 in the errata; `checks/run_all.sh` (14 jobs, outputs identical on 2026-12-21); regime shares of the v1 runs recounted (`checks/v1_regime_shares.out`); tests in `experiments/*/tests` | No CI runs the tests: they run by hand |
-| 3 | Freeze protocol, splits, comparators and analysis before outcomes; dated amendments | **partly met** | M1: tag `m1-protocol-frozen`, amendments A1–A8 with dates. Edge search: `1133bb2`, `823c2dd`, `b89bc9f`. Basis audit: `f5ac560` | Disclosed exceptions: E5's returns against zero were known before its protocol; the basis audit was amended twice after results; M1's rerun rule was met only in part (A7) |
-| 4 | Run baselines, HRL, ablations and out-of-sample validation; keep failures and negatives | **partly met** | M1 campaigns (`results/m1/`), 17 trials (`results/edge/trials.json`), failed attempts and their logs kept | No out-of-sample validation on real data; HRL never run on real data |
-| 5 | Regenerate metrics and manuscript; consistency audit independent of the authors of the changes | **partly met** | `checks/economics.py` checks 36 registered values against source and text, and rebuilds the ranking table | Tables and text are not generated from the register; most M1 and real-data table cells are not compared by a script; no independent audit by a person |
+| 2 | Correct mathematics, simulator and units; regression tests | **partly met** | M2, M3, C, D, E, M6 in the errata; `checks/run_all.sh` (15 jobs, outputs identical on 2026-12-22); regime shares of the v1 runs recounted (`checks/v1_regime_shares.out`); tests in `experiments/*/tests` | No CI runs the tests: they run by hand |
+| 3 | Freeze protocol, splits, comparators and analysis before outcomes; dated amendments | **partly met** | M1: tag `m1-protocol-frozen`, amendments A1–A8 with dates. Edge search: `1133bb2`, `823c2dd`, `b89bc9f`. Basis audit: `f5ac560`. HRL search: `docs/hrl-search.md`, amendments A1–A7 | Disclosed exceptions: the HRL search's rules changed after exploration outcomes (A6); E5's returns against zero were known before its protocol; the basis audit was amended twice after results; M1's rerun rule was met only in part (A7) |
+| 4 | Run baselines, HRL, ablations and out-of-sample validation; keep failures and negatives | **partly met** | M1 campaigns (`results/m1/`), 17 trials (`results/edge/trials.json`), the HRL search's ledger with every run (`results/hrl-search/ledger.jsonl`), failed attempts and their logs kept | No out-of-sample validation on real data; no full-scale comparison of HRL with a flat agent on real data |
+| 5 | Regenerate metrics and manuscript; consistency audit independent of the authors of the changes | **partly met** | `checks/economics.py` checks 36 registered values against source and text, and rebuilds the ranking table; `checks/hrl_search_results.py` checks §12's counts | Tables and text are not generated from the register; most M1 and real-data table cells are not compared by a script; no independent audit by a person |
 | 6 | Adversarial review: mathematical, statistical, bibliographic, empirical; every P0 resolved or withdrawn; residual P1/P2 recorded | **partly met** | Reviews in `docs/edge-review-*.md`, `docs/autoresearch-review-1.md`, `docs/m1-gpu-sizing-review-codex.md` and in the pull requests; `docs/bibliography-check.md`; P0 table below | All by models. The bibliography was checked on metadata and abstracts, not on full texts |
 | 7 | Re-run the artifacts in a clean environment; final human review | **partly met** | 2026-12-18, clean clone: checks, M1 statistics from the release, basis audit from the archive, test suites (`README.md`, "Reproduce") | M1 training, E1/E4/E5 backtests and the panel build were not re-run. No human review |
 | 8 | Publish with changelog, corrections and new results | **not met** | Errata and decisions are written; venues decided (SSRN, arXiv), their requirements in `docs/arxiv-submission.md`; public-release audit in `docs/public-release-audit.md` | Points 1–7 above; visibility, licence and history decisions |
@@ -81,8 +88,8 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 | 1 | No open P0 that compromises a retained claim | **partly met** | On the evidence, every P0 claim is corrected, withdrawn or marked (table below). Issues #1, #4 and #5 are still open, and the author has not accepted the resolution |
 | 2 | Every number and figure leads to a verifiable artifact | **partly met** | The map is in `README.md`. The figures listed below are removed or recomputed (2026-12-21). One external input remains, marked in the text: the staking yield of 2.98% behind one rejected carry variant (§11.4). Most M1 and real-data table cells trace to a check output but are not compared with the text by a script (gate 5) |
 | 3 | Every mathematical result has assumptions and a derivation or source | **partly met** | `docs/claims.md`, Appendix C, `checks/m6_theory.py`. Gaps: the capacity heuristic has no derivation (stated, not evaluated); the attention layer is assumed (stated). The oracle bound is no longer cited |
-| 4 | No equivalence, superiority or significance from absence of evidence; no exploratory endpoint promoted | **met** | H1, H3 and H4 reported as not supported; H2 limited to near-cash policies; the post-hoc 6.27 labelled as not a test; the basis audit not counted as a trial and disclosed |
-| 5 | Negative results kept; conclusions in proportion | **met** | Abstract, §§10–12; 17 of 17 trials reported; the logs of failed runs are kept, their partial outputs are not |
+| 4 | No equivalence, superiority or significance from absence of evidence; no exploratory endpoint promoted | **met** | H1, H3 and H4 reported as not supported; H2 limited to near-cash policies; the post-hoc 6.27 labelled as not a test; the basis audit not counted as a trial and disclosed; §12 reports the HRL search as counts and labelled exploration, with no estimate and no test |
+| 5 | Negative results kept; conclusions in proportion | **met** | Abstract, §§10–13; 17 of 17 trials reported; the logs of failed runs are kept, their partial outputs are not |
 | 6 | Human approval of manuscript and errata | **not met** | None on record |
 
 ## Review items
@@ -96,7 +103,7 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 | M5 (P0) | No obsolete value; automatic audit; every estimate traceable | **partly met**, issue #5 open | Unsourced economic figures removed (2026-12-21). Net return, alpha, capacity and operating costs are not estimated (stated) |
 | M6 (P1) | Register of claims, theorems, assumptions and sources | **met** | – |
 | A (P1) | Related work compared; references verified | **met** | Abstracts only for citation support |
-| B (P1) | Leakage controls shown, real data, frozen final test | **partly met**, issue #8 open | Contract matching uses later prices; costs not calibrated; HRL not run on real data; final test not run |
+| B (P1) | Leakage controls shown, real data, frozen final test | **partly met**, issue #8 open | Contract matching uses later prices; costs not calibrated; no full-scale comparison of HRL with a flat agent on real data; final test not run |
 | C (P1) | Risk and portfolio conventions | **met** | – |
 | D (P2) | Complexity; measured latency with hardware, batch, precision, percentiles | **met** for single networks | The latency of a complete decision was not measured |
 | E (P1) | Metric consistency | **met**, issue closed | Risk table rebuilt from the result file and asserted by `checks/execution_units.py` (2026-12-21) |
@@ -147,3 +154,17 @@ second branch.
   counts.
 - Gates 4 and 5 and Definition of Done items 2 and 4 gain new items to check at release: every
   confirmation attempt published, the ledger committed, no exploration outcome promoted.
+
+**2026-12-22: the HRL search has ended; the release no longer waits for it.** It ended by the author's
+stop (amendment A7 of `docs/hrl-search.md`), after a last round of four cycles, without a candidate
+and without a confirmation attempt. Record: `docs/hrl-search-results.md`; paper: §12.
+
+- This closes the amendment of 2026-12-21. Its items to check at release: there was no confirmation
+  attempt to publish; the ledger is committed, with no open reservation; the paper gives the search as
+  counts and labelled exploration.
+- **What blocks the release now** is the list "Only the author can do these" above: the author's reading and
+  approval of the manuscript and the errata; the decisions of `docs/public-release-audit.md`; the licence;
+  the pending sentences of the AI-use statement; the open issues (#1, #4, #5, #8, #12, #13); and the
+  release itself. The public-release audit must also be extended to what was added after it.
+- Unlike the earlier amendment, this one updates the tables and the list above where the search changed
+  them. No status word changes, and the verdict stays "not ready for release".
