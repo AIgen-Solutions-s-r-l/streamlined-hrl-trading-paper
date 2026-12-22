@@ -420,6 +420,8 @@ need the real-data panel), 0 failed.
 - `mandate-sim-08`: `arms_config_sha` `90e89db54700ca60`. `mandate-sim-09`: `arms_config_sha`
   `eece9ceaefff94cb`. Command lines, calibration residuals, costs and the review:
   `docs/decisions/XL.md`, 2026-12-22, final round.
+- `8f04301` is the commit before the rebase onto `v2`, which brought only launcher changes; the same
+  code is `5f6af24` on this branch.
 - Added to the plan after the review: `checks/hrl_final_round.py` (what each level sees; upper
   decisions with nothing left to allot), a script rather than a ledger run, untrained policies only.
 - The ledger rows of the two smoke runs name a temporary directory as their output. Their files,

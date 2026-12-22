@@ -1745,7 +1745,7 @@ Seconds per PPO iteration at the full scale's shapes except the environments (16
 | `mandate-sim-09` | 18.87 | 20.60 | 25.91 | 27.60 | 48.20 | 1.08 |
 
 `mandate-sim-05` and `-06`, of the default's shapes, billed 6.88 and 7.74 USD. Scaled by the CPU
-ratio that is 9.6 to 10.9 USD for `-08` and 7.4 to 8.4 USD for `-09`. No GPU rate was measured. The
+ratio that is 9.7 to 10.8 USD for `-08` and 7.4 to 8.4 USD for `-09`. No GPU rate was measured. The
 extra cost of `-08` is F's width (118 against 77), not H's third level.
 
 ### The two GPU cycles
