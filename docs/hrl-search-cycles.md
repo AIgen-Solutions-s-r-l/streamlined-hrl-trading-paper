@@ -380,6 +380,37 @@ stops (A7).
   development set add four more chances of a large D by accident, which is why nothing is frozen
   without the author.
 
+## Cycle `mandate-prereq-08-09` (2026-12-22): prerequisites of the last two cycles of the final round
+
+**Plan** (section 8.2, row 2, CPU part; amendments A6 and A7). Committed before any of its runs.
+
+- **What is built.** The configurations of `mandate-sim-08` (`h.cadences = [4, 1]`,
+  `h.upper_hidden = [64, 64]`) and `mandate-sim-09` (`shared.inputs = "eltra"`), both with
+  `shared.lambda_clock = "decision"`, matched initial pace and every other default of A3; their
+  matched-pace calibrations; amendment A6 item 2 in the runner's eligibility rule.
+- **The calibration of a hierarchy with two upper levels, fixed now.** The committed search has
+  three coordinates (hour-level offset, slice market, slice passive). With two upper levels the
+  first coordinate is one offset common to both, as A5 did for its rungs. The scan, the pattern
+  search, the bound, the streams, the seeds and the acceptance are unchanged. A configuration that
+  does not pass is reported and its cycle stops here: nothing is adjusted to make it pass.
+- **What runs, on CPU only** (nothing billed, no GPU, nothing trained beyond smoke scale):
+  1. the `experiments/xl` test suite;
+  2. `checks/hrl_pace_calibration.py` with the two configurations added, a script rather than a
+     ledger run: `pace_calib` for the calibration, `pace_check` for its check. Untrained policies
+     only. The four calibrations already committed are run again and must reproduce;
+  3. one smoke run of `run_mandate.py` per configuration, end to end (ledger runs
+     `mandate-prereq-08-smoke` and `mandate-prereq-09-smoke`): they check the code path; their
+     numbers are not results;
+  4. a rehearsal of how the encoder reaches a pod (ledger run `mandate-prereq-09-pod`): the
+     commit's `git archive` unpacked elsewhere, the XL-1 directory copied into it with the
+     launcher's rsync, `SOURCE_COMMIT` set, two shards, smoke scale. NOT A RESULT;
+  5. CPU seconds of one PPO iteration of each arm at the full scale's shapes with 16 environments,
+     median of 3, for the default configuration and the two new ones, one after the other on the
+     same host (`mandate-prereq-bench-default`, `-08`, `-09`).
+- **What is varied.** Nothing is compared: no trained arm is evaluated beyond smoke scale, and no
+  outcome under `results/hrl-search/runs/` is read.
+- **Reservation.** Estimate 0 USD (local CPU), closed with 0 GPU-hours.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the
