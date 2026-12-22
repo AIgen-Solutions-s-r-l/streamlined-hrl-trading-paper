@@ -57,6 +57,44 @@ def test_deploy_arms_the_deadline_in_the_start_command():
     assert pod["self_removal_s"] == 6600 and pod["gpus"] == 1
 
 
+def test_deploy_records_the_placement_and_pins_a_data_centre():
+    seen = []
+
+    def fake_gql(query, variables=None):
+        seen.append(variables["i"])
+        if variables["i"].get("dataCenterId") == "FULL":
+            raise RuntimeError("There are no longer any instances available with the requested specifications")
+        return {"podFindAndDeployOnDemand": {"id": "p1", "costPerHr": 0.89, "machineId": "m1",
+                                             "machine": {"dataCenterId": "DC-1", "location": "IE"}}}
+    a = types.SimpleNamespace(name="t", gpu_count=1, gpu_type=["X"], disk_gb=10, max_minutes=90, terminate_margin=20, deploy_minutes=1)
+    old, J.R.gql = J.R.gql, fake_gql
+    try:
+        pod = J.deploy(a, "ssh-ed25519 AAAA", "DC-1")
+        none = J.deploy(a, "ssh-ed25519 AAAA", "FULL")   # a pinned data centre without capacity: no wait, None
+        free = J.deploy(a, "ssh-ed25519 AAAA")
+    finally:
+        J.R.gql = old
+    assert seen[0]["dataCenterId"] == "DC-1" and "dataCenterId" not in seen[-1]
+    assert (pod["machineId"], pod["data_center"], pod["location"]) == ("m1", "DC-1", "IE") and "machine" not in pod
+    assert none is None and free["id"] == "p1"
+
+
+def test_rejected_machines_are_remembered():
+    with tempfile.TemporaryDirectory() as d:
+        assert J.bad_machines(d) == {}
+        J.remember_bad(d, {"id": "p1", "machineId": "m1", "data_center": None, "location": "GB"}, "download rate 0.3 MB/s is below 5.0")
+        J.remember_bad(d, {"id": "p2"}, "no machine id: nothing to remember")
+        b = J.bad_machines(d)
+        assert list(b) == ["m1"] and b["m1"]["location"] == "GB" and "0.3 MB/s" in b["m1"]["why"]
+
+
+def test_a_claim_is_released_only_by_an_explicit_call():
+    with tempfile.TemporaryDirectory() as d:
+        J.claim(d, "r-abc", {"run": "x"})
+        assert J.release_claim(d, "r-abc") is True and J.release_claim(d, "r-abc") is False
+        J.claim(d, "r-abc", {"run": "x, again"})  # after a release the reservation can start a launch
+
+
 def test_ledger_module_loads_by_path():
     clone = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     m = J.load_ledger(clone)
