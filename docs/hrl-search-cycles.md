@@ -341,6 +341,45 @@ matter while there is no candidate; it must be settled before any freeze (for ex
 gross-scaled training episode does to a fit is fixed in advance and is the same for both arms,
 without voiding the attempt).
 
+## The final round: cycles `mandate-sim-07` to `-10` (2026-12-22)
+
+**Plan** (amendments A6 and A7). Committed before any of the four runs. After this round the search
+stops (A7).
+
+- **Common to the four.** Lambda per decision for both arms, the clock under which each arm did
+  better in cycles `mandate-sim-02` to `-06` (A6 item 1: one clock for both, named here, until the
+  joint grid exists). Matched initial pace, tuning seed 900, validation controls, the fixed-pace
+  family: A3's defaults. Assessment seeds 0 to 4. The reference is `mandate-sim-05` (H 31.86, F
+  32.25, D +0.38 bp).
+- **`mandate-sim-07`, run `mandate-sim-c07`: training three times as long.**
+  `shared.fit_hours = 30,000,000` (`experiments/xl/configs/mandate-sim-07.json`, `arms_config_sha`
+  `17e269d6edcdcac6`), checkpoints at 6M, 15M and 30M hours. Question: at 10M hours F was still
+  improving at its chosen rate; does the difference of `mandate-sim-05` shrink, hold or grow when
+  both arms have the budget to settle? Estimate 24 USD (reserved 48 USD).
+- **`mandate-sim-10`, run `mandate-sim-c10`: passive orders off.** `shared.passive = false`
+  (`configs/mandate-sim-10.json`, `arms_config_sha` `a7de0b413d03c55e`): both arms send market
+  orders only, so the pacing over hours is all there is to learn. It is also one of A3's
+  attribution checks. The mandatory controls and the fixed-pace family are unchanged (their
+  passive members still rest orders), so N2 and the family are not comparable here: this cycle is
+  read on D and on TWAP, immediate and the hourly slice only. Estimate 10 USD (reserved 20 USD).
+- **`mandate-sim-08`: a three-level hierarchy** (`h.cadences = [4, 1]`: a 4-hour level above the
+  hourly level and the slice level; F matched in parameters), and **`mandate-sim-09`: regime
+  inputs** (`shared.inputs = "eltra"`, XL-1's 64/24 encoder, for both arms). Each needs a matched
+  pace calibration for its configuration and a CPU smoke run first; their `arms_config_sha` and
+  reservations are added when those exist. Estimate 10 USD each.
+- **The reading, fixed now, the same for each cycle.**
+  - D below the minimum relevant effect (3.73 bp): no advantage of relevant size in that
+    configuration. That is the expected outcome, and it is reported as such.
+  - D at or above it with H below every mandatory control and the best fixed-pace member: the
+    operator goes back to the author (A7); the first step would be a replication on other seeds.
+  - D at or above it without that: not a candidate (the hierarchy beats a flat agent that the
+    rules do not beat); reported.
+  - Whatever D is, the cycle's F enters the flat champion's ranking if it is complete and eligible
+    (A6 item 2).
+- **What the round cannot show.** Anything confirmatory. Four more configurations on the same
+  development set add four more chances of a large D by accident, which is why nothing is frozen
+  without the author.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the
