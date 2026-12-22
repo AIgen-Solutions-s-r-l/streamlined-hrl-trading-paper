@@ -69,7 +69,7 @@ It trains nothing and backtests nothing. The steps below go further back towards
 
 | Step | Command | Needs | Last run |
 |---|---|---|---|
-| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-22, working copy: outputs identical (2026-12-18, clean clone: the same, without the checks added since) |
+| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-22, working copy: outputs identical (2026-12-18, clean clone: the same, without the checks added since). On another CPU (2026-12-22, a second host) every script passes, but three outputs differ in rounding residuals of the order of 1e-16 (`almgren_chriss.out`, `regime_generator.out`, `v1_regime_shares.out`), so the script reports them as different: compare those three by eye |
 | M1 selection and tables from the raw test outputs | header of `checks/m1_results.py` | release [`m1-campaign-2026-12-18`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-campaign-2026-12-18), 430 MB, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` | 2026-12-18, clean clone: statistics identical |
 | Basis audit from the Binance archive | header of `checks/basis_audit.py` | network; 259 files, checksums in `checks/basis_audit_manifest.json` | 2026-12-18, clean clone: all 259 files fetched again, same checksums, output identical except the access time |
 | Tests of the experiment code | `uv run pytest` in `experiments/m1` and `experiments/data`; edge tests as in `experiments/edge/README.md` | market data for some tests | 2026-12-18, clean clone without market data: M1 64 passed; data and environments 128 passed, 26 skipped; edge 79 passed, 7 skipped |
