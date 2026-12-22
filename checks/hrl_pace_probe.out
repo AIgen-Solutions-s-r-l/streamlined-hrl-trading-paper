@@ -1,8 +1,10 @@
-Initial pace of the HRL search's mandate arms, before and after matched initialisation: the
-probe of docs/hrl-search-review-impl-3.md, finding 5, and the check of the calibration
-(docs/hrl-search.md, amendment A3; checks/hrl_pace_calibration.py).
+Initial pace of the HRL search's mandate arms, before and after matched initialisation (A3)
+and under the common reference pace (A5): the probe of docs/hrl-search-review-impl-3.md, finding 5,
+and the check of the calibrations (docs/hrl-search.md, amendments A3 and A5;
+checks/hrl_pace_calibration.py, checks/hrl_pace_common.py).
 
 matched offsets of H (xl/pace_calibration.json, default configuration): {'up0': [8.0], 'lo': [0.0, 0.0]}
+common offsets (xl/pace_common.json, default configuration): H {'up0': [0.0], 'lo': [-2.34375, -2.0625]}, F {'f': [-3.875, -3.875]}, upper offset +0; DID NOT PASS its predeclared checks (the runner refuses it): the common rows below are its reported offsets, for the record
 
 ## review's 16 weeks (PRNGKey(31003))
 
@@ -14,6 +16,10 @@ matched offsets of H (xl/pace_calibration.json, default configuration): {'up0': 
 | Initialized F (stochastic) | 17.46% | 71.28% | 62.39% | 8.88% | 50.052 | 45.603 | 0 |
 | Initialized H, matched (deterministic) | 17.66% | 71.29% | 64.04% | 7.25% | 50.409 | 46.000 | 0 |
 | Initialized H, matched (stochastic) | 17.46% | 71.25% | 62.34% | 8.90% | 50.042 | 45.592 | 0 |
+| Initialized H, common (deterministic) | 5.90% | 37.87% | 22.46% | 15.41% | 42.821 | 37.518 | 0 |
+| Initialized H, common (stochastic) | 6.30% | 37.69% | 23.05% | 14.64% | 45.096 | 39.902 | 0 |
+| Initialized F, common (deterministic) | 3.09% | 31.73% | 18.90% | 12.83% | 42.663 | 37.754 | 0 |
+| Initialized F, common (stochastic) | 3.95% | 39.01% | 23.46% | 15.55% | 44.798 | 39.358 | 0 |
 | Fixed H shares 1/2, 1/2, 1/2 | 13.43% | 41.88% | 36.13% | 5.74% | 47.419 | 43.103 | 0 |
 | Fixed F shares 1/2, 1/2 | 17.67% | 71.31% | 64.07% | 7.24% | 50.414 | 46.005 | 0 |
 | Fixed F shares 1/4, 1/6 | 13.43% | 70.52% | 59.28% | 11.24% | 48.499 | 43.737 | 0 |
@@ -22,6 +28,7 @@ matched offsets of H (xl/pace_calibration.json, default configuration): {'up0': 
 
 Stochastic first-hour gap H - F (pp), pooled: default market -28.371, passive -2.665; matched market -0.053, passive +0.022. Largest cell gap: default 43.389, matched 0.110 pp.
 IS(F) - IS(H) of the untrained policies: deterministic +3.001 bp before, +0.011 after; stochastic +1.684 before, +0.010 after.
+Common reference pace (A5): IS(F) - IS(H) deterministic -0.159 bp, stochastic -0.297 bp (reference rule 42.818 bp). Stochastic first-hour gap, pooled market / passive (pp): F - reference -0.407 / +0.232, H - reference -0.823 / -0.679, H - F -0.415 / -0.911; largest cell gap H - F 2.991 pp.
 
 ## pace_calib (128 episodes)
 
@@ -33,6 +40,10 @@ IS(F) - IS(H) of the untrained policies: deterministic +3.001 bp before, +0.011 
 | Initialized F (stochastic) | 18.48% | 73.64% | 64.18% | 9.46% | 35.549 | 34.350 | 0 |
 | Initialized H, matched (deterministic) | 18.78% | 73.65% | 65.99% | 7.67% | 35.891 | 34.790 | 0 |
 | Initialized H, matched (stochastic) | 18.48% | 73.61% | 64.14% | 9.47% | 35.542 | 34.342 | 0 |
+| Initialized H, common (deterministic) | 6.12% | 38.81% | 22.75% | 16.06% | 28.057 | 26.102 | 0 |
+| Initialized H, common (stochastic) | 6.59% | 39.01% | 23.64% | 15.38% | 30.152 | 28.125 | 0 |
+| Initialized F, common (deterministic) | 3.18% | 32.44% | 19.12% | 13.32% | 28.296 | 26.472 | 0 |
+| Initialized F, common (stochastic) | 4.11% | 39.92% | 23.75% | 16.17% | 29.632 | 27.604 | 0 |
 | Fixed H shares 1/2, 1/2, 1/2 | 14.27% | 42.96% | 36.97% | 5.99% | 32.891 | 31.787 | 0 |
 | Fixed F shares 1/2, 1/2 | 18.78% | 73.67% | 66.02% | 7.66% | 35.895 | 34.794 | 0 |
 | Fixed F shares 1/4, 1/6 | 14.27% | 72.82% | 61.05% | 11.77% | 33.787 | 32.474 | 0 |
@@ -41,6 +52,7 @@ IS(F) - IS(H) of the untrained policies: deterministic +3.001 bp before, +0.011 
 
 Stochastic first-hour gap H - F (pp), pooled: default market -29.079, passive -2.829; matched market -0.037, passive +0.007. Largest cell gap: default 42.994, matched 0.060 pp.
 IS(F) - IS(H) of the untrained policies: deterministic +3.012 bp before, +0.012 after; stochastic +1.750 before, +0.007 after.
+Common reference pace (A5): IS(F) - IS(H) deterministic +0.239 bp, stochastic -0.519 bp (reference rule 28.098 bp). Stochastic first-hour gap, pooled market / passive (pp): F - reference -0.489 / +0.218, H - reference -0.605 / -0.577, H - F -0.117 / -0.795; largest cell gap H - F 3.049 pp.
 
 ## pace_check (128 episodes)
 
@@ -52,6 +64,10 @@ IS(F) - IS(H) of the untrained policies: deterministic +3.012 bp before, +0.012 
 | Initialized F (stochastic) | 18.55% | 73.66% | 64.18% | 9.48% | 38.752 | 36.453 | 0 |
 | Initialized H, matched (deterministic) | 18.81% | 73.67% | 65.96% | 7.71% | 39.068 | 36.858 | 0 |
 | Initialized H, matched (stochastic) | 18.54% | 73.63% | 64.14% | 9.49% | 38.746 | 36.446 | 0 |
+| Initialized H, common (deterministic) | 6.07% | 38.78% | 22.71% | 16.06% | 31.823 | 28.224 | 0 |
+| Initialized H, common (stochastic) | 6.62% | 39.03% | 23.67% | 15.36% | 33.980 | 30.121 | 0 |
+| Initialized F, common (deterministic) | 3.15% | 32.39% | 19.09% | 13.30% | 32.344 | 28.608 | 0 |
+| Initialized F, common (stochastic) | 4.06% | 39.96% | 23.79% | 16.17% | 33.347 | 29.604 | 0 |
 | Fixed H shares 1/2, 1/2, 1/2 | 14.31% | 42.93% | 36.91% | 6.02% | 36.461 | 33.823 | 0 |
 | Fixed F shares 1/2, 1/2 | 18.81% | 73.69% | 65.99% | 7.70% | 39.072 | 36.862 | 0 |
 | Fixed F shares 1/4, 1/6 | 14.31% | 72.86% | 60.95% | 11.91% | 36.894 | 34.517 | 0 |
@@ -60,6 +76,7 @@ IS(F) - IS(H) of the untrained policies: deterministic +3.012 bp before, +0.012 
 
 Stochastic first-hour gap H - F (pp), pooled: default market -29.118, passive -2.836; matched market -0.038, passive +0.007. Largest cell gap: default 42.295, matched 0.064 pp.
 IS(F) - IS(H) of the untrained policies: deterministic +2.621 bp before, +0.012 after; stochastic +1.219 before, +0.007 after.
+Common reference pace (A5): IS(F) - IS(H) deterministic +0.521 bp, stochastic -0.633 bp (reference rule 31.848 bp). Stochastic first-hour gap, pooled market / passive (pp): F - reference -0.415 / +0.214, H - reference -0.538 / -0.592, H - F -0.123 / -0.806; largest cell gap H - F 2.806 pp.
 
 Matched residual by cell on pace_check (stochastic; H - F, pp): deadline h, ADV tercile
     D2_t0   weight 0.082  market -0.012  passive +0.005
@@ -74,4 +91,18 @@ Matched residual by cell on pace_check (stochastic; H - F, pp): deadline h, ADV 
     D24_t0  weight 0.081  market -0.011  passive +0.004
     D24_t1  weight 0.084  market -0.040  passive +0.007
     D24_t2  weight 0.082  market -0.061  passive +0.004
+
+Common residual by cell on pace_check (stochastic, pp): F - reference, H - reference, H - F; deadline h, ADV tercile
+    D2_t0   weight 0.082  F -2.618 +0.459  H -1.476 -0.581  H - F +1.142 -1.040
+    D2_t1   weight 0.079  F -0.846 -0.530  H -0.008 -1.538  H - F +0.838 -1.008
+    D2_t2   weight 0.081  F +1.549 +1.092  H -0.322 +0.638  H - F -1.871 -0.454
+    D6_t0   weight 0.085  F -2.690 +0.623  H -1.097 -0.501  H - F +1.593 -1.124
+    D6_t1   weight 0.086  F -0.208 -0.463  H -0.034 -1.867  H - F +0.174 -1.404
+    D6_t2   weight 0.088  F +1.841 +0.563  H +0.213 +0.191  H - F -1.628 -0.371
+    D12_t0  weight 0.081  F -2.650 +0.476  H -0.695 -0.616  H - F +1.955 -1.092
+    D12_t1  weight 0.084  F -0.309 -0.501  H -0.480 -1.597  H - F -0.171 -1.096
+    D12_t2  weight 0.087  F +1.734 +0.227  H -0.559 +0.275  H - F -2.293 +0.049
+    D24_t0  weight 0.081  F -2.457 +0.424  H -0.976 -0.634  H - F +1.482 -1.058
+    D24_t1  weight 0.084  F -0.603 -0.382  H -0.254 -1.154  H - F +0.350 -0.772
+    D24_t2  weight 0.082  F +1.975 +0.600  H -0.831 +0.246  H - F -2.806 -0.353
 

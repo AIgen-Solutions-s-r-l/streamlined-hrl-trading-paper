@@ -143,6 +143,19 @@ the calibration against the reference ran.
   `results/hrl-search/runs/` is read.
 - **Reservation.** Estimate 0 USD (local CPU), closed with 0 GPU-hours.
 
+**As run** (2026-12-21 to 2026-12-22, CPU, nothing billed): 2 ledger runs, 0 failed, 0 abandoned,
+0 GPU-hours. `mandate-a5-controls` (commit `54541f5`): `controls.json` equal to
+`mandate-review3-controls-rebased`'s field for field. `mandate-a5-smoke` (commit `515abd5`, with
+A3's `"matched"` default, since `"common"` did not pass): complete, every gate computed, NOT A
+RESULT. The calibration script ran three times at full size: a first run, stopped after the
+default configuration's F had failed its check; the run committed in `aef412c`, with failing
+configurations reported in full; and a rerun after the adversarial review that writes the checked
+cells, offsets and protocol into the record (its numbers equal the second run's). Outcome: no
+configuration passes A5's acceptance, so `"common"` is not the default (amendment A5, "Result").
+The probe's A3 rows reproduce the committed ones to the last printed digit. Outputs:
+`checks/hrl_pace_common.out`, `checks/hrl_pace_probe.out`, `experiments/xl/xl/pace_common.json`,
+`results/hrl-search/cpu-{controls,smoke}-a5-2026-12-21/`.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the

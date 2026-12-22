@@ -69,6 +69,11 @@ CONFIGS = {"default": {}, "passive_off": {"shared": {"passive": False}},
            "split_f": {"f": {"embedding": "split"}}}
 COARSE = tuple(np.arange(-6.0, 1.0 + 1e-9, 0.5))  # one offset common to the market and passive legs
 STEP0, STEP_MIN = 0.25, 1 / 32
+KEEP = ("cells", "all_mkt", "all_pas", "max_abs_mkt", "max_abs_pas")  # a check's recorded numbers
+PRODUCTION_RUN = (E_TOTAL, ND_R, ND_E) == (PC.PRODUCTION["episodes"], PC.PRODUCTION["nd_replicates"],
+                                           PC.PRODUCTION["nd_episodes"])
+# a run at other sizes tests the script: it writes a diagnostic file the runner never reads
+OUT_FILE = "pace_common.json" if PRODUCTION_RUN else "pace_common_diagnostic.json"
 BOUND = MA.PACE_BOUND
 
 
@@ -97,7 +102,8 @@ def hour_share_quantiles(offset: float, n: int = 200_001) -> dict:
     sd = float(np.sqrt(((s - mean) ** 2 * w).sum()))
     phi_inv = {0.025: -1.959963984540054, 0.16: -0.994457883209753, 0.5: 0.0,
                0.84: 0.994457883209753, 0.975: 1.959963984540054}
-    assert abs(0.5 * (1 + erf(phi_inv[0.975] / sqrt(2))) - 0.975) < 1e-12
+    if not (abs(0.5 * (1 + erf(phi_inv[0.975] / sqrt(2))) - 0.975) < 1e-12):
+        raise RuntimeError("internal consistency")
     q = {f"q{int(round(100 * p * 10)) / 10:g}": float(1 / (1 + np.exp(-(offset + v))))
          for p, v in phi_inv.items()}
     return dict(offset=offset, mean=mean, sd=sd, **q)
@@ -121,7 +127,8 @@ def nondegeneracy(arms: dict, fns: dict, ep_c, modes: dict, n_rep: int | None = 
             for hd in PC.heads(arms[a]):
                 ps = [PC.isolate(p, hd) for p in base for _ in range(n_rep)]
                 fh, ex = fns[(a, False)](PC.stack(ps), ep_nd, keys)
-                assert failures(ex) == 0, f"{a} failed episodes in the non-degeneracy check"
+                if not (failures(ex) == 0):
+                    raise RuntimeError(f"{a} failed episodes in the non-degeneracy check")
                 fh = jax.tree_util.tree_map(
                     lambda x: np.moveaxis(np.asarray(x).reshape((S, n_rep) + x.shape[1:]), 1, 0), fh)
                 nd[mode][f"{a}:{PC.head_name(hd)}"] = PC.spread(fh)
@@ -177,7 +184,8 @@ def _run_config(name: str) -> dict:
     def reference(st):
         ep, keys = data[st]
         fh, ex = ref_fn(flat(ep), flat(keys))
-        assert failures(ex) == 0, f"the reference failed episodes on {st}"
+        if not (failures(ex) == 0):
+            raise RuntimeError(f"the reference failed episodes on {st}")
         return PC.cells(fh, adv), fh, ex
 
     refs = {st: reference(st) for st in data}
@@ -189,7 +197,8 @@ def _run_config(name: str) -> dict:
         ps = [p for o in offs for p in PC.init_params(arms[a], seeds_of[st], o)]
         rep = lambda x: jnp.concatenate([x] * len(offs))  # noqa: E731
         fh, ex = fns[(a, det)](PC.stack(ps), jax.tree_util.tree_map(rep, ep), rep(keys))
-        assert failures(ex) == 0, f"{a} failed episodes on {st}"
+        if not (failures(ex) == 0):
+            raise RuntimeError(f"{a} failed episodes on {st}")
         out = []
         for i in range(len(offs)):
             sl = lambda x: x[i * S:(i + 1) * S]  # noqa: E731
@@ -319,7 +328,8 @@ def _run_config(name: str) -> dict:
         print(f"    {lab:28s} F {v['is_f']:.3f}  H {v['is_h']:.3f}  F - H {v['d']:+.4f}  "
               f"reference {v['is_reference']:.3f}")
     r_acc = resid[f"{CHECK}/stochastic"]["d"]
-    assert abs(r_acc - chosen["resid"]) < 1e-9
+    if not (abs(r_acc - chosen["resid"]) < 1e-9):
+        raise RuntimeError("internal consistency")
     # ---- non-degeneracy of every head, under common, matched (A3) and no offsets
     mrow = [r for r in matched_file if r["key"] == key]
     off_m = mrow[0]["h_offsets"] if mrow else None
@@ -339,16 +349,18 @@ def _run_config(name: str) -> dict:
     print(f"[{name}] {verdict}: rung {rung:+.0f}, F {json.dumps(off_f)}, H {json.dumps(off_h)}\n")
     print(f"[{name}] {time.perf_counter() - t0:.0f} s", file=sys.stderr, flush=True)
     row = dict(
-        key=key, name=name, reference=dict(name=PC.REFERENCE_NAME, shares=list(PC.REFERENCE)),
+        key=key, name=name, protocol=PC.PROTOCOL,
+        reference=dict(name=PC.REFERENCE_NAME, shares=list(PC.REFERENCE)),
         f_offsets=off_f, h_offsets=off_h if passed else None, rung=rung if passed else None,
         passed=passed, reported_h_offsets=off_h, reported_rung=rung,
         stream=STREAM, episodes=E_TOTAL, init_seeds=list(PC.INIT_SEEDS), policies="stochastic",
         objective=dict(F=obj_f, H=chosen["obj_h"]),
         check=dict(stream=CHECK, init_seeds=list(PC.CHECK_SEEDS), episodes=E_TOTAL,
                    accept_pooled=PC.ACCEPT_POOLED, accept_cell=PC.ACCEPT_CELL,
-                   f_vs_reference={k: g_f[k] for k in ("all_mkt", "all_pas", "max_abs_mkt", "max_abs_pas")},
-                   h_vs_reference={k: chosen["g_h"][k] for k in ("all_mkt", "all_pas", "max_abs_mkt", "max_abs_pas")},
-                   h_vs_f={k: chosen["g_hf"][k] for k in ("all_mkt", "all_pas", "max_abs_mkt", "max_abs_pas")},
+                   f_offsets=off_f, h_offsets=off_h if passed else None,
+                   f_vs_reference={k: g_f[k] for k in KEEP},
+                   h_vs_reference={k: chosen["g_h"][k] for k in KEEP},
+                   h_vs_f={k: chosen["g_hf"][k] for k in KEEP},
                    passed=bool(passed_fill)),
         residual=dict(accept_bp=PC.ACCEPT_RESIDUAL_BP, mre_dev_bp=PC.MRE_DEV_BP,
                       check_stochastic_bp=r_acc, passed=bool(abs(r_acc) <= PC.ACCEPT_RESIDUAL_BP),
@@ -364,6 +376,11 @@ def _run_config(name: str) -> dict:
 
 def main() -> int:
     S = len(PC.INIT_SEEDS)
+    if E_TOTAL % S or ND_E % S:
+        raise SystemExit(f"PACE_EPISODES and PACE_ND_EPISODES must be multiples of {S}")
+    if not PRODUCTION_RUN:
+        print(f"DIAGNOSTIC RUN (sizes {E_TOTAL}, {ND_R}, {ND_E}, not the production "
+              f"{PC.PRODUCTION}): written to xl/{OUT_FILE}, which the runner never reads\n")
     print(__doc__.split("\n\n")[0])
     print(f"reference: {PC.REFERENCE_NAME}, market and passive shares {PC.REFERENCE[0]:.6f}, "
           f"{PC.REFERENCE[1]:.6f} of the remainder at every slice, deadline floor")
@@ -396,8 +413,8 @@ def main() -> int:
                     "both arms' actor-bias offsets against one fixed reference rule. Written by "
                     "checks/hrl_pace_common.py.",
                hour_share=hs and {f"{k:+.0f}": v for k, v in hs.items()}, calibrations=rows)
-    (XL / "xl" / "pace_common.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(f"written: experiments/xl/xl/pace_common.json ({len(rows)} configurations, "
+    (XL / "xl" / OUT_FILE).write_text(json.dumps(out, indent=1) + "\n")
+    print(f"written: experiments/xl/xl/{OUT_FILE} ({len(rows)} configurations, "
           f"{sum(bool(r['passed']) for r in rows)} passed)")
     return 0
 

@@ -630,6 +630,11 @@ def common_offsets(cfg: ArmsCfg, n: int, path: Path | None = None) -> dict:
             (r.get(k) or {}).get("passed") is True for k in ("check", "residual", "nondegenerate")):
         raise ValueError(f"the common-pace calibration for {key} did not pass its predeclared "
                          "checks (fills on pace_check, residual, non-degeneracy)")
+    from . import pace as PC  # noqa: PLC0415 (pace imports this module)
+    why = PC.check_common_record(r, nl, cfg.shared.passive)
+    if why:  # the flags are not trusted: the acceptance is recomputed from the record's numbers
+        raise ValueError(f"the common-pace calibration for {key} is not a passing calibration: "
+                         + "; ".join(why))
     return {"H": oh, "F": of, "rung": rung}
 
 

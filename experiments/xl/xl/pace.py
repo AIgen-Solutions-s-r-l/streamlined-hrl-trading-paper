@@ -29,6 +29,7 @@ trains an arm or compares trained arms.
 from __future__ import annotations
 
 import dataclasses
+import math
 
 import jax
 import jax.numpy as jnp
@@ -77,6 +78,11 @@ ND_REPLICATES = 16
 ND_EPISODES = 32
 ND_QUANTILES = (0.16, 0.84)
 LOG_STD_OFF = -30.0  # a head "held at its mean": its log-std at -30 (std 1e-13; finite log-probability)
+# The calibration's production sizes and protocol: a record made with other sizes is a diagnostic
+# (written elsewhere by checks/hrl_pace_common.py) and never a calibration the runner uses
+PROTOCOL = "A5-v1"
+PRODUCTION = dict(episodes=128, nd_replicates=ND_REPLICATES, nd_episodes=ND_EPISODES)
+CELL_NAMES = tuple(f"D{d}_t{t}" for d in DEADLINES for t in range(3))
 
 
 def policy_key(seed: int):
@@ -205,6 +211,69 @@ def pooled_is(ex) -> float:
     return float(1e4 * S.sum() / den.sum())
 
 
+def _num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def head_names(n_upper: int, passive: bool) -> set[str]:
+    """The non-degeneracy measure's head names for both arms of a configuration."""
+    out = {f"H:up{i}.share" for i in range(n_upper)} | {"H:lo.market", "F:f.market"}
+    return out | ({"H:lo.passive", "F:f.passive"} if passive else set())
+
+
+def check_common_record(r: dict, n_upper: int, passive: bool) -> list[str]:
+    """Why a common-pace record is not a passing calibration (empty: it is one), recomputed from
+    its numbers with this module's constants, never from its pass flags alone (review of A5,
+    finding 9): the protocol and production sizes; the three fill checks with every
+    (deadline, tercile) cell present, finite and within `ACCEPT_CELL`, pooled within
+    `ACCEPT_POOLED`; the residual within `ACCEPT_RESIDUAL_BP`; every head of both arms at or above
+    `ND_THRESHOLD`; the rung the first of `UPPER_RUNGS` whose attempt passed, every earlier one
+    failed, and the offsets those of the checked attempt."""
+    why = []
+    if r.get("protocol") != PROTOCOL:
+        why.append(f"protocol {r.get('protocol')!r}, not {PROTOCOL!r}")
+    if r.get("episodes") != PRODUCTION["episodes"]:
+        why.append(f"calibration episodes {r.get('episodes')!r}")
+    chk = r.get("check") or {}
+    if chk.get("episodes") != PRODUCTION["episodes"] or tuple(chk.get("init_seeds") or ()) != CHECK_SEEDS \
+            or chk.get("stream") != "pace_check":
+        why.append("the check is not 128 episodes of pace_check with the check's initialisations")
+    if chk.get("accept_pooled") != ACCEPT_POOLED or chk.get("accept_cell") != ACCEPT_CELL:
+        why.append("the check's acceptance is not the predeclared one")
+    if chk.get("f_offsets") != r.get("f_offsets") or chk.get("h_offsets") != r.get("h_offsets"):
+        why.append("the offsets are not those the check measured")
+    for g in ("f_vs_reference", "h_vs_reference", "h_vs_f"):
+        v = chk.get(g) or {}
+        cells = v.get("cells") or {}
+        if set(cells) != set(CELL_NAMES):
+            why.append(f"{g}: cells {sorted(cells)} are not the twelve (deadline, tercile) cells")
+            continue
+        legs = [c.get(k) for c in cells.values() for k in ("mkt", "pas")]
+        if not all(_num(x) for x in legs) or max(abs(x) for x in legs) > ACCEPT_CELL:
+            why.append(f"{g}: a cell gap is missing, non-finite or above {ACCEPT_CELL}")
+        pooled = [v.get("all_mkt"), v.get("all_pas")]
+        if not all(_num(x) for x in pooled) or max(abs(x) for x in pooled) > ACCEPT_POOLED:
+            why.append(f"{g}: a pooled gap is missing, non-finite or above {ACCEPT_POOLED}")
+    res = r.get("residual") or {}
+    x = res.get("check_stochastic_bp")
+    if res.get("accept_bp") != ACCEPT_RESIDUAL_BP or not _num(x) or abs(x) > ACCEPT_RESIDUAL_BP:
+        why.append(f"the residual {x!r} is missing, non-finite or above {ACCEPT_RESIDUAL_BP}")
+    nd = r.get("nondegenerate") or {}
+    hv = (nd.get("heads") or {}).get("common") or {}
+    if nd.get("threshold") != ND_THRESHOLD or nd.get("replicates") != PRODUCTION["nd_replicates"] \
+            or nd.get("episodes") != PRODUCTION["nd_episodes"]:
+        why.append("the non-degeneracy measure is not the predeclared one")
+    if set(hv) != head_names(n_upper, passive) or not all(_num(v) and v >= ND_THRESHOLD for v in hv.values()):
+        why.append(f"a head is missing, non-finite or below {ND_THRESHOLD}: {hv}")
+    tried = r.get("tried") or []
+    rungs = [t.get("rung") for t in tried]
+    ok = [bool(t.get("accepted")) and all(t["accepted"].values()) for t in tried]
+    if not (rungs == list(UPPER_RUNGS[:len(rungs)]) and ok and ok[-1] and not any(ok[:-1])
+            and rungs[-1] == r.get("rung") and tried[-1].get("h_offsets") == r.get("h_offsets")):
+        why.append("the rung is not the first that passed, or its offsets are not the attempt's")
+    return why
+
+
 def heads(arm: MA.Arm) -> list[tuple[str, int | None]]:
     """The action heads of an arm, (level, index): an upper level's share head (one output per
     asset: index None), the slice level's (H) or F's market (0) and passive (1) heads. With
@@ -282,6 +351,7 @@ def f_offsets_of(theta) -> dict:
 __all__ = ["DEADLINES", "STREAMS", "INIT_SEEDS", "CHECK_SEEDS", "ACCEPT_POOLED", "ACCEPT_CELL",
            "REFERENCE_NAME", "REFERENCE", "UPPER_RUNGS", "MRE_DEV_BP", "ACCEPT_RESIDUAL_BP",
            "ND_THRESHOLD", "ND_REPLICATES", "ND_EPISODES", "ND_QUANTILES", "LOG_STD_OFF",
+           "PROTOCOL", "PRODUCTION", "CELL_NAMES", "check_common_record", "head_names",
            "policy_key", "episodes", "first_hour", "cells", "accepted", "gap", "rollout_fn",
            "reference_fn", "pooled_is", "profile", "heads", "head_name", "isolate", "spread", "stack",
            "init_params", "offsets_of", "f_offsets_of"]

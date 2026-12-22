@@ -28,13 +28,24 @@ def _bias(p, lv):
 
 
 def _passing(tmp_path, monkeypatch, fn=None, name="pace_common.json"):
-    """A copy of the committed file in which the default configuration's record is made to pass
-    (its reported offsets kept), to test the mechanics of a passing calibration. Not a result."""
+    """A copy of the committed file in which every record is replaced by internally consistent
+    synthetic evidence of a pass at rung 0 (the reported offsets kept), to test the mechanics of
+    a passing calibration. Not a result. `fn` then tampers with the default record."""
     d = json.loads(MA.PACE_COMMON_FILE.read_text())
     for r in d["calibrations"]:
-        r.update(passed=True, h_offsets=r["reported_h_offsets"], rung=r["reported_rung"])
-        for k in ("check", "residual", "nondegenerate"):
-            r[k]["passed"] = True
+        passive = CONFIGS[r["name"]].get("shared", {}).get("passive", True)
+        cp = lambda x: json.loads(json.dumps(x))  # noqa: E731 (no shared objects: tampering is local)
+        oh = r["reported_h_offsets"]
+        g = dict(cells={c: dict(mkt=0.001, pas=0.0) for c in PC.CELL_NAMES}, all_mkt=0.001, all_pas=0.0,
+                 max_abs_mkt=0.001, max_abs_pas=0.0)
+        r.update(passed=True, h_offsets=cp(oh), rung=0.0)
+        r["check"].update(passed=True, f_offsets=cp(r["f_offsets"]), h_offsets=cp(oh), f_vs_reference=g,
+                          h_vs_reference=cp(g), h_vs_f=cp(g))
+        r["residual"].update(passed=True, check_stochastic_bp=0.1)
+        r["nondegenerate"]["heads"]["common"] = {k: 0.05 for k in PC.head_names(1, passive)}
+        r["nondegenerate"]["passed"] = True
+        r["tried"] = [dict(rung=0.0, h_offsets=cp(oh), accepted=dict(f_vs_reference=True, h_vs_reference=True,
+                                                                  h_vs_f=True, residual=True))]
         if fn and r["name"] == "default":
             fn(r)
     p = tmp_path / name
@@ -44,20 +55,46 @@ def _passing(tmp_path, monkeypatch, fn=None, name="pace_common.json"):
     return p
 
 
-def test_common_pace_is_refused_while_no_calibration_passes():
+def _flags_only(tmp_path):
+    """The committed records with only their pass flags, rung and offsets flipped (the review's
+    fixture): their numbers still fail, so the loader must refuse them."""
+    d = json.loads(MA.PACE_COMMON_FILE.read_text())
+    for r in d["calibrations"]:
+        r.update(passed=True, h_offsets=r["reported_h_offsets"], rung=r["reported_rung"])
+        r["check"]["h_offsets"] = r["reported_h_offsets"]
+        for k in ("check", "residual", "nondegenerate"):
+            r[k]["passed"] = True
+    p = tmp_path / "flags_only.json"
+    p.write_text(json.dumps(d))
+    return p
+
+
+def test_common_pace_is_refused_while_no_calibration_passes(tmp_path):
     """The committed calibration records a failure in every configuration: "common" is refused
     (fail-closed), and the default stays A3's "matched"."""
     assert MA.ArmsCfg().shared.init_pace == "matched"
     rows = _rows()
     assert set(rows) == set(CONFIGS) and not any(r["passed"] for r in rows.values())
+    flags = _flags_only(tmp_path)
     for name, over in CONFIGS.items():
         cfg = MA.cfg_from_dict(dict(over, shared=dict(over.get("shared", {}), init_pace="common")))
-        assert rows[name]["key"] == MA.pace_key(cfg, 20)
-        assert rows[name]["h_offsets"] is None and rows[name]["rung"] is None
+        r = rows[name]
+        assert r["key"] == MA.pace_key(cfg, 20) and r["protocol"] == PC.PROTOCOL
+        assert r["episodes"] == r["check"]["episodes"] == PC.PRODUCTION["episodes"]
+        assert r["nondegenerate"]["replicates"] == PC.PRODUCTION["nd_replicates"]
+        assert r["nondegenerate"]["episodes"] == PC.PRODUCTION["nd_episodes"]
+        assert r["h_offsets"] is None and r["rung"] is None
+        assert set(r["check"]["f_vs_reference"]["cells"]) == set(PC.CELL_NAMES)
         with pytest.raises(ValueError):
             MA.make_arms(cfg, 20)
         with pytest.raises(ValueError):
             MA.common_offsets(cfg, 20)
+        # flipping the flags does not make a failing record pass: the numbers are rechecked
+        with pytest.raises(ValueError, match="not a passing calibration"):
+            MA.common_offsets(cfg, 20, flags)
+        why = PC.check_common_record(json.loads(flags.read_text())["calibrations"][list(CONFIGS).index(name)],
+                                     1, cfg.shared.passive)
+        assert any("f_vs_reference" in w for w in why), why
 
 
 def test_a_passing_common_calibration_is_used_and_bound_to_its_key(tmp_path, monkeypatch):
@@ -95,7 +132,21 @@ def test_a_passing_common_calibration_is_used_and_bound_to_its_key(tmp_path, mon
                lambda r: r["nondegenerate"].update(passed=False), lambda r: r.update(passed=False),
                lambda r: r.update(rung=8.0) or r["h_offsets"].update(up0=[8.0]),
                lambda r: r["h_offsets"].update(up0=[r["rung"] + 0.5]),
-               lambda r: r["f_offsets"].update(f=[0.0]), lambda r: r["f_offsets"].update(f=[float("nan"), 0.0])):
+               lambda r: r["f_offsets"].update(f=[0.0]), lambda r: r["f_offsets"].update(f=[float("nan"), 0.0]),
+               lambda r: r["check"]["h_vs_f"]["cells"]["D2_t0"].update(mkt=0.011),
+               lambda r: r["check"]["h_vs_f"]["cells"].pop("D24_t2"),
+               lambda r: r["check"]["f_vs_reference"].update(all_pas=0.003),
+               lambda r: r["check"]["f_vs_reference"]["cells"]["D6_t1"].update(pas=float("nan")),
+               lambda r: r["residual"].update(check_stochastic_bp=0.95),
+               lambda r: r["nondegenerate"]["heads"]["common"].update({"H:lo.passive": 0.009}),
+               lambda r: r["nondegenerate"]["heads"]["common"].pop("F:f.passive"),
+               lambda r: r["nondegenerate"].update(replicates=4), lambda r: r.update(episodes=8),
+               lambda r: r["check"].update(episodes=8), lambda r: r.update(protocol="A5-v0"),
+               lambda r: r["check"].update(accept_cell=0.02),
+               lambda r: r["f_offsets"].update(f=[-3.0, -3.0]),
+               lambda r: r["h_offsets"].update(lo=[-2.0, -2.0]),
+               lambda r: r.update(tried=[dict(r["tried"][0], accepted=dict(r["tried"][0]["accepted"], residual=False))]),
+               lambda r: r.update(tried=[dict(rung=0.0, h_offsets=r["h_offsets"], accepted={"x": True})] + r["tried"])):
         p = _passing(tmp_path, monkeypatch, fn, name="tampered.json")
         with pytest.raises(ValueError):
             MA.common_offsets(cfg, 20, p)
@@ -189,19 +240,44 @@ def test_non_degeneracy_passes_for_common_and_fails_for_matched():
 
 
 def test_the_spread_measure():
-    """16th-84th percentile range over draws, per parent, notional-weighted; zero for identical draws."""
+    """16th-84th percentile range over draws, per parent, weighted by |q| B; zero for identical
+    draws; unscored parents left out."""
+    draws = np.array([0.1, 0.2, 0.3, 0.4, 0.5])
     q = np.ones((5, 1, 2))
     B = np.array([1.0, 3.0]).reshape(1, 1, 2) * np.ones((5, 1, 2))
-    mk = np.stack([np.full((1, 2), x) for x in (0.1, 0.2, 0.3, 0.4, 0.5)])
+    mk = np.stack([np.array([[x, 2 * x]]) for x in draws])  # parent 1 twice as spread as parent 0
     fh = dict(q=q, B=B, mkt=mk, pas=np.zeros_like(mk))
-    lo, hi = np.quantile(np.array([0.1, 0.2, 0.3, 0.4, 0.5]), (0.16, 0.84))
-    assert PC.spread(fh) == pytest.approx(hi - lo)
-    fh["mkt"] = np.stack([np.array([[0.2, 0.2]])] * 5)
+    lo, hi = np.quantile(draws, (0.16, 0.84))
+    assert PC.spread(fh) == pytest.approx((1 * (hi - lo) + 3 * 2 * (hi - lo)) / 4)
+    fh["pas"] = -0.5 * mk  # market and passive add up: half the range
+    assert PC.spread(fh) == pytest.approx(0.5 * (1 * (hi - lo) + 3 * 2 * (hi - lo)) / 4)
+    fh = dict(q=q, B=B, mkt=np.stack([np.array([[0.2, 0.2]])] * 5), pas=np.zeros((5, 1, 2)))
     assert PC.spread(fh) == 0.0
     q2 = q.copy()
     q2[..., 0] = 0.0  # an unscored parent does not count
-    fh = dict(q=q2, B=B, mkt=mk * np.array([0.0, 1.0]), pas=np.zeros_like(mk))
-    assert PC.spread(fh) == pytest.approx(hi - lo)
+    fh = dict(q=q2, B=B, mkt=mk, pas=np.zeros_like(mk))
+    assert PC.spread(fh) == pytest.approx(2 * (hi - lo))
+
+
+def test_isolate_holds_every_other_head_at_its_mean():
+    for over in (dict(), dict(shared=dict(passive=False))):
+        cfg = MA.cfg_from_dict(dict(over, shared=dict(over.get("shared", {}), init_pace="default")))
+        for arm in MA.make_arms(cfg, 20)[:2]:
+            p = arm.init(jax.random.PRNGKey(0))
+            hs = PC.heads(arm)
+            assert {f"{arm.name}:{PC.head_name(h)}" for h in hs} <= PC.head_names(1, cfg.shared.passive)
+            for hd in hs:
+                q = PC.isolate(p, hd)
+                for lv in p:
+                    ls = np.asarray(q[lv]["log_std"])
+                    keep = np.zeros(ls.shape, bool)
+                    if lv == hd[0]:
+                        keep[:] = hd[1] is None
+                        if hd[1] is not None:
+                            keep[hd[1]] = True
+                    np.testing.assert_array_equal(ls[keep], np.asarray(p[lv]["log_std"])[keep])
+                    assert np.all(ls[~keep] == PC.LOG_STD_OFF)
+                    np.testing.assert_array_equal(np.asarray(q[lv]["a"]["b"]), np.asarray(p[lv]["a"]["b"]))
 
 
 def test_eligibility_follows_the_default_of_every_cycle(tmp_path, monkeypatch):
