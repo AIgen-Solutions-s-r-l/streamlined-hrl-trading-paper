@@ -11,6 +11,8 @@ back to the CPU (`cuInit` -> CUDA_ERROR_UNKNOWN) and the command ran until its t
 amendment A7).
 --upload copies a local directory to <repo>/<fetch> on every pod before the command (e.g. the
 merged phase-A outputs and selection.json for phase B of the M1 campaign; docs/m1-sizing.md).
+At the end it prints an estimate of what the run spent: each pod's price times its hours, rejected pods included, as
+tools/runpod_job.py does. The provider's account balance is neither read nor printed.
 """
 import argparse, json, os, signal, subprocess, sys, time, urllib.request, concurrent.futures as cf
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))  # run the finally block (terminate pods) on SIGTERM too
@@ -83,11 +85,32 @@ def endpoint(pid, timeout=600):
 
 
 def terminate(pid):
+    """Terminate a pod; False if the request failed three times (the pod may still be billed)."""
     for _ in range(3):
         try:
-            gql('mutation($id:String!){ podTerminate(input:{podId:$id}) }', {"id": pid}); return
+            gql('mutation($id:String!){ podTerminate(input:{podId:$id}) }', {"id": pid}); return True
         except Exception as e:
             print("terminate retry", pid, e, flush=True); time.sleep(5)
+    return False
+
+
+class Spend:
+    """Estimate of what this run's pods cost: quoted price per hour times the hours between deploy and termination.
+    A pod whose termination was not confirmed keeps counting."""
+
+    def __init__(self, clock=time.monotonic):
+        self.clock, self.rows = clock, {}
+
+    def start(self, pod):
+        self.rows[pod["id"]] = {"usd_per_hour": pod["costPerHr"], "t0": self.clock(), "t1": None}
+
+    def stop(self, pid):
+        if pid in self.rows and self.rows[pid]["t1"] is None:
+            self.rows[pid]["t1"] = self.clock()
+
+    def usd(self):
+        now = self.clock()
+        return sum(r["usd_per_hour"] * ((now if r["t1"] is None else r["t1"]) - r["t0"]) / 3600 for r in self.rows.values())
 
 
 def wait_ssh(pod):
@@ -126,13 +149,20 @@ def acquire_cuda_pod(name, pod, max_attempts, deploy_fn, wait_fn, check_fn, term
     raise AssertionError("unreachable")
 
 
-def run_shard(i, n, pod, a, token, pub=None, pods=None):
+def run_shard(i, n, pod, a, token, pub=None, pods=None, spend=None):
+    spend = Spend() if spend is None else spend
+
     def redeploy():
         new = deploy(f"m1-{i}", a.gpu_type, a.cloud, pub)
         if pods is not None:
             pods[i] = new  # the final cleanup terminates the pod that is in use, not the rejected one
+        spend.start(new)
         return new
-    pod, ssh, ip, port = acquire_cuda_pod(f"shard {i}", pod, a.cuda_attempts, redeploy, wait_ssh, cuda_ok, terminate)
+
+    def reject(pid):
+        if terminate(pid):
+            spend.stop(pid)
+    pod, ssh, ip, port = acquire_cuda_pod(f"shard {i}", pod, a.cuda_attempts, redeploy, wait_ssh, cuda_ok, reject)
     subprocess.run(["scp", *SSH, "-P", str(port), a.tarball, f"root@{ip}:/root/repo.tar"], check=True, capture_output=True)
     unpack = ""
     if a.upload_tar:
@@ -180,24 +210,28 @@ def main():
         a.upload_tar = os.path.join(a.out, "upload.tar")
         subprocess.run(["tar", "-cf", a.upload_tar, "-C", os.path.abspath(a.upload), "."], check=True)
     pub = open(os.path.expanduser("~/.ssh/id_ed25519.pub")).read().strip()
-    bal0 = gql("{ myself { clientBalance } }")["myself"]["clientBalance"]
-    pods = []
+    pods, spend = [], Spend()
     try:
         for i in range(a.gpus):
-            pods.append(deploy(f"m1-{i}", a.gpu_type, a.cloud, pub)); print("deployed", pods[-1], flush=True)
+            pods.append(deploy(f"m1-{i}", a.gpu_type, a.cloud, pub)); spend.start(pods[-1]); print("deployed", pods[-1], flush=True)
         with cf.ThreadPoolExecutor(a.gpus) as ex:
-            futs = {ex.submit(run_shard, i, a.gpus, pods[i], a, token, pub, pods): i for i in range(a.gpus)}
+            futs = {ex.submit(run_shard, i, a.gpus, pods[i], a, token, pub, pods, spend): i for i in range(a.gpus)}
             for f in cf.as_completed(futs):
                 try:
                     i, rc, dt = f.result(); print(f"shard {i}: exit {rc} in {dt/60:.1f} min", flush=True)
                 except Exception as e:  # one shard failing must not stop the others
                     print(f"shard {futs[f]}: FAILED {type(e).__name__}: {e}", flush=True)
     finally:
-        for p in pods:
-            terminate(p["id"])
+        # the pods in use, and any rejected pod whose termination was not confirmed
+        for pid in dict.fromkeys([p["id"] for p in pods] + [i for i, r in spend.rows.items() if r["t1"] is None]):
+            if terminate(pid):
+                spend.stop(pid)
         time.sleep(5)
-        left = gql("{ myself { clientBalance pods { id } } }")["myself"]
-        print(f"terminated {len(pods)} pods; pods left: {len(left['pods'])}; spent ${bal0 - left['clientBalance']:.2f}; balance ${left['clientBalance']:.2f}", flush=True)
+        left = gql("{ myself { pods { id } } }")["myself"]["pods"]
+        alive = [p["id"] for p in left if p["id"] in spend.rows]
+        print(f"terminated {len(spend.rows) - len(alive)} pods; pods left: {len(left)}; spent about ${spend.usd():.2f} (price x hours of this run's pods)", flush=True)
+        if alive:
+            print(f"still listed by the provider, check them: {' '.join(alive)}; the spend above may be incomplete", flush=True)
 
 
 if __name__ == "__main__":

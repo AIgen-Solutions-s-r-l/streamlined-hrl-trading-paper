@@ -1,11 +1,14 @@
-"""Tests of the CUDA check of tools/runpod_run.py. They need no pod, no RunPod key and no network:
+"""Tests of the CUDA check and of the spend line of tools/runpod_run.py. They need no pod, no RunPod key and no network:
 the deploy, ssh, check and terminate steps are replaced by fakes.
 
     python3 -m unittest tools/test_runpod_run.py     (from the repository root)
 """
 import os
 import sys
+import tempfile
+import types
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import runpod_run as R  # noqa: E402  (imports without ~/.config/runpod/env: the key is read lazily)
@@ -108,6 +111,66 @@ class CudaCommand(unittest.TestCase):
             self.assertIs(R.cuda_ok(["ssh", "x"]), False)
         finally:
             R.subprocess.run = orig
+
+
+class SpendOfTheRun(unittest.TestCase):
+    def test_price_times_hours_with_rejected_and_running_pods(self):
+        t = [0.0]
+        s = R.Spend(clock=lambda: t[0])
+        s.start({"id": "rejected", "costPerHr": 0.5}); s.start({"id": "used", "costPerHr": 1.0})
+        t[0] = 1800; s.stop("rejected")
+        t[0] = 7200
+        self.assertAlmostEqual(s.usd(), 0.5 * 0.5 + 1.0 * 2)  # "used" still runs: billed until now
+        s.stop("used"); t[0] = 9000; s.stop("used"); s.stop("unknown")
+        self.assertAlmostEqual(s.usd(), 2.25)                 # a second stop changes nothing
+
+    def run_main(self, bad, left=(), stuck=()):
+        """main() with every pod, ssh and git call replaced; returns what it printed and the queries it sent."""
+        out, queries, n, now = [], [], [0], [0.0]
+        self.terminate_calls = []
+
+        def deploy(*a):
+            n[0] += 1
+            return {"id": f"p{n[0]}", "costPerHr": 1.0}
+
+        def cuda_ok(ssh):
+            now[0] += 3600 if ssh[1] in bad else 0  # an hour passes before a pod is rejected
+            return ssh[1] not in bad
+
+        def sleep(s):  # only the final cleanup sleeps here
+            now[0] += 3600
+
+        def gql(q, variables=None):
+            queries.append(q)
+            return {"myself": {"pods": [{"id": i} for i in left]}}
+
+        def run(cmd, **k):
+            return types.SimpleNamespace(returncode=0, stdout="0" * 40 + "\n", stderr="")
+        spend = R.Spend(clock=lambda: now[0])
+        with tempfile.TemporaryDirectory() as d:
+            key = os.path.join(d, "key.pub"); open(key, "w").write("ssh-ed25519 test")
+            argv = ["runpod_run.py", "--gpus", "2", "--ref", "x", "--cmd", "true", "--fetch", "r", "--out", d]
+            with mock.patch.multiple(R, deploy=deploy, gql=gql, terminate=lambda pid: (self.terminate_calls.append(pid), pid not in stuck)[1],
+                                     wait_ssh=lambda pod: (["ssh", pod["id"]], "1.2.3.4", 22),
+                                     cuda_ok=cuda_ok, Spend=lambda: spend), \
+                    mock.patch.object(R.subprocess, "run", run), mock.patch.object(R.time, "sleep", sleep), \
+                    mock.patch.object(R.os.path, "expanduser", lambda p: key), mock.patch.object(sys, "argv", argv), \
+                    mock.patch("builtins.print", lambda *a, **k: out.append(" ".join(map(str, a)))):
+                R.main()
+        return "\n".join(out), queries
+
+    def test_main_reports_the_spend_and_never_the_account_balance(self):
+        out, queries = self.run_main(bad={"p1"})
+        self.assertIn("terminated 3 pods; pods left: 0; spent about $2.00 ", out)  # p1 one hour, p2 one hour, p3 none
+        self.assertNotIn("balance", out.lower())
+        self.assertFalse([q for q in queries if "balance" in q.lower()])
+        self.assertNotIn("still listed", out)
+
+    def test_main_names_its_own_pods_that_are_still_running(self):
+        out, _ = self.run_main(bad={"p1"}, left=["p1", "of-another-run"], stuck=["p1"])
+        self.assertIn("terminated 2 pods; pods left: 2; spent about $3.00 ", out)  # p1 keeps counting
+        self.assertIn("still listed by the provider, check them: p1;", out)
+        self.assertEqual(self.terminate_calls.count("p1"), 2)  # when rejected, and again at the end
 
 
 if __name__ == "__main__":
