@@ -201,6 +201,89 @@ The probe's A3 rows reproduce the committed ones to the last printed digit. Outp
   (development D = -0.01 bp with unmatched pace on the earlier code).
 - **Reservations.** Estimate 10 USD each (reserved 20 USD each), three GPUs.
 
+**As run** (2026-12-22, two pods with three RTX 4090 each; `mandate-sim-c02` at commit `44b262c`,
+2.65 hours, 7.99 GPU-h and 7.11 USD with two pods rejected for a slow network; `mandate-sim-c03`
+at commit `c411b95`, 2.65 hours, 7.97 GPU-h and 7.10 USD with one rejected pod). Both complete:
+16 fits each, no failed fit, no gross-scaled or price-violating episode, every check of the merge
+passed. Small files: `results/hrl-search/runs/mandate-sim-c02/` and `-c03/`; raw fits and
+evaluations: GitHub releases `hrl-search-mandate-sim-c02` and `-c03`.
+
+Development IS in bp, mean over the five assessment seeds, final checkpoints (the
+validation-selected checkpoints are the final ones in every fit):
+
+| | `mandate-sim-02` (matched pace) | `mandate-sim-03` (unmatched pace) | `mandate-sim-01`, for reference (earlier code, lambda per decision, unmatched) |
+|---|---:|---:|---:|
+| H | 32.41 | 32.29 | 31.92 |
+| F | 36.33 | 34.88 | 31.91 |
+| D = IS(F) - IS(H) | +3.92 (SD 0.39; per seed 4.03, 4.00, 4.46, 3.67, 3.42) | +2.59 (SD 1.73; per seed -0.24, 3.90, 3.46, 3.69, 2.13) | -0.01 (SD 0.31) |
+| rate chosen on the tuning seed, H / F | 0.0003 / 0.0001 | 0.0003 / 0.0003 | 0.001 / 0.0003 (on seed 0) |
+| TWAP 37.28, passive-first 30.60, best fixed-pace member 32.33, `MRE_dev` 3.73 | | | |
+
+**Reading, by the rule fixed in the plan.** D reaches the minimum relevant effect under
+`"matched"`, so the plan asks for a replication on other seeds before anything else
+(`mandate-sim-04`, below). It is not a candidate: H is above passive-first in both cycles (N2
+fails) and, under `"matched"`, above the best fixed-pace member (32.41 against 32.33).
+
+**What the numbers show beyond that rule, and why D is not read as an advantage of the
+hierarchy.** This reading was formed after the outcomes were seen, and it is tested by the next
+cycles rather than assumed.
+
+- *D comes from F getting worse, not from H getting better.* Against `mandate-sim-01`, H moves
+  from 31.92 to 32.3-32.4, and F from 31.91 to 34.9-36.3. F's configuration is the same in the
+  three cycles (zero offsets in each) except for two things A3 introduced for both arms: GAE's
+  lambda on the hourly clock, and tuning on a seed apart.
+- *The hourly clock changes the slice levels' lambda from 0.95 to 0.95^(1/12) = 0.9957 per
+  slice*, for F and for H's slice level, and leaves H's hourly level at 0.95. With lambda per
+  decision (`mandate-sim-01`), F's validation IS was 30.0 to 30.3 at 10M hours in every seed and
+  nearly flat from 5M on. With the hourly clock it is 34.4 to 35.2 at the chosen rate of 0.0001 and
+  still falling fast (39.2-39.8 at 5M); at 0.0003 (`mandate-sim-03`) it ends between 30.6 and
+  34.3. F has not converged at this budget under the hourly clock. H's validation IS ends at
+  30.4 to 30.8 under `"matched"` and 30.9 to 31.7 unmatched.
+- *The rate choice for F was a coin flip.* On the tuning seed, F's validation IS at 0.0001 and
+  0.0003 was 35.85 and 35.92 in `mandate-sim-02` and 35.88 and 34.81 in `mandate-sim-03`: the same
+  configuration, different GPU runs. One tuning seed cannot separate them, and the slower rate
+  was chosen where D is largest.
+- *A3's flat-champion rule would lock this in.* It ranks only flat variants that depart from none
+  of A3's defaults, so the F of `mandate-sim-02` (36.33) is eligible and a flat agent trained with
+  lambda per decision is not. If such an agent reaches about 31.9 on the corrected code, the
+  default handicaps the comparator, and D under the defaults measures the choice of lambda.
+- *H under `"matched"` did learn.* It started at F's untrained IS (41.06) and ended at 30.4 to
+  30.8 on validation, so its upper level was not inert for the whole fit, against what the
+  operator expected (A5, "The defect"). The per-level statistics of the last update are in the
+  fits' records.
+
+## Cycles `mandate-sim-04`, `-05` and `-06` (2026-12-22): replication, and the advantage clock
+
+**Plan.** Committed before any of the three runs.
+
+- `mandate-sim-04`, run `mandate-sim-c04`: the replication the previous plan requires. A3's
+  defaults, nothing varied (`arms_config_sha` `adc4c01ce9abf092`), assessment seeds 5 to 9, tuning
+  seed 900.
+- `mandate-sim-05`, run `mandate-sim-c05`: one named sensitivity,
+  `shared.lambda_clock = "decision"` (`experiments/xl/configs/mandate-sim-05.json`,
+  `arms_config_sha` `44d4451f2a8fa2f1`); everything else A3's defaults, matched pace included.
+  Seeds 0 to 4.
+- `mandate-sim-06`, run `mandate-sim-c06`: two named departures, `lambda_clock = "decision"` and
+  `init_pace = "default"` (`configs/mandate-sim-06.json`, `arms_config_sha` `55c210a675955299`):
+  the configuration of `mandate-sim-01` on the corrected code, with tuning apart. Seeds 0 to 4.
+- **The question.** Does F trained with lambda per decision reach a lower development IS than F
+  trained with the hourly clock, and by how much, on the corrected code? And does D survive when
+  each arm is given the better of the two clocks?
+- **The reading, fixed now.**
+  - If F's mean development IS with lambda per decision is lower than with the hourly clock by at
+    least `MRE_dev`, the hourly clock handicaps the comparator. Then D under A3's defaults is not
+    evidence for the hierarchy, whatever `mandate-sim-04` gives, and the operator proposes to the
+    author a tightening: the advantage clock joins the tuning grid of both arms, and the flat
+    champion ranks flat variants under either clock.
+  - If F is no better with lambda per decision, the reading above is wrong: D under the defaults
+    stands as an exploration estimate, and the next cycles go after N2 and the fixed-pace family
+    (H must beat the best rules, which it does not).
+  - `mandate-sim-04` says whether the D of `mandate-sim-02` repeats on other seeds; it does not
+    say why.
+- **Not eligible.** `mandate-sim-05` and `-06` are sensitivities; no candidate can be frozen under
+  them as the rules stand.
+- **Reservations.** Estimate 10 USD each (reserved 20 USD each), three GPUs.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the
