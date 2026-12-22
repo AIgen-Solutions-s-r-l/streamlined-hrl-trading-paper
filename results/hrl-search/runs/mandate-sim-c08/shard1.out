@@ -1,0 +1,29 @@
+[2026-12-22T11:52:37] [shard 1]   H_r1_s900 checkpoint 93/465: validation IS s900 36.572 bp
+[2026-12-22T11:59:56] [shard 1]   H_r1_s900 checkpoint 232/465: validation IS s900 30.795 bp
+[2026-12-22T12:12:13] [shard 1]   H_r1_s900 checkpoint 465/465: validation IS s900 30.059 bp
+[2026-12-22T12:12:13] [shard 1] fit H_r1_s900: 9,999,360 simulated hours in 1459.6s (end to end 1526.2s), compile 23.2s, failures {900: {}}
+W1222 12:12:43.401436     744 bfc_allocator.cc:603] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+[2026-12-22T12:18:44] [shard 1]   F_r1_s900 checkpoint 93/465: validation IS s900 36.609 bp
+[2026-12-22T12:27:42] [shard 1]   F_r1_s900 checkpoint 232/465: validation IS s900 31.536 bp
+[2026-12-22T12:42:43] [shard 1]   F_r1_s900 checkpoint 465/465: validation IS s900 30.572 bp
+[2026-12-22T12:42:43] [shard 1] fit F_r1_s900: 9,999,360 simulated hours in 1789.7s (end to end 1830.2s), compile 16.7s, failures {900: {}}
+[2026-12-22T12:51:18] [shard 1]   H_r1_s1 checkpoint 93/465: validation IS s1 35.944 bp
+[2026-12-22T12:58:37] [shard 1]   H_r1_s1 checkpoint 232/465: validation IS s1 30.634 bp
+[2026-12-22T13:10:53] [shard 1]   H_r1_s1 checkpoint 465/465: validation IS s1 30.144 bp
+[2026-12-22T13:10:53] [shard 1] fit H_r1_s1: 9,999,360 simulated hours in 1458.4s (end to end 1495.0s), compile 17.2s, failures {1: {}}
+[2026-12-22T13:11:23] [shard 1] eval H seed 1: dev IS 31.878 bp
+[2026-12-22T13:17:39] [shard 1]   F_r0_s1 checkpoint 93/465: validation IS s1 39.818 bp
+[2026-12-22T13:26:38] [shard 1]   F_r0_s1 checkpoint 232/465: validation IS s1 33.323 bp
+[2026-12-22T13:41:41] [shard 1]   F_r0_s1 checkpoint 465/465: validation IS s1 30.229 bp
+[2026-12-22T13:41:41] [shard 1] fit F_r0_s1: 9,999,360 simulated hours in 1792.5s (end to end 1818.5s), compile 13.4s, failures {1: {}}
+[2026-12-22T13:42:11] [shard 1] eval F seed 1: dev IS 31.968 bp
+[2026-12-22T13:47:32] [shard 1]   H_r1_s4 checkpoint 93/465: validation IS s4 37.209 bp
+[2026-12-22T13:54:51] [shard 1]   H_r1_s4 checkpoint 232/465: validation IS s4 30.666 bp
+[2026-12-22T14:07:07] [shard 1]   H_r1_s4 checkpoint 465/465: validation IS s4 29.92 bp
+[2026-12-22T14:07:07] [shard 1] fit H_r1_s4: 9,999,360 simulated hours in 1459.3s (end to end 1495.9s), compile 16.8s, failures {4: {}}
+[2026-12-22T14:07:15] [shard 1] eval H seed 4: dev IS 31.742 bp
+[2026-12-22T14:13:31] [shard 1]   F_r0_s4 checkpoint 93/465: validation IS s4 39.024 bp
+[2026-12-22T14:22:29] [shard 1]   F_r0_s4 checkpoint 232/465: validation IS s4 32.743 bp
+[2026-12-22T14:37:30] [shard 1]   F_r0_s4 checkpoint 465/465: validation IS s4 30.045 bp
+[2026-12-22T14:37:30] [shard 1] fit F_r0_s4: 9,999,360 simulated hours in 1789.0s (end to end 1814.8s), compile 13.1s, failures {4: {}}
+[2026-12-22T14:37:39] [shard 1] eval F seed 4: dev IS 31.833 bp

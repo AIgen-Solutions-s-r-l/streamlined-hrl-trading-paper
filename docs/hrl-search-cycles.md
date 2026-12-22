@@ -470,6 +470,22 @@ prerequisites (cycle `mandate-prereq-08-09`) established. The reading is the one
     arms are smaller than in `mandate-sim-05`. The cycle compares H and F with those inputs; it
     is not a clean test of "regime information helps", since two things change at once.
 
+**`mandate-sim-08` as run** (2026-12-22, one pod with three RTX 4090 in `US-IL-1`, commit
+`2c214a2`, 2.91 hours, 8.73 GPU-h, 7.77 USD). Complete: 16 fits, no failure. Small files:
+`results/hrl-search/runs/mandate-sim-c08/`; raw: release `hrl-search-mandate-sim-c08`.
+
+- Development IS, final checkpoints (the validation-selected ones are the same), mean over five
+  seeds: H 31.87 bp, F 31.93 bp, D = +0.06 bp (SD 0.09; per seed -0.05, 0.09, 0.17, -0.02, 0.09).
+  Rates chosen: H 0.0003, F 0.0001.
+- **Reading, by the plan:** D is below the minimum relevant effect (3.73 bp): no advantage of
+  relevant size for the three-level hierarchy. The caveat written before the run applies: both
+  upper levels start saturated, so this is weak evidence against three levels as such.
+- **The wider flat agent is the better one.** This cycle's F has 250,637 parameters (hidden 118)
+  against 141,454 in `mandate-sim-05`, and reaches 31.93 bp against 32.25 bp there; H is at 31.87
+  against 31.86. The +0.38 bp of `mandate-sim-05` is therefore within what a wider flat network
+  recovers. Under A6 item 2 this F is complete and eligible, and it is now the flat champion
+  (31.93 bp).
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the
