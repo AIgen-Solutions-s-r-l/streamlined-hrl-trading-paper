@@ -1635,3 +1635,172 @@ without a binding participation cap); (6) the options are now complete, (a) with
 joint search being the reviewer's choice, (d) the weakest; (7) no arithmetic or array-axis error
 was found in the reference rollout, the first-hour extraction, the pooled shortfall or the
 eligibility rule.
+
+## 2026-12-22: HRL search, final round: prerequisites of `mandate-sim-08` and `-09`; amendment A6 in the code
+
+Amendments A6 and A7 (`docs/hrl-search.md`), cycle `mandate-prereq-08-09`
+(`docs/hrl-search-cycles.md`). CPU only, untrained policies and smoke scale; no outcome under
+`results/hrl-search/runs/` was read and no trained arm compared.
+
+### Decisions
+
+- **`mandate-sim-08`** (`configs/mandate-sim-08.json`): `h.cadences = [4, 1]`, `h.upper_hidden =
+  [64, 64]`, lambda per decision. F is the joint-embedding F at hidden width 118.
+- **`mandate-sim-09`** (`configs/mandate-sim-09.json`): `shared.inputs = "eltra"`, lambda per
+  decision, default H and F (F's hidden width 84). The regime inputs *replace* M1's 50 features:
+  that is what the setting has meant since the task was built, and the plan names nothing else.
+- **One offset for both upper levels** in the matched-pace calibration of a three-level H, fixed in
+  the cycle's plan before the calibration ran. It keeps the committed three-coordinate search, and
+  A5 treated upper levels the same way. The scan, the search, the bound, the streams, the seeds and
+  the acceptance are unchanged.
+- **A calibration with ELTRA inputs is bound to its encoder.** The record names the first 16 hex
+  digits of the SHA-256 of the encoder's file, the digest the run's manifest already carries, and
+  the runner refuses another encoder under matched pace. The encoder is XL-1's 64/24, seed 0, with
+  volume features: `raw/xl1_h64T24_s0_vol_shard2.pkl` of the archive
+  `xl-2026-12-21-xl1-raw.tar.gz` (archive SHA-256 `d4730c26...88e`, equal in the release's
+  `SHA256SUMS` and in the committed `results/xl/xl-2026-12-21/raw-SHA256SUMS`; file SHA-256
+  `9add3c1a9768e0443d734e44bb099b37af71e3feb117e66d24e4a094626a8385`). It is not committed.
+- **A6 item 2**: `lambda_clock` leaves `CYCLE_DEFAULTS`, so `a3_departures` and
+  `flat_record.eligible` no longer count the clock; `flat_record.config` names it instead. The
+  code's default value of the setting stays `"hour"`: changing it would change the
+  `arms_config_sha` of configurations already reserved.
+- **A6 frees the clock, not lambda or gamma.** A3 calls lambda = 1 a reported sensitivity and gamma
+  a fixed rule, but the code never checked `shared.ppo.gae_lambda` or `shared.ppo.gamma`. Both are
+  now departures.
+- **The joint rate-by-clock tuning grid of A6 item 1 is not built.** A6 requires it before any
+  freeze. A7 ends the search after this round, and nothing can be frozen without a new decision of
+  the author, so the grid would serve no planned run. Until it exists no candidate can be frozen; if
+  the author reopens the search, it comes first.
+- **Ledger rows written before this change keep their labels.** The `flat_record` of
+  `mandate-sim-05` says `eligible: false` with the clock as its only departure, by the rule of its
+  time. Rows are never edited. No code ranks flat records; whoever ranks them applies A6 item 2 to
+  `departures` rather than reading the flag.
+
+### What was built
+
+- **The runner** (`experiments/xl/run_mandate.py`): the points above; `--stage bench` runs with ELTRA
+  inputs (it passed no encoder before); the encoder's metadata are checked when it is loaded and two
+  files for the same encoder are refused.
+- **The calibration** (`checks/hrl_pace_calibration.py --xl1 <XL-1 run>`): the two configurations,
+  the check's twelve cells and failure count in every record, no file written at other sizes. The
+  runner recomputes the acceptance from those numbers (`xl.pace.check_matched_record`) and no longer
+  trusts the `passed` flag alone.
+- **What each level sees** (`checks/hrl_final_round.py`): the inputs of every network, printed from
+  the observation builders, and how often an upper level has nothing left to allot.
+- **Tests** (`tests/test_final_round.py`, and the deadline override in `tests/test_mandate.py` with a
+  second upper level): parity and parameter counts of both configurations; H's inputs contained in
+  F's at every decision of every level, in the rollout; PPO's re-evaluation equal to the rollout; the
+  period rewards, discounted and not; the 4-hour allotment; end-to-end runs at a tiny scale; the
+  encoder as a pod receives it; cache refusal; tampered calibration records; A6.
+
+### Matched-pace calibrations (`checks/hrl_pace_calibration.out`)
+
+H minus F, first-hour fills, on `pace_check` (128 episodes, initialisations 804-807), in percentage
+points. Acceptance (A3): 0.25 pooled, 1 in every cell.
+
+| Configuration | Offsets of H | Pooled market | Pooled passive | Largest cell, market | Largest cell, passive | Without offsets, pooled market | Result |
+|---|---|---:|---:|---:|---:|---:|---|
+| `mandate-sim-08` | 4 h +8, 1 h +8, slice 0, 0 | -0.057 | -0.004 | 0.095 | 0.020 | -45.809 | passed |
+| `mandate-sim-09` | 1 h +8, slice 0, 0 | -0.008 | -0.022 | 0.014 | 0.047 | -29.083 | passed |
+
+- The four calibrations committed earlier were run again: every number is equal. Their records gain
+  the check's cells and failure count.
+- **Both upper levels of `mandate-sim-08` start saturated** at the bound +8, as the one upper level
+  of every matched configuration does (A5, "The defect"). A null in this cycle is therefore weak
+  evidence against a three-level hierarchy: two of its three levels start where their exploration
+  barely moves anything.
+- The calibration and its check share the policies' exploration-noise keys (A5, "Result"); this was
+  not changed.
+
+### What the arms see (`checks/hrl_final_round.out`)
+
+| Network | When | Market inputs | Other inputs |
+|---|---|---|---|
+| H, 4 h level (`-08` only) | hours 0, 4, 8, ... | all 20 assets | per asset: active, side, remainder, size, remainder against volume, move since arrival, volatility, return, half-spread, weight; global: hours left, deadline flag, time, cash |
+| H, 1 h level | every hour | all 20 assets | the same; in `-08` also what the 4 h level allotted |
+| H, slice level | every slice, per asset | its own asset | the hour's quantity and its remainder; the parent's remainder and the slice observations |
+| F, slice part | every slice, per asset | its own asset | what H's slice level sees without the hour's quantity and its remainder; the asset's identity |
+| F, hourly part | every hour, held | all 20 assets | what H's top level sees |
+
+- In `mandate-sim-08` the market inputs are M1's 50 standardized features per asset. In
+  `mandate-sim-09` they are the encoder's 8 outputs per asset: return forecast, volatility
+  forecast, five regime probabilities, confidence. The other inputs are the same in both.
+- F sees the union of what H's levels see, except H's own decisions (`allot`, `qty_h`, `rem_h`). It
+  sees every hour what the 4 h level sees every four.
+- `mandate-sim-09` changes the inputs *and* the size of both arms (about 84,500 parameters against
+  141,000), since the width of F follows H and H's inputs are smaller. Its F and H are comparable
+  with each other; against `mandate-sim-05` it is one change of inputs with that side effect.
+
+### Cost (CPU, `--stage bench`, 16 environments, median of 3 PPO iterations)
+
+Seconds per PPO iteration at the full scale's shapes except the environments (16 instead of 128);
+"total" adds the market pass, which contains the encoder in `mandate-sim-09`. The host was shared
+(load 15 to 31 on 64 threads), so the ratios are indicative.
+`results/hrl-search/cpu-bench-prereq-{default,08,09}-2026-12-22/bench.json`.
+
+| Configuration | H update | H total | F update | F total | H + F total | Against the default |
+|---|---:|---:|---:|---:|---:|---:|
+| default | 19.18 | 19.48 | 24.81 | 25.16 | 44.64 | 1 |
+| `mandate-sim-08` | 19.20 | 19.53 | 42.60 | 43.05 | 62.58 | 1.40 |
+| `mandate-sim-09` | 18.87 | 20.60 | 25.91 | 27.60 | 48.20 | 1.08 |
+
+`mandate-sim-05` and `-06`, of the default's shapes, billed 6.88 and 7.74 USD. Scaled by the CPU
+ratio that is 9.7 to 10.8 USD for `-08` and 7.4 to 8.4 USD for `-09`. No GPU rate was measured. The
+extra cost of `-08` is F's width (118 against 77), not H's third level.
+
+### The two GPU cycles
+
+Arguments after `run_mandate.py --scale full` (run from `experiments/xl`; seeds 0 to 4, the three
+rates and tuning seed 900 are the defaults; `<R>` is the reservation's row id):
+
+```bash
+# mandate-sim-08, arms_config_sha 90e89db54700ca60
+--out $O --arms-config configs/mandate-sim-08.json --reservation <R>
+# mandate-sim-09, arms_config_sha eece9ceaefff94cb
+--out $O --arms-config configs/mandate-sim-09.json --xl1 ../../deps/xl1 --reservation <R>
+```
+
+`mandate-sim-09` also needs the encoder on the pod. On the launching host, in an empty directory
+`<D>` outside the repository:
+
+```bash
+gh release download xl-2026-12-21 -p SHA256SUMS -p xl-2026-12-21-xl1-raw.tar.gz
+sha256sum --ignore-missing -c SHA256SUMS && tar -xzf xl-2026-12-21-xl1-raw.tar.gz
+# tools/runpod_job.py ... --upload <D>/xl-2026-12-21/xl1:deps/xl1
+```
+
+The launcher copies it to `/root/repo/deps/xl1`, outside the directories whose code is hashed. The
+rehearsal (`mandate-prereq-09-pod`) did the same on this host: the commit's archive without git, the
+directory by rsync, `SOURCE_COMMIT`, two shards. Its manifest carries the encoder's digest, and its
+summary equals the smoke run's in every field but the fits' wall times.
+
+### Review (Codex, reasoning xhigh), 2026-12-22
+
+Neutral brief, read-only, before the smoke runs; the code, the tests, the calibration's output and
+the programme's sections inlined. Asked for anything that treats H and F differently beyond the
+hierarchy, the soundness of the calibration records, the second upper level, the encoder on a pod,
+A6 and the tests. Result: 9 findings (0 BLOCKER, 3 MAJOR, 6 MINOR); both configurations "fit to run
+as an exploration cycle"; neither verdict establishes freeze eligibility.
+
+| # | Severity | Finding (short) | Answer |
+|---:|---|---|---|
+| 1 | MAJOR | A3's acceptance could pass with a missing cell or a non-finite gap; failures only asserted | applied: `accepted` needs the twelve cells, finite; failures raise; cells and failure count recorded; calibrations rerun, numbers equal |
+| 2 | MAJOR | the loader trusts `passed`; a reduced run overwrites the production file; upper offsets may differ | applied: `check_matched_record` recomputes everything from the record; reduced runs write nothing; 14 tamperings refused in a test |
+| 3 | MINOR | an upper level's policy mask stays on when nothing is left to allot | not changed: measured on untrained matched H, exactly nothing is left in 0.00 % of the masked decisions of every upper level. Less than 0.1 % of the notional is left in 45 % (4 h) and 55 % (1 h), and in 55 % for `mandate-sim-05`'s configuration too. Such decisions add noise to H's upper updates in every cycle alike; a new mask now would separate this round from its reference |
+| 4 | MINOR | H's and F's executing levels get different minibatch permutations | not changed: same distribution, counts and budget, no systematic effect; the same in every cycle |
+| 5 | MAJOR | lambda = 1 or gamma = 1 set through `shared.ppo` would rank as eligible | applied: both are departures, under either clock; tested |
+| 6 | MINOR | ledger rows from before A6 keep `eligible: false` | answered above: rows are not edited and no code ranks them |
+| 7 | MINOR | the encoder's metadata and release provenance are not checked | applied: metadata checked at load; archive and file digests recorded above; the calibration passes no feature normaliser with ELTRA inputs |
+| 8 | MINOR | the tests did not show that the hourly action sets the hour's quantity, nor the discounted period reward | applied: both asserted |
+| 9 | MINOR | the pod and information tests prove less than their names say | applied in part: F's action recomputed from the concatenated input; the relative path, the matched encoder and the refusal in place are covered by the rehearsal, not by a unit test |
+
+The reviewer could not exclude that a passive fill still matters in the last deadline slice, where
+both arms' policy masks exclude the whole action. The mask is the same for H and F and is unchanged.
+
+### Limits
+
+- **Credit horizon.** With lambda per decision a cost 24 hours away keeps a trace weight of 0.735 at
+  the 4 h level, 0.292 at the 1 h level and 4e-7 at the slice level. The third level lengthens H's
+  horizon further, which is what A6 item 3 asks a freeze to report on.
+- **Optimizer calls.** H's levels take 48 per batch in `mandate-sim-08` and 32 in `-09`, F 16. The
+  compute-matched F is not part of this round.

@@ -394,6 +394,55 @@ stops (A7).
   seeds of five). As an attribution check of A3 item 6 it would fail, since D is below the
   minimum relevant effect.
 
+## Cycle `mandate-prereq-08-09` (2026-12-22): prerequisites of the last two cycles of the final round
+
+**Plan** (section 8.2, row 2, CPU part; amendments A6 and A7). Committed before any of its runs.
+
+- **What is built.** The configurations of `mandate-sim-08` (`h.cadences = [4, 1]`,
+  `h.upper_hidden = [64, 64]`) and `mandate-sim-09` (`shared.inputs = "eltra"`), both with
+  `shared.lambda_clock = "decision"`, matched initial pace and every other default of A3; their
+  matched-pace calibrations; amendment A6 item 2 in the runner's eligibility rule.
+- **The calibration of a hierarchy with two upper levels, fixed now.** The committed search has
+  three coordinates (hour-level offset, slice market, slice passive). With two upper levels the
+  first coordinate is one offset common to both, as A5 did for its rungs. The scan, the pattern
+  search, the bound, the streams, the seeds and the acceptance are unchanged. A configuration that
+  does not pass is reported and its cycle stops here: nothing is adjusted to make it pass.
+- **What runs, on CPU only** (nothing billed, no GPU, nothing trained beyond smoke scale):
+  1. the `experiments/xl` test suite;
+  2. `checks/hrl_pace_calibration.py` with the two configurations added, a script rather than a
+     ledger run: `pace_calib` for the calibration, `pace_check` for its check. Untrained policies
+     only. The four calibrations already committed are run again and must reproduce;
+  3. one smoke run of `run_mandate.py` per configuration, end to end (ledger runs
+     `mandate-prereq-08-smoke` and `mandate-prereq-09-smoke`): they check the code path; their
+     numbers are not results;
+  4. a rehearsal of how the encoder reaches a pod (ledger run `mandate-prereq-09-pod`): the
+     commit's `git archive` unpacked elsewhere, the XL-1 directory copied into it with the
+     launcher's rsync, `SOURCE_COMMIT` set, two shards, smoke scale. NOT A RESULT;
+  5. CPU seconds of one PPO iteration of each arm at the full scale's shapes with 16 environments,
+     median of 3, for the default configuration and the two new ones, one after the other on the
+     same host (`mandate-prereq-bench-default`, `-08`, `-09`).
+- **What is varied.** Nothing is compared: no trained arm is evaluated beyond smoke scale, and no
+  outcome under `results/hrl-search/runs/` is read.
+- **Reservation.** Estimate 0 USD (local CPU), closed with 0 GPU-hours.
+
+**As run** (2026-12-22, commit `8f04301`, CPU, nothing billed): 6 ledger runs, 0 failed, 0 abandoned,
+0 GPU-hours. Both calibrations passed on their first run. The review then asked for the check's
+cells in the record, and the script ran a second time with equal numbers. Both smoke runs and the
+rehearsal are complete, NOT A RESULT. The test suite at that commit: 278 passed, 22 skipped (they
+need the real-data panel), 0 failed.
+
+- `mandate-sim-08`: `arms_config_sha` `90e89db54700ca60`. `mandate-sim-09`: `arms_config_sha`
+  `eece9ceaefff94cb`. Command lines, calibration residuals, costs and the review:
+  `docs/decisions/XL.md`, 2026-12-22, final round.
+- `8f04301` is the commit before the rebase onto `v2`, which brought only launcher changes; the same
+  code is `5f6af24` on this branch.
+- Added to the plan after the review: `checks/hrl_final_round.py` (what each level sees; upper
+  decisions with nothing left to allot), a script rather than a ledger run, untrained policies only.
+- The ledger rows of the two smoke runs name a temporary directory as their output. Their files,
+  without the pickles, are in `results/hrl-search/cpu-smoke-prereq-{08,09}-2026-12-22/`; the
+  rehearsal's are in `cpu-smoke-prereq-09-pod-2026-12-22/`, the benches' in
+  `cpu-bench-prereq-{default,08,09}-2026-12-22/`.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the

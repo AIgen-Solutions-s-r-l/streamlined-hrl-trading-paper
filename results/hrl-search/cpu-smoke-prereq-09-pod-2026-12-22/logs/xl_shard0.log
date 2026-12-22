@@ -1,0 +1,71 @@
+[2026-12-22T11:25:04] [shard 0] control twap: dev IS 29.977 bp (59.0s)
+[2026-12-22T11:25:53] [shard 0] control immediate: dev IS 28.188 bp (49.7s)
+[2026-12-22T11:26:42] [shard 0] control hourly: dev IS 33.939 bp (48.8s)
+[2026-12-22T11:27:30] [shard 0] control passive_first: dev IS 23.940 bp (47.4s)
+[2026-12-22T11:27:30] [shard 0] control twap: validation IS 41.089 bp
+[2026-12-22T11:27:30] [shard 0] control immediate: validation IS 42.493 bp
+[2026-12-22T11:27:30] [shard 0] control hourly: validation IS 45.699 bp
+[2026-12-22T11:27:30] [shard 0] control passive_first: validation IS 35.222 bp
+[2026-12-22T11:28:20] [shard 0] control fixed_m0_p0: validation IS 42.023 bp
+[2026-12-22T11:28:20] [shard 0] control fixed_m0_p1: validation IS 31.659 bp
+[2026-12-22T11:28:20] [shard 0] control fixed_m0_p2: validation IS 30.001 bp
+[2026-12-22T11:28:21] [shard 0] control fixed_m1_p0: validation IS 36.008 bp
+[2026-12-22T11:28:21] [shard 0] control fixed_m1_p1: validation IS 32.569 bp
+[2026-12-22T11:28:21] [shard 0] control fixed_m1_p2: validation IS 30.941 bp
+[2026-12-22T11:28:22] [shard 0] control fixed_m2_p0: validation IS 35.624 bp
+[2026-12-22T11:28:22] [shard 0] control fixed_m2_p1: validation IS 34.404 bp
+[2026-12-22T11:28:22] [shard 0] control fixed_m2_p2: validation IS 32.591 bp
+[2026-12-22T11:28:27] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:28:43] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:28:54] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:28:55] [shard 0]   H_r0_s900 checkpoint 1/2: validation IS s900 40.407 bp
+[2026-12-22T11:28:55] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:28:57] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:28:58] [shard 0]   H_r0_s900 checkpoint 2/2: validation IS s900 40.409 bp
+[2026-12-22T11:28:58] [shard 0] fit H_r0_s900: 1,344 simulated hours in 3.7s (end to end 35.5s), compile 8.8s, failures {900: {}}
+[2026-12-22T11:29:03] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:04] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:14] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:15] [shard 0]   H_r2_s900 checkpoint 1/2: validation IS s900 40.388 bp
+[2026-12-22T11:29:15] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:17] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:18] [shard 0]   H_r2_s900 checkpoint 2/2: validation IS s900 40.411 bp
+[2026-12-22T11:29:18] [shard 0] fit H_r2_s900: 1,344 simulated hours in 3.5s (end to end 20.0s), compile 8.9s, failures {900: {}}
+[2026-12-22T11:29:20] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:28] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:38] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:40] [shard 0]   F_r1_s900 checkpoint 1/2: validation IS s900 40.39 bp
+[2026-12-22T11:29:40] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:43] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:44] [shard 0]   F_r1_s900 checkpoint 2/2: validation IS s900 40.381 bp
+[2026-12-22T11:29:44] [shard 0] fit F_r1_s900: 1,344 simulated hours in 5.8s (end to end 26.0s), compile 8.0s, failures {900: {}}
+[2026-12-22T11:29:49] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:29:50] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/train_s0_base_m/h64T24_s0_vol_d6376105bc66335f/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:02] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:03] [shard 0]   H_r2_s0 checkpoint 1/2: validation IS s0 40.406 bp
+[2026-12-22T11:30:03] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/train_s0_base_m/h64T24_s0_vol_d6376105bc66335f/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:05] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:06] [shard 0]   H_r2_s0 checkpoint 2/2: validation IS s0 40.418 bp
+[2026-12-22T11:30:06] [shard 0] fit H_r2_s0: 1,344 simulated hours in 3.6s (end to end 21.4s), compile 10.1s, failures {0: {}}
+[2026-12-22T11:30:06] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:07] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:15] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:22] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:23] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:24] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:25] [shard 0] eval H seed 0: dev IS 25.927 bp
+[2026-12-22T11:30:26] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:27] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/train_s0_base_m/h64T24_s0_vol_d6376105bc66335f/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:38] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:39] [shard 0]   F_r2_s0 checkpoint 1/2: validation IS s0 40.372 bp
+[2026-12-22T11:30:39] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/train_s0_base_m/h64T24_s0_vol_d6376105bc66335f/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:42] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:44] [shard 0]   F_r2_s0 checkpoint 2/2: validation IS s0 40.369 bp
+[2026-12-22T11:30:44] [shard 0] fit F_r2_s0: 1,344 simulated hours in 5.4s (end to end 19.0s), compile 8.2s, failures {0: {}}
+[2026-12-22T11:30:44] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:45] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:52] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:30:59] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:31:00] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:31:01] [shard 0]   cache miss ../../results/hrl-search/runs/rehearsal/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:31:03] [shard 0] eval F seed 0: dev IS 25.883 bp

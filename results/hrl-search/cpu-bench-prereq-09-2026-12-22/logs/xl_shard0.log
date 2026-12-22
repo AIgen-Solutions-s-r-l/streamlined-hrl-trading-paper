@@ -1,0 +1,10 @@
+[2026-12-22T12:20:25] [shard 0]   cache miss ../../results/hrl-search/cpu-bench-prereq-09-2026-12-22/cache/bench_base_m/h64T24_s0_vol_6c4603e732b38529/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T12:20:45] [shard 0]   cache miss ../../results/hrl-search/cpu-bench-prereq-09-2026-12-22/cache/bench_base_m/h64T24_s0_vol_6c4603e732b38529/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T12:21:06] [shard 0]   cache miss ../../results/hrl-search/cpu-bench-prereq-09-2026-12-22/cache/bench_base_m/h64T24_s0_vol_6c4603e732b38529/b00002.npy: computing ELTRA outputs in place
+[2026-12-22T12:21:26] [shard 0]   cache miss ../../results/hrl-search/cpu-bench-prereq-09-2026-12-22/cache/bench_base_m/h64T24_s0_vol_6c4603e732b38529/b00003.npy: computing ELTRA outputs in place
+[2026-12-22T12:21:47] [shard 0] bench H: {'compile_s': 10.148818717338145, 'update_s': 18.866550140082836, 'program_mb': 771.0393180847168, 'flops_per_update': None, 'market_s': 1.7339926529675722, 'ticks_per_s': 142.47437820066654, 'ticks_per_s_total': 130.48199879989554}
+[2026-12-22T12:21:49] [shard 0]   cache miss ../../results/hrl-search/cpu-bench-prereq-09-2026-12-22/cache/bench_base_m/h64T24_s0_vol_6c4603e732b38529/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T12:21:59] [shard 0]   cache miss ../../results/hrl-search/cpu-bench-prereq-09-2026-12-22/cache/bench_base_m/h64T24_s0_vol_6c4603e732b38529/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T12:22:26] [shard 0]   cache miss ../../results/hrl-search/cpu-bench-prereq-09-2026-12-22/cache/bench_base_m/h64T24_s0_vol_6c4603e732b38529/b00002.npy: computing ELTRA outputs in place
+[2026-12-22T12:22:54] [shard 0]   cache miss ../../results/hrl-search/cpu-bench-prereq-09-2026-12-22/cache/bench_base_m/h64T24_s0_vol_6c4603e732b38529/b00003.npy: computing ELTRA outputs in place
+[2026-12-22T12:23:21] [shard 0] bench F: {'compile_s': 9.513802298344672, 'update_s': 25.907899159006774, 'program_mb': 1129.5719871520996, 'flops_per_update': None, 'market_s': 1.6887490330263972, 'ticks_per_s': 103.75214074683196, 'ticks_per_s_total': 97.40313321006839}

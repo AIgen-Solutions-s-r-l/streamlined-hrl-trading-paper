@@ -225,6 +225,8 @@ def _eltra_file(path: Path | None) -> Path | None:
     if path is None:
         return None
     fs = sorted((path / "raw").glob("xl1_h64T24_s0_vol_shard*.pkl"))
+    if len(fs) > 1:
+        raise SystemExit(f"{len(fs)} files for ELTRA h64T24_s0_vol in {path}: one expected")
     return fs[0] if fs else None
 
 
@@ -239,6 +241,9 @@ def load_eltra_dep(path: Path | None):
         raise SystemExit(f"ELTRA h64T24_s0_vol not found in {path}")
     raw = f.read_bytes()
     r = pickle.loads(raw)
+    meta = dict(name="h64T24_s0_vol", h=64, T=24, seed=0, inputs="vol")
+    if {k: r.get(k) for k in meta} != meta:
+        raise SystemExit(f"{f} is not XL-1's encoder {meta}: {({k: r.get(k) for k in meta})}")
     ref = C.EltraRef("h64T24_s0_vol", EltraState(*jax.tree_util.tree_map(jnp.asarray, r["state"])),
                      eltra_cfg(64, 24))
     return ref, hashlib.sha256(raw).hexdigest()[:16]
@@ -1064,21 +1069,25 @@ def with_tape(r: dict) -> dict:
 
 
 # The defaults of every cycle and of any frozen candidate (amendment A3): a record that departs
-# from any is a labelled sensitivity. Amendment A5 would have replaced A3's matched pace by the
+# from any is a labelled sensitivity. Not among them since amendment A6: `lambda_clock`, a tuning
+# choice of each arm (item 1); the flat champion ranks flat variants run under either clock (item 2). Amendment A5 would have replaced A3's matched pace by the
 # common reference pace; its predeclared acceptance failed in every configuration, so A3's
 # default stands in the code until the author decides (docs/hrl-search.md, A5, "Result").
-CYCLE_DEFAULTS = (("init_pace", "matched"), ("lambda_clock", "hour"), ("validation_controls", True),
-                  ("fixed_pace", True), ("passive", True), ("queue_reset", False),
-                  ("discount", "gamma"))
+CYCLE_DEFAULTS = (("init_pace", "matched"), ("validation_controls", True), ("fixed_pace", True),
+                  ("passive", True), ("queue_reset", False), ("discount", "gamma"))
 
 
 def a3_departures(cfg: MA.ArmsCfg, plan: dict, n: int) -> list[str]:
     """Departures from the defaults of every cycle (`CYCLE_DEFAULTS`, amendment A3; A5 not
-    adopted) and from the programme's fixed rules: a record with any is a labelled sensitivity, never eligible for the
-    flat champion or a freeze (review of A3, B11 and B12). The summary keeps the key
-    `a3_departures`."""
+    adopted; the advantage clock is no departure, A6) and from the programme's fixed rules: a
+    record with any is a labelled sensitivity, never eligible for the flat champion or a freeze
+    (review of A3, B11 and B12). The summary keeps the key `a3_departures`."""
     sh = cfg.shared
     d = [f"shared.{k} = {getattr(sh, k)!r}" for k, v in CYCLE_DEFAULTS if getattr(sh, k) != v]
+    # A6 frees the clock on which lambda decays, not lambda's value (A3 item 2: 0.95; lambda = 1 is
+    # a reported sensitivity) nor gamma, whose other way to 1 is `discount`
+    d += [f"shared.ppo.{k} = {getattr(sh.ppo, k)!r}" for k in ("gae_lambda", "gamma")
+          if getattr(sh.ppo, k) != getattr(PPOConfig(), k)]
     if plan["legacy_tuning"]:
         d.append("tuning seed = an assessment seed")
     if not plan["rate_check"]:
@@ -1420,7 +1429,8 @@ def _summarise(out, sc, cfg, n, plan, reasons, complete, unit_ok, arm_res, cres,
         flat_record["is_by_seed"] = isf("final")
         flat_record["mean_is"] = _mean(list(flat_record["is_by_seed"].values()))
         flat_record["mean_is_selected"] = _mean(list(isf("selected").values()))
-        flat_record["config"] = dict(arms_config_sha=cfg_sha(cfg), f=dataclasses.asdict(cfg.f))
+        flat_record["config"] = dict(arms_config_sha=cfg_sha(cfg), f=dataclasses.asdict(cfg.f),
+                                     lambda_clock=cfg.shared.lambda_clock)
     elif f_complete:
         flat_record["reason"] = "no final-checkpoint evaluation (shared.validation_controls is off)"
     flags = {}
@@ -1553,9 +1563,10 @@ def summary_md(s: dict) -> list[str]:
 # ------------------------------------------------------------------------------------------------
 # Throughput
 # ------------------------------------------------------------------------------------------------
-def bench(ctx, sc, cfg, args) -> dict:
+def bench(ctx, sc, cfg, args, eref=None, eltra_sha: str | None = None) -> dict:
     """One PPO iteration of H and F at the full scale's shapes except the number of environments
-    (`--bench-envs`), after compilation; median of `--bench-reps`."""
+    (`--bench-envs`), after compilation; median of `--bench-reps`. With ELTRA inputs the market
+    time includes the encoder, as in a fit (inputs computed in place)."""
     full = SCALES["full"]
     b_sc = dataclasses.replace(full, n_envs=args.bench_envs)
     rc, pe, be = setup(b_sc, args.bench_envs)
@@ -1568,6 +1579,7 @@ def bench(ctx, sc, cfg, args) -> dict:
     h_arm, f_arm, pinfo = MA.make_arms(cfgb, be.n)
     out = dict(host=platform.node(), cpu_count=os.cpu_count(), backend=jax.default_backend(),
                n_envs=args.bench_envs, horizon=rc.horizon, slice_assets=cfgb.shared.slice_assets,
+               arms_config_sha=cfg_sha(arms_cfg(full, args.arms_config)), xl1_sha=eltra_sha,
                params=pinfo, optimizer_steps_per_batch={a.name: MA.steps_per_batch(a, be.L)
                                                         for a in (h_arm, f_arm)}, arms={})
     for arm in (h_arm, f_arm):
@@ -1575,7 +1587,7 @@ def bench(ctx, sc, cfg, args) -> dict:
         lr = jnp.full((1,), 3e-4)
         params, opt = jax.jit(jax.vmap(MA.make_init(arm)))(pk, lr)
         upd = jax.jit(jax.vmap(MA.make_update(arm, be, pe), in_axes=(0, 0, None, 0, None, 0)))
-        ep = C.load_block(ctx, rc, pe, pool, 0, need_of(cfgb), None, norm)
+        ep = load_block(ctx, rc, pe, pool, 0, need_of(cfgb), eref, norm)
         t0 = time.perf_counter()
         comp = upd.lower(params, opt, ep, pk, jnp.int32(0), lr).compile()
         t_c = time.perf_counter() - t0
@@ -1588,7 +1600,7 @@ def bench(ctx, sc, cfg, args) -> dict:
         ts, tm = [], []
         for u in range(args.bench_reps):
             t0 = time.perf_counter()
-            ep = C.load_block(ctx, rc, pe, pool, u + 1, need_of(cfgb), None, norm)
+            ep = load_block(ctx, rc, pe, pool, u + 1, need_of(cfgb), eref, norm)
             jax.block_until_ready(ep)
             tm.append(time.perf_counter() - t0)
             t0 = time.perf_counter()
@@ -1920,8 +1932,13 @@ def main(argv=None) -> int:
         need_norm = cfg.shared.inputs == "feats" and args.stage in ("all", "merge")
         norm = fit_normalizer(sc, rc, pe) if need_norm else None
         eref, eltra_sha = load_eltra_dep(args.xl1) if cfg.shared.inputs == "eltra" else (None, None)
-        if cfg.shared.inputs == "eltra" and eref is None and args.stage == "all":
-            raise SystemExit("inputs 'eltra' need --xl1 <XL-1 run>")
+        if cfg.shared.inputs == "eltra" and args.stage != "controls":
+            if eref is None:
+                raise SystemExit("inputs 'eltra' need --xl1 <XL-1 run>")
+            try:
+                MA.check_pace_encoder(cfg, n_assets(sc.preset), eltra_sha)
+            except ValueError as e:
+                raise SystemExit(str(e)) from None
         mdc = None
         if args.stage in ("all", "controls"):
             cm = controls_manifest_of(sc)
@@ -1978,7 +1995,7 @@ def main(argv=None) -> int:
         elif args.stage == "merge":
             merge(args.out, sc, cfg, seeds, be.n, plan=plan)
         elif args.stage == "bench":
-            bench(ctx, sc, cfg, args)
+            bench(ctx, sc, cfg, args, eref, eltra_sha)
         else:
             run_all(ctx, sc, args, cfg, rc, pe, be, norm, eref, plan, md, mdc)
         write_json(args.out / f"stats_shard{shard}.json", dict(ctx.stats, wall_s=time.perf_counter() - t0))

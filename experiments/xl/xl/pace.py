@@ -90,13 +90,15 @@ def policy_key(seed: int):
     return jax.random.fold_in(jax.random.fold_in(jax.random.PRNGKey(0), 4242), seed)
 
 
-def episodes(rc, pe, stream: str, n: int, norm, chunk: int | None = None):
-    """n episodes of a pace stream (base condition), with the runner's market inputs."""
+def episodes(rc, pe, stream: str, n: int, norm, chunk: int | None = None,
+             need: Need = Need(feats=True), eref=None):
+    """n episodes of a pace stream (base condition), with the runner's market inputs: M1's
+    features by default; `need` and `eref` as the runner's for ELTRA inputs (computed in place)."""
     if stream not in STREAMS:
         raise ValueError(f"stream must be one of {STREAMS}")
     ds = C.DataSet(stream, stream, None, "base", n, chunk or n)
     keys, sw = ds.block(0)
-    return C.market(dataclasses.replace(rc, n_envs=n), pe, keys, sw, Need(feats=True), None, norm)
+    return C.market(dataclasses.replace(rc, n_envs=n), pe, keys, sw, need, eref, norm)
 
 
 def first_hour(out) -> dict:
@@ -142,7 +144,12 @@ def cells(fh: dict, adv: np.ndarray) -> dict:
 
 
 def accepted(g: dict) -> bool:
-    """The predeclared acceptance of a calibration's check (`ACCEPT_*`)."""
+    """The predeclared acceptance of a calibration's check (`ACCEPT_*`), on every
+    (deadline, tercile) cell: a missing cell or a non-finite gap fails."""
+    legs = [v.get(k) for v in g["cells"].values() for k in ("mkt", "pas")]
+    if set(g["cells"]) != set(CELL_NAMES) or not all(
+            _num(x) for x in legs + [g[k] for k in ("all_mkt", "all_pas", "max_abs_mkt", "max_abs_pas")]):
+        return False
     return (abs(g["all_mkt"]) <= ACCEPT_POOLED and abs(g["all_pas"]) <= ACCEPT_POOLED
             and g["max_abs_mkt"] <= ACCEPT_CELL and g["max_abs_pas"] <= ACCEPT_CELL)
 
@@ -219,6 +226,36 @@ def head_names(n_upper: int, passive: bool) -> set[str]:
     """The non-degeneracy measure's head names for both arms of a configuration."""
     out = {f"H:up{i}.share" for i in range(n_upper)} | {"H:lo.market", "F:f.market"}
     return out | ({"H:lo.passive", "F:f.passive"} if passive else set())
+
+
+def check_matched_record(r: dict, n_upper: int) -> list[str]:
+    """Why a matched-pace record (A3) is not a passing calibration (empty: it is one), recomputed
+    from its numbers with this module's constants, never from its pass flag alone: production
+    sizes, streams and initialisations; no failed episode; the predeclared acceptance over the
+    twelve cells, with the maxima those of the cells; one offset common to H's upper levels."""
+    why = []
+    chk = r.get("check") or {}
+    if r.get("episodes") != PRODUCTION["episodes"] or r.get("stream") != "pace_calib" \
+            or tuple(r.get("init_seeds") or ()) != INIT_SEEDS or r.get("policies") != "stochastic":
+        why.append("the calibration is not 128 stochastic episodes of pace_calib with its initialisations")
+    if chk.get("episodes") != PRODUCTION["episodes"] or chk.get("stream") != "pace_check" \
+            or tuple(chk.get("init_seeds") or ()) != CHECK_SEEDS:
+        why.append("the check is not 128 episodes of pace_check with the check's initialisations")
+    if (chk.get("accept_pooled"), chk.get("accept_cell")) != (ACCEPT_POOLED, ACCEPT_CELL):
+        why.append("the check's acceptance is not the predeclared one")
+    if chk.get("failed_episodes") != 0:
+        why.append(f"failed episodes: {chk.get('failed_episodes')!r}")
+    g = dict(chk, cells=chk.get("cells") or {})
+    if any(k not in g for k in ("all_mkt", "all_pas", "max_abs_mkt", "max_abs_pas")) or not accepted(g):
+        why.append("its numbers do not meet the acceptance on every cell")
+    elif any(g[f"max_abs_{k}"] != max(abs(v[k]) for v in g["cells"].values()) for k in ("mkt", "pas")):
+        why.append("its largest cell gaps are not its cells'")
+    if chk.get("passed") is not True:
+        why.append("it did not pass")
+    off = r.get("h_offsets") or {}
+    if len({tuple(off.get(f"up{i}") or ()) for i in range(n_upper)}) != 1:
+        why.append("H's upper levels do not share one offset")
+    return why
 
 
 def check_common_record(r: dict, n_upper: int, passive: bool) -> list[str]:
@@ -336,10 +373,11 @@ def init_params(arm: MA.Arm, seeds=INIT_SEEDS, offsets: dict | None = None):
     return out
 
 
-def offsets_of(theta) -> dict:
-    """(hour-level bias, slice-level market bias, slice-level passive bias) -> H's offsets."""
+def offsets_of(theta, n_upper: int = 1) -> dict:
+    """(upper-level bias, slice-level market bias, slice-level passive bias) -> H's offsets. With
+    several upper levels the first is common to all of them (as A5's rungs)."""
     b_u, b_m, b_p = (float(x) for x in theta)
-    return {"up0": [b_u], "lo": [b_m, b_p]}
+    return {f"up{i}": [b_u] for i in range(n_upper)} | {"lo": [b_m, b_p]}
 
 
 def f_offsets_of(theta) -> dict:
@@ -351,7 +389,7 @@ def f_offsets_of(theta) -> dict:
 __all__ = ["DEADLINES", "STREAMS", "INIT_SEEDS", "CHECK_SEEDS", "ACCEPT_POOLED", "ACCEPT_CELL",
            "REFERENCE_NAME", "REFERENCE", "UPPER_RUNGS", "MRE_DEV_BP", "ACCEPT_RESIDUAL_BP",
            "ND_THRESHOLD", "ND_REPLICATES", "ND_EPISODES", "ND_QUANTILES", "LOG_STD_OFF",
-           "PROTOCOL", "PRODUCTION", "CELL_NAMES", "check_common_record", "head_names",
+           "PROTOCOL", "PRODUCTION", "CELL_NAMES", "check_common_record", "check_matched_record", "head_names",
            "policy_key", "episodes", "first_hour", "cells", "accepted", "gap", "rollout_fn",
            "reference_fn", "pooled_is", "profile", "heads", "head_name", "isolate", "spread", "stack",
            "init_params", "offsets_of", "f_offsets_of"]
