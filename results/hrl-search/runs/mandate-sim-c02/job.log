@@ -1,0 +1,112 @@
+2026-12-22T02:14:18Z started 3 shards: run_mandate.py --scale full --reservation fe15dab2d9024466897786e46be65616
+02:18:48 [0] [2026-12-22T02:18:44] [shard 0] control fixed_m2_p2: validation IS 33.260 bp
+02:18:48 [1] 
+02:18:48 [2] 
+02:23:48 [0] [2026-12-22T02:18:44] [shard 0] control fixed_m2_p2: validation IS 33.260 bp
+02:23:48 [1] [2026-12-22T02:20:33] [shard 1]   H_r1_s900 checkpoint 93/465: validation IS s900 39.917 bp
+02:23:48 [2] [2026-12-22T02:20:40] [shard 2]   H_r2_s900 checkpoint 93/465: validation IS s900 36.966 bp
+02:28:48 [0] [2026-12-22T02:24:34] [shard 0]   H_r0_s900 checkpoint 93/465: validation IS s900 40.912 bp
+02:28:48 [1] [2026-12-22T02:27:38] [shard 1]   H_r1_s900 checkpoint 232/465: validation IS s900 35.787 bp
+02:28:48 [2] [2026-12-22T02:27:54] [shard 2]   H_r2_s900 checkpoint 232/465: validation IS s900 34.487 bp
+02:33:49 [0] [2026-12-22T02:31:39] [shard 0]   H_r0_s900 checkpoint 232/465: validation IS s900 40.053 bp
+02:33:49 [1] [2026-12-22T02:27:38] [shard 1]   H_r1_s900 checkpoint 232/465: validation IS s900 35.787 bp
+02:33:49 [2] [2026-12-22T02:27:54] [shard 2]   H_r2_s900 checkpoint 232/465: validation IS s900 34.487 bp
+02:38:49 [0] [2026-12-22T02:31:39] [shard 0]   H_r0_s900 checkpoint 232/465: validation IS s900 40.053 bp
+02:38:49 [1] [2026-12-22T02:27:38] [shard 1]   H_r1_s900 checkpoint 232/465: validation IS s900 35.787 bp
+02:38:49 [2] [2026-12-22T02:27:54] [shard 2]   H_r2_s900 checkpoint 232/465: validation IS s900 34.487 bp
+02:43:49 [0] [2026-12-22T02:43:33] [shard 0] fit H_r0_s900: 9,999,360 simulated hours in 1410.9s (end to end 1489.2s), compile 27.1s, failures {900: {}}
+02:43:49 [1] [2026-12-22T02:39:30] [shard 1] fit H_r1_s900: 9,999,360 simulated hours in 1408.4s (end to end 1491.7s), compile 31.6s, failures {900: {}}
+02:43:49 [2] [2026-12-22T02:40:02] [shard 2] fit H_r2_s900: 9,999,360 simulated hours in 1440.3s (end to end 1524.3s), compile 32.0s, failures {900: {}}
+02:48:49 [0] [2026-12-22T02:43:33] [shard 0] fit H_r0_s900: 9,999,360 simulated hours in 1410.9s (end to end 1489.2s), compile 27.1s, failures {900: {}}
+02:48:49 [1] [2026-12-22T02:45:18] [shard 1]   F_r1_s900 checkpoint 93/465: validation IS s900 40.037 bp
+02:48:49 [2] [2026-12-22T02:45:59] [shard 2]   F_r2_s900 checkpoint 93/465: validation IS s900 40.006 bp
+02:53:49 [0] [2026-12-22T02:49:17] [shard 0]   F_r0_s900 checkpoint 93/465: validation IS s900 40.839 bp
+02:53:49 [1] [2026-12-22T02:52:53] [shard 1]   F_r1_s900 checkpoint 232/465: validation IS s900 36.923 bp
+02:53:49 [2] [2026-12-22T02:53:42] [shard 2]   F_r2_s900 checkpoint 232/465: validation IS s900 39.979 bp
+02:58:49 [0] [2026-12-22T02:56:46] [shard 0]   F_r0_s900 checkpoint 232/465: validation IS s900 40.137 bp
+02:58:49 [1] [2026-12-22T02:52:53] [shard 1]   F_r1_s900 checkpoint 232/465: validation IS s900 36.923 bp
+02:58:49 [2] [2026-12-22T02:53:42] [shard 2]   F_r2_s900 checkpoint 232/465: validation IS s900 39.979 bp
+03:03:49 [0] [2026-12-22T02:56:46] [shard 0]   F_r0_s900 checkpoint 232/465: validation IS s900 40.137 bp
+03:03:49 [1] [2026-12-22T02:52:53] [shard 1]   F_r1_s900 checkpoint 232/465: validation IS s900 36.923 bp
+03:03:49 [2] [2026-12-22T02:53:42] [shard 2]   F_r2_s900 checkpoint 232/465: validation IS s900 39.979 bp
+03:08:49 [0] [2026-12-22T02:56:46] [shard 0]   F_r0_s900 checkpoint 232/465: validation IS s900 40.137 bp
+03:08:49 [1] [2026-12-22T03:05:36] [shard 1] fit F_r1_s900: 9,999,360 simulated hours in 1511.1s (end to end 1566.0s), compile 23.1s, failures {900: {}}
+03:08:49 [2] [2026-12-22T03:06:39] [shard 2] fit F_r2_s900: 9,999,360 simulated hours in 1537.5s (end to end 1596.5s), compile 23.1s, failures {900: {}}
+03:13:50 [0] [2026-12-22T03:09:18] [shard 0] fit F_r0_s900: 9,999,360 simulated hours in 1487.6s (end to end 1544.1s), compile 23.4s, failures {900: {}}
+03:13:50 [1] [2026-12-22T03:05:36] [shard 1] fit F_r1_s900: 9,999,360 simulated hours in 1511.1s (end to end 1566.0s), compile 23.1s, failures {900: {}}
+03:13:50 [2] [2026-12-22T03:06:39] [shard 2] fit F_r2_s900: 9,999,360 simulated hours in 1537.5s (end to end 1596.5s), compile 23.1s, failures {900: {}}
+03:18:50 [0] [2026-12-22T03:14:30] [shard 0]   H_r1_s0 checkpoint 93/465: validation IS s0 39.069 bp
+03:18:50 [1] [2026-12-22T03:14:32] [shard 1]   H_r1_s1 checkpoint 93/465: validation IS s1 39.576 bp
+03:18:50 [2] [2026-12-22T03:14:37] [shard 2]   H_r1_s2 checkpoint 93/465: validation IS s2 39.57 bp
+03:23:50 [0] [2026-12-22T03:21:37] [shard 0]   H_r1_s0 checkpoint 232/465: validation IS s0 33.305 bp
+03:23:50 [1] [2026-12-22T03:21:38] [shard 1]   H_r1_s1 checkpoint 232/465: validation IS s1 34.162 bp
+03:23:50 [2] [2026-12-22T03:21:52] [shard 2]   H_r1_s2 checkpoint 232/465: validation IS s2 34.466 bp
+03:28:50 [0] [2026-12-22T03:21:37] [shard 0]   H_r1_s0 checkpoint 232/465: validation IS s0 33.305 bp
+03:28:50 [1] [2026-12-22T03:21:38] [shard 1]   H_r1_s1 checkpoint 232/465: validation IS s1 34.162 bp
+03:28:50 [2] [2026-12-22T03:21:52] [shard 2]   H_r1_s2 checkpoint 232/465: validation IS s2 34.466 bp
+03:33:50 [0] [2026-12-22T03:33:31] [shard 0] fit H_r1_s0: 9,999,360 simulated hours in 1412.3s (end to end 1453.3s), compile 21.4s, failures {0: {}}
+03:33:50 [1] [2026-12-22T03:33:31] [shard 1] fit H_r1_s1: 9,999,360 simulated hours in 1409.6s (end to end 1450.2s), compile 21.5s, failures {1: {}}
+03:33:50 [2] [2026-12-22T03:21:52] [shard 2]   H_r1_s2 checkpoint 232/465: validation IS s2 34.466 bp
+03:38:50 [0] [2026-12-22T03:34:09] [shard 0] eval H seed 0: dev IS 32.406 bp
+03:38:50 [1] [2026-12-22T03:34:09] [shard 1] eval H seed 1: dev IS 32.132 bp
+03:38:50 [2] [2026-12-22T03:34:39] [shard 2] eval H seed 2: dev IS 32.349 bp
+03:43:50 [0] [2026-12-22T03:39:30] [shard 0]   F_r0_s0 checkpoint 93/465: validation IS s0 40.848 bp
+03:43:50 [1] [2026-12-22T03:39:36] [shard 1]   F_r0_s1 checkpoint 93/465: validation IS s1 40.854 bp
+03:43:50 [2] [2026-12-22T03:40:10] [shard 2]   F_r0_s2 checkpoint 93/465: validation IS s2 40.843 bp
+03:48:50 [0] [2026-12-22T03:46:59] [shard 0]   F_r0_s0 checkpoint 232/465: validation IS s0 39.297 bp
+03:48:50 [1] [2026-12-22T03:47:11] [shard 1]   F_r0_s1 checkpoint 232/465: validation IS s1 39.619 bp
+03:48:50 [2] [2026-12-22T03:47:53] [shard 2]   F_r0_s2 checkpoint 232/465: validation IS s2 39.571 bp
+03:53:51 [0] [2026-12-22T03:46:59] [shard 0]   F_r0_s0 checkpoint 232/465: validation IS s0 39.297 bp
+03:53:51 [1] [2026-12-22T03:47:11] [shard 1]   F_r0_s1 checkpoint 232/465: validation IS s1 39.619 bp
+03:53:51 [2] [2026-12-22T03:47:53] [shard 2]   F_r0_s2 checkpoint 232/465: validation IS s2 39.571 bp
+03:58:51 [0] [2026-12-22T03:46:59] [shard 0]   F_r0_s0 checkpoint 232/465: validation IS s0 39.297 bp
+03:58:51 [1] [2026-12-22T03:47:11] [shard 1]   F_r0_s1 checkpoint 232/465: validation IS s1 39.619 bp
+03:58:51 [2] [2026-12-22T03:47:53] [shard 2]   F_r0_s2 checkpoint 232/465: validation IS s2 39.571 bp
+2026-12-22T04:01:51Z shard 2 exited with status 0
+04:03:51 [0] [2026-12-22T04:00:08] [shard 0] eval F seed 0: dev IS 36.439 bp
+04:03:51 [1] [2026-12-22T04:00:32] [shard 1] eval F seed 1: dev IS 36.137 bp
+04:03:51 [2] [2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
+04:08:51 [0] [2026-12-22T04:05:21] [shard 0]   H_r1_s3 checkpoint 93/465: validation IS s3 39.651 bp
+04:08:51 [1] [2026-12-22T04:05:44] [shard 1]   H_r1_s4 checkpoint 93/465: validation IS s4 39.444 bp
+04:08:51 [2] [2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
+04:13:51 [0] [2026-12-22T04:12:27] [shard 0]   H_r1_s3 checkpoint 232/465: validation IS s3 33.953 bp
+04:13:51 [1] [2026-12-22T04:12:49] [shard 1]   H_r1_s4 checkpoint 232/465: validation IS s4 33.909 bp
+04:13:51 [2] [2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
+04:18:51 [0] [2026-12-22T04:12:27] [shard 0]   H_r1_s3 checkpoint 232/465: validation IS s3 33.953 bp
+04:18:51 [1] [2026-12-22T04:12:49] [shard 1]   H_r1_s4 checkpoint 232/465: validation IS s4 33.909 bp
+04:18:51 [2] [2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
+04:23:51 [0] [2026-12-22T04:12:27] [shard 0]   H_r1_s3 checkpoint 232/465: validation IS s3 33.953 bp
+04:23:51 [1] [2026-12-22T04:12:49] [shard 1]   H_r1_s4 checkpoint 232/465: validation IS s4 33.909 bp
+04:23:51 [2] [2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
+04:28:51 [0] [2026-12-22T04:24:29] [shard 0] eval H seed 3: dev IS 32.556 bp
+04:28:52 [1] [2026-12-22T04:24:50] [shard 1] eval H seed 4: dev IS 32.619 bp
+04:28:52 [2] [2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
+04:33:52 [0] [2026-12-22T04:29:49] [shard 0]   F_r0_s3 checkpoint 93/465: validation IS s3 40.797 bp
+04:33:52 [1] [2026-12-22T04:30:16] [shard 1]   F_r0_s4 checkpoint 93/465: validation IS s4 40.649 bp
+04:33:52 [2] [2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
+04:38:52 [0] [2026-12-22T04:37:17] [shard 0]   F_r0_s3 checkpoint 232/465: validation IS s3 39.773 bp
+04:38:52 [1] [2026-12-22T04:37:52] [shard 1]   F_r0_s4 checkpoint 232/465: validation IS s4 39.156 bp
+04:38:52 [2] [2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
+04:43:52 [0] [2026-12-22T04:37:17] [shard 0]   F_r0_s3 checkpoint 232/465: validation IS s3 39.773 bp
+04:43:52 [1] [2026-12-22T04:37:52] [shard 1]   F_r0_s4 checkpoint 232/465: validation IS s4 39.156 bp
+04:43:52 [2] [2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
+04:48:52 [0] [2026-12-22T04:37:17] [shard 0]   F_r0_s3 checkpoint 232/465: validation IS s3 39.773 bp
+04:48:52 [1] [2026-12-22T04:37:52] [shard 1]   F_r0_s4 checkpoint 232/465: validation IS s4 39.156 bp
+04:48:52 [2] [2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
+2026-12-22T04:50:52Z shard 1 exited with status 0
+2026-12-22T04:51:22Z shard 0 exited with status 0
+--- shard 0 (last lines)
+[2026-12-22T04:37:17] [shard 0]   F_r0_s3 checkpoint 232/465: validation IS s3 39.773 bp
+[2026-12-22T04:49:45] [shard 0]   F_r0_s3 checkpoint 465/465: validation IS s3 34.574 bp
+[2026-12-22T04:49:45] [shard 0] fit F_r0_s3: 9,999,360 simulated hours in 1481.7s (end to end 1516.1s), compile 18.2s, failures {3: {}}
+[2026-12-22T04:49:54] [shard 0] eval F seed 3: dev IS 36.225 bp
+--- shard 1 (last lines)
+[2026-12-22T04:37:52] [shard 1]   F_r0_s4 checkpoint 232/465: validation IS s4 39.156 bp
+[2026-12-22T04:50:36] [shard 1]   F_r0_s4 checkpoint 465/465: validation IS s4 34.415 bp
+[2026-12-22T04:50:36] [shard 1] fit F_r0_s4: 9,999,360 simulated hours in 1511.4s (end to end 1545.9s), compile 18.2s, failures {4: {}}
+[2026-12-22T04:50:45] [shard 1] eval F seed 4: dev IS 36.041 bp
+--- shard 2 (last lines)
+[2026-12-22T03:47:53] [shard 2]   F_r0_s2 checkpoint 232/465: validation IS s2 39.571 bp
+[2026-12-22T04:00:51] [shard 2]   F_r0_s2 checkpoint 465/465: validation IS s2 35.182 bp
+[2026-12-22T04:00:51] [shard 2] fit F_r0_s2: 9,999,360 simulated hours in 1538.3s (end to end 1571.7s), compile 17.9s, failures {2: {}}
+[2026-12-22T04:01:29] [shard 2] eval F seed 2: dev IS 36.806 bp
