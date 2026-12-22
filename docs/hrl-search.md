@@ -1414,3 +1414,22 @@ Untrained policies and fixed rules only.**
   search as it ended (section 7): every cycle counted, the artefact found under A3's defaults, the
   small difference under the per-decision clock as exploration, and no confirmation attempt if
   none was made.
+
+### A8, 2026-12-22: a correction to A4, and the closure of the search
+
+- **Correction to A4** (no rule changes). A4 says that no learned arm had been trained or
+  evaluated on the replay "beyond smoke runs that computed no comparison". That is wrong in its
+  last words: two smoke tests of the replay code (`mandate-real-build-smoke` and `-smoke-r2`,
+  labelled "NOT A RESULT") trained both arms for two updates and recorded the shortfall of both on
+  two development episodes. They were code checks, they decided nothing, and the operator who
+  wrote A4 had not looked at their numbers; but the sentence should have read "beyond two smoke
+  tests of the code". The exploratory XL campaign had also replayed simulator-trained policies on
+  the development folds (XL-3 (c), `docs/xl-results.md`), on a different task. The statement that
+  A4 asks of the paper is therefore: no full-scale comparison of the two agents on this task was
+  made on real data. The paper and `docs/hrl-search-results.md` say it that way. A4's decision and
+  its reason are unaffected.
+- **Closure.** The final round of A7 is complete (cycles `mandate-sim-07` to `-10`,
+  `docs/hrl-search-cycles.md`). By A7 the search stopped on 2026-12-22: no further cycle is planned
+  or reserved, no candidate was frozen, and no confirmation attempt was made. The record of the
+  search as it ended is `docs/hrl-search-results.md`; its numbers are recomputed by
+  `checks/hrl_search_results.py`. This file is not amended further for this search.
