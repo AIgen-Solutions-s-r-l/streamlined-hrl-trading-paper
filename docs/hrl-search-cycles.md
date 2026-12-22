@@ -380,6 +380,20 @@ stops (A7).
   development set add four more chances of a large D by accident, which is why nothing is frozen
   without the author.
 
+**`mandate-sim-10` as run** (2026-12-22, one pod with three RTX 4090 in `US-IL-1`, commit
+`0f7be0d`, 2.65 hours, 7.95 GPU-h, 7.08 USD). Complete: 16 fits, no failure. Small files:
+`results/hrl-search/runs/mandate-sim-c10/`; raw: release `hrl-search-mandate-sim-c10`.
+
+- Development IS, final checkpoints, mean over five seeds: H 37.40 bp, F 38.02 bp, D = +0.62 bp
+  (SD 0.42; per seed 0.49, 0.20, 0.86, 0.33, 1.23). Validation-selected checkpoints: H 37.36,
+  D +0.66. Rates chosen: H 0.0003, F 0.0001.
+- TWAP is 37.28 bp: with market orders only, neither learned arm is below TWAP, and both are far
+  below immediate execution (44.89) and the hourly slice (41.33).
+- **Reading, by the plan:** D is below the minimum relevant effect (3.73 bp): no advantage of
+  relevant size with passive orders off. The sign is the same as with passive orders on (five
+  seeds of five). As an attribution check of A3 item 6 it would fail, since D is below the
+  minimum relevant effect.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the
