@@ -8,8 +8,11 @@ what the evidence supports, including null and negative results, not to make the
 
 **Status: not released.** What blocks a release is in [`docs/release-checklist.md`](docs/release-checklist.md).
 Both empirical studies of v2 are negative: no learned agent beat cash on the synthetic simulator, and
-17 preregistered trials of simple rules on real data found no credible edge. Hierarchical RL was not
-tested on real data.
+17 preregistered trials of simple rules on real data found no credible edge. A later exploratory search for
+an execution task on which the hierarchy beats a flat agent ended on 2026-12-22 without a candidate or a
+confirmation attempt: no confirmed advantage under that budget, which is not evidence that a hierarchy
+cannot help ([`docs/hrl-search-results.md`](docs/hrl-search-results.md)). No full-scale comparison of a
+hierarchical and a flat agent was made on real data.
 
 ## Layout
 
@@ -24,7 +27,8 @@ tested on real data.
 | `docs/ai-use-statement-draft.md` | Draft of the AI-use statement. Not approved by the author. |
 | `checks/` | One script per derivation or table, with its expected output. `checks/run_all.sh` runs them. |
 | `metrics/metrics.yaml` | Register of the headline numbers, audited by `checks/economics.py`. |
-| `experiments/`, `results/` | Code, protocols' grids, ledgers and campaign records of the two v2 studies. |
+| `docs/hrl-search-results.md` | The HRL search as it ended; its rules and amendments are in `docs/hrl-search.md`. |
+| `experiments/`, `results/` | Code, protocols' grids, ledgers and campaign records of the two v2 studies and of the HRL search. |
 
 The tag `v1-ssrn-5458097` marks the import. Work happens on branch `v2`, the default branch.
 
@@ -60,11 +64,15 @@ It trains nothing and backtests nothing. The steps below go further back towards
 
 | Step | Command | Needs | Last run |
 |---|---|---|---|
-| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-18, clean clone: outputs identical |
+| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-22, working copy: outputs identical (2026-12-18, clean clone: the same, without the checks added since) |
 | M1 selection and tables from the raw test outputs | header of `checks/m1_results.py` | release [`m1-campaign-2026-12-18`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-campaign-2026-12-18), 430 MB, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` | 2026-12-18, clean clone: statistics identical |
 | Basis audit from the Binance archive | header of `checks/basis_audit.py` | network; 259 files, checksums in `checks/basis_audit_manifest.json` | 2026-12-18, clean clone: all 259 files fetched again, same checksums, output identical except the access time |
 | Tests of the experiment code | `uv run pytest` in `experiments/m1` and `experiments/data`; edge tests as in `experiments/edge/README.md` | market data for some tests | 2026-12-18, clean clone without market data: M1 64 passed; data and environments 128 passed, 26 skipped; edge 79 passed, 7 skipped |
 | Real-data backtests E1, E4, E5 | `experiments/data/README.md`, then `experiments/edge/README.md` | about 4 GB (spot) and 6 GB (perpetuals) from the Binance archive; CPU | not re-run for this release |
+| HRL search: counts, cycle statistics and pass conditions of its write-up, from the committed summaries and ledger | `python checks/hrl_search_results.py` (part of `checks/run_all.sh`) | nothing else | 2026-12-22 |
+| HRL search: the summaries themselves, from the raw fits and evaluations | `experiments/xl/run_mandate.py --stage merge` at the run's commit (`SOURCE_COMMIT`) with its options (`config.json`), both in `results/hrl-search/runs/*/` | releases `hrl-search-mandate-sim-*` (checksums in each run's `raw-SHA256SUMS`) with the run's committed manifests; the merge accepts only the manifest's environment (GPU backend, locked dependencies, source as an archive of the commit) and needs `NSHARDS=3` and a `LAUNCH_ID`; `mandate-sim-09` also the encoder (`--xl1`) | not verified: not re-run |
+| Exploratory campaign XL: the numbers of `docs/xl-results.md` | header of `checks/xl_results.py` | release `xl-2026-12-21`, 347 MB | 2026-12-21 |
+| HRL search: training | plans and settings in `docs/hrl-search-cycles.md`, `experiments/xl/configs/` | RTX 4090 GPUs, 97 GPU-hours for the ten simulator cycles; `mandate-sim-09` also needs an encoder from the XL release | not re-run |
 | M1 training and test evaluation | `docs/protocol-m1.md` §15 from tag `m1-protocol-frozen` | RTX 4090 GPUs, 20 seeds, three campaigns: one GPU per seed in the primary, three seeds per GPU in the two cost campaigns | not re-run |
 
 ### From tables to artifacts
@@ -91,6 +99,7 @@ produced the numbers; a script in `checks/` is at the current commit.
 | Table 9, row 2, Sharpe ratio as first found (post hoc) | `e4_stats.py` → `.out` | `results/edge/e4/diag_markfill/ledger.jsonl.gz` | `0d3ff76`, run from a tree recorded as not clean |
 | Trial thresholds SR*(K) | `e5_prereg.py` → `.out` | `results/edge/trials.json` | – |
 | Table 10 (basis audit) | `basis_audit.py` → `.out` | `checks/basis_audit_manifest.json` | protocol `f5ac560`, report `0cb1772` |
+| §12, counts of the HRL search | `hrl_search_results.py` → `.out` (asserts the counts in the manuscript) | `results/hrl-search/ledger.jsonl`, `results/hrl-search/runs/*/summary.json` | each run's `SOURCE_COMMIT` (the ledger row names the reservation's commit) |
 | Table 11 (TCA metrics) | definitions, no numbers | – | – |
 | Appendix A examples | `var_cvar_example.py` → `.out` | – | – |
 | Appendix B example | `execution_units.py` → `.out` | – | – |
@@ -125,6 +134,14 @@ is missing from its source or from the manuscript. Not every number in the text 
 - **The M1 campaigns bit by bit.** Training runs on a GPU, and whether a second run gives the same
   weights was not tested. The stored raw outputs reproduce every statistic. Decision latencies depend
   on the machine and were measured once per campaign.
+- **The HRL search's training runs bit by bit.** They are GPU runs. The record shows that they differ:
+  the flat agent's tuning fits in cycles 02 and 03 have the same configuration and seed and ended at different
+  validation values (`docs/hrl-search-cycles.md`). The raw outputs are in the releases. The shares of parents by liquidity and the tail measure pool parents that
+  only the raw outputs hold, so the check reads them from the summaries. A few numbers of the write-up come
+  from other records, which it names (the replay cost bound, XL's fit counts).
+- **Some commits named in the search's ledger.** Rows of four CPU cycles name commits from before a rebase:
+  `mandate-build` (pull request #51), `mandate-review3` (six rows, runs repeated at the rebased commit),
+  `mandate-real-build` (map in `docs/decisions/XL.md`) and `mandate-prereq-08-09` (`docs/hrl-search-cycles.md`).
 - **Discarded outputs of failed M1 jobs.** The ELTRA encoders of cost 0.5x seeds 15–17, if they were
   written, are lost. The logs are kept (protocol amendment A8).
 - **The real-data panel, if Binance changes its archive.** Market data are not redistributed here. The
@@ -133,7 +150,7 @@ is missing from its source or from the manuscript. Not every number in the text 
   external figure quoted by a model's review and is not checked here; `checks/carry_variants.py`
   checks only the arithmetic. The oracle bound of +0.078 pp that a review derived is no longer
   cited (`docs/decisions/M1.md`).
-- **Access.** This repository and its release are private today. Nobody outside the organization can
+- **Access.** This repository and its releases are private today. Nobody outside the organization can
   run any of this until the author publishes them.
 
 ## Revision plan

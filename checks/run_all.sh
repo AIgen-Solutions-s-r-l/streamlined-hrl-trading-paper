@@ -19,6 +19,7 @@ for c in almgren_chriss e1_stats e4_stats execution_units m6_theory power_units 
          var_cvar_example; do
     job "$c" "${PY[@]}" python "checks/$c.py"
 done
+job hrl_search_results "${PY[@]}" python checks/hrl_search_results.py
 job economics "${PY[@]}" --with pyyaml==6.0.5 python checks/economics.py
 # The only script that prints without writing its .out file.
 to_file() { local out=$1; shift; "$@" >"$out"; }

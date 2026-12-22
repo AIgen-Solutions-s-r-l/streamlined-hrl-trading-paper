@@ -1,0 +1,130 @@
+HRL search, as it ended. EXPLORATORY: development data; no test, no finding, no effect size.
+
+1. COUNTS (results/hrl-search/ledger.jsonl)
+ledger rows 92: 44 reservations, 48 closed runs, 0 rows of any other kind
+confirmation attempts opened 0, confirmation results 0, seals 0, corrections 0 (no row of those kinds)
+candidates frozen 0: from docs/hrl-search-cycles.md, not from the ledger, where a freeze has no row
+cycles 17; runs in them 46: ok 45, failed 1, abandoned 0; launcher tests outside any cycle 2
+runs on rented GPUs 14, on local CPU 32
+pods billed 36, of which rejected by the launcher's network check 18
+
+| Cycle | Runs | Failed | Pods | GPU-hours | USD |
+| `mandate-build` | 5 | 0 | 0 | 0.00 | 0.00 |
+| `xl` | 3 | 0 | 4 | 12.69 | 11.30 |
+| `mandate-rates` | 1 | 0 | 1 | 0.15 | 0.13 |
+| `mandate-real-build` | 7 | 0 | 0 | 0.00 | 0.00 |
+| `mandate-sim-01` | 1 | 0 | 1 | 8.15 | 7.26 |
+| `mandate-review3` | 11 | 0 | 0 | 0.00 | 0.00 |
+| `mandate-a5` | 2 | 0 | 0 | 0.00 | 0.00 |
+| `mandate-sim-02` | 1 | 0 | 3 | 7.99 | 7.11 |
+| `mandate-sim-03` | 1 | 0 | 2 | 7.97 | 7.10 |
+| `mandate-sim-04` | 2 | 1 | 11 | 8.53 | 7.59 |
+| `mandate-sim-05` | 1 | 0 | 1 | 7.73 | 6.88 |
+| `mandate-sim-06` | 1 | 0 | 6 | 8.69 | 7.74 |
+| `mandate-sim-10` | 1 | 0 | 1 | 7.95 | 7.08 |
+| `mandate-prereq-08-09` | 6 | 0 | 0 | 0.00 | 0.00 |
+| `mandate-sim-08` | 1 | 0 | 1 | 8.73 | 7.77 |
+| `mandate-sim-09` | 1 | 0 | 1 | 8.17 | 7.27 |
+| `mandate-sim-07` | 1 | 0 | 1 | 23.24 | 20.68 |
+| launcher tests, outside any cycle | 2 | 0 | 3 | 0.48 | 0.43 |
+| **total** | 48 | 1 | 36 | 110.48 | 98.33 |
+cap 1000 USD; billed 98.33; open reservations 0; equal to budget()
+the 10 simulator cycles that compare H and F: 11 runs, 97.16 GPU-h, 86.47 USD; the final round (07-10): 42.80 USD
+cycle xl: 12.69 GPU-h
+charged runs 16: all equal to the pods in their ledger row; 12 also equal, pod by pod, to a committed spend.jsonl (none for launcher-test, launcher-deadline-test, xl0-2026-12-21, xl-2026-12-21)
+engineering runs whose outcome holds both arms' IS (11; smoke scale, or the easy variant): mandate-build-smoke, mandate-build-learn, mandate-real-build-smoke, mandate-real-build-smoke-r2, mandate-review3-smoke, mandate-review3-smoke-2, mandate-review3-smoke-rebased, mandate-a5-smoke, mandate-prereq-08-smoke, mandate-prereq-09-smoke, mandate-prereq-09-pod
+
+2. CYCLES (development IS in bp of arrival notional, mean over assessment seeds; D = IS(F) - IS(H))
+| Cycle | Advantage clock | Initial pace | Also varied | Seeds | H | F | D (SD), final checkpoints | D (SD), validation-selected |
+| `mandate-sim-01` | per decision | unmatched | - | 0-4 | 31.92 | 31.91 | not evaluated | -0.01 (0.31) |
+| `mandate-sim-02` | hourly | matched | - | 0-4 | 32.41 | 36.33 | +3.92 (0.39) | +3.92 (0.39) |
+| `mandate-sim-03` | hourly | unmatched | - | 0-4 | 32.29 | 34.88 | +2.59 (1.73) | +2.59 (1.73) |
+| `mandate-sim-04` (survivors, n = 4) | hourly | matched | - | 5-9 | 32.55 | 37.10 | +4.55 (0.22) | +4.55 (0.22) |
+| `mandate-sim-05` | per decision | matched | - | 0-4 | 31.86 | 32.25 | +0.38 (0.23) | +0.38 (0.23) |
+| `mandate-sim-06` | per decision | unmatched | - | 0-4 | 31.78 | 32.27 | +0.50 (0.16) | +0.50 (0.16) |
+| `mandate-sim-07` | per decision | matched | 30M hours per fit | 0-4 | 31.80 | 32.18 | +0.38 (0.60) | +0.08 (0.15) |
+| `mandate-sim-08` | per decision | matched | three levels | 0-4 | 31.87 | 31.93 | +0.06 (0.09) | +0.06 (0.09) |
+| `mandate-sim-09` | per decision | matched | regime inputs | 0-4 | 31.94 | 32.01 | +0.06 (0.34) | +0.06 (0.34) |
+| `mandate-sim-10` | per decision | matched | passive orders off | 0-4 | 37.40 | 38.02 | +0.62 (0.42) | +0.66 (0.39) |
+
+cycle 01: complete True; seeds passing [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]; fits 14, failed 0; rates H 0.001 F 0.0003; parameters H 141166 F 141454
+  selected: H 31.92 F 31.91 cost -0.29 timing +0.28 doubled costs -0.32; an earlier checkpoint was selected in 2 fits: fit_H_r2_s2, fit_H_r2_s4
+  D per seed, selected: 0:+0.38  1:-0.03  2:-0.23  3:+0.22  4:-0.38
+cycle 02: complete True; seeds passing [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]; fits 16, failed 0; rates H 0.0003 F 0.0001; parameters H 141166 F 141454
+  D per seed, final:    0:+4.03  1:+4.00  2:+4.46  3:+3.67  4:+3.42
+  final:    cost +5.24 timing -1.33 doubled costs +9.25
+cycle 03: complete True; seeds passing [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]; fits 16, failed 0; rates H 0.0003 F 0.0003; parameters H 141166 F 141454
+  D per seed, final:    0:-0.24  1:+3.90  2:+3.46  3:+3.69  4:+2.13
+  final:    cost +3.33 timing -0.74 doubled costs +6.04
+cycle 04: complete False; seeds passing [5, 6, 7, 9] of [5, 6, 7, 8, 9]; fits 16, failed 2; rates H 0.0003 F 0.0001; parameters H 141166 F 141454
+  D per seed, final:    5:+4.49  6:+4.50  7:+4.87  9:+4.36
+  final:    cost +6.08 timing -1.53 doubled costs +10.68
+  aggregate withheld: fit H_r1_s8: failed ({'train_gross_scaled_episode': 2}); fit F_r0_s8: failed ({'train_gross_scaled_episode': 2})
+cycle 05: complete True; seeds passing [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]; fits 16, failed 0; rates H 0.0003 F 0.0001; parameters H 141166 F 141454
+  D per seed, final:    0:+0.22  1:+0.27  2:+0.67  3:+0.16  4:+0.60
+  final:    cost +0.77 timing -0.39 doubled costs +1.20
+cycle 06: complete True; seeds passing [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]; fits 16, failed 0; rates H 0.0003 F 0.0001; parameters H 141166 F 141454
+  D per seed, final:    0:+0.27  1:+0.52  2:+0.62  3:+0.43  4:+0.65
+  final:    cost +0.64 timing -0.14 doubled costs +1.21
+cycle 07: complete True; seeds passing [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]; fits 16, failed 0; rates H 0.0003 F 0.0001; parameters H 141166 F 141454
+  D per seed, final:    0:+1.28  1:-0.13  2:+0.72  3:+0.05  4:-0.02
+  final:    cost +0.06 timing +0.32 doubled costs +0.39
+  selected: H 31.75 F 31.83 cost +0.08 timing +0.00 doubled costs +0.16; an earlier checkpoint was selected in 6 fits: F_r0_s0, H_r1_s1, F_r0_s1, F_r0_s2, H_r1_s3, F_r0_s3
+  D per seed, selected: 0:+0.17  1:+0.01  2:+0.30  3:-0.06  4:-0.02
+  conditions that differ at the selected checkpoints: N5
+cycle 08: complete True; seeds passing [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]; fits 16, failed 0; rates H 0.0003 F 0.0001; parameters H 250071 F 250637
+  D per seed, final:    0:-0.05  1:+0.09  2:+0.17  3:-0.02  4:+0.09
+  final:    cost +0.25 timing -0.20 doubled costs +0.35
+cycle 09: complete True; seeds passing [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]; fits 16, failed 0; rates H 0.0003 F 0.0003; parameters H 84718 F 84341
+  D per seed, final:    0:-0.45  1:+0.28  2:+0.45  3:+0.02  4:+0.01
+  final:    cost +0.05 timing +0.02 doubled costs -0.32
+cycle 10: complete True; seeds passing [0, 1, 2, 3, 4] of [0, 1, 2, 3, 4]; fits 16, failed 0; rates H 0.0003 F 0.0001; parameters H 141166 F 141454
+  D per seed, final:    0:+0.49  1:+0.20  2:+0.86  3:+0.33  4:+1.23
+  final:    cost +0.46 timing +0.16 doubled costs +1.09
+  selected: H 37.36 F 38.02 cost +0.68 timing -0.02 doubled costs +1.32; an earlier checkpoint was selected in 2 fits: H_r1_s0, H_r1_s3
+  D per seed, selected: 0:+0.47  1:+0.20  2:+0.86  3:+0.56  4:+1.23
+  conditions that differ at the selected checkpoints: none
+fits in all 158, failed 2; simulated hours 1900M
+
+3. CONDITIONS OF SECTION 5.5 AND A3 AS POINT VALUES, final checkpoints (cycle 01: selected ones; they decided nothing)
+N1 completion, N2 below every mandatory control, N3 flat within one MRE of TWAP, N4 tail, N5 costs not timing, 2x doubled costs, MRE reached, FP below the best fixed-pace rule
+| Cycle | N1 | N2 | N3 | N4 | N5 | 2x | MRE | FP |
+| `mandate-sim-01` | yes | no | yes | yes | no | no | no | n/a |
+| `mandate-sim-02` | yes | no | yes | yes | yes | yes | yes | no |
+| `mandate-sim-03` | yes | no | yes | yes | yes | yes | no | yes |
+| `mandate-sim-04` | withheld | withheld | withheld | withheld | withheld | withheld | withheld | withheld |
+| `mandate-sim-05` | yes | no | yes | yes | yes | yes | no | yes |
+| `mandate-sim-06` | yes | no | yes | yes | yes | yes | no | yes |
+| `mandate-sim-07` | yes | no | yes | yes | no | yes | no | yes |
+| `mandate-sim-08` | yes | no | yes | yes | yes | yes | no | yes |
+| `mandate-sim-09` | yes | no | yes | yes | yes | no | no | yes |
+| `mandate-sim-10` | yes | no | yes | yes | yes | yes | no | no |
+
+controls (the same in every cycle to 1e-6 bp): twap 37.28, immediate 44.89, hourly 41.33, passive_first 30.60; best fixed-pace rule on validation fixed_m0_p2 32.33; MRE_dev 3.73
+complete cycles whose agents may use passive orders, as passive-first does: 01, 02, 03, 05, 06, 07, 08, 09; in each, both arms are above passive-first at either checkpoint; the smallest gap is 1.1478 bp
+cycle 10 (market orders only): H 37.40 and F 38.02 against TWAP 37.28
+H below the best fixed-pace rule in cycles 03, 05, 06, 07, 08, 09; not in 02 and 10; that family was not in cycle 01, and cycle 04's conditions are withheld
+
+4. THE ARTEFACT: the common hourly advantage clock of A3
+cycles with the hourly clock: 02, 03, 04; with lambda per decision: 01, 05, 06, 07, 08, 09, 10
+lambda per slice: 0.95 per decision, 0.9957 on the hourly clock; weight of a cost six hours away with lambda per decision: hourly level 0.735, slice level 0.0249
+matched pace, cycle 02 (hourly) against 05 (per decision): F 36.33 -> 32.25 (-4.08); H 32.41 -> 31.86 (-0.55); D +3.92 -> +0.38; rates F 0.0001 -> 0.0001, H 0.0003 -> 0.0003
+unmatched pace, cycle 03 (hourly) against 06 (per decision): F 34.88 -> 32.27 (-2.61); H 32.29 -> 31.78 (-0.52); D +2.59 -> +0.50; rates F 0.0003 -> 0.0001, H 0.0003 -> 0.0003
+validation IS of F, cycle 02, range over seeds: 39.2-39.8 at 5M hours, 34.4-35.2 at 10M
+validation IS of H, cycle 02, range over seeds: 33.3-34.5 at 5M hours, 30.4-30.8 at 10M
+validation IS of F, cycle 05, range over seeds: 34.6-35.3 at 5M hours, 30.3-30.7 at 10M
+validation IS of H, cycle 05, range over seeds: 30.6-31.0 at 5M hours, 29.9-30.2 at 10M
+validation IS of F, cycle 07, mean over seeds: 33.28 at 6M, 30.12 at 15M, 30.37 at 30M hours
+validation IS of H, cycle 07, mean over seeds: 30.44 at 6M, 30.05 at 15M, 29.99 at 30M hours
+cycle 02 met the minimum relevant effect and failed only N2, FP; F passed N3: 36.33 <= 41.01
+cycle 02: D positive in 5 seeds of 5, at or above the minimum relevant effect in 3
+no cycle with lambda per decision reached the minimum relevant effect, at either checkpoint: 01, 05, 06, 07, 08, 09, 10
+flat agents that rank under A6 (complete, no departure but the clock), development IS: 08 31.93, 09 32.01, 07 32.18, 05 32.25, 02 36.33
+under A3, before A6, only cycle 02 ranked
+
+5. OTHER QUANTITIES QUOTED
+hour share handed down at offset +8 with unit noise, 2.5 % and 97.5 % points: 0.9976 and 0.99995
+cycles with matched pace (upper levels saturated at the start): 02, 04, 05, 07, 08, 09, 10
+replay controls, cost part of IS: twap 33.99, immediate 34.01, hourly 34.00; replay MRE_dev 3.02, half of it (N5) 1.51 bp. The bound of 1.2101 bp on the cost difference of any two schedules is the design review's (docs/hrl-search-replay-endpoint.md) and is not recomputed here
+
+6. AUDIT: 39 table rows and 23 quantitative phrases found in docs/hrl-search-results.md; 5 in the paper's section

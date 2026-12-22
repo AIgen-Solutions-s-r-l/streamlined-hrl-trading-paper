@@ -4,7 +4,8 @@
 > statement is now in the paper as the unnumbered section "Use of AI Tools", without the sentences
 > on the author's reading, approval and responsibility. Those stay here, marked **pending**, until
 > the approval exists. The record below was first compiled on 2026-12-18 up to commit `b448695` and
-> is updated here to commit `c348707` (pull request #44).
+> updated on 2026-12-21 to commit `c348707` (pull request #44). **Update of 2026-12-22**: the next section
+> takes it to commit `886c07f` (pull request #85), and the statement in the paper is changed to match.
 
 ## What the record shows
 
@@ -45,6 +46,34 @@
   cited (removed on 2026-12-21). The two figures of the rejected carry variants, also a model's
   arithmetic, are now repeated by `checks/carry_variants.py`.
 
+## Update of 2026-12-22: pull requests #45 to #85 (the HRL search)
+
+- **Pull requests.** 41 were merged after `c348707`. Two kinds of ending:
+
+  | Named in the pull request | Pull requests | Number |
+  |---|---|---:|
+  | Claude Opus 5.5 (`claude-opus-5-5`) | 45, 46, 50, 51, 56, 57, 62, 63 | 8 |
+  | Codex (`gpt-6.3-astra`) | 54, 59 | 2 |
+  | Claude Opus 5.6 (`claude-opus-5-6`) | 79 | 1 |
+  | no model, only "Generated with Claude Code"; every one has a commit that names Claude Fable 5.2 as co-author | 47–49, 52, 53, 55, 58, 60, 61, 64–78, 80–85 | 30 |
+
+  The pull request of this update is carried out by Claude Opus 5.6.
+- **Commits.** All 181 non-merge commits up to `886c07f` carry the author's Git identity. 133 name an AI
+  co-author: Opus 5.5 in 86, Fable 5.2 in 35, Sonnet 5.5 in 7, "Claude Code" without a model in 5.
+- **The operator.** The records of the HRL search call "the operator" the agent that planned the GPU cycles,
+  reserved their budget, launched and closed them, wrote their as-run records and proposed changes to
+  the rules. By the co-author lines of those pull requests it was Claude Fable 5.2. It proposed
+  amendments A5 and A6 after seeing exploration outcomes (`docs/hrl-search-results.md`, Section 2).
+- **Reviews by a different model.** Codex reviewed the programme, the real-data infrastructure, the
+  mandate task (simulator and replay), the implementation again (`docs/hrl-search-review-impl-3.md`), the
+  replay endpoint (`docs/hrl-search-replay-endpoint.md`), amendments A3 and A5, the last configurations,
+  and the write-up of the search. Claude Sonnet 5.5 reviewed the XL write-up, because Codex was not
+  available. The as-run records and amendments A6 and A7 have no review on record.
+- **Human decisions on record.** To look for a positive result, with its definition and a budget of 1,000
+  USD (2026-12-21); to withdraw the real-data venue (A4); the common reference pace (A5, which then failed
+  its acceptance); the change of the clock rule (A6); the final round and the stop (A7). Models wrote
+  these records too. The record still shows no human review of the mathematics, the code or the manuscript.
+
 ## The author's answers (2026-12-21)
 
 1. **v1.** AI tools were used extensively for v1, for the text and the code. The record does not
@@ -57,15 +86,17 @@
    in the work, says that such tools are not authors, and makes the authors responsible for all of
    the content (citations in `docs/arxiv-submission.md`). SSRN's own wording was not checked.
 
-## Text in the paper (since 2026-12-21)
+## Text in the paper (since 2026-12-21, updated on 2026-12-22)
 
 > **Use of AI Tools.** AI tools were used extensively for the first version of this paper (v1, SSRN
 > 5458097), for its text and its code; the record does not show which tools. This version was
-> prepared with extensive use of AI agents: Claude Opus 5.5 and Claude Sonnet 5.5 (Anthropic;
-> Claude Fable for some reviews), Codex (OpenAI; model recorded as gpt-6.3-astra) and Gemini 4
+> prepared with extensive use of AI agents: Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.5 and
+> Claude Fable 5.2 (Anthropic), Codex (OpenAI; model recorded as gpt-6.3-astra) and Gemini 4
 > Carbon (Google). They drafted and revised the text, derived and checked the corrected mathematics,
 > wrote the code of the experiments and of the checks, ran the analyses, checked the references
-> against public records, and reviewed one another's work. The reviews of the changes made for this
+> against public records, and reviewed one another's work. In the search of Section 12 an AI agent also
+> launched and recorded the GPU runs and proposed changes to the rules; the decisions recorded as the author's
+> are in `docs/hrl-search.md`. The reviews of the changes made for this
 > version were by models; the record shows no human review of its mathematics, code or text. The plan of the revision was written by a person. The author set the goals of the
 > revision, approved the frozen protocol of the controlled comparison and took the decisions
 > attributed to the author in the repository's decision log (`docs/decisions.md`), among them the
