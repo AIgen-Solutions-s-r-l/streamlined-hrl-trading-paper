@@ -579,15 +579,17 @@ def pace_offsets(cfg: ArmsCfg, n: int, path: Path | None = None) -> dict:
     (`checks/hrl_pace_calibration.py` writes them). No calibration: refused (fail-closed)."""
     r, key = pace_record(cfg, n, path), pace_key(cfg, n)
     off = r.get("h_offsets")
-    want = {f"up{i}": 1 for i in range(len(cfg.h.cadences))} | {"lo": 2}
-    ok = (isinstance(off, dict) and set(off) == set(want)
-          and all(isinstance(off[k], list) and len(off[k]) == m for k, m in want.items())
-          and all(isinstance(x, (int, float)) and abs(x) <= PACE_BOUND for v in off.values() for x in v))
-    if not ok:
+    nl = len(cfg.h.cadences)
+    if not _valid_offsets(off, {f"up{i}": 1 for i in range(nl)} | {"lo": 2}):
         raise ValueError(f"the matched-pace calibration for {key} has malformed offsets: {off}")
     if (r.get("check") or {}).get("passed") is not True:
         raise ValueError(f"the matched-pace calibration for {key} did not pass its predeclared "
                          "check on the stream pace_check")
+    from . import pace as PC  # noqa: PLC0415 (pace imports this module)
+    why = PC.check_matched_record(r, nl)
+    if why:  # the flag is not trusted: the acceptance is recomputed from the record's numbers
+        raise ValueError(f"the matched-pace calibration for {key} is not a passing calibration: "
+                         + "; ".join(why))
     return off
 
 

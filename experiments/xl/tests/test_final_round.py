@@ -18,6 +18,7 @@ from xl import campaign as C
 from xl import marms as MA
 from xl import mtask as T
 from xl import pace as PC
+from xl.config import PPOConfig
 from xl.market import Need
 
 from test_mandate import _floor_params, cell, eps, first, run
@@ -76,6 +77,31 @@ def test_the_calibration_records_meet_a3s_acceptance(name, record):
     assert tuple(r["init_seeds"]) == PC.INIT_SEEDS and tuple(c["init_seeds"]) == PC.CHECK_SEEDS
     assert (c["accept_pooled"], c["accept_cell"]) == (PC.ACCEPT_POOLED, PC.ACCEPT_CELL)
     assert c["passed"] is True and PC.accepted(c)  # recomputed from its numbers
+
+
+def test_a_matched_record_is_never_trusted_on_its_flag(tmp_path):
+    """Review of this change, findings 1 and 2: each tampered record keeps `passed: true`."""
+    cfg = cfg_file("mandate-sim-08")
+    d = json.loads(MA.PACE_FILE.read_text())
+    f = tmp_path / "p.json"
+
+    def edit(fn):
+        x = json.loads(json.dumps(d))
+        r = next(r for r in x["calibrations"] if r["name"] == "three_level")
+        fn(r)
+        f.write_text(json.dumps(x))
+        return MA.pace_offsets(cfg, 20, f)
+    assert edit(lambda r: None) == MA.pace_offsets(cfg, 20)
+    for fn in (lambda r: r.update(episodes=16), lambda r: r["check"].update(episodes=16),
+               lambda r: r["check"]["cells"].pop("D24_t0"), lambda r: r["check"].pop("cells"),
+               lambda r: r["check"]["cells"]["D2_t1"].update(mkt=float("nan")),
+               lambda r: r["check"]["cells"]["D2_t1"].update(mkt=0.02),
+               lambda r: r["check"].update(max_abs_mkt=0.02), lambda r: r["check"].update(all_pas=0.003),
+               lambda r: r["check"].update(accept_cell=0.05), lambda r: r["check"].update(failed_episodes=1),
+               lambda r: r["check"].update(stream="pace_calib"), lambda r: r["check"].update(init_seeds=[0, 1, 2, 3]),
+               lambda r: r["h_offsets"].update(up1=[7.0]), lambda r: r["h_offsets"].update(lo=[True, 0.0])):
+        with pytest.raises(ValueError):
+            edit(fn)
 
 
 def test_offsets_with_two_upper_levels():
@@ -141,6 +167,12 @@ def test_f_sees_the_union_of_what_hs_levels_see_in_the_rollout(over):
     # the market inputs are the episode's own, for every asset, at both cadences of F
     mk = np.asarray(MA.market_inputs(ep, cfg))
     np.testing.assert_array_equal(y[:, 0, :, -n - m:-n], mk)
+    # and F's network uses both parts: its first action is that of the concatenated input
+    pf = _floor_params(f)["f"]
+    z = jnp.zeros(MA.hidden_of(pf))
+    for a in range(n):
+        mean = MA.net_step(cfg.shared.net, pf, z, jnp.concatenate([y[0, 0, a], fh[0]]))[1]
+        np.testing.assert_allclose(np.asarray(fs[1])[0, 0, a], mean, rtol=1e-5)
     k = fh.shape[1] - 4 - n * m  # [per-asset parts ; mkt ; hours_left, is_dl, time, cash_w]
     np.testing.assert_array_equal(fh[:, k:-4], mk.reshape(Hh, -1))
 
@@ -172,6 +204,15 @@ def test_ppo_re_evaluation_and_rewards_of_every_level(over):
             # undiscounted, every level is paid the same episode: the executing level's rewards
             assert float(tr.reward.sum()) == pytest.approx(total, rel=1e-4), lv
             if lv.startswith("up"):
+                # discounted: a period's reward is its slices' rewards at the executing level's rate
+                g = cfg.shared.ppo.gamma
+                sg = dataclasses.replace(cfg.shared, discount="gamma")
+                ag = arm._replace(cfg=dataclasses.replace(cfg, shared=sg))
+                rg = np.asarray(MA.trajectories(ag, out.steps, ah, as_, sg)[lv].reward)
+                c = cfg.h.cadences[int(lv[2:])]
+                per = np.asarray(MA.slice_rewards(out.steps, sg), np.float64).sum(2).reshape(-1, c * be.L)
+                np.testing.assert_allclose(rg, per @ g ** (np.arange(c * be.L) / be.L), rtol=1e-4, atol=1e-3)
+                assert MA.level_gamma(ag, lv, be.L) == pytest.approx(g ** c)
                 c = cfg.h.cadences[int(lv[2:])]
                 dl = np.asarray(out.steps.is_dl).reshape(-1, c).any(1)
                 dl[-1] = True
@@ -193,6 +234,7 @@ def test_the_four_hour_allotment_is_held_and_bounds_the_hourly_level():
     allot = np.asarray(up[1][0])[:, -n:]  # what the hourly level sees of it, as a share of |q|
     rem = np.asarray(up[0][0])[:, 2 * n:3 * n]  # rem_frac is the third per-asset part
     share = np.asarray(jax.nn.sigmoid(up[0][1]))
+    hourly = np.asarray(jax.nn.sigmoid(up[1][1]))
     qty = np.asarray(lo[0])[:, 0, :, 0]  # the hour's quantity / |q| at its first slice
     is_dl, active = np.asarray(out.steps.is_dl), np.asarray(out.steps.active)[:, 0]
     checked = 0
@@ -204,8 +246,8 @@ def test_the_four_hour_allotment_is_held_and_bounds_the_hourly_level():
             filled = rem[t - 1] - rem[t]
             np.testing.assert_allclose(allot[t][a], np.maximum(allot[t - 1] - filled, 0)[a], atol=1e-5)
             checked += 1
-        if not is_dl[t]:
-            assert (qty[t][a] <= allot[t][a] + 1e-5).all()
+        if not is_dl[t]:  # the hourly level's own action decides the hour's quantity
+            np.testing.assert_allclose(qty[t][a], (hourly[t] * allot[t])[a], atol=1e-5)
         else:  # the deadline hour works the whole remainder, whatever was allotted
             np.testing.assert_allclose(qty[t][a], rem[t][a], atol=1e-5)
     assert checked >= 3
@@ -299,6 +341,11 @@ def test_matched_pace_is_bound_to_the_encoder(tmp_path):
     with pytest.raises(SystemExit, match="calibration was made with"):
         R.main(["--scale", "smoke", "--out", str(tmp_path / "o"), "--arms-config",
                 str(CONFIGS / "mandate-sim-09.json"), "--xl1", str(_xl1(tmp_path / "x"))])
+    d = _xl1(tmp_path / "meta")
+    f = d / "raw" / "xl1_h64T24_s0_vol_shard2.pkl"
+    C.save(dict(C.load(f), inputs="novol"), f)
+    with pytest.raises(SystemExit, match="is not XL-1's encoder"):
+        R.load_eltra_dep(d)
     d = _xl1(tmp_path / "two")
     shutil.copy(d / "raw" / "xl1_h64T24_s0_vol_shard2.pkl", d / "raw" / "xl1_h64T24_s0_vol_shard0.pkl")
     with pytest.raises(SystemExit, match="one expected"):
@@ -321,6 +368,10 @@ def test_a6_the_clock_is_no_departure_and_every_other_default_stays():
                          passive=False, queue_reset=True, discount="none").items():
             cfg = MA.cfg_from_dict(dict(shared={"lambda_clock": clock, k: v}))
             assert R.a3_departures(cfg, plan, 20) == [f"shared.{k} = {v!r}"]
+        for k, v in dict(gae_lambda=1.0, gamma=1.0).items():  # the clock is free, lambda and gamma are not
+            ppo = dataclasses.asdict(dataclasses.replace(PPOConfig(), **{k: v}))
+            cfg = MA.cfg_from_dict(dict(shared=dict(lambda_clock=clock, ppo=ppo)))
+            assert R.a3_departures(cfg, plan, 20) == [f"shared.ppo.{k} = 1.0"]
         cfg = MA.cfg_from_dict(dict(shared=dict(lambda_clock=clock)))
         for p in (dict(plan, legacy_tuning=True), dict(plan, rate_check=False), dict(plan, scale="smoke")):
             assert len(R.a3_departures(cfg, p, 20)) == 1

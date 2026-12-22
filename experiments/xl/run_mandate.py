@@ -241,6 +241,9 @@ def load_eltra_dep(path: Path | None):
         raise SystemExit(f"ELTRA h64T24_s0_vol not found in {path}")
     raw = f.read_bytes()
     r = pickle.loads(raw)
+    meta = dict(name="h64T24_s0_vol", h=64, T=24, seed=0, inputs="vol")
+    if {k: r.get(k) for k in meta} != meta:
+        raise SystemExit(f"{f} is not XL-1's encoder {meta}: {({k: r.get(k) for k in meta})}")
     ref = C.EltraRef("h64T24_s0_vol", EltraState(*jax.tree_util.tree_map(jnp.asarray, r["state"])),
                      eltra_cfg(64, 24))
     return ref, hashlib.sha256(raw).hexdigest()[:16]
@@ -1081,6 +1084,10 @@ def a3_departures(cfg: MA.ArmsCfg, plan: dict, n: int) -> list[str]:
     (review of A3, B11 and B12). The summary keeps the key `a3_departures`."""
     sh = cfg.shared
     d = [f"shared.{k} = {getattr(sh, k)!r}" for k, v in CYCLE_DEFAULTS if getattr(sh, k) != v]
+    # A6 frees the clock on which lambda decays, not lambda's value (A3 item 2: 0.95; lambda = 1 is
+    # a reported sensitivity) nor gamma, whose other way to 1 is `discount`
+    d += [f"shared.ppo.{k} = {getattr(sh.ppo, k)!r}" for k in ("gae_lambda", "gamma")
+          if getattr(sh.ppo, k) != getattr(PPOConfig(), k)]
     if plan["legacy_tuning"]:
         d.append("tuning seed = an assessment seed")
     if not plan["rate_check"]:

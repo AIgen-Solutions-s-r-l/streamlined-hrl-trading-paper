@@ -1,0 +1,31 @@
+What each level of H and F sees in cycles mandate-sim-08 and mandate-sim-09, and how often an upper
+level's decision has nothing left to decide (docs/decisions/XL.md, 2026-12-22, final round).
+
+[mandate-sim-05] (the round's reference, for comparison) arms_config_sha 44d4451f2a8fa2f1
+  H up0 (every 1 h, all assets): active 20x1, side 20x1, rem_frac 20x1, size 20x1, rem_vs_volume 20x1, move_bp 20x1, sigma 20x1, ret 20x1, half_spread 20x1, weights 20x1, mkt 20x50, hours_left 1, is_dl 1, time 1, cash_w 1
+  H lo (every slice, per asset): qty_h 20x1, rem_h 20x1, rem_frac 20x1, side 20x1, active 20x1, hours_left 20x1, is_dl 20x1, slice 20x1, sub_ret 20x1, volume 20x1, half_spread 20x1, move_bp 20x1, size 20x1, sigma 20x1, ret 20x1, mkt 20x50
+  F f, step part (every slice, per asset): rem_frac 20x1, side 20x1, active 20x1, hours_left 20x1, is_dl 20x1, slice 20x1, sub_ret 20x1, volume 20x1, half_spread 20x1, move_bp 20x1, size 20x1, sigma 20x1, ret 20x1, mkt 20x50, asset_id 20x20
+  F f, hourly part (held through the hour, all assets): active 20x1, side 20x1, rem_frac 20x1, size 20x1, rem_vs_volume 20x1, move_bp 20x1, sigma 20x1, ret 20x1, half_spread 20x1, weights 20x1, mkt 20x50, hours_left 1, is_dl 1, time 1, cash_w 1
+  parts of H that F lacks, H's own decisions ['qty_h', 'rem_h'] left out: none
+  parameters: H 141166, F 141454 (hidden 77, +0.20 %); 2 levels against 1
+  up0 (every 1 h): 2308 decisions with the policy mask on; nothing left to allot in 0.00 %; less than 0.1 % of the notional in 55.42 %
+
+[mandate-sim-08] arms_config_sha 90e89db54700ca60
+  H up0 (every 4 h, all assets): active 20x1, side 20x1, rem_frac 20x1, size 20x1, rem_vs_volume 20x1, move_bp 20x1, sigma 20x1, ret 20x1, half_spread 20x1, weights 20x1, mkt 20x50, hours_left 1, is_dl 1, time 1, cash_w 1
+  H up1 (every 1 h, all assets): active 20x1, side 20x1, rem_frac 20x1, size 20x1, rem_vs_volume 20x1, move_bp 20x1, sigma 20x1, ret 20x1, half_spread 20x1, weights 20x1, mkt 20x50, hours_left 1, is_dl 1, time 1, cash_w 1, allot 20x1
+  H lo (every slice, per asset): qty_h 20x1, rem_h 20x1, rem_frac 20x1, side 20x1, active 20x1, hours_left 20x1, is_dl 20x1, slice 20x1, sub_ret 20x1, volume 20x1, half_spread 20x1, move_bp 20x1, size 20x1, sigma 20x1, ret 20x1, mkt 20x50
+  F f, step part (every slice, per asset): rem_frac 20x1, side 20x1, active 20x1, hours_left 20x1, is_dl 20x1, slice 20x1, sub_ret 20x1, volume 20x1, half_spread 20x1, move_bp 20x1, size 20x1, sigma 20x1, ret 20x1, mkt 20x50, asset_id 20x20
+  F f, hourly part (held through the hour, all assets): active 20x1, side 20x1, rem_frac 20x1, size 20x1, rem_vs_volume 20x1, move_bp 20x1, sigma 20x1, ret 20x1, half_spread 20x1, weights 20x1, mkt 20x50, hours_left 1, is_dl 1, time 1, cash_w 1
+  parts of H that F lacks, H's own decisions ['allot', 'qty_h', 'rem_h'] left out: none
+  parameters: H 250071, F 250637 (hidden 118, +0.23 %); 3 levels against 1
+  up0 (every 4 h): 687 decisions with the policy mask on; nothing left to allot in 0.00 %; less than 0.1 % of the notional in 45.41 %
+  up1 (every 1 h): 2308 decisions with the policy mask on; nothing left to allot in 0.00 %; less than 0.1 % of the notional in 55.11 %
+
+[mandate-sim-09] arms_config_sha eece9ceaefff94cb
+  H up0 (every 1 h, all assets): active 20x1, side 20x1, rem_frac 20x1, size 20x1, rem_vs_volume 20x1, move_bp 20x1, sigma 20x1, ret 20x1, half_spread 20x1, weights 20x1, mkt 20x8, hours_left 1, is_dl 1, time 1, cash_w 1
+  H lo (every slice, per asset): qty_h 20x1, rem_h 20x1, rem_frac 20x1, side 20x1, active 20x1, hours_left 20x1, is_dl 20x1, slice 20x1, sub_ret 20x1, volume 20x1, half_spread 20x1, move_bp 20x1, size 20x1, sigma 20x1, ret 20x1, mkt 20x8
+  F f, step part (every slice, per asset): rem_frac 20x1, side 20x1, active 20x1, hours_left 20x1, is_dl 20x1, slice 20x1, sub_ret 20x1, volume 20x1, half_spread 20x1, move_bp 20x1, size 20x1, sigma 20x1, ret 20x1, mkt 20x8, asset_id 20x20
+  F f, hourly part (held through the hour, all assets): active 20x1, side 20x1, rem_frac 20x1, size 20x1, rem_vs_volume 20x1, move_bp 20x1, sigma 20x1, ret 20x1, half_spread 20x1, weights 20x1, mkt 20x8, hours_left 1, is_dl 1, time 1, cash_w 1
+  parts of H that F lacks, H's own decisions ['qty_h', 'rem_h'] left out: none
+  parameters: H 84718, F 84341 (hidden 84, -0.45 %); 2 levels against 1
+  up0 (every 1 h): 2308 decisions with the policy mask on; nothing left to allot in 0.00 %; less than 0.1 % of the notional in 55.42 %

@@ -18,7 +18,9 @@ seeds 800-803 (no assessment or tuning seed), 32 episodes each; stochastic polic
 exploration). Check, with acceptance fixed before it ran (`xl.pace.ACCEPT_*`): the stream
 `pace_check` (index 172), 128 episodes, the initialisations of seeds 804-807; the gap per leg
 pooled within 0.25 pp and in every cell within 1 pp, and no failed episode. A configuration whose
-check fails is written with `passed: false`, and the runner refuses it.
+check fails is written with `passed: false`, and the runner refuses it. The record carries the
+check's cells, and the runner recomputes the acceptance from them. A run with fewer episodes
+(PACE_EPISODES, to test the script) prints and writes no calibration file.
 
 With two upper levels (`three_level`, cycle mandate-sim-08) the hour-level offset is one offset
 common to both; the search is otherwise the same. With ELTRA inputs (`eltra`, cycle mandate-sim-09)
@@ -90,7 +92,8 @@ def main() -> int:
     def data_of(cfg):
         need = R.need_of(cfg)
         if need not in by_need:
-            by_need[need] = {st: (split(PC.episodes(rc, pe, st, E_TOTAL, norm, None, need,
+            by_need[need] = {st: (split(PC.episodes(rc, pe, st, E_TOTAL, norm if need.feats else None,
+                                                    None, need,
                                                     eref if need.skb else None), S), noise)
                              for st in (STREAM, CHECK)}
         return by_need[need]
@@ -109,7 +112,8 @@ def main() -> int:
         def reference(st, seeds):
             ep, keys = data[st]
             fh, ex = fn_f(PC.stack(PC.init_params(f, seeds)), ep, keys)
-            assert failures(ex) == 0, f"F failed episodes on {st}"
+            if failures(ex):
+                raise RuntimeError(f"F failed episodes on {st}")
             return PC.cells(flat(fh), adv)
 
         def evaluate(thetas, st=STREAM, seeds=PC.INIT_SEEDS, c_f=None):
@@ -118,7 +122,8 @@ def main() -> int:
             ps = [p for th in thetas for p in PC.init_params(h, seeds, PC.offsets_of(th, n_up))]
             rep = lambda a: jnp.concatenate([a] * len(thetas))  # noqa: E731
             fh, ex = fn_h(PC.stack(ps), jax.tree_util.tree_map(rep, ep), rep(keys))
-            assert failures(ex) == 0, f"H failed episodes on {st}"
+            if failures(ex):
+                raise RuntimeError(f"H failed episodes on {st}")
             out = []
             for i in range(len(thetas)):
                 part = jax.tree_util.tree_map(lambda a: a[i * S:(i + 1) * S], fh)
@@ -189,12 +194,16 @@ def main() -> int:
                          check=dict(stream=CHECK, init_seeds=list(PC.CHECK_SEEDS), episodes=E_TOTAL,
                                     all_mkt=g_chk["all_mkt"], all_pas=g_chk["all_pas"],
                                     max_abs_mkt=g_chk["max_abs_mkt"], max_abs_pas=g_chk["max_abs_pas"],
+                                    cells=g_chk["cells"], failed_episodes=0,  # (a failure raises)
                                     accept_pooled=PC.ACCEPT_POOLED, accept_cell=PC.ACCEPT_CELL,
                                     passed=bool(passed)),
                          **(dict(encoder=encoder) if cfg.shared.inputs == "eltra" else {})))
     out = dict(note="Matched initial pace of the mandate arms (docs/hrl-search.md, amendment A3): "
                     "H's actor-bias offsets; F's are zero. Written by checks/hrl_pace_calibration.py.",
                calibrations=rows)
+    if E_TOTAL != PC.PRODUCTION["episodes"]:
+        print(f"{E_TOTAL} episodes: a test of the script, no calibration written")
+        return 0
     (XL / "xl" / "pace_calibration.json").write_text(json.dumps(out, indent=1) + "\n")
     print(f"written: experiments/xl/xl/pace_calibration.json ({len(rows)} configurations, "
           f"{sum(r['check']['passed'] for r in rows)} passed their check)")
