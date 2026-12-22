@@ -1,0 +1,17 @@
+[2026-12-22T00:06:33] [shard 0] control twap: dev IS 37.279 bp (31.9s)
+[2026-12-22T00:07:04] [shard 0] control immediate: dev IS 44.890 bp (30.4s)
+[2026-12-22T00:07:36] [shard 0] control hourly: dev IS 41.332 bp (32.9s)
+[2026-12-22T00:08:06] [shard 0] control passive_first: dev IS 30.602 bp (29.8s)
+[2026-12-22T00:08:08] [shard 0] control twap: validation IS 37.055 bp
+[2026-12-22T00:08:09] [shard 0] control immediate: validation IS 43.255 bp
+[2026-12-22T00:08:11] [shard 0] control hourly: validation IS 41.235 bp
+[2026-12-22T00:08:12] [shard 0] control passive_first: validation IS 30.454 bp
+[2026-12-22T00:08:45] [shard 0] control fixed_m0_p0: validation IS 44.019 bp
+[2026-12-22T00:09:03] [shard 0] control fixed_m0_p1: validation IS 34.007 bp
+[2026-12-22T00:09:21] [shard 0] control fixed_m0_p2: validation IS 30.612 bp
+[2026-12-22T00:09:38] [shard 0] control fixed_m1_p0: validation IS 38.652 bp
+[2026-12-22T00:09:56] [shard 0] control fixed_m1_p1: validation IS 34.438 bp
+[2026-12-22T00:10:14] [shard 0] control fixed_m1_p2: validation IS 31.602 bp
+[2026-12-22T00:10:31] [shard 0] control fixed_m2_p0: validation IS 37.434 bp
+[2026-12-22T00:10:48] [shard 0] control fixed_m2_p1: validation IS 35.621 bp
+[2026-12-22T00:11:04] [shard 0] control fixed_m2_p2: validation IS 33.260 bp

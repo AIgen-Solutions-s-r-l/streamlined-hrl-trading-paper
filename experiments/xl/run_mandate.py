@@ -101,15 +101,15 @@ class MScale:
     minibatches: int = 4
     norm_episodes: int = 64
     cache_dtype: str = "float16"  # campaign.Ctx compatibility
-    init_pace: str | None = None  # None: the arms configuration's (A3: matched)
+    init_pace: str | None = None  # None: the arms configuration's (A3: matched; A5 not adopted)
 
 
 SCALES = {
     "smoke": MScale("smoke", "m", 4, 168, 2 * 4 * 168, (0.5, 1.0), 4, 4, (0, 1), epochs=1,
                     minibatches=2, norm_episodes=4),
     "full": MScale("full", "m", 128, 168, 10_000_000, (0.2, 0.5, 1.0), 64, 256, (0, 1, 2, 3, 4)),
-    # an engineering check of the training loop on preset s, where no matched-pace calibration
-    # exists: uncalibrated initial pace, a labelled departure (never a cycle's design)
+    # an engineering check of the training loop on preset s, where no pace calibration exists:
+    # uncalibrated initial pace, a labelled departure (never a cycle's design)
     "learn": MScale("learn", "s", 16, 48, 400 * 16 * 48, (0.25, 0.5, 0.75, 1.0), 32, 64, (0,),
                     lrs=(1e-3,), variant="easy", norm_episodes=16, init_pace="default"),
 }
@@ -1063,17 +1063,22 @@ def with_tape(r: dict) -> dict:
     return d
 
 
+# The defaults of every cycle and of any frozen candidate (amendment A3): a record that departs
+# from any is a labelled sensitivity. Amendment A5 would have replaced A3's matched pace by the
+# common reference pace; its predeclared acceptance failed in every configuration, so A3's
+# default stands in the code until the author decides (docs/hrl-search.md, A5, "Result").
+CYCLE_DEFAULTS = (("init_pace", "matched"), ("lambda_clock", "hour"), ("validation_controls", True),
+                  ("fixed_pace", True), ("passive", True), ("queue_reset", False),
+                  ("discount", "gamma"))
+
+
 def a3_departures(cfg: MA.ArmsCfg, plan: dict, n: int) -> list[str]:
-    """Departures from amendment A3's defaults and from the programme's fixed rules: a record with
-    any is a labelled sensitivity, never eligible for the flat champion or a freeze (review of
-    A3, B11 and B12)."""
+    """Departures from the defaults of every cycle (`CYCLE_DEFAULTS`, amendment A3; A5 not
+    adopted) and from the programme's fixed rules: a record with any is a labelled sensitivity, never eligible for the
+    flat champion or a freeze (review of A3, B11 and B12). The summary keeps the key
+    `a3_departures`."""
     sh = cfg.shared
-    d = [f"shared.{k} = {getattr(sh, k)!r}" for k, v in (("init_pace", "matched"),
-                                                        ("lambda_clock", "hour"),
-                                                        ("validation_controls", True),
-                                                        ("fixed_pace", True), ("passive", True),
-                                                        ("queue_reset", False), ("discount", "gamma"))
-         if getattr(sh, k) != v]
+    d = [f"shared.{k} = {getattr(sh, k)!r}" for k, v in CYCLE_DEFAULTS if getattr(sh, k) != v]
     if plan["legacy_tuning"]:
         d.append("tuning seed = an assessment seed")
     if not plan["rate_check"]:
@@ -1753,8 +1758,18 @@ def manifest_of(sc: MScale, cfg: MA.ArmsCfg, seeds, args, nshards: int, norm=Non
                 xl1_sha=eltra_sha, nshards=nshards, source=source_identity(), code=code_digest(),
                 reservation=getattr(args, "reservation", None),
                 jax=jax.__version__, env=environment_identity(), normalizer=norm_digest(norm),
-                dev_set=dev_identity(sc, cfg), pace=(MA.pace_offsets(cfg, n_assets(sc.preset))
-                                                     if cfg.shared.init_pace == "matched" else None))
+                dev_set=dev_identity(sc, cfg), pace=pace_identity(cfg, n_assets(sc.preset)))
+
+
+def pace_identity(cfg: MA.ArmsCfg, n: int) -> dict | None:
+    """The initial pace a run's arms start from (A3, A5): the mode and both arms' offsets."""
+    mode = cfg.shared.init_pace
+    if mode == "default":
+        return None
+    if mode == "matched":
+        return dict(mode=mode, H=MA.pace_offsets(cfg, n), F=None)
+    c = MA.common_offsets(cfg, n)
+    return dict(mode=mode, H=c["H"], F=c["F"], rung=c["rung"], reference=list(MA.REFERENCE))
 
 
 def controls_manifest_of(sc: MScale) -> dict:

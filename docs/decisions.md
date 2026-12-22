@@ -390,3 +390,30 @@ A3 (`docs/hrl-search.md`). Details, tests and the answers to the review of this 
   Its outcome was not read for this change.
 - CPU only; nothing trained beyond smoke scale. `xl.confirm` now refuses the real-data venue, as
   amendment A4 asks of the next code change.
+
+## 2026-12-22: HRL search, amendment A5 (common reference pace, non-degeneracy check): built, not adopted (issues #1, #8)
+
+The author decided on 2026-12-21 (about 21:00 UTC) to replace A3's matched initial pace, whose
+calibration saturates H's hour level (offset +8, hour share 0.9976 to 0.99995), by a common
+moderate reference pace for both arms with no level saturated. Amendment A5 (`docs/hrl-search.md`)
+fixed the reference (the fixed-pace family's central member), the calibration, the acceptance, the
+rung rule and a non-degeneracy check before any calibration ran. Details:
+`docs/decisions/XL.md`, section "amendment A5".
+
+- **Why not adopted.** F against the reference fails A3's acceptance on `pace_check` in every
+  configuration (pooled market −0.40 to −0.53 pp against 0.25; worst cell 2.7 to 3.0 pp against
+  1, by liquidity tercile). By A5 item 3 no configuration can run with `"common"`; the runner
+  refuses it, nothing else was adjusted, and A3's `"matched"` stays the default until the author
+  decides among the options listed in A5's result.
+- **What the non-degeneracy measure found.** Under A3's matched pace every action head of both
+  arms moves a parent's first-hour completion by less than 0.1 pp (0.8 pp with passive orders
+  off; threshold 1 pp), F's included; with the common offsets every head passes (2.1 to 26.5 pp).
+  The statistic is about completion only (review, finding 4).
+- **Adversarial review** (Codex, reasoning high): 14 findings (2 BLOCKER, 10 MAJOR, 2 MINOR),
+  verdict "accept the rejection and the diagnostic record; the common control only with changes;
+  do not proceed to an eligible cycle or a freeze". The loader's defect (finding 9) and the
+  script's (finding 10) are fixed with tests; the design findings are recorded in A5 as
+  requirements of any replacement.
+- **Not changed:** the controls (they reproduce cycle `mandate-review3`'s to the last digit), the
+  endpoint, the pass conditions, the stop rules. CPU only; nothing trained beyond smoke scale; no
+  outcome under `results/hrl-search/runs/` read.

@@ -1521,3 +1521,117 @@ remains open after this table is listed in the next section.
   at the rebased commit (rows `mandate-review3-*-rebased`).
 - Not added: a two-checkpoint fixture with a forced earlier winner (B29); the selection is
   re-derived from the curve at merge instead.
+
+## 2026-12-22: HRL search, amendment A5: a common reference pace and a non-degeneracy check (built, not adopted)
+
+Amendment A5 (`docs/hrl-search.md`), the author's decision of 2026-12-21 (about 21:00 UTC), and
+GitHub issues #1, #8. CPU only: nothing trained beyond smoke scale, no trained arm compared, no
+outcome under `results/hrl-search/runs/` read. `envs_xl` and the controls are unchanged.
+
+### What was built
+
+- **`shared.init_pace = "common"`** (`xl/marms.py`, `xl/pace.py`). Both arms' actor biases carry
+  committed offsets (`xl/pace_common.json`) against one reference rule, `xl.pace.REFERENCE`: the
+  fixed-pace family's central member `fixed_m1_p1`, market and passive shares both
+  `1 − 0.5^(1/24)` of the remainder at every slice, with the learned arms' deadline floor. F gets
+  (market, passive) offsets; H's upper levels a rung of `UPPER_RUNGS` (0, 1, 2, 3) and its slice
+  level (market, passive) offsets. `common_offsets` is fail-closed: it refuses a configuration
+  without exactly one record for its key, a record made against another reference, malformed or
+  non-finite offsets, an upper offset that is not the record's rung, and any record whose fills,
+  residual or non-degeneracy check failed. `"matched"` (A3) and `"default"` stay named settings.
+- **The calibration and its checks** (`checks/hrl_pace_common.py`, `.out`): A3's cells, objective
+  and pattern search with the reference in F's place, after a coarse scan of one offset common
+  to both legs; the check on `pace_check` (F against the reference, H against the reference, H
+  against F; A3's acceptance), the residual at initialisation (acceptance `MRE_dev / 4`), H's rung
+  chosen as the smallest at which all of these hold; then the non-degeneracy measure. Four
+  configurations (default, passive off, queue reset, split F), one process each. The
+  compute-matched F has the default's key (tested), so it needs no calibration of its own.
+- **The non-degeneracy measure** (`xl.pace.heads`, `isolate`, `spread`): per head, the other
+  heads at their means (log-std −30), 16 noise draws on the same 32 episodes of `pace_check`
+  (initialisations 804-807), the 16th-84th percentile range of each scored parent's first-hour
+  fill, notional-weighted; threshold 1 pp for every head of both arms. A sanity check before the
+  calibration ran: zero noise gives exactly 0; F's market head at offset −3.9 gives 6.4 pp on four
+  episodes.
+- **The runner** (`run_mandate.py`): `CYCLE_DEFAULTS`, the one list of defaults that
+  `a3_departures` and therefore `flat_record.eligible` use; `pace_identity`, both arms' offsets
+  (and, under `"common"`, the rung and the reference) in every manifest.
+- **The probe** (`checks/hrl_pace_probe.py`): rows for both arms with the common record's offsets
+  (labelled as not passing), the reference rule, and the common cells on `pace_check`. Its
+  docstring now states the stochastic rows' initialisations correctly (seeds 800-803, not 0-3).
+- **Tests** (`tests/test_a5.py`, 9 tests): the refusal while no record passes; the mechanics of a
+  passing record (constructed in a temporary file, not a result): both arms' offsets applied, F
+  not at zero, the key, the reference, the rung and every check bound; the recorded failure and a
+  live reproduction of its sign on other episodes and another initialisation; the measure itself;
+  non-degeneracy passing with the common offsets and failing under `"matched"`, from the record and
+  live; eligibility and the manifest identity; the reference as the grid's centre.
+  `tests/test_review3.py` names `"matched"` explicitly where it tested the default.
+
+### Results (untrained policies and fixed rules only)
+
+The calibration failed its predeclared acceptance in every configuration (A5, "Result", gives
+every number). In short, on `pace_check`:
+
+| Configuration | F − reference, pooled market (pp) | worst cell (pp) | H − F at rung 0, worst cell | residual at rung 0 (bp) | non-degeneracy, lowest head: common / matched (pp) |
+|---|---:|---:|---:|---:|---:|
+| default | −0.454 | 2.714 | 2.749 | −0.630 | 2.102 / 0.039 |
+| passive off | −0.534 | 2.951 | 0.702 | −0.259 | 7.664 / 0.039 |
+| queue reset | −0.423 | 2.700 | 2.735 | −0.595 | 2.362 / 0.039 |
+| split F | −0.402 | 2.679 | 2.817 | −0.628 | 2.102 / 0.039 |
+
+Acceptance: 0.25 pp pooled, 1 pp per cell; residual 0.932 bp; non-degeneracy 1 pp. Rung used:
+none passes. A rung cannot repair F's check, and in the default configuration H against F also
+fails at every rung. Within each configuration the reference, F and H keep close pooled paces
+beyond the first hour (default, 24-hour directives, unfilled after hours 1 to 6: reference 0.598
+to 0.049, F 0.600 to 0.050, H 0.610 to 0.054), while H's first slice is faster (market 3.99 %
+against the reference's 2.52 % and F's 2.43 %), as H's slice shares apply to half the remainder.
+
+- **Committed controls** (`--stage controls`, full scale, run `mandate-a5-controls`):
+  `controls.json` equal to cycle `mandate-review3`'s field for field (every control's IS on
+  every set and condition, `MRE_dev` 3.7279112955249625, the fixed-pace family's best member
+  `fixed_m0_p2`). Outputs: `results/hrl-search/cpu-controls-a5-2026-12-21/`.
+
+### Adversarial review of A5 and of this change (Codex, reasoning high), 2026-12-22
+
+Neutral brief, read-only, written after the calibration had failed and stating that fact, with
+the programme's sections, A3, A5 with its result, review 3's finding 5, the simulator and arms
+excerpts, the full new modules, scripts, outputs and tests inlined (the review sandbox cannot run
+commands here: a first attempt that pointed it at the files stopped on that). It was asked
+whether the common control could favour H, whether the non-degeneracy measure is meaningful and
+symmetric, whether the reference is defensible, whether A5 relaxes anything beyond the repair,
+and whether the response to the failure is right. Result: 14 findings (2 BLOCKER, 10 MAJOR,
+2 MINOR). Verdict: the common control as specified is defensible "only with changes"; refusing the
+failed calibration is correct; keeping `"matched"` as the code default is correct under the
+protocol, but it is not scientifically satisfactory; "do not proceed to an eligible cycle or a
+freeze". Every finding is answered below.
+
+| id | Severity | Finding (short) | Answer |
+|---|---|---|---|
+| 1 | BLOCKER | A5 fails its own acceptance, whatever H does; F's objective on the calibration stream exceeds what a passing fit allows (2 × 0.01² per cell) | agreed: that is A5's result; the rejection stands, the failed record is kept, and a replacement needs a protocol of its own |
+| 2 | MAJOR | first-hour agreement can hide different schedules: H's first slice 63 % above F's | agreed: disclosed (A5 result, this section's table); recorded in A5 as a requirement of any replacement (cumulative fills by leg at slices 1, 3, 6, 12 and hourly through each deadline) |
+| 3 | MAJOR | equal pace does not equalise the ability to learn another pace: local sigmoid slopes (F's market share about 2 %, H's about 9 % of half the remainder) and the deadline floor (about 93 % of F's draws and 48 % of H's overridden in the deadline hour's first slice) differ | agreed, not measured here; recorded in A5 (report floor-binding and cap-binding frequencies of both arms, deadline hours included); a win could not be attributed to the hierarchy under such a control without a paired sensitivity at a second moderate start |
+| 4 | MAJOR | the non-degeneracy statistic confuses completion saturation with ineffective exploration (with passive share 0.5 and abundant liquidity a market head can move timing and cost while first-hour completion stays within 0.02 pp) | applied as text: A5's result now says the statistic is about first-hour completion only and that F's exploration under matched pace was not shown to change nothing; the claim "exploration that moves nothing" is withdrawn; the hour level's own share distribution remains the direct evidence |
+| 5 | MAJOR | other heads at their means is an artificial, closed-loop operating point; 1 pp compares unlike quantities; 16 draws are noisy near the threshold | partly agreed: the threshold's reason is a judgement and is labelled so; the values reported here are far from it (2.1 to 26.5 pp against 0.04 to 0.8) so no conclusion turns on it; recorded in A5 that a replacement should use paired resampling, by leg and tercile, with Monte Carlo error |
+| 6 | MAJOR | rung selection on the check sample: H gets 184 candidate evaluations to F's 39 and several chances at noisy check statistics | agreed as a design defect of A5 item 3 (it is what the task specified); moot here, no rung passes; recorded in A5: choose offsets and rung on calibration data only, then one check of the locked pair; hold H's start fixed across flat variants |
+| 7 | MAJOR | calibration and check reuse the exploration-noise keys (`PRNGKey(7)` split per index on both streams) | confirmed; A3's script has the same property, so A3's check was weaker than described; disclosed in A5's result; not changed after the fact (the failed check is the predeclared one) |
+| 8 | MAJOR | the residual can pass while deterministic evaluation differs: passive off, deterministic +1.202 bp on `pace_check`, +1.433 on the review's weeks | confirmed and disclosed in A5's result; recorded as a requirement (gate the deterministic residual too, and its cost part) |
+| 9 | BLOCKER | `common_offsets` trusted the pass flags: the test fixture that flipped them on the failed record was accepted; incomplete evidence passed | applied: `xl.pace.check_common_record` recomputes every acceptance from the record's numbers with the module's constants (protocol, production sizes, all twelve cells finite and within 1 pp, pooled within 0.25 pp, residual, every head of both arms, the rung as the first passing attempt and the offsets as those checked); the loader refuses on any reason; the calibration was rerun to write the cells, offsets and protocol into the record; tests: the review's fixture refused (`test_common_pace_is_refused_while_no_calibration_passes`), synthetic internally consistent evidence accepted and 25 tamperings refused (`test_a_passing_common_calibration_is_used_and_bound_to_its_key`) |
+| 10 | MAJOR | reduced diagnostic runs could overwrite the production file; `ND_E` not a multiple of 4 silently truncated; zero-weight cells silently dropped; `assert` guards | applied: a run at other sizes writes `xl/pace_common_diagnostic.json` (ignored by git, never read by the runner) and says so; sizes must be multiples of 4; the loader requires every cell; every guard is an explicit exception |
+| 11 | MAJOR | the calibration key omits the exploration scale, the execution parameters, the normaliser and a protocol version; `init_params` ignores `skb_dim` | partly applied: the record and the loader carry a protocol version (`A5-v1`). Not changed: the key is A3's; the initial log-std and the task's execution parameters are not configurable through the arms configuration, and no calibration exists for ELTRA inputs (the only case where `skb_dim` differs), so none of the committed records is affected; a replacement protocol should bind them |
+| 12 | MAJOR | A5 removes an existing obligation (matched pace for a frozen candidate) and makes matched failure non-gating: that is not a tightening | agreed: A5 now says that part is a relaxation in the sense of §0, resting on the author's decision and not on the tightening rule; moot while A5 is not adopted |
+| 13 | MINOR | the probe and the calibration report disagree slightly (F − reference −0.415 against −0.454 pp; deterministic D +0.521 against +0.515) | explained: the probe uses other initialisations (deterministic seed 0, stochastic seeds 800-803) than the check (804-807), as its docstring states; the deterministic rows differ for that reason, not for noise; no decision uses the probe |
+| 14 | MINOR | the spread test could not detect ignored weights; isolation tested for the upper head only | applied: unequal per-parent spreads with a hand-computed weighted answer and the market-plus-passive sum (`test_the_spread_measure`); isolation of every head of both arms, with and without passive orders (`test_isolate_holds_every_other_head_at_its_mean`) |
+
+Questions 1 to 7 of the brief, as answered: (1) the control could favour H through the
+within-hour profile, the deadline floor, the local slopes and the extra rung evaluations, with no
+evidence of an initial advantage for H at the reported offsets (the stochastic residual favours
+F); (2) the measure is computed as specified and symmetric, a narrow diagnostic and not a
+certificate of effective exploration; (3) the reference is a defensible anchor, not a defensible
+cell-by-cell target for stochastic policies; (4) the relaxation in replacing the default is
+acknowledged (finding 12), and nothing in the record suggests the post-result script change
+altered the measurement; (5) the rejection is correct, the loader was only partly fail-closed
+(fixed, finding 9), and the clipping explanation is credible but unproven (a decisive diagnostic
+would compare zero-noise and unit-noise policies with the same expected requests, with and
+without a binding participation cap); (6) the options are now complete, (a) with a constrained
+joint search being the reviewer's choice, (d) the weakest; (7) no arithmetic or array-axis error
+was found in the reference rollout, the first-hour extraction, the pooled shortfall or the
+eligibility rule.

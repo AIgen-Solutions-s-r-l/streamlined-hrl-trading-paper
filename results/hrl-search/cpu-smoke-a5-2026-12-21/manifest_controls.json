@@ -1,0 +1,78 @@
+{
+ "code": "bf1262574430be9b",
+ "dev_set": {
+  "condition": "base",
+  "episodes": 4,
+  "horizon": 168,
+  "index": 141,
+  "preset": "m",
+  "root": 20261218,
+  "split": "eval",
+  "sub": 0,
+  "variant": "base"
+ },
+ "env": {
+  "backend": "cpu",
+  "deps": {
+   "envs-xl": "0.1.0",
+   "jax": "0.12.1",
+   "jax-cuda12-plugin": null,
+   "jaxlib": "0.12.1",
+   "numpy": "2.5.5",
+   "optax": "0.2.9"
+  },
+  "matmul_precision": "None",
+  "prng": "threefry2x32",
+  "uv_lock": "94df2b92801955c9",
+  "x64": false
+ },
+ "eval_episodes": 4,
+ "fixed_pace": {
+  "fixed_m0_p0": [
+   0.014336801359812412,
+   0.0
+  ],
+  "fixed_m0_p1": [
+   0.014336801359812412,
+   0.02846805884639414
+  ],
+  "fixed_m0_p2": [
+   0.014336801359812412,
+   0.5
+  ],
+  "fixed_m1_p0": [
+   0.02846805884639414,
+   0.0
+  ],
+  "fixed_m1_p1": [
+   0.02846805884639414,
+   0.02846805884639414
+  ],
+  "fixed_m1_p2": [
+   0.02846805884639414,
+   0.5
+  ],
+  "fixed_m2_p0": [
+   0.05612568731830647,
+   0.0
+  ],
+  "fixed_m2_p1": [
+   0.05612568731830647,
+   0.02846805884639414
+  ],
+  "fixed_m2_p2": [
+   0.05612568731830647,
+   0.5
+  ]
+ },
+ "horizon": 168,
+ "jax": "0.12.1",
+ "preset": "m",
+ "source": {
+  "clean": true,
+  "commit": "515abd53aeca1d2fef53bfea8ac1720f317c7ff9",
+  "tree": "e3b0c44298fc1c14"
+ },
+ "val_episodes": 4,
+ "variant": "base"
+}

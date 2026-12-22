@@ -310,8 +310,8 @@ def test_slice_assets_is_validated():
 # Part 2: attribution controls
 # ------------------------------------------------------------------------------------------------
 def test_matched_pace_uses_the_committed_calibration_and_refuses_without_one():
-    cfg = MA.ArmsCfg()
-    assert cfg.shared.init_pace == "matched"
+    """A3's matched pace, a named sensitivity since A5 (the default is "common", test_a5.py)."""
+    cfg = MA.cfg_from_dict(dict(shared=dict(init_pace="matched")))
     h, f, _ = MA.make_arms(cfg, 20)
     off = MA.pace_offsets(cfg, 20)
     base = MA.init_h(jax.random.PRNGKey(0), cfg, 20)
@@ -323,11 +323,12 @@ def test_matched_pace_uses_the_committed_calibration_and_refuses_without_one():
                                   np.asarray(MA.init_f(jax.random.PRNGKey(0), cfg, 20, f.f_hidden)["f"]["a"]["b"]))
     for over in (dict(h=dict(cadences=[6, 1], upper_hidden=[64, 64])), dict(shared=dict(net="mlp"))):
         with pytest.raises(ValueError):
-            MA.make_arms(MA.cfg_from_dict(over), 20)
+            MA.make_arms(MA.cfg_from_dict(dict(over, shared=dict(over.get("shared", {}),
+                                                                 init_pace="matched"))), 20)
     keys = {json.dumps(MA.pace_key(cfg, 20))}
     for over in (dict(shared=dict(passive=False)), dict(shared=dict(queue_reset=True)),
                  dict(f=dict(embedding="split"))):  # each calibrated and checked on its own
-        c2 = MA.cfg_from_dict(over)
+        c2 = MA.cfg_from_dict(dict(over, shared=dict(over.get("shared", {}), init_pace="matched")))
         k2 = json.dumps(MA.pace_key(c2, 20))
         assert k2 not in keys and MA.pace_offsets(c2, 20)
         keys.add(k2)

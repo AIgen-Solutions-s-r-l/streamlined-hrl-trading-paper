@@ -34,6 +34,7 @@ Change parity (section 4.4): every field of `Shared` applies to H and F alike by
 from __future__ import annotations
 
 import dataclasses
+import math
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -58,9 +59,10 @@ NETS = ("gru", "mlp")
 PARAM_TOL = 0.05
 LAMBDA_CLOCKS = ("hour", "decision")
 DISCOUNTS = ("gamma", "none")
-INIT_PACES = ("matched", "default")
+INIT_PACES = ("common", "matched", "default")
 F_EMBEDDINGS = ("joint", "split")
-PACE_FILE = Path(__file__).with_name("pace_calibration.json")
+PACE_FILE = Path(__file__).with_name("pace_calibration.json")  # A3's matched pace
+PACE_COMMON_FILE = Path(__file__).with_name("pace_common.json")  # A5's common reference pace
 
 
 # ------------------------------------------------------------------------------------------------
@@ -80,11 +82,15 @@ class Shared:
     n_envs: int = 128  # environments per PPO iteration
     slice_assets: int = 0  # asset sequences per environment in the slice level's PPO batch (0: all)
     ppo: PPOConfig = field(default_factory=PPOConfig)
-    # Attribution controls (docs/hrl-search.md, amendment A3; review 3, findings 5-7, 9). Each is
-    # one value used by both arms; the first four defaults are those of every cycle from A3 on.
-    init_pace: str = "matched"  # "matched": H's actor biases set by the committed calibration
+    # Attribution controls (docs/hrl-search.md, amendments A3 and A5; review 3, findings 5-7, 9).
+    # Each is one value used by both arms; the first four defaults are those of every cycle.
+    init_pace: str = "matched"  # "matched" (A3): H's actor biases set by the committed calibration
     #   (xl/pace_calibration.json) so that untrained H and untrained F realise the same market
-    #   and passive fills in each directive's first hour; F keeps zero offsets. "default": none
+    #   and passive fills in each directive's first hour; F keeps zero offsets; H's hour level
+    #   saturates (A5). "common" (A5, built, NOT adopted): both arms' biases set by
+    #   xl/pace_common.json against one fixed reference rule (pace.REFERENCE), H's upper levels at
+    #   a rung of pace.UPPER_RUNGS; no configuration passed its predeclared acceptance, so the
+    #   runner refuses it everywhere until the author decides. "default": none
     lambda_clock: str = "hour"  # "hour": GAE lambda is ppo.gae_lambda per hour at every level
     #   (lambda ** (1/12) per slice, lambda ** c per c-hour decision); "decision": per decision
     discount: str = "gamma"  # "gamma": ppo.gamma per hour; "none": undiscounted shortfall
@@ -580,6 +586,67 @@ def pace_offsets(cfg: ArmsCfg, n: int, path: Path | None = None) -> dict:
     return off
 
 
+UPPER_RUNGS = (0.0, 1.0, 2.0, 3.0)  # A5: H's upper-level offset ladder (= pace.UPPER_RUNGS)
+REFERENCE = (1.0 - 0.5 ** (1 / 24), 1.0 - 0.5 ** (1 / 24))  # A5's reference (= pace.REFERENCE)
+
+
+def _valid_offsets(off, want: dict) -> bool:
+    return (isinstance(off, dict) and set(off) == set(want)
+            and all(isinstance(off[k], list) and len(off[k]) == m for k, m in want.items())
+            and all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+                    and abs(x) <= PACE_BOUND for v in off.values() for x in v))
+
+
+def common_offsets(cfg: ArmsCfg, n: int, path: Path | None = None) -> dict:
+    """Both arms' committed actor-bias offsets under the common reference pace (amendment A5):
+    {"H": {level: [...]}, "F": {"f": [...]}, "rung": H's upper offset}. Refused (fail-closed) when
+    the configuration has no calibration, the calibration was made against another reference,
+    its offsets are malformed, H's upper offsets are not one rung of the ladder, or any of its
+    predeclared checks failed (fills on `pace_check`, the residual, non-degeneracy)."""
+    f = path or PACE_COMMON_FILE
+    rows = json.loads(f.read_text())["calibrations"] if f.exists() else []
+    key = pace_key(cfg, n)
+    hit = [r for r in rows if r["key"] == key]
+    if len(hit) != 1:
+        raise ValueError(f"no common-pace calibration for {key} in {f.name} ({len(hit)} found): "
+                         "run checks/hrl_pace_common.py for it, or set shared.init_pace to "
+                         "'matched' or 'default' (a named sensitivity)")
+    r = hit[0]
+    ref = r.get("reference") or {}
+    if not (isinstance(ref.get("shares"), list) and len(ref["shares"]) == 2
+            and all(abs(a - b) <= 1e-12 for a, b in zip(ref["shares"], REFERENCE))):
+        raise ValueError(f"the common-pace calibration for {key} was made against another "
+                         f"reference: {ref}")
+    nl = len(cfg.h.cadences)
+    oh, of = r.get("h_offsets"), r.get("f_offsets")
+    if not (_valid_offsets(oh, {f"up{i}": 1 for i in range(nl)} | {"lo": 2})
+            and _valid_offsets(of, {"f": 2})):
+        raise ValueError(f"the common-pace calibration for {key} has malformed offsets: {oh}, {of}")
+    rung = r.get("rung")
+    if rung not in UPPER_RUNGS or any(oh[f"up{i}"] != [rung] for i in range(nl)):
+        raise ValueError(f"the common-pace calibration for {key}: H's upper offsets must be one "
+                         f"rung of {UPPER_RUNGS}: {oh}, rung {rung}")
+    if r.get("passed") is not True or not all(
+            (r.get(k) or {}).get("passed") is True for k in ("check", "residual", "nondegenerate")):
+        raise ValueError(f"the common-pace calibration for {key} did not pass its predeclared "
+                         "checks (fills on pace_check, residual, non-degeneracy)")
+    from . import pace as PC  # noqa: PLC0415 (pace imports this module)
+    why = PC.check_common_record(r, nl, cfg.shared.passive)
+    if why:  # the flags are not trusted: the acceptance is recomputed from the record's numbers
+        raise ValueError(f"the common-pace calibration for {key} is not a passing calibration: "
+                         + "; ".join(why))
+    return {"H": oh, "F": of, "rung": rung}
+
+
+def init_offsets(cfg: ArmsCfg, n: int, arm: str) -> dict | None:
+    """The actor-bias offsets of arm "H" or "F" under `shared.init_pace` (None: none)."""
+    if cfg.shared.init_pace == "common":
+        return common_offsets(cfg, n)[arm]
+    if cfg.shared.init_pace == "matched" and arm == "H":
+        return pace_offsets(cfg, n)
+    return None
+
+
 def apply_offsets(params: dict, off: dict) -> dict:
     """Add {level: offsets} to each level's actor bias (`a.b`); a single offset applies to every
     action of the level."""
@@ -604,14 +671,15 @@ class Arm(NamedTuple):
         return tuple(f"up{i}" for i in range(len(self.cfg.h.cadences))) + ("lo",)
 
     def init(self, key) -> dict:
-        """The initial parameters; with `shared.init_pace == "matched"` H's actor biases carry the
-        committed calibration's offsets (F's are zero: F is the reference pace)."""
+        """The initial parameters, with the actor-bias offsets of `shared.init_pace`: "common"
+        (A5) both arms' committed offsets against the common reference; "matched" (A3) H's only
+        (F's are zero: F is the reference pace); "default" none."""
         if self.name == "F":
-            return init_f(key, self.cfg, self.n, self.f_hidden, self.skb_dim)
-        p = init_h(key, self.cfg, self.n, self.skb_dim)
-        if self.cfg.shared.init_pace == "matched":
-            p = apply_offsets(p, pace_offsets(self.cfg, self.n))
-        return p
+            p = init_f(key, self.cfg, self.n, self.f_hidden, self.skb_dim)
+        else:
+            p = init_h(key, self.cfg, self.n, self.skb_dim)
+        off = init_offsets(self.cfg, self.n, self.name)
+        return apply_offsets(p, off) if off else p
 
     def policy(self, params, horizon, L, det) -> T.Policy:
         fn = policy_h if self.name == "H" else policy_f
@@ -622,6 +690,8 @@ def make_arms(cfg: ArmsCfg, n: int, skb_dim: int = SKB_DIM) -> tuple[Arm, Arm, d
     cfg.check_n(n)
     if cfg.shared.init_pace == "matched":
         pace_offsets(cfg, n)  # fail-closed: no calibration, no matched initialisation
+    if cfg.shared.init_pace == "common":
+        common_offsets(cfg, n)  # fail-closed: no passing calibration, no common initialisation
     hid, cf, ch = f_hidden(cfg, n, skb_dim)
     return (Arm("H", cfg, n, 0, skb_dim), Arm("F", cfg, n, hid, skb_dim),
             dict(h_params=ch, f_params=cf, f_hidden=hid, ratio=cf / ch))
@@ -922,5 +992,6 @@ __all__ = ["Shared", "HCfg", "FCfg", "ArmsCfg", "cfg_from_dict", "cfg_to_dict", 
            "f_hidden", "policy_h", "policy_f", "Arm", "make_arms", "market_inputs",
            "slice_rewards", "trajectories", "make_init", "make_update", "make_eval",
            "parity_list", "parity_lines", "parity_lines_rows", "pace_key", "pace_offsets",
-           "apply_offsets", "level_lambda", "level_ppo", "steps_per_batch", "split_widths",
+           "apply_offsets", "common_offsets", "init_offsets", "UPPER_RUNGS", "REFERENCE",
+           "PACE_COMMON_FILE", "level_lambda", "level_ppo", "steps_per_batch", "split_widths",
            "fix_passive", "PACE_BOUND"]
