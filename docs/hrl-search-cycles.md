@@ -502,6 +502,42 @@ files: `results/hrl-search/runs/mandate-sim-c09/`; raw: release `hrl-search-mand
 - This cycle's F (84,341 parameters, 32.01 bp) is complete and eligible; the flat champion stays
   the F of `mandate-sim-08` (31.93 bp).
 
+**`mandate-sim-07` as run** (2026-12-22, one pod with three RTX 4090 in `EUR-IS-2`, commit
+`e763698`, 7.75 hours, 23.24 GPU-h, 20.68 USD; its first launch found no pod with three RTX 4090 on
+offer and was stopped before any pod was deployed). Complete: 16 fits of 30M simulated hours, no
+failure. Small files: `results/hrl-search/runs/mandate-sim-c07/`; raw: release
+`hrl-search-mandate-sim-c07`.
+
+- Development IS, mean over five seeds:
+  - final checkpoints (30M hours, the rule of A3 item 3 for a frozen candidate): H 31.80 bp,
+    F 32.18 bp, D = +0.38 bp (SD 0.60; per seed 1.28, -0.13, 0.72, 0.05, -0.02);
+  - validation-selected checkpoints: H 31.75 bp, F 31.83 bp, D = +0.08 bp (SD 0.15; per seed
+    0.17, 0.01, 0.30, -0.06, -0.02).
+  Rates chosen: H 0.0003, F 0.0001.
+- **The budget of 10M hours was the binding one for F, not for the comparison.** On validation F
+  goes from about 33 bp at 6M hours to about 30.1 bp at 15M, and then stops improving or gets worse
+  (seed 0: 30.12 at 15M, 31.10 at 30M); H is at about 30.4 bp at 6M and 30.0 bp from 15M on. H
+  learns faster; given the budget, F arrives at the same level.
+- **Reading, by the plan:** D is below the minimum relevant effect (3.73 bp) at either checkpoint:
+  no advantage of relevant size with three times the training. Where the plan asked whether the
+  difference of `mandate-sim-05` (+0.38 bp at 10M hours) shrinks, holds or grows: at the
+  validation-selected checkpoints it shrinks to +0.08 bp; at the final checkpoints it is +0.38 bp
+  again, with two seeds of five negative, and it comes from F drifting after 15M hours on two
+  seeds, mostly through timing (N5 fails there), not from H improving.
+
+**The final round as a whole** (A7). Four cycles, all complete, 42.80 USD:
+
+| Cycle | What was varied | H | F | D, final checkpoints (bp) |
+|---|---|---:|---:|---:|
+| `mandate-sim-07` | 30M hours per fit | 31.80 | 32.18 | +0.38 (SD 0.60); +0.08 at the validation-selected checkpoints |
+| `mandate-sim-08` | three levels | 31.87 | 31.93 | +0.06 (SD 0.09) |
+| `mandate-sim-09` | regime inputs | 31.94 | 32.01 | +0.06 (SD 0.34) |
+| `mandate-sim-10` | passive orders off | 37.40 | 38.02 | +0.62 (SD 0.42) |
+
+No cycle reached the minimum relevant effect (3.73 bp), and in no cycle is H below passive-first
+(30.60 bp). By A7 the search stops here: no further cycle is planned or reserved, no candidate was
+frozen, and no confirmation attempt was made.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the
