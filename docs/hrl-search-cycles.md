@@ -158,6 +158,49 @@ The probe's A3 rows reproduce the committed ones to the last printed digit. Outp
 `checks/hrl_pace_common.out`, `checks/hrl_pace_probe.out`, `experiments/xl/xl/pace_common.json`,
 `results/hrl-search/cpu-{controls,smoke}-a5-2026-12-21/`.
 
+## Cycles `mandate-sim-02` and `mandate-sim-03` (2026-12-22): the corrected code, under matched and under unmatched initial pace
+
+**Plan** (section 8.2, row 3; amendments A3 and A5). Committed before either run.
+
+- **Where the programme stands.** A3's defaults are in force. A5's common reference pace, which
+  the author chose on 2026-12-21, failed its own predeclared acceptance in every configuration and
+  is not adopted, so `"matched"` stays the default and `"common"` cannot run. Under `"matched"`
+  H's upper level starts saturated (hour share 0.9976 to 0.99995) and cannot explore (A5, "The
+  defect"). No outcome of H against F on the corrected code exists.
+- **Why two cycles.** They bracket the open question about initial pace with the two settings that
+  can run:
+  - `mandate-sim-02`, run `mandate-sim-c02`: A3's defaults, nothing varied
+    (`arms_config_sha` `adc4c01ce9abf092`). H starts as F, with an upper level that cannot explore.
+    This is the protocol's baseline and the only setting a candidate could be frozen under today.
+  - `mandate-sim-03`, run `mandate-sim-c03`: one named sensitivity, `shared.init_pace = "default"`
+    (`experiments/xl/configs/mandate-sim-03.json`, `arms_config_sha` `26f135ff02909cf2`): neither
+    arm gets an offset, so H starts at the slower pace that review 3 found worth about 3 bp at
+    initialisation. Everything else is A3's default (hourly lambda clock, tuning seed 900,
+    validation controls, the fixed-pace family). It is not champion-eligible and no candidate can
+    be frozen under it.
+- **What runs in each.** `run_mandate.py --scale full`: the rate check of both arms on the tuning
+  seed (three rates), five assessment seeds (0 to 4) per arm at the chosen rate, 10M simulated
+  hours per fit, final and validation-selected checkpoints evaluated on the development set (base
+  costs, doubled costs, the equal-weight tape), the mandatory controls and the fixed-pace family on
+  development and validation. One pod with three RTX 4090 each (`NSHARDS=3`), launched side by
+  side.
+- **What they can show.**
+  - If D is near zero in both, the hierarchy shows no advantage at this budget whether it starts
+    handicapped or favoured, and a better pace control would not change that: the next cycles then
+    vary H's design or the training budget, not the control.
+  - If D is at or above the minimum relevant effect only without matching, the difference is the
+    initial pace (review 3, finding 5), and a re-specified common control is needed before any
+    design work; the requirements for it are recorded in `docs/decisions/XL.md` (review of A5).
+  - If D is at or above the minimum relevant effect under `"matched"`, the cycle is replicated on
+    other seeds before anything else.
+  - Also: whether H's upper level moves away from saturation during training under `"matched"`
+    (per-level statistics in the logs), and learning curves against validation TWAP.
+- **What they cannot show.** Anything confirmatory: development data, five seeds, exploration.
+  The reading above is fixed here so that it is not chosen after the numbers. The numbers of
+  `mandate-sim-01` play no part in it (A3 item 8); the operator who wrote this plan has seen them
+  (development D = -0.01 bp with unmatched pace on the earlier code).
+- **Reservations.** Estimate 10 USD each (reserved 20 USD each), three GPUs.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the
