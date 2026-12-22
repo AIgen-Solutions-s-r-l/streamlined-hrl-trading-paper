@@ -1,0 +1,23 @@
+reservation ffaa24564a7f453aa21acf91d5344e97 claimed: 20.0 USD, 379 minutes
+deployed {'id': 'l108sa8utx07py', 'costPerHr': 2.67, 'cloud': 'SECURE', 'gpu_type': 'NVIDIA GeForce RTX 4090', 'gpus': 3, 'self_removal_s': 23940}
+pod l108sa8utx07py rejected (download rate 0.3 MB/s is below 5.0), attempt 1 of 5
+spend {"run": "mandate-sim-c04", "pod": "l108sa8utx07py", "gpus": 3, "gpu_type": "NVIDIA GeForce RTX 4090", "cloud": "SECURE", "usd_per_hour": 2.67, "hours": 0.0066, "usd": 0.018, "gpu_hours": 0.0198, "status": "rejected: download rate 0.3 MB/s is below 5.0", "commit": "8a0829f1aa7a9869a41c7cfcba7810337c7850f3", "t_deploy": "2026-12-22T05:05:45Z", "reservation": "ffaa24564a7f453aa21acf91d5344e97"}
+deployed {'id': '0g9oqmjdutnnvg', 'costPerHr': 2.67, 'cloud': 'SECURE', 'gpu_type': 'NVIDIA GeForce RTX 4090', 'gpus': 3, 'self_removal_s': 23940}
+pod 0g9oqmjdutnnvg rejected (download rate 0.2 MB/s is below 5.0), attempt 2 of 5
+spend {"run": "mandate-sim-c04", "pod": "0g9oqmjdutnnvg", "gpus": 3, "gpu_type": "NVIDIA GeForce RTX 4090", "cloud": "SECURE", "usd_per_hour": 2.67, "hours": 0.007, "usd": 0.019, "gpu_hours": 0.0209, "status": "rejected: download rate 0.2 MB/s is below 5.0", "commit": "8a0829f1aa7a9869a41c7cfcba7810337c7850f3", "t_deploy": "2026-12-22T05:06:09Z", "reservation": "ffaa24564a7f453aa21acf91d5344e97"}
+deployed {'id': 'nm3yi5khespsn7', 'costPerHr': 2.67, 'cloud': 'SECURE', 'gpu_type': 'NVIDIA GeForce RTX 4090', 'gpus': 3, 'self_removal_s': 23940}
+pod nm3yi5khespsn7 rejected (download rate 0.3 MB/s is below 5.0), attempt 3 of 5
+spend {"run": "mandate-sim-c04", "pod": "nm3yi5khespsn7", "gpus": 3, "gpu_type": "NVIDIA GeForce RTX 4090", "cloud": "SECURE", "usd_per_hour": 2.67, "hours": 0.0068, "usd": 0.018, "gpu_hours": 0.0203, "status": "rejected: download rate 0.3 MB/s is below 5.0", "commit": "8a0829f1aa7a9869a41c7cfcba7810337c7850f3", "t_deploy": "2026-12-22T05:06:35Z", "reservation": "ffaa24564a7f453aa21acf91d5344e97"}
+deployed {'id': 's33l72muap9ofv', 'costPerHr': 2.67, 'cloud': 'SECURE', 'gpu_type': 'NVIDIA GeForce RTX 4090', 'gpus': 3, 'self_removal_s': 23940}
+pod s33l72muap9ofv rejected (download rate 0.4 MB/s is below 5.0), attempt 4 of 5
+spend {"run": "mandate-sim-c04", "pod": "s33l72muap9ofv", "gpus": 3, "gpu_type": "NVIDIA GeForce RTX 4090", "cloud": "SECURE", "usd_per_hour": 2.67, "hours": 0.0065, "usd": 0.017, "gpu_hours": 0.0194, "status": "rejected: download rate 0.4 MB/s is below 5.0", "commit": "8a0829f1aa7a9869a41c7cfcba7810337c7850f3", "t_deploy": "2026-12-22T05:07:00Z", "reservation": "ffaa24564a7f453aa21acf91d5344e97"}
+deployed {'id': 'p2ife003qxtr27', 'costPerHr': 2.67, 'cloud': 'SECURE', 'gpu_type': 'NVIDIA GeForce RTX 4090', 'gpus': 3, 'self_removal_s': 23940}
+pod p2ife003qxtr27 rejected (download rate 0.5 MB/s is below 5.0), attempt 5 of 5
+spend {"run": "mandate-sim-c04", "pod": "p2ife003qxtr27", "gpus": 3, "gpu_type": "NVIDIA GeForce RTX 4090", "cloud": "SECURE", "usd_per_hour": 2.67, "hours": 0.0068, "usd": 0.018, "gpu_hours": 0.0203, "status": "rejected: download rate 0.5 MB/s is below 5.0", "commit": "8a0829f1aa7a9869a41c7cfcba7810337c7850f3", "t_deploy": "2026-12-22T05:07:24Z", "reservation": "ffaa24564a7f453aa21acf91d5344e97"}
+Traceback (most recent call last):
+  File "/home/ubuntu/.claude/jobs/fa5ec34f/tmp/new/tools/runpod_job.py", line 331, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/ubuntu/.claude/jobs/fa5ec34f/tmp/new/tools/runpod_job.py", line 275, in main
+    raise RuntimeError("no usable pod in 5 attempts; the command was not run")
+RuntimeError: no usable pod in 5 attempts; the command was not run

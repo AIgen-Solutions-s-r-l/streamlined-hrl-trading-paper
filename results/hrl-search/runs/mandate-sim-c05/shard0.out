@@ -1,0 +1,72 @@
+| field | programme default | value | changed | H | F |
+|---|---|---|---|---|---|
+| `shared.inputs` | `feats` | `feats` | no | applied | applied (same value) |
+| `shared.net` | `gru` | `gru` | no | applied | applied (same value) |
+| `shared.reward_timing` | `1.0` | `1.0` | no | applied | applied (same value) |
+| `shared.reward_scale` | `10000.0` | `10000.0` | no | applied | applied (same value) |
+| `shared.lambda_speed` | `0.0` | `0.0` | no | applied | applied (same value) |
+| `shared.lrs` | `[0.0001, 0.0003, 0.001]` | `[0.0001, 0.0003, 0.001]` | no | applied | applied (same value) |
+| `shared.fit_hours` | `10000000` | `10000000` | no | applied | applied (same value) |
+| `shared.n_envs` | `128` | `128` | no | applied | applied (same value) |
+| `shared.slice_assets` | `0` | `0` | no | applied | applied (same value) |
+| `shared.ppo` | `{'gamma': 0.9995, 'gae_lambda': 0.95, 'clip': 0.2, 'vf_coef': 0.5, 'ent_coef': 0.0, 'max_grad_norm': 0.5, 'epochs': 4, 'minibatches': 4, 'hidden': 64, 'reward_scale_portfolio': 100.0, 'reward_scale_execution': 1000.0}` | `{'gamma': 0.9995, 'gae_lambda': 0.95, 'clip': 0.2, 'vf_coef': 0.5, 'ent_coef': 0.0, 'max_grad_norm': 0.5, 'epochs': 4, 'minibatches': 4, 'hidden': 64, 'reward_scale_portfolio': 100.0, 'reward_scale_execution': 1000.0}` | no | applied | applied (same value) |
+| `shared.init_pace` | `matched` | `matched` | no | applied | applied (same value) |
+| `shared.lambda_clock` | `hour` | `decision` | yes | applied | applied (same value) |
+| `shared.discount` | `gamma` | `gamma` | no | applied | applied (same value) |
+| `shared.tuning_seed` | `900` | `900` | no | applied | applied (same value) |
+| `shared.validation_controls` | `True` | `True` | no | applied | applied (same value) |
+| `shared.fixed_pace` | `True` | `True` | no | applied | applied (same value) |
+| `shared.passive` | `True` | `True` | no | applied | applied (same value) |
+| `shared.queue_reset` | `False` | `False` | no | applied | applied (same value) |
+| `h.cadences` | `[1]` | `[1]` | no | applied | not applicable: the hierarchy itself |
+| `h.upper_hidden` | `[64]` | `[64]` | no | applied | not applicable: the hierarchy itself |
+| `h.lower_hidden` | `64` | `64` | no | applied | not applicable: the hierarchy itself |
+| `f.hidden` | `matched` | `77` | no | 141166 parameters | 141454 parameters (+0.2%) |
+| `f.embedding` | `joint` | `joint` | no | not applicable: a stronger flat challenger | applied |
+| `f.compute_matched` | `False` | `False` | no | not applicable: a stronger flat challenger | applied (16 optimizer steps per batch) |
+[2026-12-22T05:11:56] [shard 0] control twap: dev IS 37.279 bp (35.0s)
+[2026-12-22T05:12:34] [shard 0] control immediate: dev IS 44.890 bp (38.4s)
+[2026-12-22T05:13:05] [shard 0] control hourly: dev IS 41.332 bp (30.5s)
+[2026-12-22T05:13:35] [shard 0] control passive_first: dev IS 30.602 bp (30.7s)
+[2026-12-22T05:13:36] [shard 0] control twap: validation IS 37.055 bp
+[2026-12-22T05:13:36] [shard 0] control immediate: validation IS 43.255 bp
+[2026-12-22T05:13:36] [shard 0] control hourly: validation IS 41.235 bp
+[2026-12-22T05:13:36] [shard 0] control passive_first: validation IS 30.454 bp
+[2026-12-22T05:14:08] [shard 0] control fixed_m0_p0: validation IS 44.019 bp
+[2026-12-22T05:14:10] [shard 0] control fixed_m0_p1: validation IS 34.007 bp
+[2026-12-22T05:14:13] [shard 0] control fixed_m0_p2: validation IS 30.612 bp
+[2026-12-22T05:14:16] [shard 0] control fixed_m1_p0: validation IS 38.652 bp
+[2026-12-22T05:14:18] [shard 0] control fixed_m1_p1: validation IS 34.438 bp
+[2026-12-22T05:14:21] [shard 0] control fixed_m1_p2: validation IS 31.602 bp
+[2026-12-22T05:14:24] [shard 0] control fixed_m2_p0: validation IS 37.434 bp
+[2026-12-22T05:14:27] [shard 0] control fixed_m2_p1: validation IS 35.621 bp
+[2026-12-22T05:14:29] [shard 0] control fixed_m2_p2: validation IS 33.260 bp
+[2026-12-22T05:20:00] [shard 0]   H_r0_s900 checkpoint 93/465: validation IS s900 40.339 bp
+[2026-12-22T05:26:58] [shard 0]   H_r0_s900 checkpoint 232/465: validation IS s900 37.236 bp
+[2026-12-22T05:38:41] [shard 0]   H_r0_s900 checkpoint 465/465: validation IS s900 31.453 bp
+[2026-12-22T05:38:41] [shard 0] fit H_r0_s900: 9,999,360 simulated hours in 1392.2s (end to end 1451.1s), compile 21.0s, failures {900: {}}
+W1222 05:39:13.901198     721 bfc_allocator.cc:603] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+[2026-12-22T05:44:14] [shard 0]   F_r0_s900 checkpoint 93/465: validation IS s900 39.891 bp
+[2026-12-22T05:51:43] [shard 0]   F_r0_s900 checkpoint 232/465: validation IS s900 35.328 bp
+[2026-12-22T06:04:14] [shard 0]   F_r0_s900 checkpoint 465/465: validation IS s900 30.774 bp
+[2026-12-22T06:04:14] [shard 0] fit F_r0_s900: 9,999,360 simulated hours in 1491.3s (end to end 1533.1s), compile 18.3s, failures {900: {}}
+[2026-12-22T06:09:14] [shard 0]   H_r1_s0 checkpoint 93/465: validation IS s0 37.309 bp
+[2026-12-22T06:16:12] [shard 0]   H_r1_s0 checkpoint 232/465: validation IS s0 30.617 bp
+[2026-12-22T06:27:52] [shard 0]   H_r1_s0 checkpoint 465/465: validation IS s0 30.026 bp
+[2026-12-22T06:27:52] [shard 0] fit H_r1_s0: 9,999,360 simulated hours in 1388.6s (end to end 1418.3s), compile 16.3s, failures {0: {}}
+[2026-12-22T06:28:21] [shard 0] eval H seed 0: dev IS 31.825 bp
+[2026-12-22T06:33:37] [shard 0]   F_r0_s0 checkpoint 93/465: validation IS s0 40.06 bp
+[2026-12-22T06:41:06] [shard 0]   F_r0_s0 checkpoint 232/465: validation IS s0 34.682 bp
+[2026-12-22T06:53:38] [shard 0]   F_r0_s0 checkpoint 465/465: validation IS s0 30.296 bp
+[2026-12-22T06:53:38] [shard 0] fit F_r0_s0: 9,999,360 simulated hours in 1492.5s (end to end 1517.1s), compile 13.7s, failures {0: {}}
+[2026-12-22T06:54:07] [shard 0] eval F seed 0: dev IS 32.049 bp
+[2026-12-22T06:59:08] [shard 0]   H_r1_s3 checkpoint 93/465: validation IS s3 36.815 bp
+[2026-12-22T07:06:07] [shard 0]   H_r1_s3 checkpoint 232/465: validation IS s3 30.801 bp
+[2026-12-22T07:17:49] [shard 0]   H_r1_s3 checkpoint 465/465: validation IS s3 30.198 bp
+[2026-12-22T07:17:49] [shard 0] fit H_r1_s3: 9,999,360 simulated hours in 1392.2s (end to end 1421.7s), compile 15.7s, failures {3: {}}
+[2026-12-22T07:17:56] [shard 0] eval H seed 3: dev IS 31.959 bp
+[2026-12-22T07:23:12] [shard 0]   F_r0_s3 checkpoint 93/465: validation IS s3 39.768 bp
+[2026-12-22T07:30:40] [shard 0]   F_r0_s3 checkpoint 232/465: validation IS s3 34.562 bp
+[2026-12-22T07:43:12] [shard 0]   F_r0_s3 checkpoint 465/465: validation IS s3 30.338 bp
+[2026-12-22T07:43:12] [shard 0] fit F_r0_s3: 9,999,360 simulated hours in 1491.1s (end to end 1515.1s), compile 13.1s, failures {3: {}}
+[2026-12-22T07:43:20] [shard 0] eval F seed 3: dev IS 32.114 bp
