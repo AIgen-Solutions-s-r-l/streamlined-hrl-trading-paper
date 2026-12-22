@@ -284,6 +284,63 @@ cycles rather than assumed.
   them as the rules stand.
 - **Reservations.** Estimate 10 USD each (reserved 20 USD each), three GPUs.
 
+**As run** (2026-12-22, three pods with three RTX 4090 each).
+
+- *Launches.* `mandate-sim-c04` found no usable pod (five pods rejected by the network check) and
+  was closed as failed, 0.09 USD; the replication ran as `mandate-sim-c04b`. The first launches of
+  `mandate-sim-c04b` and `mandate-sim-c06` also found no usable pod (the provider kept handing out
+  one machine with a 0.2 to 0.5 MB/s network); the launcher was changed (placement recorded,
+  rejected machines remembered, an unused reservation released) and both ran on their second
+  launch, under the same reservations. Billed: `-c04b` 7.50 USD, `-c05` 6.88 USD, `-c06` 7.74 USD,
+  rejected pods included.
+- *Completeness.* `mandate-sim-c05` and `-c06` are complete (16 fits each, no failure).
+  `mandate-sim-c04b` is **incomplete**: two training episodes of seed 8's pool had a leg scaled by
+  the gross cap, for H and for F alike (the same market paths), so both fits of seed 8 are failed
+  fits and the merge withholds the cycle's aggregate. Its four other seeds are reported below as
+  survivor diagnostics, which is what they are.
+- Small files: `results/hrl-search/runs/mandate-sim-c04/` (the failed launch's log), `-c04b/`,
+  `-c05/`, `-c06/`; raw fits and evaluations: GitHub releases `hrl-search-mandate-sim-c04b`,
+  `-c05`, `-c06`.
+
+Development IS in bp, mean over the assessment seeds, final checkpoints:
+
+| Cycle | Advantage clock | Initial pace | H | F | D = IS(F) - IS(H) | rate H / F |
+|---|---|---|---:|---:|---:|---|
+| `mandate-sim-02` | hourly | matched | 32.41 | 36.33 | +3.92 (SD 0.39, n = 5) | 0.0003 / 0.0001 |
+| `mandate-sim-04` (survivors: seeds 5, 6, 7, 9) | hourly | matched | 32.55 | 37.10 | +4.55 (SD 0.22, n = 4) | 0.0003 / 0.0001 |
+| `mandate-sim-03` | hourly | unmatched | 32.29 | 34.88 | +2.59 (SD 1.73, n = 5) | 0.0003 / 0.0003 |
+| `mandate-sim-05` | per decision | matched | 31.86 | 32.25 | +0.38 (SD 0.23, n = 5; per seed 0.22, 0.27, 0.67, 0.16, 0.60) | 0.0003 / 0.0001 |
+| `mandate-sim-06` | per decision | unmatched | 31.78 | 32.27 | +0.50 (SD 0.16, n = 5; per seed 0.27, 0.52, 0.62, 0.43, 0.65) | 0.0003 / 0.0001 |
+
+TWAP 37.28, passive-first 30.60, best fixed-pace member 32.33, `MRE_dev` 3.73.
+
+**Reading, by the rule fixed in the plan.**
+
+- *The hourly clock handicaps the comparator.* Under matched pace, the default and the setting in
+  which D reached the minimum relevant effect, F's mean development IS is 32.25 with lambda per
+  decision and 36.33 with the hourly clock: lower by 4.08 bp, more than `MRE_dev`. (Under unmatched
+  pace the difference is 2.61 bp, below `MRE_dev`: there F had drawn the faster rate with the
+  hourly clock. Both pairs are reported; the plan did not say which one decides, and the matched
+  pair is the one the question was about.) H changes by 0.55 bp and 0.51 bp.
+- *So D under A3's defaults is not evidence for the hierarchy*, as the plan says, whatever the
+  replication gives. The replication's survivors repeat it (+4.55 bp), which shows that the
+  artefact is stable, not that it is an advantage.
+- *With lambda per decision, D is +0.38 and +0.50 bp*: positive in each of the ten seeds, and
+  about an eighth of the minimum relevant effect. Under that clock F's validation IS is still
+  falling at 10M hours at its chosen rate (34.6 to 35.3 at 5M, 30.3 to 30.8 at 10M), so even this
+  small difference may be a matter of budget.
+- *No candidate.* H is above passive-first in every cycle (N2 fails by 1.2 to 1.9 bp).
+- *The operator proposes to the author the tightening named in the plan:* the advantage clock
+  joins the tuning grid of both arms, and the flat champion ranks flat variants under either clock.
+
+**A defect of the confirmation rule, found on the way.** One pool in eleven (seed 8) had training
+episodes in which the gross cap scaled a leg, for both arms. A3 makes such a fit a failed fit, and
+a failed fit makes a confirmation attempt invalid. With 20 to 60 seeds an attempt would then be
+invalid with high probability for a reason that has nothing to do with either arm. It does not
+matter while there is no candidate; it must be settled before any freeze (for example: what a
+gross-scaled training episode does to a fit is fixed in advance and is the same for both arms,
+without voiding the attempt).
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the

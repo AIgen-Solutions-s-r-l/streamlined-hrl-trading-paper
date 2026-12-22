@@ -1,0 +1,1 @@
+{"run": "mandate-sim-c05", "pod": "5oichlrn0yn6b5", "gpus": 3, "gpu_type": "NVIDIA GeForce RTX 4090", "cloud": "SECURE", "usd_per_hour": 2.67, "hours": 2.5781, "usd": 6.884, "gpu_hours": 7.7344, "status": "exit 0", "commit": "5d62bd677bf295089e72f229576ee9a2a8163445", "t_deploy": "2026-12-22T05:09:49Z", "reservation": "6f3e1f8cd26b4bf982cbb97ed2aca820"}

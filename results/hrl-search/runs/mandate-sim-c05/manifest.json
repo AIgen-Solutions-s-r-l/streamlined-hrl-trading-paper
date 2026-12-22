@@ -1,0 +1,159 @@
+{
+ "arms": {
+  "f": {
+   "compute_matched": false,
+   "embedding": "joint",
+   "hidden": 0
+  },
+  "h": {
+   "cadences": [
+    1
+   ],
+   "lower_hidden": 64,
+   "upper_hidden": [
+    64
+   ]
+  },
+  "shared": {
+   "discount": "gamma",
+   "fit_hours": 10000000,
+   "fixed_pace": true,
+   "init_pace": "matched",
+   "inputs": "feats",
+   "lambda_clock": "decision",
+   "lambda_speed": 0.0,
+   "lrs": [
+    0.0001,
+    0.0003,
+    0.001
+   ],
+   "n_envs": 128,
+   "net": "gru",
+   "passive": true,
+   "ppo": {
+    "clip": 0.2,
+    "ent_coef": 0.0,
+    "epochs": 4,
+    "gae_lambda": 0.95,
+    "gamma": 0.9995,
+    "hidden": 64,
+    "max_grad_norm": 0.5,
+    "minibatches": 4,
+    "reward_scale_execution": 1000.0,
+    "reward_scale_portfolio": 100.0,
+    "vf_coef": 0.5
+   },
+   "queue_reset": false,
+   "reward_scale": 10000.0,
+   "reward_timing": 1.0,
+   "slice_assets": 0,
+   "tuning_seed": 900,
+   "validation_controls": true
+  }
+ },
+ "code": "9bac0ed5532cc04b",
+ "dev_set": {
+  "condition": "base",
+  "episodes": 256,
+  "horizon": 168,
+  "index": 141,
+  "preset": "m",
+  "root": 20261218,
+  "split": "eval",
+  "sub": 0,
+  "variant": "base"
+ },
+ "env": {
+  "backend": "gpu",
+  "deps": {
+   "envs-xl": "0.1.0",
+   "jax": "0.12.1",
+   "jax-cuda12-plugin": "0.12.1",
+   "jaxlib": "0.12.1",
+   "numpy": "2.5.5",
+   "optax": "0.2.9"
+  },
+  "matmul_precision": "None",
+  "prng": "threefry2x32",
+  "uv_lock": "94df2b92801955c9",
+  "x64": false
+ },
+ "jax": "0.12.1",
+ "lr_check": true,
+ "normalizer": "55928853c24f2329",
+ "nshards": 3,
+ "pace": {
+  "F": null,
+  "H": {
+   "lo": [
+    0.0,
+    0.0
+   ],
+   "up0": [
+    8.0
+   ]
+  },
+  "mode": "matched"
+ },
+ "plan": {
+  "arms_config_sha": "44d4451f2a8fa2f1",
+  "legacy_tuning": false,
+  "lrs": [
+   0.0001,
+   0.0003,
+   0.001
+  ],
+  "rate_check": true,
+  "scale": "full",
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "tuning_seed": 900
+ },
+ "reservation": "6f3e1f8cd26b4bf982cbb97ed2aca820",
+ "scale": {
+  "cache_dtype": "float16",
+  "checkpoints": [
+   0.2,
+   0.5,
+   1.0
+  ],
+  "epochs": 4,
+  "eval_episodes": 256,
+  "fit_hours": 10000000,
+  "horizon": 168,
+  "init_pace": null,
+  "lrs": null,
+  "minibatches": 4,
+  "n_envs": 128,
+  "name": "full",
+  "norm_episodes": 64,
+  "preset": "m",
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "val_episodes": 64,
+  "variant": "base"
+ },
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "source": {
+  "commit": "5d62bd677bf295089e72f229576ee9a2a8163445",
+  "tree": "archive of the commit"
+ },
+ "xl1": null,
+ "xl1_sha": null
+}
