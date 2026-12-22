@@ -1353,3 +1353,64 @@ Untrained policies and fixed rules only.**
   residual in deterministic evaluation too; and measure non-degeneracy by paired resampling, by
   leg and liquidity tercile, with its Monte Carlo error.
 
+### A6, 2026-12-22: the advantage clock is tuned for each arm, and the flat champion ranks either clock (author's decision)
+
+- **Decision.** On 2026-12-22, at about 08:45 UTC, the author adopted the rule that the operator
+  proposed under the reading fixed in the plan of cycles `mandate-sim-04` to `-06`
+  (`docs/hrl-search-cycles.md`): each arm uses the advantage clock that suits it, and the official
+  flat opponent is the best flat variant under either clock.
+- **Why.** A3 item 2 made GAE's lambda on a common hourly clock a default of every cycle and of
+  any frozen candidate, to remove the longer credit horizon of H's upper level (review 3,
+  finding 6). The hourly clock moves the slice levels' lambda from 0.95 to 0.9957 per slice. On the
+  corrected code, with matched pace, F's mean development IS is 36.33 bp with the hourly clock and
+  32.25 bp with lambda per decision (`mandate-sim-02` and `-05`); H's is 32.41 and 31.86. D is
+  +3.92 bp with the hourly clock, above the minimum relevant effect, and +0.38 bp with lambda per
+  decision (+0.50 bp with unmatched pace, `mandate-sim-06`). The default handicapped the
+  comparator, and A3 item 4 ranked only flat variants that kept it.
+- **Outcomes seen.** Every exploration cycle up to `mandate-sim-06`, on development data. No
+  confirmation data exist or were touched.
+- **1. The clock is a tuning choice.** `shared.lambda_clock` leaves the list of A3 item 2's
+  defaults. For each arm the tuning grid on the tuning seed is learning rates times clocks (per
+  decision, hourly), with the selection rule of A3 item 2 unchanged; the two arms may end with
+  different clocks.
+  - Until the runner has this joint grid, an exploration cycle fixes one clock for both arms and
+    names it in its plan. **No candidate can be frozen before the joint grid exists and both its H
+    and its F have been tuned with it.**
+- **2. Flat champion (A3 item 4), widened.** The clock is not a departure: the frozen F is the
+  complete flat variant with the lowest mean development IS of its final checkpoints among every
+  flat variant run under either clock, the stronger challengers included, every other condition of
+  A3 item 4 unchanged. Today that is the F of `mandate-sim-05` (32.25 bp), not the F of
+  `mandate-sim-02` (36.33 bp).
+- **3. What A3 wanted the common clock for is kept as a reported sensitivity.** With lambda per
+  decision H's upper level again has the longer credit horizon that review 3 pointed at. A freeze
+  must report D, on development data, with both arms on the hourly clock and with lambda = 1 at
+  every level, next to the attribution checks of A3 item 6, and say what each shows.
+- **Whether this is a tightening.** For the comparator it is: the champion is the minimum over a
+  larger set of flat variants. H gets the same extra choice, through the same grid, so the change
+  is symmetric and not a pure tightening in the sense of §0; on the evidence above it removes about
+  4 bp from D. The author adopted it knowing that.
+- **Everything else stands:** A3's other defaults and rules, A4, the endpoint, the controls, the
+  minimum relevant effect, the error spending and the stop rules. A5 stays not adopted.
+- **Left open, to be settled before any freeze.** A3 makes a fit with a gross-scaled training
+  episode a failed fit, and a failed fit voids a confirmation attempt. One training pool in eleven
+  had such episodes, for both arms alike (`mandate-sim-04`); at 20 to 60 seeds an attempt would
+  often be void for a reason tied to neither arm.
+
+### A7, 2026-12-22: a final targeted round, then the search stops (author's decision)
+
+- **Decision.** On 2026-12-22, at about 08:45 UTC, told that with a well-tuned flat agent the
+  hierarchy is ahead by 0.4 to 0.5 bp on development data (ten seeds of ten, an eighth of the
+  minimum relevant effect), that it is above the best fixed rule, and that the operator thinks a
+  pass very unlikely, the author chose, among three options (a final targeted round; stop now;
+  continue to the spending cap): **four more exploration cycles, then the search stops and the
+  result is written up whatever it is.**
+- **The four cycles** (plans in `docs/hrl-search-cycles.md`, committed before each runs): training
+  three times as long; a three-level hierarchy; regime inputs; passive orders off.
+- **This replaces stop rules 2 and 3 of section 9** (the spending cap and the five attempts) with
+  an earlier stop. Stop rule 1 stands in this form: if a cycle of the round reaches the minimum
+  relevant effect with H below every control and the best fixed-pace member, the operator goes
+  back to the author before anything else; nothing is frozen without a new decision.
+- **After the round.** No further exploration cycle is planned or reserved. The paper reports the
+  search as it ended (section 7): every cycle counted, the artefact found under A3's defaults, the
+  small difference under the per-decision clock as exploration, and no confirmation attempt if
+  none was made.
