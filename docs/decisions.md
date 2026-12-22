@@ -493,7 +493,7 @@ numbers are those of the sheet. Nothing was opened, rewritten or redacted with t
 **How they are applied, and choices made in applying them**
 
 - **Files.** `LICENSE`, `LICENSES/`, `NOTICE`, the map in `README.md` (section "Licences") and a `BINANCE-NOTICE.md` in each folder that
-  holds results from Binance data.
+  holds results from Binance data, or in one above it.
 - **Files that mix sources take the stricter label whole**, so that nobody has to separate them line by line: the ledger of
   the HRL search, `metrics/metrics.yaml` and three outputs in `checks/`. Lists of archive files and contracts, timings
   measured on the Binance panel and two settings files that quote results are uncertain, and take the stricter label too.

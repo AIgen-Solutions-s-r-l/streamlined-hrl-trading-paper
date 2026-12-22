@@ -19,7 +19,7 @@ Nothing has been submitted.
 | Fonts: outline (Type 1/TrueType), not bitmap (Type 3) | [submit_pdf](https://info.arxiv.org/help/submit_pdf.html) (stated for PDF submissions) | verified for PDFs; for TeX source an inference | The source loads `lmodern` when it is installed, as it is in arXiv's TeX Live, so arXiv's build should use Type 1 fonts. The local build here lacks `lmodern` and has 16 Type 3 fonts; the PDF for SSRN must be built where `lmodern` or `cm-super` is installed. Check the fonts of arXiv's preview PDF |
 | Figures under pdfLaTeX: JPEG, PNG or PDF | [submit_tex](https://info.arxiv.org/help/submit_tex.html) | verified | No image files; the two figures are TikZ, drawn by TeX. arXiv says nothing about TikZ (unverified), which is part of TeX Live |
 | Layout: margins at least 1 inch, 10–14 pt type | [format requirements](https://info.arxiv.org/help/policies/format_requirements.html) | verified | `11pt`, `geometry` margin 1in |
-| No JavaScript; no copyright statement that impairs arXiv's licence | [submit_pdf](https://info.arxiv.org/help/submit_pdf.html) | verified | None |
+| No JavaScript; no copyright statement that impairs arXiv's licence | [submit_pdf](https://info.arxiv.org/help/submit_pdf.html) | verified | No JavaScript. §9.7 states the licences of the repository and of the results from Binance data; it does not limit arXiv's right to distribute the paper (judgement, not arXiv's) |
 | Size limit | [sizes](https://info.arxiv.org/help/sizes.html) gives no byte limit; warning for images over 34 megapixels | unverified (no current byte limit found) | The source is about 200 kB |
 | Generative AI: not an author; authors take full responsibility for all content "irrespective of how the contents were generated"; significant use of text-to-text generative AI must be reported in the work | [arXiv blog, 31 January 2023](https://blog.arxiv.org/2023/01/31/arxiv-announces-new-policy-on-chatgpt-and-similar-tools/); current text on [moderation](https://info.arxiv.org/help/moderation/index.html) | verified for the blog post; the moderation page could not be read separately | Section "Use of AI Tools" added on 2026-12-21. The author's responsibility and approval sentences are pending (`docs/ai-use-statement-draft.md`): arXiv's responsibility rule applies to the author at submission whatever the text says |
 | Licence: chosen at submission, **irrevocable** for that version: arXiv non-exclusive distribution licence 1.0, CC BY 4.0, CC BY-SA 4.0, CC BY-NC-SA 4.0, CC BY-NC-ND 4.0, CC0 | [licence](https://info.arxiv.org/help/license/index.html) | verified | **Decided on 2026-12-22: arXiv's non-exclusive distribution licence 1.0** (the basic one), all other rights reserved (`docs/decisions.md`) |
@@ -81,9 +81,10 @@ The abstract above calls v1 "the first version (SSRN 5458097)". Under option A t
 3. Switch the repository to public **before** any upload: the paper (§9.7) says that it is public and gives its address. The
    order of the day is in `docs/release-checklist.md`, "The day of the release".
 4. On arXiv choose the **non-exclusive distribution licence 1.0** (irrevocable for the version).
-5. Obtain arXiv endorsement for the chosen primary category if the account has none.
-6. Upload `manuscript/paper.tex` alone; check that arXiv's build has no error, no undefined
+5. Look up the licence of v1 on SSRN and choose option A or B above, before the metadata of point 8 are final.
+6. Obtain arXiv endorsement for the chosen primary category if the account has none.
+7. Upload `manuscript/paper.tex` alone; check that arXiv's build has no error, no undefined
    reference and only Type 1 fonts (`pdffonts` on the preview).
-7. Paste the metadata above (title, author, abstract) and fill in the comments field.
-8. For SSRN: build the PDF with `lmodern` or `cm-super` installed (no Type 3 fonts), choose option A or B above, and choose **no
+8. Paste the metadata above (title, author, abstract) and fill in the comments field.
+9. For SSRN: build the PDF with `lmodern` or `cm-super` installed (no Type 3 fonts), post it by the option chosen, and select **no
    Creative Commons licence**.
