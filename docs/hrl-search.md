@@ -1311,9 +1311,9 @@ Untrained policies and fixed rules only.**
 
   Under A3's matched pace every head of both arms falls below the threshold, F's included (passive
   off: F's market head 0.78 pp). That is a statement about one statistic, the spread of a parent's
-  first-hour completion: at zero offsets F's shares are near one half, so a parent is either
-  completed early in the hour or held back by the participation cap, and its first-hour completion
-  barely varies. It does not show that F's exploration changes nothing: the timing of fills within
+  first-hour completion: at zero offsets F's shares are near one half, and a parent is then
+  plausibly either completed early in the hour or held back by the participation cap, so that its
+  first-hour completion barely varies (the two were not separated). It does not show that F's exploration changes nothing: the timing of fills within
   the hour, the market/passive mix and the costs paid were not measured (review, finding 4). The
   evidence against A3's hour level is stronger: its share itself barely varies (above).
 - *What was changed after a result was seen.* A first full run of the calibration script showed

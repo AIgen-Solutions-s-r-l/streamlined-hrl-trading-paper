@@ -147,7 +147,9 @@ the calibration against the reference ran.
 0 GPU-hours. `mandate-a5-controls` (commit `54541f5`): `controls.json` equal to
 `mandate-review3-controls-rebased`'s field for field. `mandate-a5-smoke` (commit `515abd5`, with
 A3's `"matched"` default, since `"common"` did not pass): complete, every gate computed, NOT A
-RESULT. The calibration script ran three times at full size: a first run, stopped after the
+RESULT. The `experiments/xl` test suite at the final commit: 259 passed, 22 skipped, 0 failed (an
+earlier run failed one test only because the source changed under it while it ran: the
+manifest's source identity differed). The calibration script ran three times at full size: a first run, stopped after the
 default configuration's F had failed its check; the run committed in `aef412c`, with failing
 configurations reported in full; and a rerun after the adversarial review that writes the checked
 cells, offsets and protocol into the record (its numbers equal the second run's). Outcome: no
