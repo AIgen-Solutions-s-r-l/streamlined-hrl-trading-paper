@@ -486,6 +486,22 @@ prerequisites (cycle `mandate-prereq-08-09`) established. The reading is the one
   recovers. Under A6 item 2 this F is complete and eligible, and it is now the flat champion
   (31.93 bp).
 
+**`mandate-sim-09` as run** (2026-12-22, one pod with three RTX 4090 in `US-IL-1`, commit
+`5703bc2`, 2.72 hours, 8.17 GPU-h, 7.27 USD; its first launch found no pod with three RTX 4090 on
+offer and released the reservation before anything started). Complete: 16 fits, no failure. Small
+files: `results/hrl-search/runs/mandate-sim-c09/`; raw: release `hrl-search-mandate-sim-c09`.
+
+- Development IS, final checkpoints (the validation-selected ones are the same), mean over five
+  seeds: H 31.94 bp, F 32.01 bp, D = +0.06 bp (SD 0.34; per seed -0.45, 0.28, 0.45, 0.02, 0.01).
+  With doubled costs D = -0.32 bp. Rates chosen: H 0.0003, F 0.0003.
+- **Reading, by the plan:** D is below the minimum relevant effect (3.73 bp): no advantage of
+  relevant size with the encoder's regime outputs as inputs. Neither arm is better than with M1's
+  50 features (`mandate-sim-05`: H 31.86, F 32.25), with networks about 40 % smaller; as the plan
+  says, inputs and sizes changed together, so this does not isolate what the regime information
+  is worth.
+- This cycle's F (84,341 parameters, 32.01 bp) is complete and eligible; the flat champion stays
+  the F of `mandate-sim-08` (31.93 bp).
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the

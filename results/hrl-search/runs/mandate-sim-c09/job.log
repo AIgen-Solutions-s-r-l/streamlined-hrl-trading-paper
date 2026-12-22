@@ -1,0 +1,115 @@
+2026-12-22T12:53:06Z started 3 shards: run_mandate.py --scale full --arms-config configs/mandate-sim-09.json --xl1 ../../deps/xl1 --reservation 0e208595713c4919bfb29b762b54811c
+12:57:36 [0] [2026-12-22T12:57:35] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00008.npy: computi
+12:57:36 [1] [2026-12-22T12:57:35] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00060.npy: computi
+12:57:36 [2] [2026-12-22T12:57:33] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00058.npy: computi
+13:02:36 [0] [2026-12-22T13:02:33] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00100.npy: computi
+13:02:36 [1] [2026-12-22T13:02:33] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00152.npy: computi
+13:02:36 [2] [2026-12-22T13:02:33] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00148.npy: computi
+13:07:36 [0] [2026-12-22T13:07:33] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00193.npy: computi
+13:07:36 [1] [2026-12-22T13:07:35] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00245.npy: computi
+13:07:36 [2] [2026-12-22T13:07:33] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00238.npy: computi
+13:12:36 [0] [2026-12-22T13:12:34] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00286.npy: computi
+13:12:36 [1] [2026-12-22T13:12:35] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00338.npy: computi
+13:12:36 [2] [2026-12-22T13:12:36] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00329.npy: computi
+13:17:36 [0] [2026-12-22T13:17:34] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00379.npy: computi
+13:17:36 [1] [2026-12-22T13:17:33] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00430.npy: computi
+13:17:36 [2] [2026-12-22T13:17:35] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00419.npy: computi
+13:22:36 [0] [2026-12-22T13:22:27] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00000.npy: computi
+13:22:36 [1] [2026-12-22T13:22:34] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00046.npy: computi
+13:22:36 [2] [2026-12-22T13:22:34] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00034.npy: computi
+13:27:36 [0] [2026-12-22T13:27:36] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00089.npy: computi
+13:27:36 [1] [2026-12-22T13:27:33] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00132.npy: computi
+13:27:36 [2] [2026-12-22T13:27:36] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00122.npy: computi
+13:32:36 [0] [2026-12-22T13:32:33] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00179.npy: computi
+13:32:36 [1] [2026-12-22T13:32:34] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00219.npy: computi
+13:32:36 [2] [2026-12-22T13:32:33] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00209.npy: computi
+13:37:36 [0] [2026-12-22T13:37:34] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00270.npy: computi
+13:37:36 [1] [2026-12-22T13:37:35] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00306.npy: computi
+13:37:36 [2] [2026-12-22T13:37:34] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00297.npy: computi
+13:42:36 [0] [2026-12-22T13:42:34] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00361.npy: computi
+13:42:37 [1] [2026-12-22T13:42:36] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00393.npy: computi
+13:42:37 [2] [2026-12-22T13:42:35] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00385.npy: computi
+13:47:37 [0] [2026-12-22T13:47:34] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s900_base_m/h64T24_s0_vol_8bd4c4a4683c1ca1/b00452.npy: computi
+13:47:37 [1] [2026-12-22T13:46:45] [shard 1] fit F_r1_s900: 9,999,360 simulated hours in 1557.0s (end to end 1638.8s), compile 15.2s, failures {900: {}}
+13:47:37 [2] [2026-12-22T13:47:08] [shard 2] fit F_r2_s900: 9,999,360 simulated hours in 1536.7s (end to end 1619.0s), compile 15.7s, failures {900: {}}
+13:52:37 [0] [2026-12-22T13:52:35] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s0_base_m/h64T24_s0_vol_81f193d2c5900f27/b00073.npy: computing
+13:52:37 [1] [2026-12-22T13:52:35] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s1_base_m/h64T24_s0_vol_d78262afcd5639e3/b00072.npy: computing
+13:52:37 [2] [2026-12-22T13:52:35] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s2_base_m/h64T24_s0_vol_a9eefc12c5389bc8/b00071.npy: computing
+13:57:37 [0] [2026-12-22T13:57:36] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s0_base_m/h64T24_s0_vol_81f193d2c5900f27/b00166.npy: computing
+13:57:37 [1] [2026-12-22T13:57:36] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s1_base_m/h64T24_s0_vol_d78262afcd5639e3/b00165.npy: computing
+13:57:37 [2] [2026-12-22T13:57:35] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s2_base_m/h64T24_s0_vol_a9eefc12c5389bc8/b00161.npy: computing
+14:02:37 [0] [2026-12-22T14:02:37] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s0_base_m/h64T24_s0_vol_81f193d2c5900f27/b00259.npy: computing
+14:02:37 [1] [2026-12-22T14:02:35] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s1_base_m/h64T24_s0_vol_d78262afcd5639e3/b00257.npy: computing
+14:02:37 [2] [2026-12-22T14:02:35] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s2_base_m/h64T24_s0_vol_a9eefc12c5389bc8/b00251.npy: computing
+14:07:37 [0] [2026-12-22T14:07:34] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s0_base_m/h64T24_s0_vol_81f193d2c5900f27/b00351.npy: computing
+14:07:37 [1] [2026-12-22T14:07:36] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s1_base_m/h64T24_s0_vol_d78262afcd5639e3/b00350.npy: computing
+14:07:37 [2] [2026-12-22T14:07:34] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s2_base_m/h64T24_s0_vol_a9eefc12c5389bc8/b00341.npy: computing
+14:12:37 [0] [2026-12-22T14:12:35] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s0_base_m/h64T24_s0_vol_81f193d2c5900f27/b00444.npy: computing
+14:12:37 [1] [2026-12-22T14:12:37] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s1_base_m/h64T24_s0_vol_d78262afcd5639e3/b00443.npy: computing
+14:12:37 [2] [2026-12-22T14:12:36] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s2_base_m/h64T24_s0_vol_a9eefc12c5389bc8/b00432.npy: computing
+14:17:37 [0] [2026-12-22T14:17:37] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s0_base_m/h64T24_s0_vol_81f193d2c5900f27/b00057.npy: computing
+14:17:37 [1] [2026-12-22T14:17:37] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s1_base_m/h64T24_s0_vol_d78262afcd5639e3/b00053.npy: computing
+14:17:37 [2] [2026-12-22T14:17:35] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s2_base_m/h64T24_s0_vol_a9eefc12c5389bc8/b00042.npy: computing
+14:22:37 [0] [2026-12-22T14:22:34] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s0_base_m/h64T24_s0_vol_81f193d2c5900f27/b00147.npy: computing
+14:22:37 [1] [2026-12-22T14:22:35] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s1_base_m/h64T24_s0_vol_d78262afcd5639e3/b00139.npy: computing
+14:22:37 [2] [2026-12-22T14:22:37] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s2_base_m/h64T24_s0_vol_a9eefc12c5389bc8/b00130.npy: computing
+14:27:37 [0] [2026-12-22T14:27:35] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s0_base_m/h64T24_s0_vol_81f193d2c5900f27/b00238.npy: computing
+14:27:37 [1] [2026-12-22T14:27:36] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s1_base_m/h64T24_s0_vol_d78262afcd5639e3/b00226.npy: computing
+14:27:37 [2] [2026-12-22T14:27:35] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s2_base_m/h64T24_s0_vol_a9eefc12c5389bc8/b00217.npy: computing
+14:32:37 [0] [2026-12-22T14:32:36] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s0_base_m/h64T24_s0_vol_81f193d2c5900f27/b00329.npy: computing
+14:32:37 [1] [2026-12-22T14:32:34] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s1_base_m/h64T24_s0_vol_d78262afcd5639e3/b00312.npy: computing
+14:32:37 [2] [2026-12-22T14:32:34] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s2_base_m/h64T24_s0_vol_a9eefc12c5389bc8/b00304.npy: computing
+14:37:38 [0] [2026-12-22T14:37:36] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s0_base_m/h64T24_s0_vol_81f193d2c5900f27/b00420.npy: computing
+14:37:38 [1] [2026-12-22T14:37:35] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s1_base_m/h64T24_s0_vol_d78262afcd5639e3/b00399.npy: computing
+14:37:38 [2] [2026-12-22T14:37:36] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s2_base_m/h64T24_s0_vol_a9eefc12c5389bc8/b00392.npy: computing
+2026-12-22T14:42:38Z shard 2 exited with status 0
+14:42:38 [0] [2026-12-22T14:42:36] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s3_base_m/h64T24_s0_vol_6b8de9489b1ff87b/b00032.npy: computing
+14:42:38 [1] [2026-12-22T14:42:35] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00007.npy: computing
+14:42:38 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+14:47:38 [0] [2026-12-22T14:47:37] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s3_base_m/h64T24_s0_vol_6b8de9489b1ff87b/b00125.npy: computing
+14:47:38 [1] [2026-12-22T14:47:37] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00100.npy: computing
+14:47:38 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+14:52:38 [0] [2026-12-22T14:52:35] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s3_base_m/h64T24_s0_vol_6b8de9489b1ff87b/b00217.npy: computing
+14:52:38 [1] [2026-12-22T14:52:37] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00193.npy: computing
+14:52:38 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+14:57:38 [0] [2026-12-22T14:57:36] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s3_base_m/h64T24_s0_vol_6b8de9489b1ff87b/b00310.npy: computing
+14:57:38 [1] [2026-12-22T14:57:36] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00285.npy: computing
+14:57:38 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+15:02:38 [0] [2026-12-22T15:02:37] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s3_base_m/h64T24_s0_vol_6b8de9489b1ff87b/b00403.npy: computing
+15:02:38 [1] [2026-12-22T15:02:36] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00378.npy: computing
+15:02:38 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+15:07:38 [0] [2026-12-22T15:07:38] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s3_base_m/h64T24_s0_vol_6b8de9489b1ff87b/b00023.npy: computing
+15:07:38 [1] [2026-12-22T15:07:30] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00000.npy: computing
+15:07:38 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+15:12:38 [0] [2026-12-22T15:12:35] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s3_base_m/h64T24_s0_vol_6b8de9489b1ff87b/b00113.npy: computing
+15:12:38 [1] [2026-12-22T15:12:36] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00085.npy: computing
+15:12:38 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+15:17:38 [0] [2026-12-22T15:17:38] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s3_base_m/h64T24_s0_vol_6b8de9489b1ff87b/b00205.npy: computing
+15:17:38 [1] [2026-12-22T15:17:37] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00172.npy: computing
+15:17:38 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+15:22:38 [0] [2026-12-22T15:22:38] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s3_base_m/h64T24_s0_vol_6b8de9489b1ff87b/b00296.npy: computing
+15:22:38 [1] [2026-12-22T15:22:37] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00259.npy: computing
+15:22:38 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+15:27:38 [0] [2026-12-22T15:27:38] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s3_base_m/h64T24_s0_vol_6b8de9489b1ff87b/b00387.npy: computing
+15:27:38 [1] [2026-12-22T15:27:37] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00346.npy: computing
+15:27:38 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+15:32:39 [0] [2026-12-22T15:32:05] [shard 0] eval F seed 3: dev IS 31.950 bp
+15:32:39 [1] [2026-12-22T15:32:37] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/train_s4_base_m/h64T24_s0_vol_7ad4c4b04170c5a3/b00433.npy: computing
+15:32:39 [2] [2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
+2026-12-22T15:35:09Z shard 0 exited with status 0
+2026-12-22T15:35:09Z shard 1 exited with status 0
+--- shard 0 (last lines)
+[2026-12-22T15:32:04] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/dev_base_m/h64T24_s0_vol_54a2be5684751069/b00005.npy: computing ELTRA outputs in place
+[2026-12-22T15:32:04] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/dev_base_m/h64T24_s0_vol_54a2be5684751069/b00006.npy: computing ELTRA outputs in place
+[2026-12-22T15:32:05] [shard 0]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/dev_base_m/h64T24_s0_vol_54a2be5684751069/b00007.npy: computing ELTRA outputs in place
+[2026-12-22T15:32:05] [shard 0] eval F seed 3: dev IS 31.950 bp
+--- shard 1 (last lines)
+[2026-12-22T15:34:37] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/dev_base_m/h64T24_s0_vol_54a2be5684751069/b00005.npy: computing ELTRA outputs in place
+[2026-12-22T15:34:37] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/dev_base_m/h64T24_s0_vol_54a2be5684751069/b00006.npy: computing ELTRA outputs in place
+[2026-12-22T15:34:38] [shard 1]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/dev_base_m/h64T24_s0_vol_54a2be5684751069/b00007.npy: computing ELTRA outputs in place
+[2026-12-22T15:34:38] [shard 1] eval F seed 4: dev IS 31.838 bp
+--- shard 2 (last lines)
+[2026-12-22T14:42:15] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/dev_base_m/h64T24_s0_vol_54a2be5684751069/b00005.npy: computing ELTRA outputs in place
+[2026-12-22T14:42:15] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/dev_base_m/h64T24_s0_vol_54a2be5684751069/b00006.npy: computing ELTRA outputs in place
+[2026-12-22T14:42:15] [shard 2]   cache miss /root/repo/results/hrl-search/runs/mandate-sim-c09/cache/dev_base_m/h64T24_s0_vol_54a2be5684751069/b00007.npy: computing ELTRA outputs in place
+[2026-12-22T14:42:16] [shard 2] eval F seed 2: dev IS 32.395 bp
