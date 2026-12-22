@@ -53,7 +53,8 @@ repository and its releases are public. Do not circulate the PDF before step 5.
    use needs a written agreement with Binance.
 3. **Add the two pending sentences** of `docs/ai-use-statement-draft.md` to "Use of AI Tools", with the date, and correct the sentence on human review as that draft says. An agent can do this and the rest of
    this step: set `\date{}`, update that draft's status and this checklist, run `checks/run_all.sh`, build with `latexmk -pdf` where
-   `lmodern` or `cm-super` is installed. Merge into `v2`.
+   `lmodern` or `cm-super` is installed (node s02 has `lmodern` since 2026-12-22: a build of `v2` there gives 66 pages, Type 1 fonts only, no
+   error, no undefined reference and no overfull box). Merge into `v2`.
 4. **Tag the release commit**, and keep its PDF for step 7.
 5. **Switch the visibility to public** (GitHub: Settings, General, Danger Zone). It cannot be undone in practice: others can copy everything
    at once. The twelve pre-releases become readable at this moment. Then open the README and one release asset in a private
