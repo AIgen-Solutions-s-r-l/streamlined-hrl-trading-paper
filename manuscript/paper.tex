@@ -2244,7 +2244,7 @@ C:  100k -> 63.1k -> 38.8k -> 22.2k -> 10.1k -> 0
 
 \subsection{Pseudocode: Discrete AC Schedule}
 
-The function below is the one tested in \path{checks/almgren_chriss.py} (docstring shortened).
+The function below is the one tested in \path{checks/almgren_chriss.py} (docstring shortened, and one line broken in two to fit the page).
 
 \begin{verbatim}
 def almgren_chriss_schedule(X0, T, sigma, eta, kappa_p=0.0, phi=0.0):
@@ -2258,7 +2258,8 @@ def almgren_chriss_schedule(X0, T, sigma, eta, kappa_p=0.0, phi=0.0):
         x = [X0 * (T - t) / T for t in range(T + 1)]
     else:
         k = math.acosh(1.0 + phi * sigma**2 / (2.0 * a))
-        x = [X0 * math.sinh(k * (T - t)) / math.sinh(k * T) for t in range(T + 1)]
+        x = [X0 * math.sinh(k * (T - t)) / math.sinh(k * T)
+             for t in range(T + 1)]
     v = [x[t] - x[t + 1] for t in range(T)]
     return x, v
 \end{verbatim}
