@@ -17,7 +17,7 @@ This document reports; it decides nothing. Visibility, licence and history are t
 > decisions, in plain words, are in [`public-release-decisions.md`](public-release-decisions.md).
 >
 > **Decided on 2026-12-22**: the author answered all eight questions ([`decisions.md`](decisions.md)). In the two tables of third-party
-> files, the rows that the answers settle carry a mark in bold brackets, "Resolved 2026-12-22". The marks and the closing section, "[After the
+> files, the rows that the answers settle carry a mark in bold brackets, "Resolved 2026-12-22". The marks, this paragraph and the closing section, "[After the
 > author's decisions](#after-the-authors-decisions-2026-12-22)", are the only additions; no other text is changed.
 
 ## Method
@@ -611,3 +611,35 @@ unsettled question.
 - Projects, organisation settings and GitHub's cached pages were not inspected.
 - The commits of this change came after the scan of the history; gitleaks was run again on the working tree that holds them.
 - Legal points: only what the cited pages say.
+
+---
+
+# After the author's decisions (2026-12-22)
+
+The author answered the eight questions the same day (`docs/decisions.md`). The licences are in `LICENSE`, `LICENSES/`, `NOTICE` and
+`README.md` ("Licences"). The text above stays as the record on which the author decided.
+
+## Final scan
+
+| | |
+|---|---|
+| Commit scanned | `93145b6` (this change, on top of `origin/v2` `499438d`), with every other ref |
+| Refs | 4 branches, 14 tags, 75 `refs/pull/*/head` in a fresh mirror clone, and this commit: 277 commits, 14 of them new since `2732742` |
+| gitleaks 8.30.1 (checksum verified), all refs | 198 commits scanned (277 less 79 merges): the one known **false positive**, the cache key at `experiments/xl/runs/real-smoke-2026-12-21/report.json:87` |
+| gitleaks, working tree | the same hit |
+| Regular expressions, all 1,912 blobs, `.gz` decompressed | **no credential** |
+| The same expressions on GitHub text: 75 pull requests, 13 issues, 30 issue comments, 89 review comments, 12 releases, the review of #88 | no credential |
+
+- **Method.** The expressions were rewritten from the classes that the audit names, because the earlier ones were not kept. The fifteen for
+  credentials and telephone numbers were first tried on a file with invented examples, and each found its own.
+- **New since the update above:** nothing of a new kind. Two more commits on `v2`, and those of this change, carry the author's personal address,
+  which the author accepts (answer 4). The orchestrator's footer is now in 43 pull request bodies, which stay as they are (answer 5).
+- **The commit that adds this section** comes after the scan. It changes only this file; gitleaks was run on the working tree that holds it.
+- **Not repeated:** the archives of the 12 releases (none was added since the update) and the logs of GitHub Actions.
+
+## Corrections to the text above, found while applying the licences
+
+- **A file missing from the table of Binance-derived results.** `experiments/xl/runs/smoke-2026-12-17/xl3/summary.md` holds returns of a smoke test on
+  the historical replay ("Sim-to-real"), beside simulated ones. The folder is under CC BY-NC-SA 4.0 with the Binance credit.
+- **The daily USDT/USD series in E5's ledger is not market data.** It is an assumed path of the stress scenarios (`experiments/edge/e5.py`, `usdt_usd`).
+- **Clause number.** The sentence on commercial use quoted above as §3.5 is §3.4 in version 1.0, which governs our copies. The notices cite 1.0.
