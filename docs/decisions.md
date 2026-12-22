@@ -473,7 +473,7 @@ numbers are those of the sheet. Nothing was opened, rewritten or redacted with t
      ledgers hold daily series from which a reader can rebuild much of the price history. The terms forbid to host "derivative
      real-time or historical data feeds" and do not say whether such series are one.
    - *Not answered:* the sheet asks to establish first that the research is non-commercial, that is, that the data and results
-     serve no product, client or sale. The answer does not say. It is a step for the author in `docs/release-checklist.md`.
+     serve no product, client or sale. The answer does not say. It is a step for the author in `docs/release-checklist.md`. The notices say that the question about the ledgers is not settled.
 4. **History: this repository is opened as it is.** *Implies:* every commit, tag and link keeps working, and the whole past becomes
    readable. The author accepts that the personal e-mail address in the commit metadata becomes public, for good.
 5. **Pull request bodies: left as they are.** *Implies:* the full instructions to the AI agents and the names of internal
@@ -494,9 +494,10 @@ numbers are those of the sheet. Nothing was opened, rewritten or redacted with t
 
 - **Files.** `LICENSE`, `LICENSES/`, `NOTICE`, the map in `README.md` (section "Licences") and a `BINANCE-NOTICE.md` in each folder that
   holds results from Binance data.
-- **Files that mix sources take the stricter label whole**, because a licence cannot be attached to half a file: the ledger of
+- **Files that mix sources take the stricter label whole**, so that nobody has to separate them line by line: the ledger of
   the HRL search, `metrics/metrics.yaml` and three outputs in `checks/`. Lists of archive files and contracts, timings
   measured on the Binance panel and two settings files that quote results are uncertain, and take the stricter label too.
+  Two scripts that quote a few published figures (`checks/carry_variants.py`, `checks/e5_prereg.py`) stay under Apache-2.0 with those figures excepted.
 - **AlphaPulse's result file** of the v1 baselines is a simulated result, so it is under CC BY 4.0; AlphaPulse's code is under Apache-2.0.
 - **READMEs inside code folders are documents**, so they have no licence. This is the stricter reading of answer 7.
 - **The paper and the README describe the state at release** (public repository, its address, the licences). Until the visibility is switched

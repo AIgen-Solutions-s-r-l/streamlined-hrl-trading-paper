@@ -114,3 +114,7 @@ These two sentences are a statement of fact and a commitment that only the autho
 go into the paper, after the last sentence above, when the reading has happened and the approval is
 recorded (`docs/release-checklist.md`, DoD 6). If the author reviews less than the whole, the first
 sentence must say what was reviewed.
+
+When they go in, one sentence of the statement stops being true as written: "the record shows no human review of
+its mathematics, code or text". It must then say what the author read and what still has no human review (for example the
+code and the derivations, if the author did not check them).

@@ -8,6 +8,10 @@ logs, and `trials.json`. The ledgers hold daily series, among them the daily ret
 and ETH (E1), from which much of the price history can be rebuilt. E4 and E5 also hold funding rates averaged across contracts and a
 BTC trend series. The USDT/USD series in E5 is an assumed stress path, not market data, and its Treasury rates are not Binance data.
 
+**What is not settled.** Whether the daily series in the ledgers are a "derivative ... historical data feed", which the terms
+forbid to host or license (§4.3). Binance was not asked. The licence below is granted on what AIgen Solutions S.r.l. holds and gives no
+permission that Binance's terms withhold. Whoever wants to redistribute the ledgers has to judge this for themselves.
+
 **What was changed.** Files of the archive were selected, checked and joined, and the results were computed from them. No
 price file of the archive is in this repository.
 

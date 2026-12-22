@@ -46,8 +46,12 @@ Their clauses that matter most to a reader who wants to reuse the files:
       `CC BY-NC-SA 4.0` terms"
 Version 1.1 of 21 December 2026 governs new downloads:
 https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md
-Binance does not sponsor, endorse or approve this work. A file BINANCE-NOTICE.md stands in every
-folder that holds such results and names them.
+What is not settled: whether the daily series in the four ledgers are a "derivative ... historical data
+feed" in the sense of clause 4.3. Binance was not asked. The licence above is granted on what AIgen
+Solutions S.r.l. holds; it gives no permission that Binance's terms withhold. Whoever wants to
+redistribute the ledgers has to judge this for themselves.
+Binance does not sponsor, endorse or approve this work. A file BINANCE-NOTICE.md, in the folder that
+holds such results or in one above it, names them.
 
 4. U.S. TREASURY FILES
 experiments/data/riskfree/ holds the Daily Treasury Bill Rates of the U.S. Department of the Treasury
@@ -59,7 +63,8 @@ texts published by Creative Commons. They are unmodified, and no right is claime
 
 6. THE PAPER AND THE DOCUMENTS
 The paper (manuscript/), the texts of its first version (v1/, except the scripts in v1/tools/) and the
-repository's documents have no licence here: all rights reserved. Reading them, and forking the
+repository's documents have no licence here: all rights reserved. The figures computed from Binance
+data that they repeat are excepted and stay under section 3. Reading them, and forking the
 repository on GitHub under GitHub's terms, is possible without one.
 
 7. USE OF AI MODELS

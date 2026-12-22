@@ -44,11 +44,14 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 repository and its releases are public. Do not circulate the PDF before step 5.
 
 1. **Read and approve** the paper, the errata (`docs/errata.md`, `docs/errata/`) and the AI-use statement. Write the approval
-   with its date in `docs/decisions.md`.
-2. **Settle the one open point on Binance.** Its terms, and the licence of the results, allow non-commercial use only. Confirm for yourself
-   that the data and the results serve no product, client or sale, and write it next to the approval. If they do, stop: that needs
-   a written agreement with Binance.
-3. **Add the two pending sentences** of `docs/ai-use-statement-draft.md` to "Use of AI Tools", with the date. An agent can do this and the rest of
+   with its date in `docs/decisions.md`. Write there too that you accept the scope (point 5 above). Close the
+   issues of point 6, or say what is missing; #13 stays open until step 8.
+2. **Settle the one open point on Binance.** Its terms, and the licence of the results, allow non-commercial use only. Write next to
+   the approval: (a) which purpose permitted by the terms applies (§4.1: "academic research" or "non-commercial open-source data science
+   evaluations", for example); (b) that the data and the results serve no product, client or sale; (c) that the places of publication are free,
+   without advertising, paywall or subscription, and not meant to bring clients (Binance's FAQ 15). If one of these does not hold, stop: commercial
+   use needs a written agreement with Binance.
+3. **Add the two pending sentences** of `docs/ai-use-statement-draft.md` to "Use of AI Tools", with the date, and correct the sentence on human review as that draft says. An agent can do this and the rest of
    this step: set `\date{}`, update that draft's status and this checklist, run `checks/run_all.sh`, build with `latexmk -pdf` where
    `lmodern` or `cm-super` is installed. Merge into `v2`.
 4. **Tag the release commit**, and keep its PDF for step 7.
@@ -57,11 +60,12 @@ repository and its releases are public. Do not circulate the PDF before step 5.
    browser window, without logging in.
 6. **Publish the twelve pre-releases as releases**: `m1-campaign-2026-12-18`, `xl-2026-12-21` and the ten `hrl-search-mandate-sim-*`. On
    each release page, "Edit", untick "Set as a pre-release"; or `gh release edit <tag> --prerelease=false`.
-7. **Upload** (`docs/arxiv-submission.md`):
+7. **Upload** (`docs/arxiv-submission.md`). First look up which licence v1 has on SSRN and choose between the two options below: the arXiv abstract
+   names v1's number.
    - *arXiv:* the TeX source, with the **non-exclusive distribution licence 1.0**. The choice is final for that version.
    - *SSRN:* the PDF, with **no Creative Commons licence**. Choose there between two options: "Revise" replaces the v1 PDF, which SSRN then
      no longer shows; a separate paper, grouped with v1 at your request, keeps both.
-8. **Close the issues** of point 6 above.
+8. **Record the release**: gate 8 and the verdict of this checklist, the SSRN and arXiv numbers in the README. Close #13.
 
 **Only a new experiment can do these** (none is needed if the author accepts the scope in point 5)
 

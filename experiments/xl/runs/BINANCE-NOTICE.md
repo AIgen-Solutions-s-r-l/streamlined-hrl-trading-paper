@@ -3,8 +3,9 @@
 **Source data: [Binance Vision](https://data.binance.vision/), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 Changed by AIgen Solutions S.r.l. Non-commercial use only.**
 
-**What it covers in this folder.** `real-smoke-2026-12-21/`: a smoke test of the replay (timings and counts). The other folders
-hold simulated runs only and are under CC BY 4.0.
+**What it covers in this folder.** `real-smoke-2026-12-21/`: a smoke test of the replay (timings and counts). `smoke-2026-12-17/xl3/`:
+its `summary.md` has a table, "Sim-to-real", of returns on the replay beside simulated ones; neither is a result. Everything else here
+comes from simulated runs or timings and is under CC BY 4.0, except `README.md`, a document.
 
 **What was changed.** Files of the archive were selected, checked and joined, and the results were computed from them. No
 price file of the archive is in this repository.

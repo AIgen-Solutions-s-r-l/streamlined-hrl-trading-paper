@@ -165,22 +165,23 @@ S.r.l.** The author remains the author of the paper. Sources, credits and terms 
 
 | Label | What it means |
 |---|---|
-| Apache-2.0 | Free reuse with the notice kept: [`LICENSE`](LICENSE) |
-| CC BY 4.0 | Free reuse with credit: [text](LICENSES/CC-BY-4.0.txt) |
-| CC BY-NC-SA 4.0, Binance Vision | Credit to "Binance Vision", **non-commercial use only**, same licence for what you derive: [text](LICENSES/CC-BY-NC-SA-4.0.txt). The archive's own terms apply too. The `BINANCE-NOTICE.md` in the folder gives the credit |
+| Apache-2.0 | Reuse, commercial use included. Whoever passes it on includes the licence and `NOTICE` and marks changed files: [`LICENSE`](LICENSE) |
+| CC BY 4.0 | Reuse, commercial use included, with credit, a link to the licence and a note of changes: [text](LICENSES/CC-BY-4.0.txt) |
+| CC BY-NC-SA 4.0, Binance Vision | Credit to "Binance Vision", **non-commercial use only**, and the same licence on any adaptation you share: [text](LICENSES/CC-BY-NC-SA-4.0.txt). The archive's own terms apply too. The `BINANCE-NOTICE.md` in the folder gives the credit |
 | Source named | Material of others, unmodified. We name the source and claim nothing |
 | No licence | All rights reserved. You may read it, and fork it on GitHub under GitHub's terms |
 
 **How to read the map.** A folder's row covers everything in it. When several rows match a file, **the last one counts**. `*`
-stands for any characters except `/`, and `**/` for any folders or none. The map is for the current files; an older version of a file
-follows the row of its path, and a path that no row matches has no licence.
+stands for any characters except `/`, and `**/` for any folders or none. A path that no row matches has no licence.
+The map was checked on the current files. An older version of a file follows the row of its path, with one exception: anything computed from Binance data
+is under the Binance row's conditions in every version, whatever its path.
 
 | Path | Licence | What it is, or why |
 |---|---|---|
 | `.gitignore`, `NOTICE`, `tools/` | Apache-2.0 | Launch tools; the notice that goes with the code |
 | `LICENSE`, `LICENSES/` | Source named | Licence texts of the Apache Software Foundation and of Creative Commons |
 | `README.md`, `CLAUDE.md`, `docs/` | No licence | Documents, the reviews written by models included. Figures from Binance data that they repeat stay under the Binance row's conditions (`docs/BINANCE-NOTICE.md`) |
-| `manuscript/` | No licence | The paper. On arXiv it is offered under arXiv's non-exclusive licence |
+| `manuscript/` | No licence | The paper. For arXiv the author has chosen its non-exclusive distribution licence. The tables and figures from Binance data that it repeats stay under the Binance row's conditions |
 | `v1/` | No licence | Texts and PDFs of the first version |
 | `v1/tools/*.py` | Apache-2.0 | Conversion scripts, from AlphaPulse (same rights holder) |
 | `checks/` | Apache-2.0 | Scripts, and the AlphaPulse simulator in `checks/data/` (same rights holder) |
@@ -192,7 +193,7 @@ follows the row of its path, and a path that no row matches has no licence.
 | `experiments/**/*.md` | No licence | Documents |
 | `experiments/envs_xl/bench/results/`, `experiments/m1/tools/*.txt`, `experiments/xl/tools/*.txt`, `experiments/xl/tools/*.json`, `experiments/xl/xl/*.json`, `experiments/xl/runs/` | CC BY 4.0 | Timings, sizing and calibration from the simulators |
 | `experiments/xl/runs/README.md` | No licence | Document |
-| `experiments/xl/runs/real-smoke-2026-12-21/` | CC BY-NC-SA 4.0, Binance Vision | Smoke test on the replay of historical data |
+| `experiments/xl/runs/real-smoke-2026-12-21/`, `experiments/xl/runs/smoke-2026-12-17/xl3/` | CC BY-NC-SA 4.0, Binance Vision | Smoke tests on the replay of historical data (the second beside simulated runs) |
 | `experiments/data/build_report.json`, `experiments/data/build_report_perp.json`, `experiments/data/gap_audit.json`, `experiments/data/manifest.json`, `experiments/data/manifest_perp.json`, `experiments/data/perp_universe.json`, `experiments/data/universe.json` | CC BY-NC-SA 4.0, Binance Vision | Lists of files and contracts, counts. Uncertain (the terms do not mention lists): stricter label |
 | `experiments/data/riskfree/` | Source named | Daily Treasury Bill Rates, U.S. Department of the Treasury, and their list |
 | `experiments/edge/grid_e4.json`, `experiments/edge/grid_e5.json` | CC BY-NC-SA 4.0, Binance Vision | Settings that quote a few figures from the data. Uncertain: stricter label |
@@ -210,7 +211,7 @@ follows the row of its path, and a path that no row matches has no licence.
 - **Releases.** The files attached to the twelve data releases (`m1-campaign-2026-12-18`, `xl-2026-12-21`,
   `hrl-search-mandate-sim-*`) hold simulated results and policies trained on them: CC BY 4.0.
 - **Scripts that quote results.** `checks/carry_variants.py` and `checks/e5_prereg.py` quote a few published figures
-  computed from Binance data. Apache-2.0 covers the script; the figures keep the Binance credit and conditions.
+  computed from Binance data. Apache-2.0 covers the script. The figures are excluded from it and stay under the Binance row's conditions (`checks/BINANCE-NOTICE.md`).
 - **Running the code on Binance data** makes new results that Binance's terms govern, whatever the licence of the code.
 
 ## Revision plan

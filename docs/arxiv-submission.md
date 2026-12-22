@@ -61,10 +61,10 @@ v1 is SSRN 5458097. SSRN's pages were read on 2026-12-22; quotes and links are i
 the providers' pages". That only PDF files are accepted is still unverified.
 
 - **Licence: no Creative Commons licence** (decided on 2026-12-22). SSRN calls it "entirely optional", and one that is applied "is
-  permanent". SSRN also offers no ShareAlike licence, which the Binance terms ask for on derived works. Check which licence v1 shows today; that
-  was not checked.
+  permanent". SSRN also offers no ShareAlike licence, which the Binance terms ask for on derived works. **Check first which licence v1 shows today**; that
+  was not checked. If v1 has a Creative Commons licence, a revision may keep it, and option B below is then the way to have none on v2 (not verified).
 - **AI use:** SSRN wants material use of generative AI disclosed in the PDF. The section "Use of AI Tools" does it.
-- **How to post v2: open, the author chooses at upload.**
+- **How to post v2: open, the author chooses at upload**, before the arXiv abstract is final, because that abstract names v1's number.
 
 | Option | What it does |
 |---|---|

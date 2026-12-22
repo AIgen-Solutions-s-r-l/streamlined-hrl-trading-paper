@@ -5,7 +5,8 @@ Changed by AIgen Solutions S.r.l. Non-commercial use only.**
 
 **What it covers in this folder.** `basis_audit.out`, `basis_audit_manifest.json`, `carry_variants.out`, `e1_stats.out`, `e4_stats.out`,
 `e5_stats.out`, `e5_prereg.out`, `hrl_search_results.out` and `xl_results.out`. The last three also hold
-numbers that do not come from Binance data (thresholds and Treasury rates; simulated results).
+numbers that do not come from Binance data (thresholds and Treasury rates; simulated results). The scripts
+`carry_variants.py` and `e5_prereg.py` are under Apache-2.0, except the few figures computed from Binance data that they quote, which this notice covers.
 
 **What was changed.** Files of the archive were selected, checked and joined, and the results were computed from them. No
 price file of the archive is in this repository.
