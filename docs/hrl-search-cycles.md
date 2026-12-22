@@ -443,6 +443,33 @@ need the real-data panel), 0 failed.
   rehearsal's are in `cpu-smoke-prereq-09-pod-2026-12-22/`, the benches' in
   `cpu-bench-prereq-{default,08,09}-2026-12-22/`.
 
+## The final round, completed plan of `mandate-sim-08` and `-09` (2026-12-22)
+
+**Plan.** Committed before either run; it completes "The final round" above with what the
+prerequisites (cycle `mandate-prereq-08-09`) established. The reading is the one fixed there.
+
+- **`mandate-sim-08`, run `mandate-sim-c08`: a three-level hierarchy.**
+  `experiments/xl/configs/mandate-sim-08.json` (`h.cadences = [4, 1]`, `h.upper_hidden = [64, 64]`,
+  lambda per decision), `arms_config_sha` `90e89db54700ca60`. H has 250,071 parameters and F
+  250,637 (+0.23 %): F is wider than in `mandate-sim-05`, so this cycle's F is a new flat variant
+  as well. Matched pace calibration passed. Seeds 0 to 4. Estimate 12 USD (reserved 24 USD).
+- **`mandate-sim-09`, run `mandate-sim-c09`: regime inputs.**
+  `experiments/xl/configs/mandate-sim-09.json` (`shared.inputs = "eltra"`, lambda per decision),
+  `arms_config_sha` `eece9ceaefff94cb`, with XL-1's 64/24 encoder (seed 0, with volume features;
+  the `xl1` archive of release `xl-2026-12-21`, checked against its `SHA256SUMS`, uploaded to the
+  pod as `deps/xl1`). H has 84,718 parameters and F 84,341 (-0.45 %). Matched pace calibration
+  passed. Seeds 0 to 4. Estimate 10 USD (reserved 20 USD).
+- **Known before the runs, and to be kept in mind when reading them.**
+  - In `-08` both upper levels start saturated, at the calibration's bound, as the single upper
+    level does in every matched configuration. A null would be weak evidence against a
+    three-level hierarchy.
+  - In `-08`, with lambda per decision, the 4-hour level has the longest credit horizon of all (a
+    cost 24 hours away keeps a trace weight of 0.735, against 0.292 at the hourly level): a
+    difference in its favour would need the sensitivities of A6 item 3 before it meant anything.
+  - In `-09` the encoder's 8 outputs per asset replace M1's 50 features for both arms, and both
+    arms are smaller than in `mandate-sim-05`. The cycle compares H and F with those inputs; it
+    is not a clean test of "regime information helps", since two things change at once.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the
