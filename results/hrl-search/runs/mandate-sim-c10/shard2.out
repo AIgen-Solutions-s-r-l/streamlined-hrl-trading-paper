@@ -1,0 +1,19 @@
+[2026-12-22T08:50:23] [shard 2]   H_r2_s900 checkpoint 93/465: validation IS s900 38.254 bp
+[2026-12-22T08:57:27] [shard 2]   H_r2_s900 checkpoint 232/465: validation IS s900 37.556 bp
+[2026-12-22T09:09:17] [shard 2]   H_r2_s900 checkpoint 465/465: validation IS s900 38.141 bp
+[2026-12-22T09:09:18] [shard 2] fit H_r2_s900: 9,999,360 simulated hours in 1408.7s (end to end 1467.6s), compile 21.8s, failures {900: {}}
+W1222 09:09:47.255632     743 bfc_allocator.cc:603] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+[2026-12-22T09:14:54] [shard 2]   F_r2_s900 checkpoint 93/465: validation IS s900 39.575 bp
+[2026-12-22T09:22:29] [shard 2]   F_r2_s900 checkpoint 232/465: validation IS s900 40.902 bp
+[2026-12-22T09:35:12] [shard 2]   F_r2_s900 checkpoint 465/465: validation IS s900 42.431 bp
+[2026-12-22T09:35:12] [shard 2] fit F_r2_s900: 9,999,360 simulated hours in 1515.8s (end to end 1554.8s), compile 16.3s, failures {900: {}}
+[2026-12-22T09:43:40] [shard 2]   H_r1_s2 checkpoint 93/465: validation IS s2 40.417 bp
+[2026-12-22T09:50:43] [shard 2]   H_r1_s2 checkpoint 232/465: validation IS s2 37.582 bp
+[2026-12-22T10:02:33] [shard 2]   H_r1_s2 checkpoint 465/465: validation IS s2 37.489 bp
+[2026-12-22T10:02:33] [shard 2] fit H_r1_s2: 9,999,360 simulated hours in 1405.5s (end to end 1435.0s), compile 15.3s, failures {2: {}}
+[2026-12-22T10:03:00] [shard 2] eval H seed 2: dev IS 37.284 bp
+[2026-12-22T10:08:20] [shard 2]   F_r0_s2 checkpoint 93/465: validation IS s2 41.122 bp
+[2026-12-22T10:15:56] [shard 2]   F_r0_s2 checkpoint 232/465: validation IS s2 39.45 bp
+[2026-12-22T10:28:40] [shard 2]   F_r0_s2 checkpoint 465/465: validation IS s2 37.366 bp
+[2026-12-22T10:28:40] [shard 2] fit F_r0_s2: 9,999,360 simulated hours in 1514.9s (end to end 1539.9s), compile 13.4s, failures {2: {}}
+[2026-12-22T10:29:08] [shard 2] eval F seed 2: dev IS 38.141 bp
