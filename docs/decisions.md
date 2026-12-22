@@ -439,3 +439,19 @@ Record: `docs/hrl-search-results.md`, numbers from `checks/hrl_search_results.py
 - **Release.** `docs/release-checklist.md`: the release no longer waits for the search.
 - **Not changed.** The programme, its amendments, the plans, the ledger and the summaries. Discrepancies
   found in them are listed in the write-up, Section 8.
+
+## 2026-12-22: public-release audit extended to pull request #87; a decision sheet; two forward fixes (issue #13)
+
+`docs/public-release-audit.md`, section "Update of 2026-12-22", covers what was added after the first audit.
+`docs/public-release-decisions.md` lists the author's open decisions. No decision is taken in either.
+
+- **The first audit's text stays as written**, as the record of 2026-12-21. The update adds what it missed or had not
+  checked: a server's host name in the tagger field of two tags, the wider list of AlphaPulse-derived material, the daily series in the edge
+  ledgers, and Binance's terms.
+- **Order of the sheet.** What may be public at all comes before how to open the history, because a file removed today stays
+  readable in the history.
+- **Terms.** Binance's dataset terms, SSRN's, arXiv's and GitHub's pages were read and quoted. Points that no page states are
+  marked as not verified.
+- **`tools/runpod_run.py`** computes the run's spend from its pods' prices and hours and never reads the account balance: the balance is
+  billing data of the organisation, and it had entered 18 committed logs. Those logs are not edited.
+- **`.gitignore`** covers `__pycache__/` and `*.pyc`: one compiled file had entered the history that way.

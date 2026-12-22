@@ -30,13 +30,15 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
    in the history, the refs, the pull requests or the release assets, but the repository cannot be
    opened as is before the author decides on the AlphaPulse files (three verbatim copies, their JAX
    ports and `v1/`), the personal e-mail address in the commit metadata, the orchestrator footers in
-   30 pull-request bodies, the RunPod account balance in 18 launch logs and host paths in some logs
+   42 pull-request bodies (30 at the first audit), the RunPod account balance in 18 launch logs and host paths in some logs
    and scripts. The author must then choose how to open the history (as is, rewrite, new repository
    from a snapshot or from a curated history; the audit gives the consequences of each), choose
    licences for code, text and data (there is no licence today), change the visibility, publish the M1
    release and those of the HRL search as full releases, and update the sentence of §9.7 that says the repository is private.
-   The audit was made at commit `c348707`. What came after it (pull requests from #45 on, the search's
-   launch logs, its releases) has not been audited and must be before opening.
+   The audit was made at commit `c348707` and extended on 2026-12-22 to pull request #87 and all releases: no credential;
+   the personal e-mail is in 147 commits; the results computed from Binance data
+   are under Binance's non-commercial, share-alike terms. The open decisions, in order, are in
+   `docs/public-release-decisions.md`.
 5. **Accept the scope**: a proposal with two negative studies, a search for an advantage of the hierarchy
    that ended without a confirmed result (§12 of the paper), no full-scale comparison of hierarchical
    and flat agents on real data, and no final out-of-sample test. The search was the author's decision of
@@ -165,6 +167,7 @@ and without a confirmation attempt. Record: `docs/hrl-search-results.md`; paper:
 - **What blocks the release now** is the list "Only the author can do these" above: the author's reading and
   approval of the manuscript and the errata; the decisions of `docs/public-release-audit.md`; the licence;
   the pending sentences of the AI-use statement; the open issues (#1, #4, #5, #8, #12, #13); and the
-  release itself. The public-release audit must also be extended to what was added after it.
+  release itself. The public-release audit must also be extended to what was added after it (done the same day:
+  its section "Update of 2026-12-22", and the decision sheet `docs/public-release-decisions.md`).
 - Unlike the earlier amendment, this one updates the tables and the list above where the search changed
   them. No status word changes, and the verdict stays "not ready for release".

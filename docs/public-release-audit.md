@@ -12,6 +12,10 @@
 
 This document reports; it decides nothing. Visibility, licence and history are the owner's decisions.
 
+> **Updated on 2026-12-22**: the section "[Update of 2026-12-22](#update-of-2026-12-22)" at the end covers everything
+> added since and can be read alone. The text from here to that section is the record of 2026-12-21, unchanged. The open
+> decisions, in plain words, are in [`public-release-decisions.md`](public-release-decisions.md).
+
 ## Method
 
 - **Secret scanner:** gitleaks 8.30.1, official release binary (checksum verified against the release's
@@ -286,3 +290,320 @@ where useful, SPDX headers).
 - **Legal points** (SSRN, Binance, Treasury, vendor output terms, licence compatibility) are stated as
   general knowledge or marked unverified; they are not legal advice.
 - The regex patterns are heuristic: a secret in an unusual format could escape both them and gitleaks.
+
+---
+
+# Update of 2026-12-22
+
+| | |
+|---|---|
+| Commit audited | `2732742` (`origin/v2`, pull request #87) |
+| New since the first audit | 131 commits, 839 distinct file versions (blobs), pull requests #45 to #87 (43, all merged), 11 releases |
+| Repository | still private, no licence, 0 forks. Remote branches: `v2`, `main`, `data/m1-campaign`, `data/m1-pilot-val`; the branches of merged pull requests are deleted |
+
+This section can be read without the first audit. It reports findings and leaves the decisions to the author. It is not legal advice.
+
+## Result in short
+
+- **No credential was found** in the material examined, new or old. **Nothing found requires a history rewrite
+  or a snapshot for security.** Either one would be a matter of preference.
+- **New and most important: the Binance archive has explicit terms.** Its data, and data derived from them, are
+  under CC BY-NC-SA 4.0 with further conditions: non-commercial use only, attribution to "Binance Vision", same licence for
+  redistributed derivative works, no hosting of the data or of derivative feeds. The first audit had not checked this. The results
+  computed from Binance data must stay outside any broader licence (MIT, CC BY, CC0) unless it is established, item by item, that they are not
+  derivative works; and a licence notice does not by itself permit a download that the terms forbid.
+- **Correction to the first audit:** it reported no server host name in the organisation's domain. There is one: the
+  annotated tags `m1-protocol-frozen` and `v1-ssrn-5458097` carry a tagger address of the form `ubuntu@<server>.<domain>`. The
+  name resolves in DNS. It is not a credential.
+- The items of the first audit that keep growing: commits with the personal e-mail (97 to 147), pull request bodies with the
+  orchestrator's footer and the full task text (30 to 42), pod identifiers (35 to 71).
+- The account balance did **not** spread: still the same 18 launch logs of the M1 campaign. `tools/runpod_run.py` no longer reads or
+  prints it (this change).
+- The AlphaPulse question is unchanged in kind and wider in reach: the HRL search and XL are built on the ports.
+
+## What was scanned
+
+| Material | Amount | Method | Result |
+|---|---|---|---|
+| All refs: 4 branches, 14 tags, 74 `refs/pull/*/head`, in a fresh mirror clone outside the repository | 270 commits (131 new); the pull refs add no commit of their own | gitleaks 8.30.1 (checksum verified), `git --log-opts=--all`: 192 commits scanned (270 less 78 merges, which it skips; the next rows cover every file version) | one hit, a **false positive**: `experiments/xl/runs/real-smoke-2026-12-21/report.json:87`, a cache key that the code computes as a digest of its inputs |
+| Working tree | – | gitleaks `dir` | the same hit |
+| Every blob | 1,867 (1,028 old, 839 new), `.gz` decompressed | regular expressions: the first audit's classes, rewritten, plus the new ones below | no credential; findings below |
+| Commit metadata and messages, tag objects | 270 commits, 14 tags | listing | below |
+| Pull requests, issues, comments, reviews, releases | 74 pull requests, 13 issues, 30 issue comments, 88 review comments, 21 reviews, 12 release texts | same expressions | below |
+| New releases | 17 archives in 11 releases, 2.45 GB packed, 3.65 GB unpacked | below | no credential |
+| GitHub Actions logs (not scanned by the first audit) | 314 runs, 708 files, 68 MB | gitleaks and the same expressions | nothing; GitHub-hosted runners' own paths only |
+| Repository settings | – | GitHub API | no Actions secret or variable, deploy key, webhook, ruleset, artifact or deployment; no open secret-scanning, code-scanning or Dependabot alert listed |
+
+New expressions: pod, machine and data-centre ids, `root@<ip>` and SSH ports, container host names, account and user ids,
+balance and spend lines, reservation and claim paths, agent job directories, `/tmp` work directories, node names, ORACLE task ids.
+The mirror, the downloads and the logs were kept in a private temporary directory outside the repository and deleted. No
+repository content went to an external service, with one exception that the task asked for: the review of this
+change by Codex (OpenAI), which read the repository's text as earlier reviews did.
+
+## Findings
+
+### Secrets and credentials
+
+None. The new launchers name `RUNPOD_API_KEY` and `RUNPOD_POD_ID` as variables; no value is in any file. Reservation ids (32
+hexadecimal digits in the ledger, `config.json` and `job.log`) are random row identifiers of this project, not access tokens.
+
+### Personal data
+
+| Finding | 2026-12-21 | Now |
+|---|---:|---:|
+| Commits with the author's personal webmail address | 97 | **147** (50 new) |
+| Commits with the author's work address | 11 | **49** (38 new) |
+| Merge commits by the orchestrator's bot (GitHub noreply address) | 31 | 74 |
+| Commits signed with a key of the author | 0 | 0 |
+| Files with the local user name of the author's workstation in a path | 1 | 1 (`results/edge/e4/run_attempt1.log`) |
+
+AI co-author lines: 94 Claude Opus 5.5, 38 Claude Fable 5.2, 7 Claude Sonnet 5.5, 8 "Claude Code". No personal address is in a
+new file; the work address stays in the paper's author block. No phone number and no other person's name was found (simple
+patterns only).
+
+### Infrastructure identifiers and host paths (at `v2`)
+
+| What | Where | New since the first audit? | Assessment |
+|---|---|---|---|
+| Pod ids: 71 distinct in 35 files | M1 launch logs (18 files), `results/hrl-search/ledger.jsonl`, `runs/*/spend.jsonl`, `runs/mandate-sim-c04/job.log`, `results/xl/xl-2026-12-21/launcher-spend.jsonl`, `checks/xl_results.out`, `docs/protocol-m1.md` | 36 of them (all the pods billed in the ledger) | By the records each pod was terminated by the launcher, a test or its own timer (not checked with the provider); the id alone opens nothing |
+| Provider machine ids: 6 | `spend.jsonl` of cycles 04b, 06, 07, 08, 09, 10; a seventh in the text of pull request #72 | yes | Machines of the provider, not ours |
+| Data centres (2) and countries | the same files (cycle 06 has a country and no centre), `docs/hrl-search-cycles.md`, pull request #72 | yes | Harmless |
+| Container host names | `bench.json` of the rate pilot (1), lease files in 9 releases (9) | yes | Dead containers |
+| Internal node names `s01`, `s02`, `s03` | 18 files (`bench.json`, the ledger, `docs/hrl-search-cycles.md`, `results/xl/xl3c-2026-12-21/README.md`, `checks/xl_results.out`) and 42 pull request bodies | in files: yes (the first audit found none); in bodies: 12 more | Names only |
+| Full host name of a server | tagger field of 2 annotated tags | no, **missed by the first audit** | See "Result in short". The M1 campaign's configurations record the id of the tag object `m1-protocol-frozen` as their commit, so re-creating that tag would break that link |
+| Pod IP address and SSH port | 1 M1 log | no; none in the new material | Terminated pod |
+| Absolute paths on hosts | 9 files. New: the ledger (4 rows, `source` field, and 30 versions of it in the history) and `runs/mandate-sim-c04/job.log` | 2 of 9 | An agent job directory; no secret |
+| `/tmp` work directories | 10 files under `results/hrl-search` | yes | Harmless |
+| Account balance | 18 M1 launch logs, between about $100 and $200 | **no new one** | Billing data of the organisation's account |
+| Spend of runs | ledger, `spend.jsonl`, documents: 98.33 USD of a 1,000 USD cap | yes | Published on purpose as the cost of the study |
+| Provider account id, user id, e-mail | – | – | none found |
+| Claim and state paths | `tools/runpod_job.py` and its test (`~/.local/state/hrl-search`) | yes | Default paths relative to the home directory, no user name |
+
+There is no `launch1.log` in the committed run records; the raw `job.log` of cycle 04 is the only new file with the launcher's own output.
+
+### GitHub text
+
+- **42 of 74 pull request bodies** (30 before) end with "ORACLE task `<uuid>` … on node `s0N`" **and** contain the whole task
+  text in a "Prompt" block. New ones: #45, #46, #50, #51, #54, #56, #57, #59, #62, #63, #79, #86. The nodes are `s01` in 16, `s03` in
+  14, `s02` in 12. The pull request of this change will be the 43rd if it is opened the same way. The other 32 were opened
+  by the author's account and have neither.
+- The task texts hold no credential. They are candid about the work: for example, one says that the author wants "a positive result
+  for the hierarchy that a hostile reader cannot explain away". That the author looked for a positive result is stated openly in `docs/hrl-search.md`.
+- **GitHub lists no edit** of any pull request or issue body, so there are no hidden earlier versions today.
+- Comments by bots: `chatgpt-codex-connector` (22 issue comments, 4 review comments), `github-code-quality` (84 review
+  comments), the orchestrator (3). They become public too. Four Codex findings and most code-quality remarks have no written answer.
+- Branch names: 12 of the 43 new ones have the orchestrator's form `oracle/<slug>-<id>`.
+
+### Releases
+
+Every downloaded archive matches its release's `SHA256SUMS`, and each `SHA256SUMS` is identical to the committed `raw-SHA256SUMS`.
+
+| Release | Archives | Size, MB | Content |
+|---|---:|---:|---|
+| `xl-2026-12-21` | 7 | 363.6 | 196 pickles, throughput files |
+| `hrl-search-mandate-sim-c01` | 1 | 88.3 | 39 pickles |
+| `-c02`, `-c03`, `-c04b` | 1 each | 220.5 each | 44 pickles each |
+| `-c05` | 1 | 221.1 | 44 pickles |
+| `-c06` | 1 | 220.8 | 44 pickles |
+| `-c07` | 1 | 222.8 | 44 pickles |
+| `-c08` | 1 | 260.4 | 44 pickles |
+| `-c09` | 1 | 200.8 | 44 pickles |
+| `-c10` | 1 | 211.9 | 44 pickles |
+
+- 631 pickles, read as opcodes only and never loaded. The only globals are NumPy's array constructors and two plain state classes
+  of the public library `optax`. No absolute path, no link and no path outside the archive's own folder. Owner of the members: `ubuntu`.
+- All eleven are marked as pre-releases. With `m1-campaign-2026-12-18` (0.43 GB) the releases hold 2.88 GB. All come from the
+  simulator; none holds market data.
+
+## Third-party and AlphaPulse files: additions to the table
+
+| Path | What it is | Origin | Question |
+|---|---|---|---|
+| `experiments/envs_xl/src/envs_xl/config.py` (and `tests/m2_reference.py`, `checks/regime_generator.py`) | the regime process with its parameters, transcribed | AlphaPulse simulator @ `7e29554d` | In the repository before, not in the first table. Written here, but its numbers are AlphaPulse's: same decision |
+| `experiments/xl/` (new since the first audit: the mandate task, the replay task and their two campaign scripts) | imports M1's package (features, encoder, networks, PPO) | written here. `m1.market` imports the port of the simulator | If the ports had to go, M1, XL and the HRL search would no longer run as committed |
+| Release `xl-2026-12-21`, file `…-xl1-raw.tar.gz` | trained weights of the XL-1 encoder | trained here on simulated paths that use AlphaPulse's regime parameters. The architecture is the paper's, not an AlphaPulse file | Same decision, weaker link. No weights are committed to the repository |
+| Releases `hrl-search-mandate-sim-*`, `m1-campaign-*` | trained policies and evaluations | same; cycle 09 uses the XL-1 encoder | same |
+| `checks/v1_regime_shares.py` | reads the verbatim AlphaPulse copies | written here | fails without them |
+| `results/hrl-search/cpu-real-*` (7 folders), `results/xl/xl3c-2026-12-21/`, `experiments/xl/runs/real-smoke-2026-12-21/`, `docs/xl-results.md` and the matching ledger rows | costs, returns and timings computed on the Binance replay | derived from `data.binance.vision` | Aggregates; no price series. Binance's terms below |
+| `docs/hrl-search-review-impl-3.md`, `docs/hrl-search-replay-endpoint.md` | reviews written by Codex | model output | OpenAI's terms below |
+| `docs/hrl-search*.md`, `docs/xl-results.md`, `docs/arxiv-submission.md`, most new code | written by Claude models | model output | Anthropic's terms below |
+| Treasury files | unchanged: 55 files, none new | – | below |
+
+The first table also needs one precision. The four ledgers of the edge search (`results/edge/e1/`, `e4/`, `e4/diag_markfill/` and `e5/`,
+`ledger.jsonl.gz`) hold **daily time series**, not only summary figures: the daily results of every simulated strategy, including
+the controls that simply hold BTC (all four) or ETH (E1), from which the daily price path can largely be rebuilt. E4 and E5 add funding
+rates averaged across contracts and a BTC trend series. E5 also holds a daily USDT/USD series. That matters for the Binance terms.
+
+## What should not be published as it stands
+
+Old items, in the first audit's numbering:
+
+| # | Item | Change |
+|---|---|---|
+| 1 | AlphaPulse files, ports, `v1/` | Undecided. More depends on them |
+| 2 | Personal e-mail in commits | 97 to 147 |
+| 3 | Pull request bodies | 30 to 42 |
+| 4 | Balance lines | Same 18 logs. The tool is fixed |
+| 5 | Host paths | 7 to 9 files |
+| 6 | Compiled `.pyc` in the history | Unchanged; now ignored by git |
+| 7 | Drafts not approved | Unchanged |
+
+New items:
+
+8. **Results derived from Binance data, without the attribution and licence notice that Binance's terms require** for redistributed
+   derivative works; and the four ledgers with daily series, whose status is unclear (below).
+9. The full server name in two tag objects. Accept it, or avoid it with a new repository.
+
+**Is a rewrite or a snapshot necessary now?** For security, no. It becomes necessary only if the author decides that something
+already in the history must not be public: the AlphaPulse files, the review plan, the Binance series or the e-mail address. Deleting a
+file in a new commit does not remove it from the history.
+
+## Facts that constrain the history options, recounted
+
+| Fact | 2026-12-21 | Now |
+|---|---:|---:|
+| Commits of this repository cited by hash in files | 28 | **70** |
+| Files that cite them (with the compressed ledgers) | 46 (49) | **155 (158)**, of which 72 in `results/hrl-search` and 28 in `results/xl` |
+| JSON files with a commit field | not counted | 159 |
+| `refs/pull/*` that GitHub keeps | 31 | 74 |
+| Releases and tags | 1 release, 3 tags | 12 releases, 14 tags |
+
+- **Paper:** commit `f5ac560`, tag `m1-protocol-frozen`, release `m1-campaign-2026-12-18`, and "its other releases". It also says that the
+  repository and the releases are private; that sentence must change at release. **README:** 11 commits, 5 tags or release
+  names (one a pattern for the ten HRL releases).
+- **Ledger of the HRL search:** 92 rows with 28 distinct commits. **48 rows (8 commits) already name commits that do not exist on the
+  remote**, because branches were rebased before merging: `mandate-build` 10 rows, `mandate-real-build` 14, `mandate-review3` 12,
+  `mandate-prereq-08-09` 12. `README.md` lists them (its "six rows" for `mandate-review3` are six runs, twelve rows). The 11 `SOURCE_COMMIT` files of the GPU runs all
+  name commits on `v2`.
+- Five cited commits are not on `v2`: `90d88e8`, `5ac07f5` and `660c9cd` (branch `data/m1-campaign`), `7a0bc9b` (branch
+  `data/m1-pilot-val`), `badeef6` (tag `m1-campaign-2026-12-18`). Those two branches and that tag must stay.
+- `experiments/edge/tests/test_trials_index.py` checks that the preregistration commits are ancestors of the current one. When they are missing
+  it is **skipped**, with a message, instead of failing, so after a rewrite, a snapshot or a curated history it would no longer check anything.
+- `git filter-repo` writes a table from old to new hashes. Publishing it would let readers follow the citations of a rewritten
+  history without touching the frozen files. It does not make the programs that compare a stored commit identifier accept the new one; that
+  would have to be tested. A one-commit snapshot has no such table. It also lacks the older
+  versions of the code: the runners of the HRL search accept a stored run only with the code that produced it (`README.md`, "Reproduce"), so
+  the summaries of most cycles could not be rebuilt from the releases with the public code.
+- An option that the first audit did not list (**E** in the decision sheet): a new repository that receives the same branches and tags unchanged.
+  All hashes keep working and the e-mail addresses stay public, while pull requests, issues, reviews and Actions logs stay behind.
+- The dated history and the pull requests are evidence of when protocols and results were recorded. They do not prove that nobody had seen
+  results earlier, and the paper names exceptions (E5, the basis audit). A snapshot removes it
+  from public view. A curated history keeps the commit dates, which anyone can set, but not GitHub's own records.
+
+## Terms read on the providers' pages (2026-12-22)
+
+All pages were read on 2026-12-22. Quotes were matched against the page's own text unless marked. This is a reading of public pages,
+**not legal advice**.
+
+### Binance public data archive
+
+[Binance Vision Dataset Terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md), version 1.1, "Last
+Updated: December 21, 2026" (also on [the archive](https://data.binance.vision/Binance_Vision-Terms_of_Use.pdf)), and its
+[FAQ](https://github.com/binance/binance-public-data/blob/master/FAQ.md). Our data were downloaded on 2026-12-17 and 2026-12-18, under
+[version 1.0](https://github.com/binance/binance-public-data/blob/bd110bb04caad6ad964a0098809f18343b1e104b/TERMS_AND_CONDITIONS.md) of 2026-08-26, and §1.4 says that a later
+amendment "does not affect your rights to Datasets already downloaded under the terms in effect at the time of download." So version 1.0
+governs our copies and 1.1 any new download. The clauses below are in both with the same meaning, except where noted. The FAQ is of
+2026-12-21.
+
+- **They cover this archive** (§2.1: data "made available through https://data.binance.vision/") **and derived data** (§2.4): "Use of any
+  data derived from, calculated with, or extracted from the Datasets (including charts, models, and derivative analytical indicators) is
+  strictly governed by these Vision Dataset Terms."
+- **Licence** (§3.1): "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License".
+- **Permitted** (§4.1): "limited to academic research, non-monetized open educational projects, algorithmic historical backtesting for
+  purely personal non-production research, and non-commercial open-source data science evaluations."
+- **Commercial use** (§3.5) "requires a separate, written enterprise data license agreement executed with Binance". Version 1.1 adds a
+  permission for trading with one's own funds.
+- **No hosting** (§4.4; §4.3 in 1.0): not to "license, sub-license, sell, rent, lease, host, or commercially exploit the Datasets or any
+  derivative real-time or historical data feeds".
+- **Redistributed derivative works** (§4.7; §4.5 in 1.0): "appropriate attribution to Binance Vision and remains licensed under the
+  identical `CC BY-NC-SA 4.0` terms."
+- **Publishing results** (FAQ 15): "Non-commercial publication of aggregate statistics and charts is permitted where the material is
+  free, carries no advertising, has no paywall or subscription, and is not intended to generate client instructions, leads or product
+  sales." FAQ 16: "Whether an output is an adaptation requires assessment."
+
+What this means here: the tables and summary results fit the FAQ's case if the publication is non-commercial. No raw price file is in the
+repository.
+
+**External services.** Version 1.1 (§4.6) lets a storage or AI provider process the data only as a processor, without retention or use for
+training. Version 1.0 has no such clause. Agents and reviewers of three AI vendors worked in this repository, where the derived results are. Which
+Binance-derived material reached which service, and under which account terms, was not established. It belongs in the question to Binance.
+
+**Not stated by the terms:** whether file lists and checksums may be published (FAQ 8 only recommends keeping them), and
+whether the daily series in the four edge ledgers are "aggregate statistics" or a "derivative … data feed". **Not verified:** the
+general Terms of Use on binance.com, which did not open to an automated reader. Whether research by a company that builds trading
+systems is "non-commercial" is for the author to settle, with Binance if in doubt (the terms give data.licensing@binance.com).
+
+### SSRN
+
+- **Revision** ([page](https://www.elsevier.support/ssrn/answer/how-do-i-revise-a-submission), updated 6 November 2026): the author uses "Revise".
+  "Previous versions will not be saved." To keep both, one posts a separate submission and SSRN can group the two in a "Version Group". So
+  a plain revision **replaces v1's PDF on SSRN**. That the abstract number stays the same is **not verified** (no page read says it).
+- **Copyright** ([page](https://www.elsevier.support/ssrn/answer/copyright-policy), 3 August 2026): "You do not transfer copyright for any papers (or
+  other documents) you post on SSRN. When you upload a paper, you give SSRN the non-exclusive right to post and distribute your paper."
+- **Posting elsewhere** ([page](https://www.elsevier.support/ssrn/news/welcome-to-ssrn-elseviers-preprint-server), 3 August 2026): "You hold the copyright
+  to your manuscript and are free to post it to other sites". GitHub is not named. Nothing was found about re-posting the PDF *as
+  downloaded from SSRN*, with its stamp: **not verified**. The copies in `v1/` are the author's own builds, not that download.
+- **Licence** ([page](https://www.elsevier.support/ssrn/answer/cc-licensing), 21 July 2026): "Applying a CC license is entirely optional." The options
+  read there are CC BY, CC BY-NC, CC BY-NC-ND, CC0 and no reuse without permission; **no ShareAlike licence** ([SSRN's blog](https://blog.ssrn.com/2026/07/20/ssrn-will-now-allow-you-to-choose-the-licence-thats-right-for-your-work/) of 20 July 2026 also
+  names CC BY-ND). Which licence v1 has today was not checked. "Once you apply a Creative
+  Commons license to your work, it is permanent." Changes go only "from a more restrictive license to a less restrictive one."
+- **AI use** ([page](https://www.elsevier.support/ssrn/answer/AI), 3 August 2026): "authors must disclose any material use of generative AI", in the PDF;
+  AI tools "must not be listed or cited as authors". The paper's section "Use of AI Tools" is that disclosure.
+
+### U.S. Treasury
+
+- The rates are "indicative closing market bid quotations on the most recently auctioned Treasury Bills in the over-the-counter market as
+  obtained by the Federal Reserve Bank of New York"
+  ([page](https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics), no date shown).
+- **Not verified:** a licence or public-domain statement for these files. The [site policies](https://home.treasury.gov/subfooter/site-policies-and-notices)
+  page contains neither "copyright" nor "public domain". Works of the federal government are generally not under copyright in the
+  United States, which is general knowledge and not a statement of that page. Name the source and claim no licence over the files.
+
+### arXiv
+
+[Licence page](https://info.arxiv.org/help/license/index.html) (no date shown). Offered: CC BY 4.0, CC BY-SA 4.0, CC BY-NC-SA 4.0,
+CC BY-NC-ND 4.0, arXiv's perpetual non-exclusive licence 1.0, CC Zero. This confirms the first audit's list. "The license chosen is
+irrevocable and cannot be changed." The page does not mention SSRN; the submitter must have the right to grant the licence.
+
+### GitHub
+
+- Opening a repository ([page](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)):
+  "Actions history and logs will be visible to everyone." Closing it again does not recall copies: public forks stay public.
+- After a force-push ([page](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)),
+  `refs/pull/` cannot be overwritten, "since GitHub marks those as read-only", and "GitHub Support won't remove non-sensitive data". An
+  e-mail address may well count as non-sensitive, so a rewrite in place cannot be relied on to hide it.
+- [Archiving a pull request](https://docs.github.com/en/communities/moderating-comments-and-conversations/archive-pull-requests) leaves it "only
+  visible to people with triage access or higher". This is an option that the first audit did not have. Not verified: that it works on merged pull
+  requests, and whether `refs/pull/*` stays readable.
+- What a public repository grants GitHub ([terms of service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), section D): "use of
+  Your Content to develop, train, and improve artificial intelligence and machine learning models and technologies of GitHub and our Affiliates
+  is within the scope of this license". Other users may view it and fork it on GitHub. Whoever consents to publication should know this. The terms
+  of the organisation's own GitHub plan were not checked.
+- An edited body keeps its [edit history](https://docs.github.com/en/communities/moderating-comments-and-conversations/tracking-changes-in-a-comment);
+  the content of a past revision can be deleted, revision by revision.
+- [Issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/administering-issues/transferring-an-issue-to-another-repository): "A private
+  repository issue cannot be transferred to a public repository."
+
+### Terms on model outputs
+
+Anthropic ([commercial terms](https://www.anthropic.com/legal/commercial-terms), 17 June 2025): the customer "owns its Outputs". OpenAI
+([terms of use](https://openai.com/policies/row-terms-of-use/), 1 January 2026): "you … own the Output", "to the extent permitted by applicable law".
+Google ([Gemini API terms](https://ai.google.dev/gemini-api/terms), 23 March 2026): "Google won't claim ownership over that content." Which of each
+vendor's terms governs the accounts used here was not checked. Whether model output is protected by copyright at all is a separate and
+unsettled question.
+
+## Two fixes made with this update
+
+- `tools/runpod_run.py` estimates the spend of a run from its pods' prices and hours, rejected pods included, as `tools/runpod_job.py` does. It no
+  longer asks the provider for the account balance. Tests: `tools/test_runpod_run.py`. The old logs are untouched.
+  If one of the run's own pods is still listed at the end, it says so.
+- `.gitignore` at the root now covers `__pycache__/` and `*.pyc`.
+
+## Limits of this update
+
+- The regular expressions are heuristic. Pickled arrays were not decoded. The PDFs of `v1/` have not changed and were not read again.
+- The first audit's exact expressions were not kept in the repository. Its classes were rewritten and run over old and new blobs alike.
+- Names of people were searched with simple patterns only.
+- Projects, organisation settings and GitHub's cached pages were not inspected.
+- The commits of this change came after the scan of the history; gitleaks was run again on the working tree that holds them.
+- Legal points: only what the cited pages say.

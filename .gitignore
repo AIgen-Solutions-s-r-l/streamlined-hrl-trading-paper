@@ -10,6 +10,8 @@
 !v1/**
 !checks/*.out
 manuscript/*.pdf
+__pycache__/
+*.pyc
 
 # diagnostic runs of checks/hrl_pace_common.py (reduced sizes; never read by the runner)
 experiments/xl/xl/pace_common_diagnostic.json
