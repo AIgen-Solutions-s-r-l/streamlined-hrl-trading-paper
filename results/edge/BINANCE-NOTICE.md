@@ -6,7 +6,7 @@ Changed by AIgen Solutions S.r.l. Non-commercial use only.**
 **What it covers in this folder.** Everything in this folder: the four ledgers (`e1/`, `e4/`, `e4/diag_markfill/`, `e5/`), the run records and
 logs, and `trials.json`. The ledgers hold daily series, among them the daily returns of simply holding BTC (all four)
 and ETH (E1), from which much of the price history can be rebuilt. E4 and E5 also hold funding rates averaged across contracts and a
-BTC trend series; E5 a daily USDT/USD series.
+BTC trend series. The USDT/USD series in E5 is an assumed stress path, not market data, and its Treasury rates are not Binance data.
 
 **What was changed.** Files of the archive were selected, checked and joined, and the results were computed from them. No
 price file of the archive is in this repository.
