@@ -1,0 +1,125 @@
+[2026-12-22T11:06:02] [shard 0] control twap: dev IS 29.977 bp (50.1s)
+[2026-12-22T11:06:46] [shard 0] control immediate: dev IS 28.188 bp (44.1s)
+[2026-12-22T11:07:31] [shard 0] control hourly: dev IS 33.939 bp (44.6s)
+[2026-12-22T11:08:15] [shard 0] control passive_first: dev IS 23.940 bp (44.5s)
+[2026-12-22T11:08:16] [shard 0] control twap: validation IS 41.089 bp
+[2026-12-22T11:08:16] [shard 0] control immediate: validation IS 42.493 bp
+[2026-12-22T11:08:16] [shard 0] control hourly: validation IS 45.699 bp
+[2026-12-22T11:08:16] [shard 0] control passive_first: validation IS 35.222 bp
+[2026-12-22T11:09:01] [shard 0] control fixed_m0_p0: validation IS 42.023 bp
+[2026-12-22T11:09:02] [shard 0] control fixed_m0_p1: validation IS 31.659 bp
+[2026-12-22T11:09:02] [shard 0] control fixed_m0_p2: validation IS 30.001 bp
+[2026-12-22T11:09:02] [shard 0] control fixed_m1_p0: validation IS 36.008 bp
+[2026-12-22T11:09:03] [shard 0] control fixed_m1_p1: validation IS 32.569 bp
+[2026-12-22T11:09:03] [shard 0] control fixed_m1_p2: validation IS 30.941 bp
+[2026-12-22T11:09:04] [shard 0] control fixed_m2_p0: validation IS 35.624 bp
+[2026-12-22T11:09:04] [shard 0] control fixed_m2_p1: validation IS 34.404 bp
+[2026-12-22T11:09:04] [shard 0] control fixed_m2_p2: validation IS 32.591 bp
+[2026-12-22T11:09:09] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:09:25] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:09:35] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:09:36] [shard 0]   H_r0_s900 checkpoint 1/2: validation IS s900 40.407 bp
+[2026-12-22T11:09:36] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:09:38] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:09:39] [shard 0]   H_r0_s900 checkpoint 2/2: validation IS s900 40.409 bp
+[2026-12-22T11:09:40] [shard 0] fit H_r0_s900: 1,344 simulated hours in 3.9s (end to end 35.1s), compile 8.5s, failures {900: {}}
+[2026-12-22T11:09:44] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:09:45] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:09:55] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:09:57] [shard 0]   H_r1_s900 checkpoint 1/2: validation IS s900 40.403 bp
+[2026-12-22T11:09:57] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:09:59] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:00] [shard 0]   H_r1_s900 checkpoint 2/2: validation IS s900 40.411 bp
+[2026-12-22T11:10:00] [shard 0] fit H_r1_s900: 1,344 simulated hours in 3.6s (end to end 19.9s), compile 8.8s, failures {900: {}}
+[2026-12-22T11:10:04] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:05] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:15] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:16] [shard 0]   H_r2_s900 checkpoint 1/2: validation IS s900 40.388 bp
+[2026-12-22T11:10:16] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:18] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:19] [shard 0]   H_r2_s900 checkpoint 2/2: validation IS s900 40.411 bp
+[2026-12-22T11:10:19] [shard 0] fit H_r2_s900: 1,344 simulated hours in 3.8s (end to end 19.5s), compile 8.0s, failures {900: {}}
+[2026-12-22T11:10:21] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:28] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:38] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:39] [shard 0]   F_r0_s900 checkpoint 1/2: validation IS s900 40.4 bp
+[2026-12-22T11:10:39] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:42] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:44] [shard 0]   F_r0_s900 checkpoint 2/2: validation IS s900 40.397 bp
+[2026-12-22T11:10:44] [shard 0] fit F_r0_s900: 1,344 simulated hours in 6.0s (end to end 24.6s), compile 7.2s, failures {900: {}}
+[2026-12-22T11:10:45] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:47] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:57] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:10:58] [shard 0]   F_r1_s900 checkpoint 1/2: validation IS s900 40.39 bp
+[2026-12-22T11:10:58] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:02] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:03] [shard 0]   F_r1_s900 checkpoint 2/2: validation IS s900 40.381 bp
+[2026-12-22T11:11:03] [shard 0] fit F_r1_s900: 1,344 simulated hours in 6.2s (end to end 19.1s), compile 7.3s, failures {900: {}}
+[2026-12-22T11:11:05] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:06] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:16] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:17] [shard 0]   F_r2_s900 checkpoint 1/2: validation IS s900 40.361 bp
+[2026-12-22T11:11:17] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s900_base_m/h64T24_s0_vol_25ca361d8dfb77c1/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:21] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:22] [shard 0]   F_r2_s900 checkpoint 2/2: validation IS s900 40.334 bp
+[2026-12-22T11:11:22] [shard 0] fit F_r2_s900: 1,344 simulated hours in 6.1s (end to end 18.9s), compile 7.1s, failures {900: {}}
+[2026-12-22T11:11:27] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:27] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s0_base_m/h64T24_s0_vol_d6376105bc66335f/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:37] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:38] [shard 0]   H_r2_s0 checkpoint 1/2: validation IS s0 40.406 bp
+[2026-12-22T11:11:38] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s0_base_m/h64T24_s0_vol_d6376105bc66335f/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:41] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:42] [shard 0]   H_r2_s0 checkpoint 2/2: validation IS s0 40.418 bp
+[2026-12-22T11:11:42] [shard 0] fit H_r2_s0: 1,344 simulated hours in 3.7s (end to end 19.5s), compile 8.3s, failures {0: {}}
+[2026-12-22T11:11:42] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:43] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:49] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:56] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:57] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:58] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:11:59] [shard 0] eval H seed 0: dev IS 25.927 bp
+[2026-12-22T11:12:00] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:01] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s0_base_m/h64T24_s0_vol_d6376105bc66335f/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:12] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:13] [shard 0]   F_r2_s0 checkpoint 1/2: validation IS s0 40.372 bp
+[2026-12-22T11:12:13] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s0_base_m/h64T24_s0_vol_d6376105bc66335f/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:16] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:18] [shard 0]   F_r2_s0 checkpoint 2/2: validation IS s0 40.369 bp
+[2026-12-22T11:12:18] [shard 0] fit F_r2_s0: 1,344 simulated hours in 6.1s (end to end 19.1s), compile 7.5s, failures {0: {}}
+[2026-12-22T11:12:18] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:19] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:26] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:33] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:34] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:36] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:37] [shard 0] eval F seed 0: dev IS 25.883 bp
+[2026-12-22T11:12:41] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:42] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s1_base_m/h64T24_s0_vol_abbee405a4c90eee/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:52] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:53] [shard 0]   H_r2_s1 checkpoint 1/2: validation IS s1 40.444 bp
+[2026-12-22T11:12:53] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s1_base_m/h64T24_s0_vol_abbee405a4c90eee/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:55] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:56] [shard 0]   H_r2_s1 checkpoint 2/2: validation IS s1 40.476 bp
+[2026-12-22T11:12:56] [shard 0] fit H_r2_s1: 1,344 simulated hours in 3.6s (end to end 19.5s), compile 8.5s, failures {1: {}}
+[2026-12-22T11:12:56] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:57] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:58] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:12:59] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:00] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:01] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:02] [shard 0] eval H seed 1: dev IS 25.971 bp
+[2026-12-22T11:13:04] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:05] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s1_base_m/h64T24_s0_vol_abbee405a4c90eee/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:15] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:17] [shard 0]   F_r2_s1 checkpoint 1/2: validation IS s1 40.467 bp
+[2026-12-22T11:13:17] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/train_s1_base_m/h64T24_s0_vol_abbee405a4c90eee/b00001.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:20] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/val_base_m/h64T24_s0_vol_375b9cd3ca22bc2b/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:21] [shard 0]   F_r2_s1 checkpoint 2/2: validation IS s1 40.507 bp
+[2026-12-22T11:13:21] [shard 0] fit F_r2_s1: 1,344 simulated hours in 6.1s (end to end 19.2s), compile 7.5s, failures {1: {}}
+[2026-12-22T11:13:21] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:22] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:24] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:25] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:26] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:27] [shard 0]   cache miss /tmp/claude-hrl0809/runs/smoke-09/cache/dev_base_m/h64T24_s0_vol_0e930399e838e487/b00000.npy: computing ELTRA outputs in place
+[2026-12-22T11:13:29] [shard 0] eval F seed 1: dev IS 25.997 bp

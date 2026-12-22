@@ -411,6 +411,22 @@ stops (A7).
   outcome under `results/hrl-search/runs/` is read.
 - **Reservation.** Estimate 0 USD (local CPU), closed with 0 GPU-hours.
 
+**As run** (2026-12-22, commit `8f04301`, CPU, nothing billed): 6 ledger runs, 0 failed, 0 abandoned,
+0 GPU-hours. Both calibrations passed on their first run. The review then asked for the check's
+cells in the record, and the script ran a second time with equal numbers. Both smoke runs and the
+rehearsal are complete, NOT A RESULT. The test suite at that commit: 278 passed, 22 skipped (they
+need the real-data panel), 0 failed.
+
+- `mandate-sim-08`: `arms_config_sha` `90e89db54700ca60`. `mandate-sim-09`: `arms_config_sha`
+  `eece9ceaefff94cb`. Command lines, calibration residuals, costs and the review:
+  `docs/decisions/XL.md`, 2026-12-22, final round.
+- Added to the plan after the review: `checks/hrl_final_round.py` (what each level sees; upper
+  decisions with nothing left to allot), a script rather than a ledger run, untrained policies only.
+- The ledger rows of the two smoke runs name a temporary directory as their output. Their files,
+  without the pickles, are in `results/hrl-search/cpu-smoke-prereq-{08,09}-2026-12-22/`; the
+  rehearsal's are in `cpu-smoke-prereq-09-pod-2026-12-22/`, the benches' in
+  `cpu-bench-prereq-{default,08,09}-2026-12-22/`.
+
 ## Cycle `xl`, local CPU run `xl3c-cpu-2026-12-21`: XL-3 (c), simulator-trained policies on the replay
 
 **Plan** (`docs/protocol-xl.md`, XL-3 (c), and its amendments of 2026-12-21: deferred until the
