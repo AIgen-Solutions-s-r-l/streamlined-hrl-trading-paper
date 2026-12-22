@@ -417,3 +417,25 @@ rung rule and a non-degeneracy check before any calibration ran. Details:
 - **Not changed:** the controls (they reproduce cycle `mandate-review3`'s to the last digit), the
   endpoint, the pass conditions, the stop rules. CPU only; nothing trained beyond smoke scale; no
   outcome under `results/hrl-search/runs/` read.
+
+## 2026-12-22: HRL search closed and written up; the paper reports it as counts and exploration (issues #1, #8, #13)
+
+The author's decision A7 (`docs/hrl-search.md`) ended the search after a last round of four cycles.
+Record: `docs/hrl-search-results.md`, numbers from `checks/hrl_search_results.py`.
+
+- **In the paper.** A new §12 after the two negative studies, with no table and no value of D: sections 2.1 and
+  7 of the programme allow counts and labelled descriptions only. M1's result is unchanged. XL appears
+  only as an exploratory campaign that exists and is not reported.
+- **"Not tested on real data" is narrowed.** The abstract and the conclusion now say that no
+  full-scale comparison of a hierarchical and a flat agent was made on real data. The broader sentence was no
+  longer true: XL-3 (c) replayed simulator-trained policies on development data. Amendment A4 asks for "no
+  learned agent was compared on real data", but the ledger holds two smoke runs that computed both arms'
+  shortfall there, so §12 names them.
+- **The artefact is told with its lesson.** The difference that exceeded the minimum relevant effect came from
+  a training setting shared by both arms. The write-up says which rules would have let it through.
+- **Counting.** A run is a closed ledger row. The two launcher tests are billed to the programme and are
+  not runs of a cycle. Cycle 04's second run is `ok` in the ledger and incomplete as evidence; it is
+  counted among the ok runs and disclosed as incomplete.
+- **Release.** `docs/release-checklist.md`: the release no longer waits for the search.
+- **Not changed.** The programme, its amendments, the plans, the ledger and the summaries. Discrepancies
+  found in them are listed in the write-up, Section 8.
