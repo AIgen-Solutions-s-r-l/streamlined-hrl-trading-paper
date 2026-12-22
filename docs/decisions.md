@@ -455,3 +455,49 @@ Record: `docs/hrl-search-results.md`, numbers from `checks/hrl_search_results.py
 - **`tools/runpod_run.py`** computes the run's spend from its pods' prices and hours and never reads the account balance: the balance is
   billing data of the organisation, and it had entered 18 committed logs. Those logs are not edited.
 - **`.gitignore`** covers `__pycache__/` and `*.pyc`: one compiled file had entered the history that way.
+
+## 2026-12-22: public release, the author's eight decisions (issue #13)
+
+Given by the author to the operator on 2026-12-22, in answer to `docs/public-release-decisions.md`. The
+numbers are those of the sheet. Nothing was opened, rewritten or redacted with this entry.
+
+1. **AlphaPulse material and `v1/`: all of it may be published and reused.** The author confirms that the organisation agrees.
+   *Implies:* the three copied files, the ports, `v1/` and the releases stay, and a licence can cover them.
+2. **The review plan** (`docs/review/2026-12-17-revision-plan-v2.md`) **was written by the author himself.** *Implies:* no
+   third person's consent is needed. The paper's AI-use statement now says who wrote it.
+3. **Results computed from Binance data, the four ledgers of E1, E4 and E5 included: published without asking Binance
+   first**, with the licence notice and the credit.
+   - *The recommendation was different.* The sheet and the operator recommended asking Binance first and publishing
+     the ledgers only after a clear yes. The author chose this knowing that the risk of a dispute is his.
+   - *The risk, as the sheet states it:* "A licence notice does not make a forbidden download allowed. You carry the risk." The
+     ledgers hold daily series from which a reader can rebuild much of the price history. The terms forbid to host "derivative
+     real-time or historical data feeds" and do not say whether such series are one.
+   - *Not answered:* the sheet asks to establish first that the research is non-commercial, that is, that the data and results
+     serve no product, client or sale. The answer does not say. It is a step for the author in `docs/release-checklist.md`.
+4. **History: this repository is opened as it is.** *Implies:* every commit, tag and link keeps working, and the whole past becomes
+   readable. The author accepts that the personal e-mail address in the commit metadata becomes public, for good.
+5. **Pull request bodies: left as they are.** *Implies:* the full instructions to the AI agents and the names of internal
+   machines become public. They back the record of AI use.
+6. **Technical traces in committed logs: left as they are.** This is the sheet's recommendation when the repository is opened as it is; it was not
+   asked separately. *Implies:* machine identifiers, paths and 18 account balances stay readable; none gives access to anything.
+7. **Licences, as the sheet recommends.** Rights holder for code and results: **AIgen Solutions S.r.l.** The author remains the
+   author of the paper.
+   - Code: Apache-2.0. Simulated results: CC BY 4.0.
+   - Results computed from Binance data: CC BY-NC-SA 4.0 with credit to "Binance Vision".
+   - U.S. Treasury files: source named, nothing claimed.
+   - The paper: arXiv's basic non-exclusive licence at submission, all other rights reserved, and no Creative Commons licence on
+     SSRN. The choice on arXiv is final for each version.
+   - The repository's documents: no licence for now. One can be added later; one that is given cannot be taken back.
+8. **When: at release**, after the author's approval of the paper, the errata and the AI-use statement (decision of 2026-12-21).
+
+**How they are applied, and choices made in applying them**
+
+- **Files.** `LICENSE`, `LICENSES/`, `NOTICE`, the map in `README.md` (section "Licences") and a `BINANCE-NOTICE.md` in each folder that
+  holds results from Binance data.
+- **Files that mix sources take the stricter label whole**, because a licence cannot be attached to half a file: the ledger of
+  the HRL search, `metrics/metrics.yaml` and three outputs in `checks/`. Lists of archive files and contracts, timings
+  measured on the Binance panel and two settings files that quote results are uncertain, and take the stricter label too.
+- **AlphaPulse's result file** of the v1 baselines is a simulated result, so it is under CC BY 4.0; AlphaPulse's code is under Apache-2.0.
+- **READMEs inside code folders are documents**, so they have no licence. This is the stricter reading of answer 7.
+- **The paper and the README describe the state at release** (public repository, its address, the licences). Until the visibility is switched
+  those sentences are ahead of the facts. The steps of the day are in `docs/release-checklist.md`.

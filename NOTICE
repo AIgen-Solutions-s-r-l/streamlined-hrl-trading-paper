@@ -1,0 +1,69 @@
+Streamlined Hierarchical Reinforcement Learning for Algorithmic Trading, revision v2
+Copyright 2025-2026 AIgen Solutions S.r.l.
+
+https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper
+
+AIgen Solutions S.r.l. is the rights holder for the code and for the results. The author of the
+paper is Alessio Rocchi. The table in README.md, section "Licences", says which licence covers
+which file. Not every file has a licence.
+
+1. CODE
+Licensed under the Apache License, Version 2.0 (file LICENSE). This includes the simulator and the
+baseline strategies copied from AlphaPulse, a private code base of the same rights holder
+(checks/data/alphapulse_market_simulator_7e29554d.py and
+experiments/m1/reference/alphapulse_baselines_7e29554d.py), and the code ported or transcribed from them.
+
+2. SIMULATED RESULTS
+Licensed under CC BY 4.0 (LICENSES/CC-BY-4.0.txt, https://creativecommons.org/licenses/by/4.0/).
+Credit: "AIgen Solutions S.r.l., streamlined-hrl-trading-paper", with the address above. The files
+attached to the repository's twelve data releases (m1-campaign-2026-12-18, xl-2026-12-21 and
+hrl-search-mandate-sim-*) hold simulated results and policies trained on them, and are under the same licence.
+
+3. RESULTS COMPUTED FROM BINANCE DATA
+Licensed under CC BY-NC-SA 4.0 (LICENSES/CC-BY-NC-SA-4.0.txt,
+https://creativecommons.org/licenses/by-nc-sa/4.0/). NON-COMMERCIAL USE ONLY.
+Credit: "Source data: Binance Vision, https://data.binance.vision/, CC BY-NC-SA 4.0. Changed by
+AIgen Solutions S.r.l.", with the address above.
+What was changed: spot, perpetual and quarterly-futures files of the archive were downloaded on 17 and 18
+December 2026, checked, selected and joined. The files here hold what was computed from them: simulated daily returns of
+trading rules, statistics, costs, timings, counts, lists of contracts and lists of source files with
+their checksums. No price file of the archive is included. The daily series in
+the four ledgers of results/edge/ include the returns of simply holding BTC (and ETH in E1).
+The archive's own terms also apply to these files. Those in effect when the data were downloaded are the
+Binance Vision Dataset Terms, version 1.0 of 26 August 2026:
+https://github.com/binance/binance-public-data/blob/bd110bb04caad6ad964a0098809f18343b1e104b/TERMS_AND_CONDITIONS.md
+Their clauses that matter most to a reader who wants to reuse the files:
+  2.4 "Use of any data derived from, calculated with, or extracted from the Datasets (including
+      charts, models, and derivative analytical indicators) is strictly governed by these Vision
+      Dataset Terms."
+  4.1 "Permitted non-commercial uses are limited to academic research, non-monetized open
+      educational projects, algorithmic historical backtesting for purely personal non-production
+      research, and non-commercial open-source data science evaluations."
+  4.3 "You shall not license, sub-license, sell, rent, lease, host, or commercially exploit the
+      Datasets or any derivative real-time or historical data feeds."
+  4.5 "You shall ensure that any redistributed derivative work based on the Datasets provides
+      appropriate attribution to Binance Vision and remains licensed under the identical
+      `CC BY-NC-SA 4.0` terms"
+Version 1.1 of 21 December 2026 governs new downloads:
+https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md
+Binance does not sponsor, endorse or approve this work. A file BINANCE-NOTICE.md stands in every
+folder that holds such results and names them.
+
+4. U.S. TREASURY FILES
+experiments/data/riskfree/ holds the Daily Treasury Bill Rates of the U.S. Department of the Treasury
+as downloaded from https://home.treasury.gov on 18 December 2026, and a list of them. No right is claimed over them.
+
+5. LICENCE TEXTS
+LICENSE is the text published by the Apache Software Foundation; the files in LICENSES/ are the
+texts published by Creative Commons. They are unmodified, and no right is claimed over them.
+
+6. THE PAPER AND THE DOCUMENTS
+The paper (manuscript/), the texts of its first version (v1/, except the scripts in v1/tools/) and the
+repository's documents have no licence here: all rights reserved. Reading them, and forking the
+repository on GitHub under GitHub's terms, is possible without one.
+
+7. USE OF AI MODELS
+Parts of this repository (code, text, checks and reviews) were written by AI models of Anthropic,
+OpenAI and Google, under the author's direction. The statement is in the paper, section "Use of AI
+Tools", and its record in docs/ai-use-statement-draft.md. Whether and how far copyright protects
+such parts is unsettled; the licences above apply to whatever rights exist.

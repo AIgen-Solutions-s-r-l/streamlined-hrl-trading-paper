@@ -3,6 +3,9 @@
 2026-12-22. For the author. Evidence and sources: [`public-release-audit.md`](public-release-audit.md), section "Update of
 2026-12-22". This is not legal advice. Nothing here has been decided or carried out.
 
+> **Answered on 2026-12-22.** The answers are in the last table; what each implies is in [`decisions.md`](decisions.md). The rest of this
+> sheet is the text on which the author decided, unchanged. The author's steps are now in [`release-checklist.md`](release-checklist.md).
+
 **Nothing urgent.** No password or key was found, and nothing found has to be removed for security.
 
 **Why this order.** Deleting a file today does not delete its old versions: whoever opens the repository can read all of its past. So
@@ -140,6 +143,6 @@ matters most if `v1/` is left out in 1.
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Recommended | A | A | A | A (else D) | A | A (C with 4D) | see table | A |
-| Yours | | | | | | | | |
+| Yours (2026-12-22) | A | A: the author wrote it | **C** | A | A | A (follows from 4; not asked separately) | as recommended; code and results belong to AIgen Solutions S.r.l. | A |
 
 Write them in `docs/decisions.md` with the date. After that an agent can prepare everything except the steps marked "you".

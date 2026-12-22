@@ -6,7 +6,9 @@ v1 is SSRN 5458097 (8 September 2025, 42 pages). It has errors. This repository 
 that is scientifically coherent, verifiable and reproducible. The aim is to fix errors and report
 what the evidence supports, including null and negative results, not to make the results look better.
 
-**Status: not released.** What blocks a release is in [`docs/release-checklist.md`](docs/release-checklist.md).
+**Status.** The state of the release, and what was checked for it, is in [`docs/release-checklist.md`](docs/release-checklist.md).
+The repository is public at <https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper>. Not everything in it is free to
+reuse: see [Licences](#licences).
 Both empirical studies of v2 are negative: no learned agent beat cash on the synthetic simulator, and
 17 preregistered trials of simple rules on real data found no credible edge. A later exploratory search for
 an execution task on which the hierarchy beats a flat agent ended on 2026-12-22 without a candidate or a
@@ -24,7 +26,10 @@ hierarchical and a flat agent was made on real data.
 | `docs/errata.md` | Every error found in v1 and how v2 resolves it. |
 | `docs/decisions.md` | Decisions, with date and reason. Protocol amendments go here too. |
 | `docs/release-checklist.md` | Release gates and Definition of Done, with status and evidence. |
-| `docs/ai-use-statement-draft.md` | Draft of the AI-use statement. Not approved by the author. |
+| `docs/ai-use-statement-draft.md` | Record behind the paper's AI-use statement, and the sentences that wait for the author's approval. |
+| `docs/arxiv-submission.md` | Requirements of arXiv and SSRN, and the author's steps at upload. |
+| `docs/public-release-*.md` | What was checked before the repository was opened, and the author's decisions. |
+| `LICENSE`, `LICENSES/`, `NOTICE` | Licence texts, rights holder, sources and credits. The map of files to licences is [below](#licences). |
 | `checks/` | One script per derivation or table, with its expected output. `checks/run_all.sh` runs them. |
 | `metrics/metrics.yaml` | Register of the headline numbers, audited by `checks/economics.py`. |
 | `docs/hrl-search-results.md` | The HRL search as it ended; its rules and amendments are in `docs/hrl-search.md`. |
@@ -150,11 +155,66 @@ is missing from its source or from the manuscript. Not every number in the text 
   external figure quoted by a model's review and is not checked here; `checks/carry_variants.py`
   checks only the arithmetic. The oracle bound of +0.078 pp that a review derived is no longer
   cited (`docs/decisions/M1.md`).
-- **Access.** This repository and its releases are private today. Nobody outside the organization can
-  run any of this until the author publishes them.
+- **What is still private.** This repository and its releases are public. AlphaPulse and `research-papers` are not: links to
+  them, and commits cited from them (`7e29554d`, `548d622c`, `6d70d33`), cannot be opened from outside.
+
+## Licences
+
+Decided by the author on 2026-12-22 (`docs/decisions.md`). **Rights holder for the code and the results: AIgen Solutions
+S.r.l.** The author remains the author of the paper. Sources, credits and terms are in [`NOTICE`](NOTICE).
+
+| Label | What it means |
+|---|---|
+| Apache-2.0 | Free reuse with the notice kept: [`LICENSE`](LICENSE) |
+| CC BY 4.0 | Free reuse with credit: [text](LICENSES/CC-BY-4.0.txt) |
+| CC BY-NC-SA 4.0, Binance Vision | Credit to "Binance Vision", **non-commercial use only**, same licence for what you derive: [text](LICENSES/CC-BY-NC-SA-4.0.txt). The archive's own terms apply too. The `BINANCE-NOTICE.md` in the folder gives the credit |
+| Source named | Material of others, unmodified. We name the source and claim nothing |
+| No licence | All rights reserved. You may read it, and fork it on GitHub under GitHub's terms |
+
+**How to read the map.** A folder's row covers everything in it. When several rows match a file, **the last one counts**. `*`
+stands for any characters except `/`, and `**/` for any folders or none. The map is for the current files; an older version of a file
+follows the row of its path, and a path that no row matches has no licence.
+
+| Path | Licence | What it is, or why |
+|---|---|---|
+| `.gitignore`, `NOTICE`, `tools/` | Apache-2.0 | Launch tools; the notice that goes with the code |
+| `LICENSE`, `LICENSES/` | Source named | Licence texts of the Apache Software Foundation and of Creative Commons |
+| `README.md`, `CLAUDE.md`, `docs/` | No licence | Documents, the reviews written by models included. Figures from Binance data that they repeat stay under the Binance row's conditions (`docs/BINANCE-NOTICE.md`) |
+| `manuscript/` | No licence | The paper. On arXiv it is offered under arXiv's non-exclusive licence |
+| `v1/` | No licence | Texts and PDFs of the first version |
+| `v1/tools/*.py` | Apache-2.0 | Conversion scripts, from AlphaPulse (same rights holder) |
+| `checks/` | Apache-2.0 | Scripts, and the AlphaPulse simulator in `checks/data/` (same rights holder) |
+| `checks/*.out`, `checks/data/alphapulse_results_20250906_133138.json` | CC BY 4.0 | Outputs from simulated data or stated assumptions; AlphaPulse's result file of the v1 baselines, simulated (same rights holder) |
+| `checks/basis_audit.out`, `checks/basis_audit_manifest.json`, `checks/carry_variants.out`, `checks/e1_stats.out`, `checks/e4_stats.out`, `checks/e5_stats.out` | CC BY-NC-SA 4.0, Binance Vision | Statistics, and a list of source files |
+| `checks/e5_prereg.out`, `checks/hrl_search_results.out`, `checks/xl_results.out` | CC BY-NC-SA 4.0, Binance Vision | Mixed with thresholds, Treasury rates or simulated results: the stricter label covers the file |
+| `metrics/` | CC BY-NC-SA 4.0, Binance Vision | Mixed register of headline numbers: the stricter label covers the file |
+| `experiments/` | Apache-2.0 | Code, tests, settings and lock files. Includes the AlphaPulse strategies in `experiments/m1/reference/` and the ports `experiments/m1/m1/simulator.py`, `experiments/m1/m1/baselines.py` and `experiments/envs_xl/src/envs_xl/config.py` (same rights holder) |
+| `experiments/**/*.md` | No licence | Documents |
+| `experiments/envs_xl/bench/results/`, `experiments/m1/tools/*.txt`, `experiments/xl/tools/*.txt`, `experiments/xl/tools/*.json`, `experiments/xl/xl/*.json`, `experiments/xl/runs/` | CC BY 4.0 | Timings, sizing and calibration from the simulators |
+| `experiments/xl/runs/README.md` | No licence | Document |
+| `experiments/xl/runs/real-smoke-2026-12-21/` | CC BY-NC-SA 4.0, Binance Vision | Smoke test on the replay of historical data |
+| `experiments/data/build_report.json`, `experiments/data/build_report_perp.json`, `experiments/data/gap_audit.json`, `experiments/data/manifest.json`, `experiments/data/manifest_perp.json`, `experiments/data/perp_universe.json`, `experiments/data/universe.json` | CC BY-NC-SA 4.0, Binance Vision | Lists of files and contracts, counts. Uncertain (the terms do not mention lists): stricter label |
+| `experiments/data/riskfree/` | Source named | Daily Treasury Bill Rates, U.S. Department of the Treasury, and their list |
+| `experiments/edge/grid_e4.json`, `experiments/edge/grid_e5.json` | CC BY-NC-SA 4.0, Binance Vision | Settings that quote a few figures from the data. Uncertain: stricter label |
+| `experiments/envs_carry/bench_cpu.json`, `experiments/envs_real/bench_cpu.json` | CC BY-NC-SA 4.0, Binance Vision | Timings measured on the Binance panel. Uncertain: stricter label |
+| `results/.gitignore` | Apache-2.0 | |
+| `results/m1/`, `results/xl/`, `results/hrl-search/` | CC BY 4.0 | Simulated results, configurations, logs, trained policies of the pilots |
+| `results/m1/CAMPAIGN-2026-12-18.md`, `results/m1/**/PROVENANCE.md`, `results/m1/**/README.md` | No licence | Documents |
+| `results/edge/` | CC BY-NC-SA 4.0, Binance Vision | The four ledgers of E1, E4 and E5, run records, logs, trial index |
+| `results/hrl-search/cpu-real-*/` | CC BY-NC-SA 4.0, Binance Vision | Controls, smoke tests and timings on the replay of historical data |
+| `results/hrl-search/ledger.jsonl` | CC BY-NC-SA 4.0, Binance Vision | Mixed: rows on the replay beside simulated runs. The stricter label covers the file |
+| `results/xl/xl3c-2026-12-21/` | CC BY-NC-SA 4.0, Binance Vision | XL-3 (c), policies replayed on historical data |
+| `results/xl/xl3c-2026-12-21/README.md` | No licence | Document |
+| `**/BINANCE-NOTICE.md` | CC BY-NC-SA 4.0, Binance Vision | The notices travel with the results they credit |
+
+- **Releases.** The files attached to the twelve data releases (`m1-campaign-2026-12-18`, `xl-2026-12-21`,
+  `hrl-search-mandate-sim-*`) hold simulated results and policies trained on them: CC BY 4.0.
+- **Scripts that quote results.** `checks/carry_variants.py` and `checks/e5_prereg.py` quote a few published figures
+  computed from Binance data. Apache-2.0 covers the script; the figures keep the Binance credit and conditions.
+- **Running the code on Binance data** makes new results that Binance's terms govern, whatever the licence of the code.
 
 ## Revision plan
 
-The plan is in `docs/review/2026-12-17-revision-plan-v2.md`. Each item (M1–M6, A–G) is a GitHub
+The plan is in `docs/review/2026-12-17-revision-plan-v2.md` and was written by the author. Each item (M1–M6, A–G) is a GitHub
 issue. P0 = error or central claim without support, P1 = substantial methodological revision,
 P2 = clarity, reproducibility, editing.

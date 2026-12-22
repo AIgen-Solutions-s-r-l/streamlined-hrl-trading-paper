@@ -6,6 +6,7 @@
 > the approval exists. The record below was first compiled on 2026-12-18 up to commit `b448695` and
 > updated on 2026-12-21 to commit `c348707` (pull request #44). **Update of 2026-12-22**: the next section
 > takes it to commit `886c07f` (pull request #85), and the statement in the paper is changed to match.
+> On the same day the author said that he wrote the plan of the revision himself: answer 2 and the statement say so now.
 
 ## What the record shows
 
@@ -28,7 +29,7 @@
   of the text; the experiment code, the data pipeline and the checks; the protocols, their
   amendments and the analysis; the launch tools and the recomputation of the campaign statistics;
   the write-up of the results; the bibliography check (metadata and abstracts, no full texts).
-- **Reviews were by models.** The plan of the revision, a review of v1, was written by a person (below). Codex and Gemini wrote the reviews kept in
+- **Reviews were by models.** The plan of the revision, a review of v1, was written by the author (below). Codex and Gemini wrote the reviews kept in
   `docs/m1-gpu-sizing-review-codex.md`, `docs/edge-review-codex.md`, `docs/edge-review-agy.md` and
   `docs/autoresearch-review-1.md`. Several pull requests report further reviews by Codex, Gemini or
   Claude; #22 names Claude Fable. The footers name only the model that ran the task, not its
@@ -78,7 +79,8 @@
 
 1. **v1.** AI tools were used extensively for v1, for the text and the code. The record does not
    name the tools, so the statement names none for v1.
-2. **The revision plan** (`docs/review/2026-12-17-revision-plan-v2.md`) was written by a person.
+2. **The revision plan** (`docs/review/2026-12-17-revision-plan-v2.md`) was written by a person. Made
+   precise on 2026-12-22: by the author himself (`docs/decisions.md`).
 3. **What the author personally does.** The author will read the whole manuscript and the errata
    before the release. Until that has happened, the statement does not say that they were read or
    approved.
@@ -97,8 +99,8 @@
 > against public records, and reviewed one another's work. In the search of Section 12 an AI agent also
 > launched and recorded the GPU runs and proposed changes to the rules; the decisions recorded as the author's
 > are in `docs/hrl-search.md`. The reviews of the changes made for this
-> version were by models; the record shows no human review of its mathematics, code or text. The plan of the revision was written by a person. The author set the goals of the
-> revision, approved the frozen protocol of the controlled comparison and took the decisions
+> version were by models; the record shows no human review of its mathematics, code or text. The author wrote the plan of the revision, set
+> its goals, approved the frozen protocol of the controlled comparison and took the decisions
 > attributed to the author in the repository's decision log (`docs/decisions.md`), among them the
 > removal of the figures of v1 that had no source. No AI tool is an author of this paper.
 

@@ -25,20 +25,10 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
    sentences of `docs/ai-use-statement-draft.md`.
 3. ~~Decide what to do with the unverified v1 figures.~~ Decided on 2026-12-21 (remove; recompute
    what committed files hold) and applied: table below, last column.
-4. **Make the evidence accessible.** Decided on 2026-12-21: the repository becomes public at
-   release, after a check. The check is `docs/public-release-audit.md`: no credential was found
-   in the history, the refs, the pull requests or the release assets, but the repository cannot be
-   opened as is before the author decides on the AlphaPulse files (three verbatim copies, their JAX
-   ports and `v1/`), the personal e-mail address in the commit metadata, the orchestrator footers in
-   42 pull-request bodies (30 at the first audit), the RunPod account balance in 18 launch logs and host paths in some logs
-   and scripts. The author must then choose how to open the history (as is, rewrite, new repository
-   from a snapshot or from a curated history; the audit gives the consequences of each), choose
-   licences for code, text and data (there is no licence today), change the visibility, publish the M1
-   release and those of the HRL search as full releases, and update the sentence of §9.7 that says the repository is private.
-   The audit was made at commit `c348707` and extended on 2026-12-22 to pull request #87 and all releases: no credential;
-   the personal e-mail is in 147 commits; the results computed from Binance data
-   are under Binance's non-commercial, share-alike terms. The open decisions, in order, are in
-   `docs/public-release-decisions.md`.
+4. **Make the evidence accessible.** All decisions are taken (2026-12-22, `docs/decisions.md`): this repository is opened as it is, at
+   release. The licences, the notices and the sentences of the paper and the README for the public state are in place, and the
+   last scan found no credential (`docs/public-release-audit.md`, last section). What remains is the switch itself, and the
+   releases: "The day of the release" below.
 5. **Accept the scope**: a proposal with two negative studies, a search for an advantage of the hierarchy
    that ended without a confirmed result (§12 of the paper), no full-scale comparison of hierarchical
    and flat agents on real data, and no final out-of-sample test. The search was the author's decision of
@@ -46,8 +36,32 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
    pending.
 6. **Close issues #1, #4, #5, #8, #12 and #13**, or say what is missing.
 7. **Fix the release**: the date in `\date{}` (fixed to "December 2026" in the source, to be set to
-   the release date), commit, tag, PDF with scalable fonts, the SSRN revision and the arXiv
-   submission (steps in `docs/arxiv-submission.md`).
+   the release date), commit, tag, PDF with scalable fonts, and the uploads to SSRN and arXiv: "The day of the release" below.
+
+## The day of the release: the author's steps, in this order
+
+**Until step 5 is done, the paper (§9.7) and the README describe the state at release, not the present one:** they say that the
+repository and its releases are public. Do not circulate the PDF before step 5.
+
+1. **Read and approve** the paper, the errata (`docs/errata.md`, `docs/errata/`) and the AI-use statement. Write the approval
+   with its date in `docs/decisions.md`.
+2. **Settle the one open point on Binance.** Its terms, and the licence of the results, allow non-commercial use only. Confirm for yourself
+   that the data and the results serve no product, client or sale, and write it next to the approval. If they do, stop: that needs
+   a written agreement with Binance.
+3. **Add the two pending sentences** of `docs/ai-use-statement-draft.md` to "Use of AI Tools", with the date. An agent can do this and the rest of
+   this step: set `\date{}`, update that draft's status and this checklist, run `checks/run_all.sh`, build with `latexmk -pdf` where
+   `lmodern` or `cm-super` is installed. Merge into `v2`.
+4. **Tag the release commit**, and keep its PDF for step 7.
+5. **Switch the visibility to public** (GitHub: Settings, General, Danger Zone). It cannot be undone in practice: others can copy everything
+   at once. The twelve pre-releases become readable at this moment. Then open the README and one release asset in a private
+   browser window, without logging in.
+6. **Publish the twelve pre-releases as releases**: `m1-campaign-2026-12-18`, `xl-2026-12-21` and the ten `hrl-search-mandate-sim-*`. On
+   each release page, "Edit", untick "Set as a pre-release"; or `gh release edit <tag> --prerelease=false`.
+7. **Upload** (`docs/arxiv-submission.md`):
+   - *arXiv:* the TeX source, with the **non-exclusive distribution licence 1.0**. The choice is final for that version.
+   - *SSRN:* the PDF, with **no Creative Commons licence**. Choose there between two options: "Revise" replaces the v1 PDF, which SSRN then
+     no longer shows; a separate paper, grouped with v1 at your request, keeps both.
+8. **Close the issues** of point 6 above.
 
 **Only a new experiment can do these** (none is needed if the author accepts the scope in point 5)
 
@@ -81,7 +95,7 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 | 5 | Regenerate metrics and manuscript; consistency audit independent of the authors of the changes | **partly met** | `checks/economics.py` checks 36 registered values against source and text, and rebuilds the ranking table; `checks/hrl_search_results.py` checks §12's counts | Tables and text are not generated from the register; most M1 and real-data table cells are not compared by a script; no independent audit by a person |
 | 6 | Adversarial review: mathematical, statistical, bibliographic, empirical; every P0 resolved or withdrawn; residual P1/P2 recorded | **partly met** | Reviews in `docs/edge-review-*.md`, `docs/autoresearch-review-1.md`, `docs/m1-gpu-sizing-review-codex.md` and in the pull requests; `docs/bibliography-check.md`; P0 table below | All by models. The bibliography was checked on metadata and abstracts, not on full texts |
 | 7 | Re-run the artifacts in a clean environment; final human review | **partly met** | 2026-12-18, clean clone: checks, M1 statistics from the release, basis audit from the archive, test suites (`README.md`, "Reproduce") | M1 training, E1/E4/E5 backtests and the panel build were not re-run. No human review |
-| 8 | Publish with changelog, corrections and new results | **not met** | Errata and decisions are written; venues decided (SSRN, arXiv), their requirements in `docs/arxiv-submission.md`; public-release audit in `docs/public-release-audit.md` | Points 1–7 above; visibility, licence and history decisions |
+| 8 | Publish with changelog, corrections and new results | **not met** | Errata and decisions are written; venues decided (SSRN, arXiv), their requirements in `docs/arxiv-submission.md`; public-release audit in `docs/public-release-audit.md` | Points 1–7 above. Visibility, licence and history are decided (2026-12-22); the switch is the author's |
 
 ## Definition of Done
 
@@ -110,7 +124,7 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 | D (P2) | Complexity; measured latency with hardware, batch, precision, percentiles | **met** for single networks | The latency of a complete decision was not measured |
 | E (P1) | Metric consistency | **met**, issue closed | Risk table rebuilt from the result file and asserted by `checks/execution_units.py` (2026-12-21) |
 | F (P2) | Global editing | **met** as far as listed in `docs/errata/F.md`, issue #12 open | Hand-typed citation numbers. §§5–8 still describe generic practice at length; cutting them is an author's choice |
-| G (P1) | Commit, manifests, seeds, dependencies, logs, scripts, one command; AI-use statement | **partly met**, issue #13 open | Private access and no licence (audit done, decisions pending); AI-use statement in the paper, approval sentences pending |
+| G (P1) | Commit, manifests, seeds, dependencies, logs, scripts, one command; AI-use statement | **partly met**, issue #13 open | Access is private until the day of the release (decisions taken and licences in place on 2026-12-22); AI-use statement in the paper, approval sentences pending |
 
 ## Figures printed without an artifact
 
@@ -171,3 +185,11 @@ and without a confirmation attempt. Record: `docs/hrl-search-results.md`; paper:
   its section "Update of 2026-12-22", and the decision sheet `docs/public-release-decisions.md`).
 - Unlike the earlier amendment, this one updates the tables and the list above where the search changed
   them. No status word changes, and the verdict stays "not ready for release".
+
+**2026-12-22: the author's decisions on the public release.** The eight questions of `docs/public-release-decisions.md` are answered
+(`docs/decisions.md`).
+
+- Point 4 of "What blocks the release" is rewritten, and "The day of the release" is new. In the amendment above, "the decisions of
+  `docs/public-release-audit.md`" and "the licence" no longer block.
+- **What blocks the release now:** the author's reading and approval, the pending sentences of the AI-use statement, the open issues, and
+  the steps of the day. No status word changes; the verdict stays "not ready for release".

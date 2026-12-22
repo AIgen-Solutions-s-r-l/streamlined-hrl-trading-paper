@@ -22,7 +22,7 @@ Nothing has been submitted.
 | No JavaScript; no copyright statement that impairs arXiv's licence | [submit_pdf](https://info.arxiv.org/help/submit_pdf.html) | verified | None |
 | Size limit | [sizes](https://info.arxiv.org/help/sizes.html) gives no byte limit; warning for images over 34 megapixels | unverified (no current byte limit found) | The source is about 200 kB |
 | Generative AI: not an author; authors take full responsibility for all content "irrespective of how the contents were generated"; significant use of text-to-text generative AI must be reported in the work | [arXiv blog, 31 January 2023](https://blog.arxiv.org/2023/01/31/arxiv-announces-new-policy-on-chatgpt-and-similar-tools/); current text on [moderation](https://info.arxiv.org/help/moderation/index.html) | verified for the blog post; the moderation page could not be read separately | Section "Use of AI Tools" added on 2026-12-21. The author's responsibility and approval sentences are pending (`docs/ai-use-statement-draft.md`): arXiv's responsibility rule applies to the author at submission whatever the text says |
-| Licence: chosen at submission, **irrevocable** for that version: arXiv non-exclusive distribution licence 1.0, CC BY 4.0, CC BY-SA 4.0, CC BY-NC-SA 4.0, CC BY-NC-ND 4.0, CC0 | [licence](https://info.arxiv.org/help/license/index.html) | verified | Author's choice; see `docs/public-release-audit.md` (licence options) |
+| Licence: chosen at submission, **irrevocable** for that version: arXiv non-exclusive distribution licence 1.0, CC BY 4.0, CC BY-SA 4.0, CC BY-NC-SA 4.0, CC BY-NC-ND 4.0, CC0 | [licence](https://info.arxiv.org/help/license/index.html) | verified | **Decided on 2026-12-22: arXiv's non-exclusive distribution licence 1.0** (the basic one), all other rights reserved (`docs/decisions.md`) |
 | Metadata: ASCII only; abstract at most 1,920 characters; title not in capitals, no Unicode; authors as "Firstname Lastname"; comments give pages and figures; no copyright statement in comments | [prep](https://info.arxiv.org/help/prep.html) | verified | The paper's abstract is longer than 1,920 characters; a shorter ASCII abstract is below |
 | Endorsement before a first submission to arXiv or to a new category, also for some institutional accounts | [endorsement](https://info.arxiv.org/help/endorsement.html) | verified | Author's step |
 | Moderation may decline submissions without original or substantive research, naming "research proposals" among examples; arXiv may reclassify | [moderation](https://info.arxiv.org/help/moderation/index.html) | verified | Risk: the title calls the paper "An Architectural Proposal". The paper also reports two preregistered empirical studies; the abstract should lead with them if moderation is a concern (author's choice) |
@@ -57,23 +57,33 @@ in "Use of AI Tools". Comments: page and figure count of the final build (2 figu
 
 ## SSRN
 
-v1 is SSRN 5458097. SSRN's help pages describe a "Revise" action on the author's papers page that
-replaces the PDF, and say that only PDF files are accepted; both come from search snippets, because
-the pages themselves returned errors (unverified). SSRN's licence terms and any wording it wants on
-AI use were not checked (unverified).
+v1 is SSRN 5458097. SSRN's pages were read on 2026-12-22; quotes and links are in `docs/public-release-audit.md`, "Terms read on
+the providers' pages". That only PDF files are accepted is still unverified.
+
+- **Licence: no Creative Commons licence** (decided on 2026-12-22). SSRN calls it "entirely optional", and one that is applied "is
+  permanent". SSRN also offers no ShareAlike licence, which the Binance terms ask for on derived works. Check which licence v1 shows today; that
+  was not checked.
+- **AI use:** SSRN wants material use of generative AI disclosed in the PDF. The section "Use of AI Tools" does it.
+- **How to post v2: open, the author chooses at upload.**
+
+| Option | What it does |
+|---|---|
+| A. "Revise" on 5458097 | The v2 PDF **replaces the v1 PDF** on SSRN: "Previous versions will not be saved." One paper, one page. v1 stays readable in this repository (`v1/paper_overleaf_safe.pdf`), not on SSRN. That the number 5458097 stays the same is not verified |
+| B. A separate paper, grouped with v1 | v2 gets its own page and number, and **the v1 PDF stays on SSRN**. The author asks SSRN to put both in a "Version Group". Until that is done, a reader of v1 is not led to the corrected version |
+
+The abstract above calls v1 "the first version (SSRN 5458097)". Under option A that number may lead to v2: check the sentence then.
 
 ## What the author must do at submission
 
 1. Approve the manuscript and the errata, then add the two pending sentences of
    `docs/ai-use-statement-draft.md` to "Use of AI Tools".
 2. Set the date in `\date{...}` to the release date.
-3. Decide whether the paper says the repository is public (it says private today, in §9.7) and
-   change that sentence if the repository is opened (`docs/public-release-audit.md`).
-4. Choose the arXiv licence (irrevocable for the version) consistently with the repository's
-   licence and SSRN's terms.
+3. Switch the repository to public **before** any upload: the paper (§9.7) says that it is public and gives its address. The
+   order of the day is in `docs/release-checklist.md`, "The day of the release".
+4. On arXiv choose the **non-exclusive distribution licence 1.0** (irrevocable for the version).
 5. Obtain arXiv endorsement for the chosen primary category if the account has none.
 6. Upload `manuscript/paper.tex` alone; check that arXiv's build has no error, no undefined
    reference and only Type 1 fonts (`pdffonts` on the preview).
 7. Paste the metadata above (title, author, abstract) and fill in the comments field.
-8. For SSRN: build the PDF with `lmodern` or `cm-super` installed (no Type 3 fonts), revise SSRN
-   5458097 with it, and check SSRN's current file and licence terms on its site.
+8. For SSRN: build the PDF with `lmodern` or `cm-super` installed (no Type 3 fonts), choose option A or B above, and choose **no
+   Creative Commons licence**.
