@@ -279,6 +279,7 @@ def main():
     pub = open(os.path.expanduser("~/.ssh/id_ed25519.pub")).read().strip()
     pod, status, t_dep = None, "launcher-error", time.time()
     started = bool(a.attach)  # an attached job has started; its claim stays
+    claimed = False  # only a claim this launch made itself may be released by it
     try:
         if a.attach:
             st = json.load(open(state_f)); pod, t_dep, a.sha = st["pod"], st["t_deploy"], st["commit"]
@@ -298,6 +299,7 @@ def main():
                 if bad:
                     raise SystemExit("reservation refused: " + "; ".join(bad))
                 claim(a.claims_dir, a.reservation, {"run": a.name, "out": a.out, "commit": a.sha, "claimed": iso(time.time())})
+                claimed = True
                 print(f"reservation {a.reservation} claimed: {res['reserve_usd']} USD, {res['max_minutes']} minutes", flush=True)
             pins = list(a.data_center)  # tried first, in order, then anywhere
             known_bad = bad_machines(a.state_dir)
@@ -373,7 +375,7 @@ def main():
     finally:
         # whatever stopped the launch before the command started (no capacity, no usable pod, a failed
         # upload, an interrupt), the reservation is given back; once started, the claim stays for good
-        if a.reservation and not started and release_claim(a.claims_dir, a.reservation):
+        if claimed and not started and release_claim(a.claims_dir, a.reservation):
             print(f"reservation {a.reservation} released: the command never started", flush=True)
         if pod is not None:
             R.terminate(pod["id"]); time.sleep(5)
