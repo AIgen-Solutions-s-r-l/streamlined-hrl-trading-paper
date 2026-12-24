@@ -172,7 +172,9 @@ def compare(X0, T, sigma, eta, kappa_p, phi):
     J_qp = objective(x_qp, eta, kappa_p, sigma, phi)
     e_rec, e_qp, e_kkt = (rel_err(x_cf, y, X0) for y in (x_rec, x_qp, x_kkt))
     out(f"  closed form vs recurrence (tridiagonal) : max|dx|/X0 = {e_rec:.2e}")
-    out(f"  closed form vs scipy trust-constr QP    : max|dx|/X0 = {e_qp:.2e}  (status {res.status})")
+    # where the iterative solver stops depends on the CPU: print the distance only if it exceeds the tolerance
+    out("  closed form vs scipy trust-constr QP    : max|dx|/X0 "
+        + (f"<= {REL_TOL:g}" if e_qp <= REL_TOL else f"= {e_qp:.2e}") + f"  (status {res.status})")
     out(f"  closed form vs scipy KKT solve          : max|dx|/X0 = {e_kkt:.2e}")
     out(f"  J(closed form) = {J_cf:.10f}, J(QP) = {J_qp:.10f}, rel diff = {abs(J_cf - J_qp) / J_cf:.2e}")
     check(e_rec <= REL_TOL, f"recurrence agrees with closed form within {REL_TOL:g}")

@@ -1,0 +1,23 @@
+Primary campaign, test set, 20 seeds. Post hoc and descriptive.
+
+1. THE FLAT AGENT BY SEED: mean exposure
+   s2 0.027%, s16 0.027%, s18 0.028%, s13 0.030%, s6 0.032%, s3 0.035%, s9 0.035%, s4 0.038%, s8 0.041%, s10 0.041%, s17 0.042%, s0 0.052%, s11 0.075%, s5 99.610%, s15 99.644%, s1 99.660%, s12 99.661%, s14 99.663%, s19 99.694%, s7 99.743%
+   below 0.1%: 13 seeds; above 99%: 7 seeds; mean over the 20 seeds 34.9%, nearest seed 34.8 percentage points away
+   H1 (hrl2 minus flat), all seeds +0.0409 pp, Holm-adjusted p 0.0528
+   seeds with flat below 0.1%: mean H1 difference -0.0026 pp (range -0.0592 to +0.0207); mean exposure of hrl2 4.0%
+   seeds with flat above 99%: mean H1 difference +0.1218 pp (range +0.0088 to +0.1653); mean exposure of hrl2 11.3%
+   mean net return of flat: -0.0224 pp below 0.1%, -0.1699 pp above 99%
+
+2. H1 WITH EACH SEED LEFT OUT IN TURN (from all five comparisons)
+   difference +0.034 to +0.046 pp; Holm-adjusted p 0.025 to 0.106, below 0.05 in 4 of 20
+
+3. ACCOUNTING PER METHOD, basis points of initial capital, mean over seeds
+   method                   gross     costs       net
+   hrl2                     +0.78      4.10     -3.31
+   hrl3                     +1.02      8.04     -7.01
+   flat                     +7.00     14.41     -7.40
+   hrl2_no_eltra            +0.82      4.82     -4.00
+   hrl2_no_skb              +0.72      3.48     -2.76
+   buy_and_hold            +20.15     40.70    -20.56
+   mean_reversion_z2        -0.27    377.47   -377.74
+   learned arms with a negative net return: 100 of 100 seed-arm pairs

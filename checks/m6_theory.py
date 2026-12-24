@@ -16,12 +16,18 @@ C. Bellman equations of v1 Appendix (eq. (51), (54)-(55)) on a small random fini
    C2 V^pi (fixed policy) does not satisfy the equation with a max over actions; V* does
       (v1 eq. (54)-(55) write V^pi with a max);
    C3 the MAXQ form V_parent = V_child + C (Dietterich 2000) fails when the child's value is
-      computed with a different reward than the parent's, as with r_EOA != r_SPA in v1.
+      computed with a different reward than the parent's, as with r_EOA != r_SPA in v1;
+   C4 (external review of 2026-12-24, R2) the objective over one directive, eq. (12), with random
+      duration D = min(tau_eps, T), tau_eps >= 1, is the reward part of the recursion (44): the
+      sum has D terms, t = 0..D-1, also for D = 1, for D = T, and from a state that already
+      meets the target. The sum to t = D, printed until then, has one term too many. Each value is
+      computed from the definition, by enumerating every path of T steps.
 D. Plain Adam does not converge in general: the online convex counterexample of
    Reddi, Kale, Kumar (ICLR 2018, Theorem 1), compared with AMSGrad on the same sequence.
 """
 from __future__ import annotations
 
+import itertools
 from pathlib import Path
 
 import numpy as np
@@ -143,6 +149,36 @@ for t in range(tau):
 C = (g ** tau) * (Pk @ V_pi)
 say(f"   C3 max |R_parent + C - V^pi| = {np.max(np.abs(R_par + C - V_pi)):.2e}; "
     f"max |V_child + C - V^pi| with r_child != r_parent = {np.max(np.abs(R_chi + C - V_pi)):.4f}")
+
+# C4: eq. (12) against eq. (44). A directive runs pi and ends at D = min(tau_eps, T), where
+# tau_eps = min{t >= 1 : s_t in goal}. r_pi(s_t) is the expected reward R_{t+1} of the step from t.
+
+
+def directive(goal: set[int], T: int, extra: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Per start state: E[sum_{t=0}^{D-1+extra} g^t R_{t+1}], E[g^D V(s_D)] and E[D]."""
+    ret, cont, dur = np.zeros(nS), np.zeros(nS), np.zeros(nS)
+    for s0 in range(nS):
+        for tail in itertools.product(range(nS), repeat=T):
+            path = (s0, *tail)
+            prob = float(np.prod([P_pi[path[t], path[t + 1]] for t in range(T)]))
+            D = next((t for t in range(1, T + 1) if path[t] in goal), T)
+            ret[s0] += prob * sum(g ** t * r_pi[path[t]] for t in range(D + extra))
+            cont[s0] += prob * g ** D * V_pi[path[D]]
+            dur[s0] += prob * D
+    return ret, cont, dur
+
+
+say("   C4 one directive, eq. (12) as the reward part of the recursion (44): max |RHS - V^pi| over start states")
+for label, goal, T_dir in (("D random, target set {0, 3}", {0, 3}, 4), ("D = 1 (deadline T = 1)", {0, 3}, 1),
+                           ("D = 1 (target met at the first step)", set(range(nS)), 4),
+                           ("D = T (target never met)", set(), 4)):
+    ret, cont, dur = directive(goal, T_dir, 0)
+    ret_old, _, _ = directive(goal, T_dir, 1)
+    say(f"      {label}, T = {T_dir}: E[D] {dur.min():.3f} to {dur.max():.3f}; sum t=0..D-1: "
+        f"{np.max(np.abs(ret + cont - V_pi)):.2e}; sum t=0..D (earlier v2 text): "
+        f"{np.max(np.abs(ret_old + cont - V_pi)):.4f}")
+    assert np.max(np.abs(ret + cont - V_pi)) < 1e-12 < 1e-3 < np.max(np.abs(ret_old + cont - V_pi))
+say("      the start states 0 and 3 already meet the target in the first two rows: their directive still lasts one step or more")
 say()
 
 # ---------------------------------------------------------------------------------------

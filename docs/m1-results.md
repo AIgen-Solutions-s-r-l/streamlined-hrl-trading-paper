@@ -16,7 +16,8 @@ files under `results/m1/<run>/` (Provenance, below). pp = percentage points of 3
   - The paper therefore presents the work as an architectural proposal with a preliminary,
     negative empirical study in v1's synthetic setting.
 - **Confirmatory family (Holm, α = 0.05):** H2 (non-inferiority of `hrl2` to `hrl3`, δ = 0.25 pp)
-  and H5 (`hrl2` vs `buy_and_hold`, +0.172 pp) are supported. H1 (`hrl2` vs `flat`; p = 0.018,
+  and H5 (`hrl2` vs `buy_and_hold`, +0.172 pp; the crossed bootstrap interval, which also resamples the
+  test episodes, contains 0) are supported. H1 (`hrl2` vs `flat`; p = 0.018,
   Holm-adjusted 0.053), H3 and H4 are not. No difference reaches the minimum relevant effect of
   0.5 pp, so none is practically relevant.
 - **Both supported hypotheses compare near-cash policies.** In H2, mean exposure is 0.065 for `hrl2`
@@ -112,7 +113,8 @@ The §11 decision rules give the following.
 - **H4, not supported** (Holm-adjusted 0.081). The point estimate is negative: the arm without the
   EOA's SKB access lost slightly less (-0.028 against -0.033 pp).
 - **H5, supported (superiority), not practically relevant.** The estimate is +0.172 pp, below the
-  minimum relevant effect of 0.5 pp. See below for what it measures.
+  minimum relevant effect of 0.5 pp. The crossed bootstrap interval, [-0.082, +0.410], contains 0. See
+  below for what it measures.
 
 ## All methods (primary campaign, test)
 
@@ -283,6 +285,18 @@ Only H2 and H5 are supported. H1 is not, and is discussed here only to describe 
     both reviews, but rests on the unverified bound.
   - The reward's CVaR and drawdown penalties push further towards cash (`docs/edge-review-agy.md`
     §1.2).
+
+## Post hoc diagnostics added on 2026-12-24 (external review, R2 to R5)
+
+Descriptive, computed after the outcomes. They change no result above. The numbers are in the outputs named here and in §10 of the paper.
+
+- **What M1 ran against the formulation of the paper**, parameters, training cost per step and the time scale of the advantage
+  estimator per level: `checks/m1_systems.out`.
+- **The flat agent's two modes** (13 seeds below 0.1% exposure, 7 above 99%), H1 inside each, H1 with one seed left out, and the
+  accounting of gross return and costs: `checks/m1_exposure_modes.out`.
+- **ELTRA by scenario**: the R² of volatility is +0.691 on the pooled windows and negative inside every scenario: `checks/m1_eltra_by_scenario.out`.
+- **What the regime leaves to predict**: `checks/m1_regimes.out`. H3 and H4 could hardly show a benefit of ELTRA's 24-hour forecasts.
+- **Inconsistent bars** in the four rescaled scenarios: `checks/m1_bars.out`.
 
 ## Infrastructure incidents
 

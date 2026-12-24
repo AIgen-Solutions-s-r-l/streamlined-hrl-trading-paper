@@ -7,7 +7,8 @@ that is scientifically coherent, verifiable and reproducible. The aim is to fix 
 what the evidence supports, including null and negative results, not to make the results look better.
 
 **Status.** The state of the release, and what was checked for it, is in [`docs/release-checklist.md`](docs/release-checklist.md).
-The repository is public at <https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper>. Not everything in it is free to
+The repository, <https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper>, becomes public, with its releases, when the paper is
+released. Until then it is available to reviewers on request. Not everything in it is free to
 reuse: see [Licences](#licences).
 Both empirical studies of v2 are negative: no learned agent beat cash on the synthetic simulator, and
 17 preregistered trials of simple rules on real data found no credible edge. A later exploratory search for
@@ -69,7 +70,8 @@ It trains nothing and backtests nothing. The steps below go further back towards
 
 | Step | Command | Needs | Last run |
 |---|---|---|---|
-| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-22, working copy: outputs identical (2026-12-18, clean clone: the same, without the checks added since). On another CPU (2026-12-22, a second host) every script passes, but three outputs differ in rounding residuals of the order of 1e-16 (`almgren_chriss.out`, `regime_generator.out`, `v1_regime_shares.out`), so the script reports them as different: compare those three by eye |
+| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-24, working copy: passes. Numbers are compared within 1e-9 relative or 1e-12 absolute and everything else exactly (`checks/compare_outputs.py`), so rounding residuals on another CPU do not fail the run; `--strict` compares byte for byte |
+| ELTRA by scenario (post hoc) | header of `checks/m1_eltra_by_scenario.py` | the primary archive of the release `m1-campaign-2026-12-18`, 139 MB; CPU, under a minute | 2026-12-24 |
 | M1 selection and tables from the raw test outputs | header of `checks/m1_results.py` | release [`m1-campaign-2026-12-18`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-campaign-2026-12-18), 430 MB, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` | 2026-12-18, clean clone: statistics identical |
 | Basis audit from the Binance archive | header of `checks/basis_audit.py` | network; 259 files, checksums in `checks/basis_audit_manifest.json` | 2026-12-18, clean clone: all 259 files fetched again, same checksums, output identical except the access time |
 | Tests of the experiment code | `uv run pytest` in `experiments/m1` and `experiments/data`; edge tests as in `experiments/edge/README.md` | market data for some tests | 2026-12-18, clean clone without market data: M1 64 passed; data and environments 128 passed, 26 skipped; edge 79 passed, 7 skipped |
@@ -93,19 +95,25 @@ produced the numbers; a script in `checks/` is at the current commit.
 | Table 3 (Sharpe, drawdown) | `execution_units.py` → `.out` (asserts every cell in the manuscript) | same | AlphaPulse `7e29554d` |
 | Table in §8.2.3 (latency bounds); counts of §8.2 | `complexity.py` → `.out` (counts; the bounds are the decision intervals) | – | – |
 | Table 5 (regime parameters), matrix $P$ | `regime_generator.py` → `.out` | transcribed from `checks/data/alphapulse_market_simulator_7e29554d.py` | AlphaPulse `7e29554d` |
-| Table 6 (H1–H5), Table 7 (all methods), cost sensitivity, learning check, exposure regressions | `m1_results.py` → `.out` | `results/m1/m1-campaign-2026-12-18*/`; raw files in the release | `a171847` (tag `m1-protocol-frozen`) |
+| Table 6 (theory and what M1 ran); parameters, training cost per step and GAE weights in §10 | `m1_systems.py` → `.out` (code lines, one simulated episode per architecture) | `experiments/m1/`, `accounting.json` | `a171847` |
+| Table 7 (H1–H5), Table 8 (all methods), cost sensitivity, learning check, exposure regressions | `m1_results.py` → `.out` | `results/m1/m1-campaign-2026-12-18*/`; raw files in the release | `a171847` (tag `m1-protocol-frozen`) |
+| Table 9 (accounting), §10.2, the flat agent's two modes and H1 with a seed left out (post hoc) | `m1_exposure_modes.py` → `.out` | `results/m1/m1-campaign-2026-12-18/per_seed.json` | `a171847` |
+| Table 10 (ELTRA by scenario, post hoc) | `m1_eltra_by_scenario.py` → `.out` | primary archive of the release `m1-campaign-2026-12-18` | `a171847` |
+| §10.2 and §10.4, what the regime predicts (post hoc) | `m1_regimes.py` → `.out` | parameters in `experiments/m1/m1/config.py` | `a171847` |
+| §10.4, bars with the open outside the range | `m1_bars.py` → `.out` | simulator of the comparison | `a171847` |
 | §10.1, round-trip costs | `experiments/m1/tools/round_trip_cost.txt` | simulator of the comparison | – |
 | §10.2, compute and latency | none: read from `accounting.json` and `throughput.json` | `results/m1/m1-campaign-2026-12-18*/` | `a171847` |
 | §6.2, power of the controlled comparison | `m1_power.py` → `m1_power_eoa_gru.out` | `results/m1/pilot-val-eoa-gru-2026-12-17/` | `c7a3a2b` |
 | §6.2, v1's power analysis | `power_units.py` → `.out` | – | – |
-| Table 8, row E1 | `e1_stats.py` → `.out` | `results/edge/e1/ledger.jsonl.gz` | prereg. `1133bb2`, runner `77ebc3b` (the ledger holds the hashes from before a rebase; map in `docs/e1-results.md`) |
-| Table 8, row E4; Table 9, row 1 | `e4_stats.py` → `.out` | `results/edge/e4/ledger.jsonl.gz` | prereg. `823c2dd`, runner `f7da96a` |
-| Table 8, row E5; Table 9, rows 2 and 3 | `e5_stats.py` → `.out` | `results/edge/e5/ledger.jsonl.gz` | prereg. `b89bc9f`, runner `d9f1183` |
-| Table 9, row 2, Sharpe ratio as first found (post hoc) | `e4_stats.py` → `.out` | `results/edge/e4/diag_markfill/ledger.jsonl.gz` | `0d3ff76`, run from a tree recorded as not clean |
+| Table 11, row E1 | `e1_stats.py` → `.out` | `results/edge/e1/ledger.jsonl.gz` | prereg. `1133bb2`, runner `77ebc3b` (the ledger holds the hashes from before a rebase; map in `docs/e1-results.md`) |
+| Table 11, row E4; Table 12, row 1 | `e4_stats.py` → `.out` | `results/edge/e4/ledger.jsonl.gz` | prereg. `823c2dd`, runner `f7da96a` |
+| Table 11, row E5; Table 12, rows 2 and 3 | `e5_stats.py` → `.out` | `results/edge/e5/ledger.jsonl.gz` | prereg. `b89bc9f`, runner `d9f1183` |
+| Tables 11 and 12, monthly Sharpe ratios; §11.3, sensitivity to time scale, restarts and benchmark (post hoc) | `edge_sharpe_sensitivity.py` → `.out` | the four ledgers of `results/edge/` | – |
+| Table 12, row 2, Sharpe ratio as first found (post hoc) | `e4_stats.py` → `.out` | `results/edge/e4/diag_markfill/ledger.jsonl.gz` | `0d3ff76`, run from a tree recorded as not clean |
 | Trial thresholds SR*(K) | `e5_prereg.py` → `.out` | `results/edge/trials.json` | – |
-| Table 10 (basis audit) | `basis_audit.py` → `.out` | `checks/basis_audit_manifest.json` | protocol `f5ac560`, report `0cb1772` |
-| §12, counts of the HRL search | `hrl_search_results.py` → `.out` (asserts the counts in the manuscript) | `results/hrl-search/ledger.jsonl`, `results/hrl-search/runs/*/summary.json` | each run's `SOURCE_COMMIT` (the ledger row names the reservation's commit) |
-| Table 11 (TCA metrics) | definitions, no numbers | – | – |
+| Table 13 (basis audit) | `basis_audit.py` → `.out` | `checks/basis_audit_manifest.json` | protocol `f5ac560`, report `0cb1772` |
+| §12, counts of the HRL search and the two pairs of cycles | `hrl_search_results.py` → `.out` (asserts the counts in the manuscript) | `results/hrl-search/ledger.jsonl`, `results/hrl-search/runs/*/summary.json` | each run's `SOURCE_COMMIT` (the ledger row names the reservation's commit) |
+| Table 14 (TCA metrics) | definitions, no numbers | – | – |
 | Appendix A examples | `var_cvar_example.py` → `.out` | – | – |
 | Appendix B example | `execution_units.py` → `.out` | – | – |
 | Appendix C, table and schedules | `almgren_chriss.py` → `.out` | – | – |
@@ -155,7 +163,7 @@ is missing from its source or from the manuscript. Not every number in the text 
   external figure quoted by a model's review and is not checked here; `checks/carry_variants.py`
   checks only the arithmetic. The oracle bound of +0.078 pp that a review derived is no longer
   cited (`docs/decisions/M1.md`).
-- **What is still private.** This repository and its releases are public. AlphaPulse and `research-papers` are not: links to
+- **What stays private.** This repository and its releases become public when the paper is released. AlphaPulse and `research-papers` are not: links to
   them, and commits cited from them (`7e29554d`, `548d622c`, `6d70d33`), cannot be opened from outside.
 
 ## Licences
@@ -186,7 +194,7 @@ is under the Binance row's conditions in every version, whatever its path.
 | `v1/tools/*.py` | Apache-2.0 | Conversion scripts, from AlphaPulse (same rights holder) |
 | `checks/` | Apache-2.0 | Scripts, and the AlphaPulse simulator in `checks/data/` (same rights holder) |
 | `checks/*.out`, `checks/data/alphapulse_results_20250906_133138.json` | CC BY 4.0 | Outputs from simulated data or stated assumptions; AlphaPulse's result file of the v1 baselines, simulated (same rights holder) |
-| `checks/basis_audit.out`, `checks/basis_audit_manifest.json`, `checks/carry_variants.out`, `checks/e1_stats.out`, `checks/e4_stats.out`, `checks/e5_stats.out` | CC BY-NC-SA 4.0, Binance Vision | Statistics, and a list of source files |
+| `checks/basis_audit.out`, `checks/basis_audit_manifest.json`, `checks/carry_variants.out`, `checks/e1_stats.out`, `checks/e4_stats.out`, `checks/e5_stats.out`, `checks/edge_sharpe_sensitivity.out` | CC BY-NC-SA 4.0, Binance Vision | Statistics, and a list of source files |
 | `checks/e5_prereg.out`, `checks/hrl_search_results.out`, `checks/xl_results.out` | CC BY-NC-SA 4.0, Binance Vision | Mixed with thresholds, Treasury rates or simulated results: the stricter label covers the file |
 | `metrics/` | CC BY-NC-SA 4.0, Binance Vision | Mixed register of headline numbers: the stricter label covers the file |
 | `experiments/` | Apache-2.0 | Code, tests, settings and lock files. Includes the AlphaPulse strategies in `experiments/m1/reference/` and the ports `experiments/m1/m1/simulator.py`, `experiments/m1/m1/baselines.py` and `experiments/envs_xl/src/envs_xl/config.py` (same rights holder) |

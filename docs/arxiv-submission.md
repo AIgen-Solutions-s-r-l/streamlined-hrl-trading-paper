@@ -39,7 +39,7 @@ strategies, performance measurement) are possible cross-lists. arXiv advises "ra
 than one or two cross-lists" ([cross](https://info.arxiv.org/help/cross.html)). If cs.LG is chosen
 as primary or cross-list, the cs policy on position papers above applies.
 
-## Metadata draft (ASCII, 1,914 characters)
+## Metadata draft (ASCII, 1,501 characters)
 
 Title: `Streamlined Hierarchical Reinforcement Learning for Algorithmic Trading: An Architectural Proposal and a Preliminary Synthetic Study`
 
@@ -48,12 +48,12 @@ Author: `Alessio Rocchi`
 Abstract:
 
 ```
-This paper proposes a streamlined hierarchical reinforcement learning architecture for algorithmic trading and reports two negative empirical studies. The design combines a multi-task LSTM (ELTRA) that forecasts price and volatility and estimates regime probabilities with two decision levels, a strategic agent that sets allocation and risk limits and an execution agent, with no tactical level between them. In a preregistered comparison on the regime-switching simulator of the first version, with 20 paired seeds and a protocol frozen before evaluation, the two-level hierarchy, a three-level variant, a flat recurrent agent, two ablations and six rule baselines were compared after transaction costs. No learned agent beat holding cash: the hierarchical agents converged to low exposure, and every learned agent lost 0.03-0.07 percentage points per 30 days. Of five Holm-adjusted hypotheses, the two-level hierarchy did not differ significantly from the flat agent; it was non-inferior to the three-level variant within 0.25 points, a comparison between near-cash policies; it beat buy-and-hold by 0.17 points, less than the prespecified relevant effect; neither ablation showed a significant difference. How much any policy could earn in this simulator after costs is not known, and the results say nothing about real markets. Separately, 17 preregistered rule-based trials on Binance spot and perpetual-futures data (2022 to mid-2026, development data, assumed costs) found no strategy that supports a net Sharpe ratio above 1.5; the best-looking one, a hedged BTC/ETH carry, earned 2.41% a year while Treasury bills paid 4.08%. A later exploratory search for an execution task on which a hierarchy beats a flat agent found no confirmed advantage, which is not evidence that a hierarchy cannot help. No full-scale HRL comparison was made on real data. This version corrects the first version (SSRN 5458097).
+We propose a two-level hierarchical reinforcement learning architecture for trading, in which a multi-task LSTM (ELTRA) informs a strategic and an execution agent, and report negative results. In a preregistered comparison on a synthetic regime-switching simulator, with costs and 20 paired seeds, no learned agent beat holding cash, and the two-level hierarchy did not differ significantly from a flat agent (+0.04 pp per 30 days, Holm-adjusted p = 0.053). It was non-inferior to a three-level variant within 0.25 pp, a comparison between near-cash policies. It beat buy-and-hold by 0.17 pp, less than the prespecified relevant effect, with a bootstrap interval over market paths that contains zero. In an exploratory reading, the differences between arms largely follow exposure: the flat agent ended almost entirely in cash or almost fully invested, depending on the seed. Within a scenario the simulator leaves almost nothing to predict about the next 24 hours, so this comparison says little about the architecture. Separately, 17 preregistered trials of 16 simple rules on real cryptocurrency data (development data, assumed costs) found no credible edge; the best-looking one, a hedged carry, earned 2.41% a year when Treasury bills paid 4.08%. An exploratory search for an execution task that favours a hierarchy ended without a confirmation attempt; its one apparent advantage was sensitive to the time scale of the advantage estimator. This version corrects the first version (SSRN 5458097).
 ```
 
 Every number in it is in the paper's abstract, except the SSRN number of v1, which the paper gives
 in "Use of AI Tools". Comments: page and figure count of the final build (2 figures; the local build has
-66 pages).
+71 pages).
 
 ## SSRN
 
@@ -78,7 +78,7 @@ The abstract above calls v1 "the first version (SSRN 5458097)". Under option A t
 1. Approve the manuscript and the errata, then add the two pending sentences of
    `docs/ai-use-statement-draft.md` to "Use of AI Tools".
 2. Set the date in `\date{...}` to the release date.
-3. Switch the repository to public **before** any upload: the paper (§9.7) says that it is public and gives its address. The
+3. Switch the repository to public **before** any upload: the released paper (§9.7, built with `\releasedtrue`) says that it is public and gives its address. The
    order of the day is in `docs/release-checklist.md`, "The day of the release".
 4. On arXiv choose the **non-exclusive distribution licence 1.0** (irrevocable for the version).
 5. Look up the licence of v1 on SSRN and choose option A or B above, before the metadata of point 8 are final.

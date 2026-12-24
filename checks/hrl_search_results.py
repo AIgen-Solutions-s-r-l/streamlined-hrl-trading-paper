@@ -422,7 +422,7 @@ need(hour == ["02", "03", "04"], "cycles with the hourly clock")
 later = [c for c in perdec if c != "01"]
 need(later == ["05", "06", "07", "08", "09", "10"] and all(C[c]["s"]["complete"] for c in later), "later cycles")
 need(all(C[c][k]["D"] < C[c]["mre"] for c in perdec for k in ("fin", "sel") if C[c][k]), "below the MRE")
-out("4. THE ARTEFACT: the common hourly advantage clock of A3")
+out("4. SENSITIVITY TO THE TIME SCALE OF THE ADVANTAGE ESTIMATOR: the common hourly clock of A3")
 out(f"cycles with the hourly clock: {', '.join(hour)}; with lambda per decision: {', '.join(perdec)}")
 out(f"lambda per slice: 0.95 per decision, {0.95 ** (1 / 12):.4f} on the hourly clock; weight of a cost six "
     f"hours away with lambda per decision: hourly level {0.95 ** 6:.3f}, slice level {0.95 ** 72:.4f}")
@@ -532,9 +532,18 @@ sentences = [
     r"\textbf{No candidate was frozen and no confirmation attempt was made}",
 ]
 need(status["abandoned"] == 0, "none abandoned")
+m2, m5, m3, m6 = (C[k]["fin"] for k in ("02", "05", "03", "06"))
+need(m2["D"] > mre > m3["F"] - m6["F"] and m2["F"] - m5["F"] >= mre, "which pair reaches the minimum relevant effect")
+sentences += [
+    f"favoured the hierarchy by {m2['D']:.2f}~bp, above the minimum relevant effect of {mre:.2f}~bp",
+    f"The flat agent's shortfall fell from {m2['F']:.2f} to {m5['F']:.2f}~bp and the hierarchy's from {m2['H']:.2f} to "
+    f"{m5['H']:.2f}, so the difference fell from {m2['D']:.2f} to {m5['D']:.2f}.",
+    f"The flat agent's fell from {m3['F']:.2f} to {m6['F']:.2f}, an improvement of {m3['F'] - m6['F']:.2f}~bp, below the "
+    f"minimum relevant effect. The hierarchy's fell from {m3['H']:.2f} to {m6['H']:.2f}, and the difference from "
+    f"{m3['D']:.2f} to {m6['D']:.2f}.",
+]
 for x in sentences:
     printed(x, sec, "the paper's section")
-m2, m5, m3, m6 = (C[k]["fin"] for k in ("02", "05", "03", "06"))
 arrow = lambda k, A, B: f"{A[k]:.2f} to {B[k]:.2f} ({sg(B[k] - A[k])})"  # noqa: E731
 v2, v5 = val("02", "F", 1e7), val("05", "F", 1e7)
 v7 = {(a, h): st.fmean(val("07", a, h)) for a in "HF" for h in (6e6, 15e6)}
