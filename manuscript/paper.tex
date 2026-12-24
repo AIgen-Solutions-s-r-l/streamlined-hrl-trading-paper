@@ -18,6 +18,11 @@
 \setlength{\emergencystretch}{3em}
 \setlength{\belowcaptionskip}{6pt}
 
+% Release switch: \releasedfalse for drafts; \releasedtrue on the day of the release
+% (docs/release-checklist.md). It selects what the paper says about access to the repository.
+\newif\ifreleased
+\releasedfalse
+
 \title{Streamlined Hierarchical Reinforcement Learning for Algorithmic Trading: An Architectural Proposal and a Preliminary Synthetic Study}
 
 \author{Alessio Rocchi\\
@@ -31,7 +36,7 @@ AlphaPulse Research\\
 \maketitle
 
 \begin{abstract}
-This paper proposes a streamlined hierarchical reinforcement learning architecture for algorithmic trading and reports two negative empirical studies: a preliminary comparison of the architecture on synthetic data, and a search for a trading edge on real data that does not involve the architecture. The design combines an Enhanced LSTM-based Time-Series and Regime Agent (ELTRA), a multi-task network that forecasts price and volatility and estimates regime probabilities through a shared encoder with specialized heads, with two decision levels. A Strategic Portfolio Agent (SPA) sets allocation and risk limits, and an Execution Optimization Agent (EOA) executes the SPA's directives, with no tactical level between them. The paper does not show that this design performs better than, or as well as, the alternatives in any market. In a preregistered comparison on the regime-switching simulator used by the first version of this paper, the architectures were trained with 20 paired seeds under a protocol frozen before evaluation. The arms were the two-level hierarchy, a three-level variant with a tactical agent, a flat recurrent agent, ablations without ELTRA and without the execution agent's access to the shared knowledge base, and six rule baselines. No learned agent beat holding cash. The hierarchical agents converged to low exposure (mean portfolio weight 0.02--0.14), and every learned agent lost 0.03--0.07 percentage points per 30 days after costs on the frozen test set. Of five confirmatory hypotheses (Holm-adjusted), the two-level hierarchy did not differ significantly from the flat agent. It was non-inferior to the three-level variant within a margin of 0.25 points, a comparison between near-cash policies. It beat buy-and-hold by 0.17 points, which is less than the prespecified relevant effect and reflects buy-and-hold's transaction costs. Neither ablation showed a significant difference. The baseline study of the first version is kept and labelled as such: under its own setup, without costs, a mean-reversion rule had the highest return (2.03\% unweighted mean of 12 single-run gross total returns over 7-, 30- and 90-day scenarios, not annualized and with no benchmark subtracted), whereas in the comparison above, with costs, every rule lost money. These results describe one synthetic simulator, in which it is not known how much any policy could earn after costs, and they say nothing about real markets. Separately, 17 preregistered rule-based trials on Binance spot and perpetual-futures data (2022 to mid-2026, development data, assumed costs; the last one partly known in advance) found no strategy that supports a net Sharpe ratio above 1.5. The best-looking one, a hedged BTC/ETH carry, has a Sharpe ratio of 6.27 against zero in a post-hoc rerun but $-4.42$ in excess of Treasury bills, because it earned 2.41\% a year when bills paid 4.08\%. A data audit then rejected the last open hypothesis, the BTC quarterly futures basis, without a backtest, and the search was closed with 17 of its 24 allowed trials used. Finally, an exploratory search for an execution task on which the hierarchy beats a flat agent ended without a candidate and without a confirmation attempt. It found no confirmed advantage, which is not evidence that a hierarchy cannot help. No full-scale comparison of a hierarchical and a flat agent was made on real data.
+We propose a two-level hierarchical reinforcement learning architecture for trading, in which a multi-task LSTM (ELTRA) informs a strategic and an execution agent, and report negative results. In a preregistered comparison on a synthetic regime-switching simulator, with costs and 20 paired seeds, no learned agent beat holding cash, and the two-level hierarchy did not differ significantly from a flat agent ($+0.04$ pp per 30 days, Holm-adjusted $p=0.053$). It was non-inferior to a three-level variant within 0.25 pp, a comparison between near-cash policies. It beat buy-and-hold by 0.17 pp, less than the prespecified relevant effect, with a bootstrap interval over market paths that contains zero. The differences between arms largely follow exposure: the flat agent ended almost entirely in cash or almost fully invested, depending on the seed. The simulator offers almost nothing to predict within a scenario, so this comparison says little about the architecture. Separately, 17 preregistered trials of simple rules on real cryptocurrency data (development data, assumed costs) found no credible edge; the best-looking one, a hedged carry, earned 2.41\% a year when Treasury bills paid 4.08\%. An exploratory search for an execution task that favours a hierarchy ended without a confirmation attempt; its one apparent advantage was sensitive to the time scale of the advantage estimator.
 \end{abstract}
 
 \textbf{Keywords:} Hierarchical Reinforcement Learning, Algorithmic Trading, Market Regime Detection, LSTM, Architecture Simplification, Empirical Validation, Mean Reversion, Financial Machine Learning
@@ -74,7 +79,7 @@ The proposed system draws inspiration from several research areas:
 
 \item \textbf{Hierarchical Reinforcement Learning (HRL):} HRL addresses learning in complex environments by decomposing tasks into hierarchies of sub-tasks or sub-goals. The options framework of Sutton, Precup, and Singh [5] and the MAXQ value function decomposition of Dietterich [6] are foundational. In trading, deep \emph{non-hierarchical} RL was applied to signal representation and trading by Deng et al.\ (2017) [4]; hierarchical applications are compared in Section~\ref{sec:hrl-comparison}.
 
-\item \textbf{HRL in Finance:} Two-level or deeper hierarchies already exist for portfolio management over order execution [23], stock selection over trade sizing [25], pair trading [35], high-frequency trading [24] and trade execution [32, 33, 34].
+\item \textbf{HRL in Finance:} Wang et al.\ (2021) [23] already separate allocation from execution: a high-level policy sets the portfolio weights at a lower frequency, and a low-level policy, which is pre-trained, executes the resulting orders within a short window. Two-level or deeper hierarchies also exist for stock selection over trade sizing [25], pair trading [35], high-frequency trading [24] and trade execution [32, 33, 34].
 
 \item \textbf{Multi-Agent Trading Systems:} Huang et al.\ (2024) [26] propose a multi-agent Double Deep Q-Network with TimesNet-based feature extraction, designed to balance revenue and risk on stock index data. JAX-LOB (Frey et al., 2023) [27] is a GPU-accelerated limit order book simulator for large-scale RL in trading.
 
@@ -117,7 +122,7 @@ SPA + EOA (proposed) & SPA: allocation and risk limits, daily to weekly & EOA: o
 
 \subsection{Scope of the Contribution}
 
-Separating trading into hierarchical levels, and in particular placing portfolio allocation above order execution, is not new: HRPM [23] does both, and HRT [25] and the execution methods above use related two-level or deeper decompositions. Combining language-model sentiment with hierarchical RL has also been proposed [31]. This paper does not claim priority for any of these ideas. What it adds is:
+Separating trading into hierarchical levels, and in particular placing portfolio allocation above order execution, is not new. HRPM [23] does both and pre-trains its low-level policy, and HRT [25] and the execution methods above use related two-level or deeper decompositions. Combining language-model sentiment with hierarchical RL has also been proposed [31]. This paper does not claim priority for any of these ideas. What it adds is:
 
 \begin{enumerate}
 \item a design specification in which one multi-task LSTM (ELTRA: price and volatility forecasts, regime probabilities) feeds both a strategic agent (SPA) and an execution agent (EOA) through a shared knowledge base, with risk limits passed directly from SPA to EOA;
@@ -145,7 +150,7 @@ The core analytical component combines several functions in one network:
 \item \textbf{Input Data:} Historical and streaming OHLCV data, volume patterns, technical indicators, macroeconomic variables, volatility surfaces.
 \item \textbf{Internal Model Logic:} Multi-task LSTM architecture with shared encoder and specialized heads for: (1) Price/volatility forecasting, (2) Market regime classification, (3) Confidence estimation. Uses attention mechanisms to focus on relevant market patterns and regime-specific features.
 \item \textbf{Output Signals:} Forecasted price movements, volatility predictions, regime probabilities \{bull, bear, sideways, high-vol, low-vol\}, prediction confidence scores, risk indicators.
-\item \textbf{Rationale (hypothesis, not a result):} a single analytical agent is meant to reduce coordination complexity compared with several specialized ones. No experiment compares the two. ELTRA's predictive accuracy is not reported: the controlled comparison logged validation diagnostics in its raw files, but they have not been analysed. That comparison (Section~\ref{sec:m1-results}) detected no benefit of ELTRA's outputs to the hierarchy.
+\item \textbf{Rationale (hypothesis, not a result):} a single analytical agent is meant to reduce coordination complexity compared with several specialized ones. No experiment compares the two. The controlled comparison (Section~\ref{sec:m1-results}) detected no benefit of ELTRA's outputs to the hierarchy. Its validation diagnostics (Table~\ref{tab:m1-eltra}) show that ELTRA mostly recognises the volatility scale of a scenario and forecasts almost nothing inside one.
 \end{itemize}
 \end{itemize}
 
@@ -370,11 +375,15 @@ where $\mathcal{W}_{LO}$ is the long-only feasible set defined in Section~\ref{s
 
 \textbf{Probability Space:} $(\Omega, \mathcal{F}, P)$ where $\Omega$ is the space of all possible market scenarios, $\mathcal{F}$ is the $\sigma$-algebra of measurable events, and $P$ is the probability measure.
 
-\textbf{Filtration:} $\{\mathcal{F}_t\}_{t \geq 0}$ represents the information available at time $t$, where $\mathcal{F}_t$ includes market prices, regime states, and portfolio positions.
+\textbf{Information of the Simulator and of the Agents:} $\{\mathcal{F}_t\}_{t \geq 0}$ is the information of the simulator: $\mathcal{F}_t$ is generated by the market prices, the regime states and the portfolio positions up to time $t$, and by the random numbers that the policies use to sample their actions. The regime $R_t$ is $\mathcal{F}_t$-measurable, but it is latent for the agents. Each agent $k \in \{\mathrm{SPA}, \mathrm{EOA}\}$ has its own observed history
+\begin{equation*}
+\mathcal{H}^{k}_t = \sigma\big(o^{k}_0, a^{k}_0, \ldots, a^{k}_{t-1}, o^{k}_t\big) \subseteq \mathcal{F}_t,
+\end{equation*}
+where the observations $o^{k}$ hold market data, functions of them such as ELTRA's outputs, the portfolio and, for the EOA, the current directive, and never $R_t$. An action at time $t$ is drawn from a distribution that is $\mathcal{H}^{k}_t$-measurable, with random numbers independent of the market; no action may depend on the regime in any other way. (v1 used $\mathcal{F}_t$, regime states included, as the information of the agents too.)
 
 \textbf{EOA Objective and Conditions for It to Be Well Defined:}
 \begin{equation}
-\pi_{EOA}^* = \arg\max_{\pi_{EOA}} \mathbb{E}^P\Big[\sum_{t=0}^{\infty} \gamma^t (R_{EOA,t+1} - \beta\,\|\mathbf{w}_{executed} - \mathbf{w}^{target}\|_2) \Big| \mathcal{F}_0\Big]
+\pi_{EOA}^* = \arg\max_{\pi_{EOA}} \mathbb{E}^P\Big[\sum_{t=0}^{\infty} \gamma^t (R_{EOA,t+1} - \beta\,\|\mathbf{w}_{executed} - \mathbf{w}^{target}\|_2) \Big| \mathcal{H}^{\mathrm{EOA}}_0\Big]
 \end{equation}
 subject to:
 \begin{itemize}
@@ -385,23 +394,26 @@ subject to:
 \end{itemize}
 \textbf{SPA Optimization with Proper Conditional Expectation:}
 
-Let $(\Omega, \mathcal{F}, P)$ be the underlying probability space with filtration $\{\mathcal{F}_t\}_{t \geq 0}$ satisfying usual conditions.
+The probability space, the filtration $\{\mathcal{F}_t\}$ and the observed histories are those defined above.
 
 \textbf{Measurability Requirements:}
-Define the execution constraint as a stopping time:
+Count the time $t$ of a directive from its issue, and let $T \geq 1$ be its deadline. The directive ends when the target is reached or at the deadline, whichever comes first:
 \begin{equation}
-\tau_\epsilon = \inf\{t \geq 0: \|\mathbf{w}_{executed}(t) - \mathbf{w}^{target}\|_2 \leq \epsilon\}
+\tau_\epsilon = \inf\{t \geq 1: \|\mathbf{w}_{executed}(t) - \mathbf{w}^{target}\|_2 \leq \epsilon\}, \qquad D = \tau_\epsilon \wedge T.
+\label{eq:directive-duration}
 \end{equation}
+The infimum starts at $t=1$, so $D \geq 1$: a directive whose target is already met when it is issued still lasts one primitive step, and time always advances between two decisions of the SPA.
 
 \textbf{SPA Objective (One Directive):}
 \begin{equation}
-\pi_{SPA}^* = \arg\max_{\pi_{SPA}} \mathbb{E}^P\left[\sum_{t=0}^{\tau_\epsilon \wedge T} \gamma^t R_{SPA,t+1} \Big| \mathcal{F}_0\right]
+\pi_{SPA}^* = \arg\max_{\pi_{SPA}} \mathbb{E}^P\left[\sum_{t=0}^{D-1} \gamma^t R_{SPA,t+1} \Big| \mathcal{H}^{\mathrm{SPA}}_0\right]
+\label{eq:spa-directive}
 \end{equation}
 subject to:
 \begin{itemize}
-\item the actions chosen by $\pi_{SPA}$ are $\{\mathcal{F}_t\}$-adapted, and so is $\mathbf{w}_{executed}(t)$; then $\tau_\epsilon$, the first time an adapted discrete-time process enters a closed set, is a stopping time
-\item $\mathbb{E}[|R_{SPA,t}|] < \infty$ for all $t \leq T$
-\item with $T < \infty$ the sum has at most $T+1$ terms, so the previous condition makes the expectation finite for any $\gamma > 0$. With $T = \infty$ it is not enough: one needs $\gamma < 1$ and $\sup_t \mathbb{E}[|R_{SPA,t}|] < \infty$ (for example bounded rewards). v1 listed the condition $\sum_{t=0}^T \gamma^t < \infty$, which holds trivially for finite $T$ and does not by itself make the expectation finite when $T = \infty$
+\item the actions of $\pi_{SPA}$ depend on $\mathcal{H}^{\mathrm{SPA}}_t$ only, as stated above, and $\mathbf{w}_{executed}(t)$ is $\{\mathcal{F}_t\}$-adapted; then $\tau_\epsilon$, the first time from $t=1$ at which an adapted discrete-time process enters a closed set, is a stopping time, and so is $D$. Both agents observe the portfolio and the directive, so each can tell from its own history that the directive has ended
+\item $\mathbb{E}[|R_{SPA,t}|] < \infty$ for all $1 \leq t \leq T$
+\item with $T < \infty$ the sum has $D$ terms, at least one and at most $T$, so the previous condition makes the expectation finite for any $\gamma > 0$. With $T = \infty$ it is not enough: one needs $\gamma < 1$ and $\sup_t \mathbb{E}[|R_{SPA,t}|] < \infty$ (for example bounded rewards). v1 listed the condition $\sum_{t=0}^T \gamma^t < \infty$, which holds trivially for finite $T$ and does not by itself make the expectation finite when $T = \infty$
 
 \end{itemize}
 In this formulation SPA directives are binding constraints, not only conditioning variables.
@@ -409,7 +421,7 @@ In this formulation SPA directives are binding constraints, not only conditionin
 \textbf{Decision Model and Conventions (v2):}\label{sec:decision-conventions} The following conventions apply here and in Section~\ref{sec:hrl-mdp}.
 \begin{itemize}
 \item \emph{One clock and one discount factor.} $t$ counts primitive (EOA) steps, and $\gamma$ is the discount per primitive step at both levels. A SPA directive that lasts $\tau$ primitive steps is discounted by $\gamma^{\tau}$, as for options in a semi-MDP (Sutton, Precup and Singh, 1999 [5]).
-\item \emph{Option duration.} A directive $\mathbf{d}$ (goal $g$ in Section~\ref{sec:hrl-mdp}) is issued at a SPA decision epoch and terminates at $\tau_\epsilon \wedge T$. Section~\ref{sec:hrl-mdp} writes this time $\tau_g$, and $\tau$ for a generic SPA option duration. The SPA objective above is the return over one directive; across directives the SPA value satisfies the semi-MDP recursion of Section~\ref{sec:hrl-mdp}.
+\item \emph{Option duration.} A directive $\mathbf{d}$ (goal $g$ in Section~\ref{sec:hrl-mdp}) is issued at a SPA decision epoch and terminates at $D = \tau_\epsilon \wedge T \geq 1$, so the deadline is one of its termination conditions. Section~\ref{sec:hrl-mdp} writes this time $\tau_g$, and $\tau$ for a generic SPA option duration. The reward of the step from $t$ to $t+1$ is written $R_{SPA,t+1}$ here and $r_{SPA,t}$ there. The SPA objective (\ref{eq:spa-directive}) is the return over one directive, $D$ rewards. The recursion (\ref{eq:spa-recursion}) has the same $D$ rewards as its first part and adds the value of continuing, $\gamma^{D} V_{SPA}(s_D)$. v1 summed (\ref{eq:spa-directive}) to $t = \tau_\epsilon \wedge T$, one reward too many, and let $\tau_\epsilon$ be zero. \path{checks/m6_theory.out}, part C4, verifies the corrected sum against (\ref{eq:spa-recursion}) on a small MDP, for random $D$, $D = 1$ and $D = T$.
 \item \emph{Horizon of the EOA.} The EOA objective is written with an infinite horizon. Within the hierarchy its return for a directive stops at $\tau_g$; equivalently, its rewards are zero after termination. The bound above holds in both cases.
 \item \emph{Observability.} The regime is latent, so the decision process is a POMDP (Section~\ref{sec:observability}). The value functions and Bellman equations in Section~\ref{sec:hrl-mdp} are written for a Markov state $s$. They apply to the belief-state MDP, or to the agents' recurrent state if that state is a sufficient statistic of the observation history. v2 states this as an assumption; it is not verified.
 \item \emph{$V^{\pi}$ versus $V^{*}$.} $V^{\pi}$ is the value of a fixed policy $\pi$ and satisfies a Bellman equation with an expectation over $\pi$'s actions. A maximum over actions appears only in the optimality equations, for $V^{*}$.
@@ -1112,11 +1124,12 @@ where $\Delta^{n-1} = \{w \in \mathbb{R}^n: w \geq 0, \sum w_i = 1\}$ is the pro
 
 \textbf{Value Functions (Semi-MDP Form):}
 
-Conventions as in Section~\ref{sec:decision-conventions} (``Decision Model and Conventions (v2)''). $t$ counts primitive steps, $\gamma$ is the discount per primitive step, and $r_{\cdot,t}$ is the reward on the transition from $t$ to $t+1$. A SPA action $a$ is a directive (an option) executed by the EOA. It terminates at the random time $\tau_a$ ($\tau$ for the current option; $\tau_g$ for goal $g$), a stopping time.
+Conventions as in Section~\ref{sec:decision-conventions} (``Decision Model and Conventions (v2)''). $t$ counts primitive steps, $\gamma$ is the discount per primitive step, and $r_{\cdot,t}$ is the reward on the transition from $t$ to $t+1$. A SPA action $a$ is a directive (an option) executed by the EOA. It terminates at the random time $\tau_a$ ($\tau$ for the current option; $\tau_g$ for goal $g$), a stopping time with $\tau_a \geq 1$: the option ends when its target is met or at its deadline, and lasts at least one step (eq.~\ref{eq:directive-duration}).
 
 \textbf{Strategic Agent Value Function:}
 \begin{equation}
 V^{\pi}_{SPA}(s) = \mathbb{E}^{\pi}\left[\sum_{t=0}^{\tau-1} \gamma^t r_{SPA,t} + \gamma^{\tau} V^{\pi}_{SPA}(s_{\tau}) \Big| s_0 = s\right]
+\label{eq:spa-recursion}
 \end{equation}
 
 where $\tau$ is the duration of the first SPA option, in primitive steps. This is the value of an options policy in a semi-MDP (Sutton, Precup and Singh, 1999, eq. 8). v1 summed to $t = \tau$, which counts $r_{SPA,\tau}$ twice, once in the sum and once in $V^{\pi}_{SPA}(s_\tau)$ (\path{checks/m6_theory.out}, part C1).
@@ -1126,7 +1139,7 @@ where $\tau$ is the duration of the first SPA option, in primitive steps. This i
 V^{\pi}_{EOA}(s, g) = \mathbb{E}^{\pi}\left[\sum_{t=0}^{\tau_g-1} \gamma^t r_{EOA,t} \Big| s_0 = s, \text{goal} = g\right]
 \end{equation}
 
-where $g \in \mathcal{G}$ represents the execution goal from SPA and $\tau_g$ is goal completion time (the transition into completion earns $r_{EOA,\tau_g-1}$).
+where $g \in \mathcal{G}$ represents the execution goal from SPA and $\tau_g$ is the time at which the goal ends, by completion or at the deadline (the last transition earns $r_{EOA,\tau_g-1}$).
 
 \textbf{Completion Function:}
 \begin{equation}
@@ -1152,7 +1165,7 @@ V^{*}_{SPA}(s) = \sup_{a \in \mathcal{A}_{SPA}} \left\{R_{SPA}(s, a) + \mathbb{E
 \end{equation}
 This is the optimal value over options (Sutton, Precup and Singh, 1999, eqs. 10--11).
 
-\textbf{Execution Level, Fixed Policy and Optimality:} with $\kappa_g(s') = 1$ if $s'$ completes goal $g$ and $0$ otherwise,
+\textbf{Execution Level, Fixed Policy and Optimality:} with $\kappa_g(s') = 1$ if goal $g$ ends in $s'$, by completion or at the deadline, and $0$ otherwise (the time left to the deadline is part of the state),
 \begin{equation}
 V^{\pi}_{EOA}(s, g) = \sum_{a} \pi_{EOA}(a|s,g) \left\{r_{EOA}(s, a, g) + \gamma\, \mathbb{E}\big[(1-\kappa_g(s'))\, V^{\pi}_{EOA}(s', g) \,\big|\, s, a\big]\right\}
 \end{equation}
@@ -1508,7 +1521,7 @@ low-vol & 0.08 & 0.20 & 0.20 & 2 & 0.010 & 0.005 \\
 
 \end{itemize}
 \textbf{Data Availability:}
-v1 stated that its code is available and enables full replication. This is corrected here. The v1 baseline study was produced by the AlphaPulse code base (commit \texttt{7e29554d}), which is private. The repository of this paper is public (\url{https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper}), and so are its releases. It holds verbatim copies of the simulator of AlphaPulse, of its result file (\path{checks/data/}) and of its baseline strategies (\path{experiments/m1/reference/}). The prices can be regenerated and the tables recomputed from them. The script that ran the strategies over the scenarios is not included, and the v1 runs have not been repeated. The code, configurations and results of Sections~\ref{sec:m1-results}, \ref{sec:real-data} and~\ref{sec:hrl-search} are in the repository, except the per-episode outputs of Section~\ref{sec:m1-results}, which are in its release \texttt{m1-campaign-2026-12-18}, and the trained policies and per-episode outputs of the ten full-scale cycles of Section~\ref{sec:hrl-search}, which are in its other releases. Its \texttt{README.md} maps every table to its script, data and commit, or says that there is none, and lists what cannot be reproduced.
+v1 stated that its code is available and enables full replication. This is corrected here. The v1 baseline study was produced by the AlphaPulse code base (commit \texttt{7e29554d}), which is private. \ifreleased The repository of this paper is public (\url{https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper}), and so are its releases.\else The repository of this paper (\url{https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper}) becomes public, with its releases, when the paper is released. Until then it is available to reviewers on request.\fi{} It holds verbatim copies of the simulator of AlphaPulse, of its result file (\path{checks/data/}) and of its baseline strategies (\path{experiments/m1/reference/}). The prices can be regenerated and the tables recomputed from them. The script that ran the strategies over the scenarios is not included, and the v1 runs have not been repeated. The code, configurations and results of Sections~\ref{sec:m1-results}, \ref{sec:real-data} and~\ref{sec:hrl-search} are in the repository, except the per-episode outputs of Section~\ref{sec:m1-results}, which are in its release \texttt{m1-campaign-2026-12-18}, and the trained policies and per-episode outputs of the ten full-scale cycles of Section~\ref{sec:hrl-search}, which are in its other releases. Its \texttt{README.md} maps every table to its script, data and commit, or says that there is none, and lists what cannot be reproduced.
 
 \textbf{Data from Binance and the U.S. Treasury.}
 Tables~\ref{tab:real-batches}, \ref{tab:real-c1} and~\ref{tab:basis-audit} hold results computed from Binance data. So do the counts of trading pairs in Section~\ref{sec:data-integrity}, the statements on the intervals of the real-data trials in Section~\ref{sec:power}, the market observations and results in the text of Section~\ref{sec:real-data}, the analysis of costs on historical data in Section~\ref{sec:hrl-search}, and the places that repeat them, such as the abstract and the conclusion. The Treasury rates, the staking yield, the thresholds, the assumed costs and the hypothetical stress inputs come from elsewhere. No other table, and neither figure, uses Binance data. \emph{Source data: Binance Vision} (\url{https://data.binance.vision/}), \emph{licensed under CC BY-NC-SA 4.0} (\url{https://creativecommons.org/licenses/by-nc-sa/4.0/}). The files of the archive were selected, checked and joined, and returns, statistics and costs were computed from them. Binance does not sponsor, endorse or approve this work. The price files are not redistributed. The repository lists them with their checksums. The Treasury bill rates are the Daily Treasury Bill Rates of the U.S. Department of the Treasury (\url{https://home.treasury.gov}).
@@ -1528,7 +1541,7 @@ This section is new in v2. It trains the proposed architecture and its alternati
 
 \textbf{Environment.} The environment is a JAX port of the simulator of Section~\ref{sec:regime-process}. It keeps v1's dynamics on purpose (five latent regimes, uncompensated jumps, mean reversion of the log price towards its initial level), so that the comparison is made in v1's setting. The mean-reversion term favours mean-reversion rules. There are five equally weighted scenarios: the untransformed model and v1's bull, bear, sideways and high-volatility rescalings. An episode is 720 hourly decisions (30 days), starting in cash with capital $10^6$, long only, with weight $w\in[0,1]$. Costs are a half spread of 5 bps, a fee of 10 bps and impact $\sigma_t\sqrt{\text{participation}}$. A full round trip costs 0.35--0.48 percentage points when each leg is split over 24 hours and 0.54--1.19 points when it is executed at once.
 
-\textbf{Arms.} All learned policies are recurrent actor-critics (GRU, 64 units) trained with PPO.
+\textbf{Arms.} All learned policies are recurrent actor-critics (GRU, 64 units) trained with PPO, with discount $\gamma=0.9995$ per hour and $\lambda=0.95$ per decision in the generalized advantage estimator (GAE).
 \begin{itemize}
 \item \texttt{hrl2}, the proposal: ELTRA, an SPA every 24 hours and an EOA every hour, both reading ELTRA's outputs.
 \item \texttt{hrl3}: the same with a tactical agent every 4 hours, which sets the position inside a band chosen by the SPA and issues the parent order.
@@ -1538,11 +1551,34 @@ This section is new in v2. It trains the proposed architecture and its alternati
 \item The six rules of Section~\ref{sec:empirical-validation} with v1's parameters, and \texttt{cash}, which never trades.
 \end{itemize}
 
-\textbf{Training and selection.} Every learned arm gets $2\times10^7$ hourly environment steps per run and the same tuning grid: learning rate $\in\{10^{-4},3\cdot10^{-4},10^{-3}\}$, with no other tuning and no early stopping. The configuration with the best mean validation return over seeds is selected. There are 20 seeds, paired across arms (same ELTRA, market stream and initialization). The test set is frozen: 5,120 episodes (1,024 per scenario), identical for all methods and seeds, and evaluated once for the selected configurations.
+\textbf{The theory and what was run.} M1, the name of this comparison in the repository, implements a special case of the formulation of Sections~\ref{sec:hrl-formulation} and~\ref{sec:hrl-mdp}. Table~\ref{tab:m1-theory} lists where it departs from it and whether the departure only needs a more exact description or changes the decision problem that the agents solve. The code line behind each row is in \path{checks/m1_systems.out}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{The formulation of Sections 4 and 9 and what M1 ran. ``Description'': the row makes the description exact. ``Objective'': the agents were trained on a different decision problem or reward than the one written there.}
+\label{tab:m1-theory}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}}
+\hline
+ & \textbf{Theory} & \textbf{M1} & \textbf{Effect} \\
+\hline
+Decision times & The SPA decides again when its directive ends, at $D=\tau_\epsilon\wedge T$ & Fixed clock: SPA every 24~h, also if the order was completed earlier; tactical level every 4~h; EOA hourly & Objective \\
+Discount & $\gamma^t$ on each reward, $\gamma^{D}$ at the continuation & Hourly rewards summed without discount inside a block of $K$ hours, $\gamma^{K}$ at the continuation. The last reward of a day weighs 1 instead of $\gamma^{23}$, a difference of 1.14\% & Description; a small change of weights \\
+SPA reward & Return minus penalties on CVaR and drawdown and for violated constraints (Section~\ref{sec:hrl-formulation}), or on CVaR and turnover (Section~\ref{sec:hrl-mdp}), with unspecified weights & Net return of the hour minus $(0.1\,\text{CVaR}_{0.95} + 0.01\,\text{drawdown})/24$; no penalty for turnover or violations. \texttt{flat} and the tactical level have the same reward & Objective \\
+CVaR & Of the portfolio loss, distribution not specified & Of the last 168 hourly losses, in a buffer that starts at zero. The CVaR of Table~\ref{tab:m1-methods} is another quantity: the tail of the 30-day loss across test episodes & Description \\
+SPA action & Weights of $n$ assets, leverage, risk limits, urgency & One asset: target weight and urgency (the order's deadline, 1--24~h). The risk limit is fixed at $w\le1$. In \texttt{hrl3} the SPA sets a band & Description; a special case \\
+Execution & Order types, timing and size; tracking within $\epsilon$ & Market orders for a fraction of the remainder each hour. The rest is sent at the deadline. An order counts as complete below $10^{-4}$ of portfolio value & Description; a special case \\
+EOA reward & Shortfall, fees, impact, fill rate, a penalty on the distance from the target & Shortfall (impact included) and fees, minus $10^{-4}$ times the unfilled fraction per hour; no separate impact term and no distance penalty & Objective \\
+Budget & Executed weights in $\mathcal{W}_{LO}$ & $w\in[0,1]$ binds the target before costs. A purchase with all capital leaves cash negative by its costs, at no interest: buy-and-hold has a mean exposure of 1.004 & Description \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Training and selection.} Every learned arm gets $2\times10^7$ hourly environment steps per run and the same tuning grid: learning rate $\in\{10^{-4},3\cdot10^{-4},10^{-3}\}$, with no other tuning and no early stopping. The configuration with the best mean validation return over seeds is selected. There are 20 seeds, paired across arms (same ELTRA, market stream and initialization). The test set is frozen: 5,120 episodes (1,024 per scenario), identical for all methods and seeds, and evaluated once for the selected configurations. Two events qualify ``once''. Before the freeze, a timing run evaluated by mistake seed 0's \texttt{hrl2} and \texttt{flat} and the rules on the test split; the protocol records that its test outputs were deleted unread (amendment A1). During the campaigns, seven test jobs whose first attempt wrote no result were run again (Section~\ref{sec:m1-limits}).
 
 \textbf{Analysis.} The primary endpoint is the 30-day net return after all costs, averaged over test episodes for each seed. The seed is the unit, and methods are compared by per-seed differences. The confirmatory family is listed below. H1 and H3--H5 use two-sided paired $t$-tests. H2 is a one-sided non-inferiority test with margin $\delta=0.25$ percentage points (pp), fixed in advance. Holm's adjustment is applied at familywise $\alpha=0.05$.
 \begin{itemize}
-\item H1: \texttt{hrl2} vs \texttt{flat}.
+\item H1: \texttt{hrl2} vs \texttt{flat}. This compares complete systems, not the presence of a hierarchy alone. The two also differ in their inputs (ELTRA's outputs against 50 raw features), in how often they decide, in the time scale of the advantage estimator (Section~\ref{sec:m1-limits}), in size (140,880 parameters with ELTRA, 32,899 for \texttt{flat}) and in training cost (4.20 and 0.84 million analytic FLOPs per environment step, without the supervised training of ELTRA; measured time per step differed by a factor of 1.14; \path{checks/m1_systems.out}).
 \item H2: \texttt{hrl2} non-inferior to \texttt{hrl3}.
 \item H3: \texttt{hrl2} vs \texttt{hrl2\_no\_eltra}.
 \item H4: \texttt{hrl2} vs \texttt{hrl2\_no\_skb}.
@@ -1575,7 +1611,7 @@ H5 & hrl2 vs buy\_and\_hold & $+0.172$ & $[+0.156, +0.189]$ & $[-0.082, +0.410]$
 \item \textbf{H1, not supported} (Holm-adjusted $p=0.053$): the paper does not claim that the hierarchy improves on a flat agent.
 \item \textbf{H2, supported.} The two-level hierarchy is non-inferior to the three-level variant within 0.25 pp. The one-sided lower 95\% bound of the difference is $+0.011$ pp.
 \item \textbf{H3 and H4, not supported.} For H4 the point estimate is negative.
-\item \textbf{H5, supported}, with $+0.172$ pp, which is below the 0.5 pp relevant effect.
+\item \textbf{H5, supported}, with $+0.172$ pp, which is below the 0.5 pp relevant effect. The test treats the test episodes as fixed: the crossed bootstrap interval, which also resamples them, contains zero.
 \item No difference is practically relevant.
 \end{itemize}
 
@@ -1604,7 +1640,61 @@ ma\_5\_20 & $-23.37$ (0.00) & 23.64 & 37.27 & 0.23 & 86.70 & 2346.8 & -- \\
 \end{tabular}}
 \end{table}
 
-\textbf{Did the agents learn?} The protocol's criterion is a validation return above \texttt{cash}, read as in its pilots: an arm meets it only if its 95\% interval over seeds lies above zero. In the primary campaign no learned arm meets it. Every interval contains zero or lies below it, although three point estimates are slightly positive (\texttt{hrl2} $+0.007$ $[-0.003,+0.016]$ pp; \texttt{flat} $-0.040$ $[-0.050,-0.029]$ pp). On the test set every learned arm is below \texttt{cash} on all 20 seeds (exploratory; per-seed counts in \path{checks/m1_results.out}). The hierarchies hold little: mean exposure is 0.02--0.14. \texttt{hrl2} and \texttt{hrl2\_no\_skb} each have one seed near 0.4, and \texttt{hrl3} has several between 0.28 and 0.41. \texttt{flat} is bimodal, with some seeds near cash and others nearly fully invested. All rules lose money after costs. The mean-reversion rule, best in v1's cost-free baseline study, lost 3.78 pp per 30 days, although the simulator's mean reversion favours it.
+\textbf{Did the agents learn?} The protocol's criterion is a validation return above \texttt{cash}, read as in its pilots: an arm meets it only if its 95\% interval over seeds lies above zero. In the primary campaign no learned arm meets it. Every interval contains zero or lies below it, although three point estimates are slightly positive (\texttt{hrl2} $+0.007$ $[-0.003,+0.016]$ pp; \texttt{flat} $-0.040$ $[-0.050,-0.029]$ pp). On the test set every learned arm is below \texttt{cash} on all 20 seeds (exploratory; per-seed counts in \path{checks/m1_results.out}). The hierarchies hold little: mean exposure is 0.02--0.14. \texttt{hrl2} and \texttt{hrl2\_no\_skb} each have one seed near 0.4, and \texttt{hrl3} has several between 0.28 and 0.41. All rules lose money after costs. The mean-reversion rule, best in v1's cost-free baseline study, lost 3.78 pp per 30 days, although the simulator's mean reversion favours it.
+
+\textbf{The flat agent has two modes} (post hoc and descriptive; \path{checks/m1_exposure_modes.out}). Its mean exposure is below 0.1\% in 13 seeds and above 99\% in 7. The mean of 34.9\% in Table~\ref{tab:m1-confirmatory} describes none of them. The mean H1 difference is $-0.003$ pp over the 13 seeds in which \texttt{flat} stayed in cash and $+0.122$ pp over the 7 in which it was invested. The groups were defined after the outcomes, and no test is made on them. The confirmatory result is also close to its threshold: when each seed is left out in turn, the Holm-adjusted $p$ of H1 ranges from 0.025 to 0.106 and the difference from $+0.034$ to $+0.046$ pp.
+
+\textbf{Return before costs} (post hoc and descriptive). Table~\ref{tab:m1-accounting} adds the costs of the orders actually sent back to the net return. At this cost scale the costs are larger than the gross return for every method in it. It is an accounting identity on the observed orders, not a run without costs, in which the agents would have learned to send other orders.
+
+\begin{table}[h]
+\centering
+\caption{Accounting by method, primary campaign, test set, in basis points of initial capital per 30-day episode (means over seeds). Costs are spread, impact and fees. Figures are rounded separately.}
+\label{tab:m1-accounting}
+\begin{tabular}{lrrr}
+\hline
+Method & Gross return & Costs & Net return \\
+\hline
+hrl2 & $+0.78$ & 4.10 & $-3.31$ \\
+hrl3 & $+1.02$ & 8.04 & $-7.01$ \\
+flat & $+7.00$ & 14.41 & $-7.40$ \\
+hrl2\_no\_eltra & $+0.82$ & 4.82 & $-4.00$ \\
+hrl2\_no\_skb & $+0.72$ & 3.48 & $-2.76$ \\
+buy\_and\_hold & $+20.15$ & 40.70 & $-20.56$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{What ELTRA predicts} (post hoc and descriptive; \path{checks/m1_eltra_by_scenario.out}). Table~\ref{tab:m1-eltra} evaluates the 20 trained encoders on the campaign's 4,096 validation windows, pooled and inside each scenario.
+\begin{itemize}
+\item \textbf{Return.} The pooled $R^2$ of the 24-hour return is negative for all 20 encoders ($-0.148$ on average).
+\item \textbf{Volatility.} The pooled $R^2$ is $+0.691$, against $+0.576$ for the standard deviation of the last 48 hours. But 72.4\% of the variance of the target lies between the five scenarios, and inside each of them the $R^2$ is negative for every encoder. This is not an error of level: averaged over the encoders, the correlation between forecast and target inside a scenario is at most 0.105, and the best affine recalibration on the same windows gives an $R^2$ of at most 0.011. On a second sample of new paths the five averages are negative too.
+\item \textbf{Regime.} The current regime is classified correctly in 44.3\% of the windows, against 32.2\% for the most frequent class.
+\end{itemize}
+ELTRA therefore mostly identifies the volatility scale of the scenario, which past volatility also shows.
+
+\begin{table}[h]
+\centering
+\caption{ELTRA on validation windows, mean over 20 encoders. $R^2$ is computed around the mean of each group. ``Recal.'': $R^2$ after the best affine recalibration of the forecast on the same windows. ``48 h'': $R^2$ of the standard deviation of the last 48 hourly returns used as the forecast. ``Regime'': share of the variance of the volatility target explained by the true current regime, which the agents do not observe. Targets are the return and the volatility of the next 24 hours.}
+\label{tab:m1-eltra}
+\begin{tabular}{lrrrrrrr}
+\hline
+ & & Return & \multicolumn{5}{c}{Volatility} \\
+Scenario & Windows & $R^2$ & $R^2$ & Correlation & Recal. & 48 h & Regime \\
+\hline
+base & 805 & $-0.254$ & $-0.033$ & $+0.033$ & 0.002 & $-0.602$ & 1.8\% \\
+bull & 827 & $-0.010$ & $-0.302$ & $+0.015$ & 0.000 & $-0.571$ & 3.1\% \\
+bear & 865 & $-0.029$ & $-0.237$ & $+0.087$ & 0.008 & $-0.499$ & 1.1\% \\
+sideways & 775 & $-0.008$ & $-0.105$ & $+0.105$ & 0.011 & $-0.312$ & 3.2\% \\
+high\_vol & 824 & $-0.094$ & $-0.145$ & $+0.015$ & 0.001 & $-0.479$ & 1.0\% \\
+\hline
+pooled & 4,096 & $-0.148$ & $+0.691$ & $+0.832$ & 0.691 & $+0.576$ & 0.7\% \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Why: the simulator leaves almost nothing to predict inside a scenario} (post hoc; \path{checks/m1_regimes.out}). Within a scenario the regime is the only latent state, and it changes 5.1 times in 24 hours on average. Even the true current regime explains only 1.0--3.2\% of the variance of the volatility target inside a scenario. In the base scenario, with the price at its reference level, the expected 24-hour log return given the true regime lies between $-5.1$ and $-0.4$~bp, with a standard deviation of 258--284~bp.
+
+\textbf{Consequence for H3 and H4.} Inside a scenario the encoder had almost nothing to forecast, so these two comparisons had almost no chance of showing a benefit of ELTRA's forecasts. That they are not supported says little about ELTRA, and the comparison as a whole says little about the architecture.
 
 \textbf{Cost sensitivity} (secondary; descriptive $p$-values, outside the family).
 \begin{itemize}
@@ -1630,10 +1720,19 @@ ma\_5\_20 & $-23.37$ (0.00) & 23.64 & 37.27 & 0.23 & 86.70 & 2346.8 & -- \\
 \end{itemize}
 
 \subsection{Limitations}
+\label{sec:m1-limits}
 
 \begin{itemize}
 \item \textbf{One synthetic simulator.} All results come from the synthetic simulator of v1.
-\item \textbf{No bound on the attainable edge.} How much a policy could earn in this simulator after costs is not known: no bound on it has been derived or verified in this paper's repository.
+\item \textbf{A weakly informative comparison.} Inside a scenario the simulator leaves almost nothing to predict (Table~\ref{tab:m1-eltra}). The comparison therefore could not separate architectures by how well they use forecasts, and H3 and H4 say little about ELTRA. This should have been measured before the protocol was frozen; it was measured after the outcomes.
+\item \textbf{What the regime is worth, and what is not bounded.} With the price at its reference level, knowing the true regime changes the expected gross return by at most 4.3~bp, in any scenario and over any horizon up to 30 days (\path{checks/m1_regimes.out}; the pull towards the reference price is neglected). Fees and half spread alone cost 15~bps per leg. So the current regime cannot pay for a trade on its own. This is not a bound on what a policy could earn over an episode, and none has been derived here. The scenario can be recognised from its volatility, and holding the asset has a positive drift in some scenarios: buy-and-hold returned $+0.110$ pp in the bull and $+0.048$ pp in the high-volatility scenario on the test episodes, after its entry cost. Holding only there, a choice made on those same episodes, would have averaged $+0.031$ pp over the five scenarios, far below the 0.5 pp relevant effect. The pull towards the reference price is a further, small source of expected return: about 13~bp over 30 days for each 10\% of distance.
+\item \textbf{The advantage estimator has a different time scale in each arm.} GAE used $\lambda=0.95$ per decision at every level. A residual 24 hours ahead therefore has the weight 0.289 for \texttt{flat}, 0.726 for the tactical level and 0.939 for the SPA (\path{checks/m1_systems.out}). This is a difference between the arms beyond the hierarchy. Its effect on these results was not measured, and nothing here attributes them to $\lambda$.
+\item \textbf{Inconsistent bars in four of the five scenarios.} The rescaling that v1 used for the bull, bear, sideways and high-volatility scenarios sets the open of a bar to the previous close, but builds its high and low around the new close. The open then lies outside the range from low to high in 99.87--99.88\% of the bars of the test paths examined (512 per scenario; \path{docs/review/2026-12-24-hrl-v2-oracle/risultati/r1_check.txt}). The base scenario has no such bar.
+\begin{itemize}
+\item \emph{What it touches.} Seven of the 50 input features, those computed from highs and lows, in all three campaigns: directly for \texttt{flat} and \texttt{hrl2\_no\_eltra}, through ELTRA for the other arms. In these scenarios high and low are functions of the bar's return alone, before and after a minimal repair, which widens the mean log range by a factor of 1.5. The return is itself an input, so the defect distorts redundant inputs and does not hide or leak information.
+\item \emph{What it does not touch.} Closing prices, volumes, costs and returns, and the rules, buy-and-hold and \texttt{cash}, which use closing prices only.
+\end{itemize}
+Its effect on the trained policies, and so on the comparisons that involve them, is not known.
 \item \textbf{What the results can and cannot say.} The agents' convergence to near-cash policies is consistent with an edge too small to pay the costs and with a reward whose risk penalties favour zero exposure; the comparison cannot tell these apart. It therefore cannot separate the architectures by skill.
 \item \textbf{No real data for the architecture.} None of these agents was trained or evaluated on real market data (repository issue \#8). The search of Section~\ref{sec:real-data} tests simple rules only, so nothing here bears on how the architecture would behave in real markets.
 \item \textbf{Records and reruns.} The campaigns' own result files, configurations and launch logs are in the repository (an earlier draft wrongly called them lost). Some jobs were rerun after an attempt that wrote no result: nine seeds in phase A (training; a rerun is a fresh training draw) and seven pods in phase B (test), because twelve pods timed out, one never started and one upload to a pod failed. The failed attempts' logs are kept: in nine of the twelve timeouts they show that CUDA failed to initialize and the job ran on the CPU; for the other three they show no error, and the cause is unknown. In one case (cost scale 0.5, seeds 15--17) the first attempt had already trained the ELTRA encoders, which the incident record says were written, so the protocol's rule to rerun only jobs without output is met only in part. No test value appears in the logs of the failed attempts, and no rerun depended on an outcome as far as the records show. The incidents are recorded in the protocol (amendments A6--A8).
@@ -1663,24 +1762,24 @@ a one-sided 5\% Bonferroni test of a true Sharpe ratio of at most 1.5 under an i
 
 \begin{table}[h]
 \centering
-\caption{The three batches, base costs, nine development blocks concatenated. Each row shows the best trial or trials of the batch by net Sharpe ratio (SR), with the 95\% HAC interval. DSR is computed at the batch's cumulative $K$. The last numerical column is the best net SR at doubled costs.}
+\caption{The three batches, base costs, nine development blocks concatenated. Each row shows the best trial or trials of the batch by net Sharpe ratio (SR), with the 95\% HAC interval. ``Monthly'' is the ratio of the same series from its 54 monthly returns, scaled by $\sqrt{12}$ (post hoc; the thresholds do not apply to it). DSR is computed at the batch's cumulative $K$. The last numerical column is the best net SR at doubled costs.}
 \label{tab:real-batches}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lllcccccl}
+\begin{tabular}{lllccccccl}
 \hline
-Batch & Trials & SR measured & Best net SR & $\mathrm{SR}^{*}(K)$ & DSR & PBO & SR, costs $\times2$ & Decision \\
+Batch & Trials & SR measured & Best net SR & Monthly & $\mathrm{SR}^{*}(K)$ & DSR & PBO & SR, costs $\times2$ & Decision \\
 \hline
-E1 & 10 long-only spot rules & against zero & 0.56 $[-0.39, 1.52]$ (T06) & 2.716 & 0.55 & 0.448 & 0.46 & negative \\
- & & & 0.56 $[-0.40, 1.51]$ (T09) & & 0.54 & & & \\
-E4 & 6 funding/basis carry rules & against zero & 1.77 $[0.64, 2.91]$ (C1) & 2.791 & 0.91 & 0.067 & 1.25 & negative \\
-E5 & 1: C1 with corrected marks (D1) & over T-bills & $-4.42$ $[-6.71, -2.13]$ & 2.801 & 0.00 & -- & $-4.25$ & negative \\
+E1 & 10 long-only spot rules & against zero & 0.56 $[-0.39, 1.52]$ (T06) & 0.49 & 2.716 & 0.55 & 0.448 & 0.46 & negative \\
+ & & & 0.56 $[-0.40, 1.51]$ (T09) & 0.50 & & 0.54 & & & \\
+E4 & 6 funding/basis carry rules & against zero & 1.77 $[0.64, 2.91]$ (C1) & 2.44 & 2.791 & 0.91 & 0.067 & 1.25 & negative \\
+E5 & 1: C1 with corrected marks (D1) & over T-bills & $-4.42$ $[-6.71, -2.13]$ & $-1.89$ & 2.801 & 0.00 & -- & $-4.25$ & negative \\
 \hline
 \end{tabular}}
 \end{table}
 
 \begin{itemize}
-\item \textbf{E1: momentum, reversal, low volatility, a ridge forecast and a volatility-managed BTC/ETH trend.} No trial meets any of the four conditions. Costs are not what separates these rules from 1.5: the best Sharpe ratio before costs is 0.68.
-\item \textbf{E4: long spot, short the perpetual, collecting funding.} C1 always targets a hedged position in BTC and ETH. It is the best trial and fails on the Sharpe ratio and on the DSR. The other five, which select pairs by past funding or add a trend sleeve, have net Sharpe ratios between $-0.66$ and 0.49 and fall to 0.36 or less at doubled costs.
+\item \textbf{E1: momentum, reversal, low volatility, a ridge forecast and a volatility-managed BTC/ETH trend.} No trial meets any of the four conditions. Costs are not what separates these rules from 1.5: the best Sharpe ratio before costs is 0.68 (0.58 from monthly returns).
+\item \textbf{E4: long spot, short the perpetual, collecting funding.} C1 always targets a hedged position in BTC and ETH. It is the best trial and fails on the Sharpe ratio and on the DSR. The other five, which select pairs by past funding or add a trend sleeve, have net Sharpe ratios between $-0.66$ and 0.49 ($-0.57$ to 0.58 from monthly returns) and fall to 0.36 or less at doubled costs.
 \item \textbf{E5: C1 again, with corrected marks and a Treasury-bill benchmark.} D1 fails every condition except the absence of liquidations. It beat the bill in two of nine blocks (seven required), and it is fragile in all six stress scenarios, as expected of a book that already loses to the bill without them.
 \end{itemize}
 
@@ -1690,28 +1789,36 @@ After E4's results were read, C1's largest daily moves turned out to come in off
 
 \begin{table}[h]
 \centering
-\caption{The same BTC/ETH carry rule measured three ways (base costs, 1,642 days). Return and volatility are annualized daily figures. Those of the second row are from E5's run, which reproduces the Sharpe ratio and interval of E4's post-hoc rerun.}
+\caption{The same BTC/ETH carry rule measured three ways (base costs, 1,642 days). Return, volatility and net SR are annualized daily figures. ``Monthly SR'' is computed from the 54 monthly returns of the same series, scaled by $\sqrt{12}$ (post hoc). Those of the second row are from E5's run, which reproduces the Sharpe ratio and interval of E4's post-hoc rerun.}
 \label{tab:real-c1}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{llrrcl}
+\begin{tabular}{llrrccl}
 \hline
-Series & Measured & Return & Volatility & Net SR [95\% HAC CI] & Status \\
+Series & Measured & Return & Volatility & Net SR [95\% HAC CI] & Monthly SR & Status \\
 \hline
-C1, stale marks (E4) & against zero & 2.42\% & 1.36\% & 1.77 $[0.64, 2.91]$ & preregistered; fails \\
-C1, corrected marks & against zero & 2.41\% & 0.38\% & \textbf{6.27} $[4.11, 8.43]$ & post-hoc diagnostic; not a test \\
-The same series (E5, D1) & over 3-month T-bills & $-1.67\%$ & 0.38\% & $\mathbf{-4.42}$ $[-6.71, -2.13]$ & preregistered; fails \\
+C1, stale marks (E4) & against zero & 2.42\% & 1.36\% & 1.77 $[0.64, 2.91]$ & 2.44 & preregistered; fails \\
+C1, corrected marks & against zero & 2.41\% & 0.38\% & \textbf{6.27} $[4.11, 8.43]$ & 2.52 & post-hoc diagnostic; not a test \\
+The same series (E5, D1) & over 3-month T-bills & $-1.67\%$ & 0.38\% & $\mathbf{-4.42}$ $[-6.71, -2.13]$ & $-1.89$ & preregistered; fails \\
 \hline
 \end{tabular}}
 \end{table}
 
 \begin{itemize}
 \item \textbf{It rewards smoothness, not return.} Against zero, any steady positive yield has a high Sharpe ratio. The book earned 2.41\% a year with a volatility of 0.38\%, while the bill averaged 4.08\%. Compounded over the nine blocks, the book made 11.43\% and the bill 20.15\%.
-\item \textbf{The shortfall is in the design, not in the trading costs.} Before costs the excess Sharpe ratio is still $-3.43$. Half of the capital is margin for the short leg, so each leg is sized to $0.475$ of the value of the book when it is rebalanced (0.470 on average), and the funding it received, 3.08\% a year of capital, is below the bill.
+\item \textbf{The shortfall is in the design, not in the trading costs.} Before costs the excess Sharpe ratio is still $-3.43$ ($-1.13$ from monthly returns). Half of the capital is margin for the short leg, so each leg is sized to $0.475$ of the value of the book when it is rebalanced (0.470 on average), and the funding it received, 3.08\% a year of capital, is below the bill.
 \item \textbf{It is not independent evidence.} The 6.27 was found after the results, on data already used. E5 repeats the same rule on the same blocks: it settles the benchmark question and adds no new sample.
 \item \textbf{The risks a carry trade is paid for are missing from it.} The base simulation has no exchange default, forced deleveraging, outage or loss of the USDT peg. The E5 stresses add them only as hypothetical paths, with dates chosen in hindsight. The deleveraging stress as specified \emph{raised} the book's return, so it did not test the adverse case.
 \end{itemize}
 
-\textbf{Conclusion of the search.} No strategy tested supports a net Sharpe ratio above 1.5. In the base runs the only estimates above 1.5 are the two against zero in Table~\ref{tab:real-c1}; the stress runs above 1.5 belong to the same rule, also against zero. The first fails its preregistered rule, and the second is post hoc and becomes negative once the return on safe capital is subtracted. This does not show that no edge exists. It shows that 17 trials of 16 distinct rules, under these costs and on these data, did not produce a credible one.
+\textbf{Sensitivity to the time scale, the restarts and the benchmark} (post hoc; \path{checks/edge_sharpe_sensitivity.out}).
+\begin{itemize}
+\item \textbf{Time scale.} The repair of the marks moves C1's Sharpe ratio from 1.77 to 6.27 on daily returns and from 2.44 to 2.52 on monthly ones. Eight days, the four without a BTC mark price and the day after each, hold 92.2\% of the squared deviations of the stale series and 1.7\% of those of the corrected one: the errors came in offsetting pairs and largely cancel within a month. The size of these ratios depends on the scale; the sign of the excess over bills does not.
+\item \textbf{Restarts.} The simulation closes every position at the end of a half-year block and starts again. The 16 days next to the eight inner boundaries hold 60.7\% of D1's costs, 0.39 of 0.64 percentage points a year. This is an attribution by date, not the saving of a continuous run. Before all costs the book returned 3.05\% a year, still below the bill's 4.08\%.
+\item \textbf{Benchmark.} The threshold of the DSR in E5 mixes 16 Sharpe ratios against zero with one over bills. It is 2.28 as preregistered and 3.14 if all 17 are measured over bills; D1 is far below both. Over bills, the best of the 16 rules has a Sharpe ratio of 0.41 (T09).
+\end{itemize}
+None of this changes a decision or the conclusions of this section.
+
+\textbf{Conclusion of the search.} No strategy tested supports a net Sharpe ratio above 1.5. In the base runs the only estimates above 1.5, on daily or monthly returns, are the two against zero in Table~\ref{tab:real-c1}; the stress runs above 1.5 belong to the same rule, also against zero. The first fails its preregistered rule, and the second is post hoc and becomes negative once the return on safe capital is subtracted. This does not show that no edge exists. It shows that 17 trials of 16 distinct rules, under these costs and on these data, did not produce a credible one.
 
 \subsection{A Data Audit, and the End of the Search}
 \label{sec:basis-audit}
@@ -1779,11 +1886,16 @@ This section is new in v2. After the two negative studies above, the author ran 
 \item the order types: no passive orders.
 \end{itemize}
 
-\textbf{An apparent advantage, traced to a handicap of the flat agent} (exploratory diagnosis, not confirmed). Under one set of rules the difference on development data favoured the hierarchy and exceeded the relevant size. Exploratory comparisons that changed only one training setting, the hourly clock above, traced it to that setting, which slowed the flat agent. It had been imposed on both agents to remove a possible bias towards the hierarchy. None of the six later cycles, all without it, reached the relevant size. The flat agent had met the protocol's parity and competence requirements: the same setting for both agents is not the same treatment. The diagnosis has weak points, all on record: it drew on a first cycle that the rules barred from guiding design, its plan did not say which of two comparisons would decide, and the replication was never completed.
+\textbf{An apparent advantage, sensitive to the time scale of the advantage estimator} (exploratory, not confirmed). In one cycle (02) the difference on development data favoured the hierarchy by 3.92~bp, above the minimum relevant effect of 3.73~bp. Both agents used the hourly clock above, imposed on both to remove a possible bias towards the hierarchy. Two pairs of cycles changed only that setting, from the hourly clock to $\lambda$ per decision:
+\begin{itemize}
+\item \emph{Matched initial pace, cycles 02 and 05.} The flat agent's shortfall fell from 36.33 to 32.25~bp and the hierarchy's from 32.41 to 31.86, so the difference fell from 3.92 to 0.38.
+\item \emph{Unmatched pace, cycles 03 and 06.} The flat agent's fell from 34.88 to 32.27, an improvement of 2.61~bp, below the minimum relevant effect. The hierarchy's fell from 32.29 to 31.78, and the difference from 2.59 to 0.50. The learning rate selected for the flat agent changed as well.
+\end{itemize}
+The apparent advantage is therefore sensitive to the time scale of the advantage estimator. The mechanism was not studied. None of the six later cycles, all without it, reached the relevant size. The evidence has weak points, all on record: the replication of cycle 02 is incomplete, no confirmation was attempted, the plan did not say which of the two pairs would decide, and the comparison was designed after a first cycle that the rules barred from guiding design. The flat agent had met the protocol's parity and competence requirements under the hourly clock: the same setting for both agents is not the same treatment.
 
 \textbf{Real data.} The protocol also planned this comparison on historical data. The author withdrew that part on 21 December 2026, before any full-scale run there, after the results of fixed rules and an analysis of their costs. Under the cost model used for the replay, schedules on the development data could not differ enough in cost to meet the conditions of a pass. Both attempts reserved for it lapsed. On this task no learned agent was compared on real data, except in two smoke tests of the code, on two episodes each, which are not results. The second half of 2026, reserved for the test, was not evaluated in this search, but early runs had loaded part of it into memory, and scripts outside this work may have used it before.
 
-\textbf{The rules changed during the search.} The protocol allowed only tightenings once outcomes had been seen. There are seven dated amendments, and not all respect that. The one that answers the handicap requires the clock to be tuned for each agent before any candidate is frozen. The author adopted it after exploration outcomes had been seen, on the proposal of an AI agent that had seen them, and by its own text it is not a pure tightening. That tuning was never built: the last four cycles fixed one clock for both agents, and no candidate could have been frozen under the final rules. Another amendment, a partly relaxing repair of the control of the initial pace, was also proposed after outcomes; it failed its own predeclared check and was not adopted, and the search went on with the original control without a recorded decision. The last one replaced the original stopping rules by an earlier stop, after four more cycles, when the author knew the results so far. The record lists each amendment with who decided it and what had been seen.
+\textbf{The rules changed during the search.} The protocol allowed only tightenings once outcomes had been seen. There are seven dated amendments, and not all respect that. The one that answers this sensitivity requires the clock to be tuned for each agent before any candidate is frozen. The author adopted it after exploration outcomes had been seen, on the proposal of an AI agent that had seen them, and by its own text it is not a pure tightening. That tuning was never built: the last four cycles fixed one clock for both agents, and no candidate could have been frozen under the final rules. Another amendment, a partly relaxing repair of the control of the initial pace, was also proposed after outcomes; it failed its own predeclared check and was not adopted, and the search went on with the original control without a recorded decision. The last one replaced the original stopping rules by an earlier stop, after four more cycles, when the author knew the results so far. The record lists each amendment with who decided it and what had been seen.
 
 \textbf{What this is evidence of.} This search, under this budget, found no confirmed advantage of the hierarchy on this task; it is not evidence that a hierarchy cannot help. Several limits bear on that sentence. In most cycles the control that matched the initial pace left the upper level of the hierarchy almost unable to explore at the start. There is one simulator. In the complete cycles where both agents could rest passive orders, one simple fixed rule had a lower shortfall than either on the development data, so the hierarchy did not meet the requirement on fixed rules. The ten cycles reused one development set. The configurations tried are a short list.
 
@@ -1795,18 +1907,20 @@ This paper proposes an architecture: ELTRA, a multi-task LSTM for forecasts and 
 \begin{itemize}
 \item \textbf{Controlled comparison} (Section~\ref{sec:m1-results}). The trained architectures were compared under a frozen protocol, on the simulator used in v1, with transaction costs and 20 paired seeds. No learned agent beat holding cash.
 \begin{itemize}
-\item The two-level hierarchy did not differ significantly from a flat agent after multiplicity adjustment.
+\item The two-level hierarchy did not differ significantly from a flat agent after multiplicity adjustment. The flat agent ended almost entirely in cash or almost fully invested, depending on the seed.
 \item It was non-inferior to a three-level variant within 0.25 percentage points per 30 days, a comparison between two near-cash policies.
-\item It beat buy-and-hold by less than the prespecified relevant effect, a difference driven by buy-and-hold's trading costs.
-\item Neither ablation (ELTRA's outputs; the execution agent's access to the shared knowledge base) showed a significant difference.
+\item It beat buy-and-hold by less than the prespecified relevant effect, a difference driven by buy-and-hold's trading costs. The interval that also resamples the market paths contains zero.
+\item Neither ablation (ELTRA's outputs; the execution agent's access to the shared knowledge base) showed a significant difference. Inside a scenario the simulator leaves almost nothing to predict, so these comparisons had almost no chance of showing a benefit of ELTRA's forecasts.
 \end{itemize}
 The paper therefore claims neither that the hierarchy improves on a flat agent nor that the tactical level can be removed without loss, except in the narrow, near-cash sense of the non-inferiority result.
 \item \textbf{Baseline study of v1} (Section~\ref{sec:empirical-validation}). Without transaction costs, a mean-reversion rule had the highest return in each simulated market condition when averaged over horizons, though not in the 7-day scenarios. Its figures are 2.03\% (unweighted mean of 12 single-run gross total returns over 7-, 30- and 90-day scenarios) and a 1.67 mean annualized per-run Sharpe ratio. The 12 runs rest on three price paths. With costs, in the controlled comparison, the same rule lost 3.78 percentage points per 30 days, and every rule lost money.
-\item \textbf{Search on real data} (Section~\ref{sec:real-data}). No strategy among 17 preregistered trials supports a net Sharpe ratio above 1.5. The long-only spot rules reached at most 0.56. The hedged BTC/ETH carry has a Sharpe ratio of 6.27 against zero, from a post-hoc rerun, and $-4.42$ in excess of Treasury bills: it is a smooth yield below the safe rate, not an edge. A data audit rejected the last open hypothesis, the BTC quarterly basis, before any trial, and the search was closed with 17 of 24 allowed trials used.
-\item \textbf{Search for an advantage of the hierarchy} (Section~\ref{sec:hrl-search}). Exploration on an execution task in a second simulator produced no candidate, and no confirmation was attempted. An apparent advantage was traced, in an exploratory diagnosis, to a training setting that handicapped the flat agent. This search found no confirmed advantage; it does not show that a hierarchy cannot help.
+\item \textbf{Search on real data} (Section~\ref{sec:real-data}). No strategy among 17 preregistered trials supports a net Sharpe ratio above 1.5. The long-only spot rules reached at most 0.56. The hedged BTC/ETH carry has a Sharpe ratio of 6.27 against zero, from a post-hoc rerun, and $-4.42$ in excess of Treasury bills (2.52 and $-1.89$ from monthly returns): it is a smooth yield below the safe rate, not an edge. A data audit rejected the last open hypothesis, the BTC quarterly basis, before any trial, and the search was closed with 17 of 24 allowed trials used.
+\item \textbf{Search for an advantage of the hierarchy} (Section~\ref{sec:hrl-search}). Exploration on an execution task in a second simulator produced no candidate, and no confirmation was attempted. One apparent advantage was sensitive to the time scale of the advantage estimator, and its replication is incomplete. This search found no confirmed advantage; it does not show that a hierarchy cannot help.
 \end{itemize}
 
-\textbf{Limits.} It is not known how much any policy could earn in the simulator after costs; no bound on it was derived here. If the attainable edge is negligible, the comparison tests whether the architectures can learn to avoid losses, not whether they can exploit an edge. Results on one synthetic simulator say nothing about real markets. The real-data search does not fill this gap, because it did not test hierarchical RL, and no full-scale comparison of a hierarchical and a flat agent was made on real data. It is also limited in itself: development data reused across batches, assumed costs, simplified hedging and impact, a contract match that uses later prices, and diagnostic looks and a data audit outside the trial count. It does not show that no edge exists.
+\textbf{What the paper supports today} is negative and narrow: in this simulator, under these costs, staying out of the market was better than every learned policy on the test episodes, and the exploratory search found a difference that is sensitive to the time scale of the advantage estimator, without a confirmation.
+
+\textbf{Limits.} In the simulator the current regime is worth at most a few basis points to a trader at the reference price, less than the cost of a trade, and there is almost nothing to forecast inside a scenario. No bound on what a policy could earn over an episode was derived. The comparison therefore tests mainly whether the architectures learn to avoid losses, not whether they can exploit an edge, and it says little about the architecture. Results on one synthetic simulator say nothing about real markets. The real-data search does not fill this gap, because it did not test hierarchical RL, and no full-scale comparison of a hierarchical and a flat agent was made on real data. It is also limited in itself: development data reused across batches, assumed costs, simplified hedging and impact, a contract match that uses later prices, and diagnostic looks and a data audit outside the trial count. It does not show that no edge exists.
 
 \textbf{Future work.} The next steps are:
 \begin{itemize}

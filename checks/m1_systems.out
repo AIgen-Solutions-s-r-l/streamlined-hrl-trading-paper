@@ -1,0 +1,70 @@
+1. THE CODE BEHIND EACH ROW OF THE TABLE (experiments/m1/)
+   decision times
+      m1/config.py:137  SPA every 24 hours
+      m1/config.py:138  tactical level every 4 hours
+      m1/arms.py:108  one interval per level
+      m1/arms.py:282  the episode is cut into fixed days
+      m1/arms.py:160  deadline inside the block, 1..K hours
+      m1/arms.py:230  a completed order is not followed by another before the next decision
+   discount
+      m1/config.py:170  per hour
+      m1/arms.py:308,343,368  hourly rewards summed without discount inside a block
+      m1/arms.py:431  gamma^K at the continuation
+   SPA reward
+      m1/execution.py:93  hourly reward
+      m1/config.py:141  CVaR weight
+      m1/config.py:142  drawdown weight
+   CVaR
+      m1/config.py:139  hours
+      m1/config.py:140  confidence level
+      m1/execution.py:44  the buffer starts at zero losses
+      m1/metrics.py:68  the results table: across episodes
+   SPA action
+      m1/arms.py:100  SPA: weight and urgency; in hrl3, band centre and half-width
+      m1/config.py:136  the only risk limit, fixed
+   execution
+      m1/execution.py:82  market orders only
+      m1/arms.py:211  a fraction of the remainder; all of it at the deadline
+      m1/arms.py:151  smaller orders are not worked
+      m1/arms.py:216  complete within the tolerance
+      m1/config.py:146  tolerance, fraction of portfolio value
+   EOA reward
+      m1/arms.py:217  shortfall and fees
+      m1/arms.py:219  unfilled fraction
+      m1/config.py:144  impact is inside the shortfall
+      m1/config.py:145  per hour
+   weight constraint
+      m1/execution.py:105  applied to the target, before costs
+      m1/baselines.py:31  buy-and-hold buys with all capital
+      m1/execution.py:84  costs are paid from cash, which can become negative; no interest
+   the same constants are in the primary campaign's config.json
+   last reward of a 24-hour block: weight 1 in the code, gamma^23 = 0.988563 in the theory, difference 1.14 %; for a 4-hour block 0.15 %
+
+2. OBSERVED ON ONE SIMULATED EPISODE PER ARCHITECTURE, UNTRAINED POLICIES (720 hours, key 0)
+   hrl2: decisions per level eoa 720, spa 30
+      hourly reward = return - (0.1 CVaR_0.95 of 168 hours, zeros first, + 0.01 drawdown) / 24; level rewards = plain sums over the block
+      in the hours after an order is complete nothing is traded; no order starts inside a 24-hour block
+   hrl3: decisions per level eoa 720, spa 30, taa 180
+      hourly reward = return - (0.1 CVaR_0.95 of 168 hours, zeros first, + 0.01 drawdown) / 24; level rewards = plain sums over the block
+      in the hours after an order is complete nothing is traded; no order starts inside a 4-hour block
+   flat: decisions per level flat 720
+      hourly reward = return - (0.1 CVaR_0.95 of 168 hours, zeros first, + 0.01 drawdown) / 24; level rewards = plain sums over the block
+   a purchase with target weight 1 leaves negative cash, equal to its costs: True
+   CVaR of the buffer after one loss L, the other 167 entries zero: 0.1190 L
+   mean exposure of buy-and-hold on the test set (per_seed.json): 1.004
+
+3. PARAMETERS AND TRAINING COST PER ARM (primary campaign)
+   arm            policies   ELTRA    total  analytic FLOPs/step  steps/s
+   hrl2             60,744  80,136  140,880            4,198,267  323,506
+   hrl3             91,341  80,136  171,477            4,393,787  262,923
+   flat             32,899       0   32,899              841,984  367,318
+   hrl2_no_eltra    66,120       0   66,120              880,603  353,540
+   hrl2_no_skb      60,232  80,136  140,368            4,184,955  324,704
+   hrl2 against flat: parameters x4.28, analytic FLOPs per environment step x4.99, measured wall-clock per step x1.14
+   FLOPs: policy training and ELTRA inference (accounting.json); the supervised training of ELTRA is not included
+
+4. ADVANTAGE ESTIMATOR: weight (gamma^K lambda)^(24/K) of a residual 24 hours ahead, no termination in between
+   flat                     K =  1 h, lambda = 0.95 per decision: 0.289
+   tactical level of hrl3   K =  4 h, lambda = 0.95 per decision: 0.726
+   SPA                      K = 24 h, lambda = 0.95 per decision: 0.939
+   the code's own gae() returns the same weights

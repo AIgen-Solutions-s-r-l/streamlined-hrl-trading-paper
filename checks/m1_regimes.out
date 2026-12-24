@@ -1,0 +1,34 @@
+Simulator parameters of experiments/m1/m1/config.py (v1). Descriptive, computed after the outcomes.
+
+1. THE REGIME CHAIN
+   stationary distribution: bull 0.3012, bear 0.3259, sideways 0.1966, high_vol 0.1070, low_vol 0.0693
+   expected number of regime changes in 24 hours, stationary: 5.11
+    1 hours ahead, current regime known: best forecast right 78.71% (constant forecast 32.59%); largest distance from the stationary law 0.5930
+    4 hours ahead, current regime known: best forecast right 47.66% (constant forecast 32.59%); largest distance from the stationary law 0.2704
+   12 hours ahead, current regime known: best forecast right 34.28% (constant forecast 32.59%); largest distance from the stationary law 0.0446
+   24 hours ahead, current regime known: best forecast right 32.59% (constant forecast 32.59%); largest distance from the stationary law 0.0034
+
+2. 24-HOUR LOG RETURN GIVEN THE TRUE CURRENT REGIME, base scenario, price at the reference level
+   bull      mean   -0.38 bp   standard deviation   259.8 bp
+   bear      mean   -5.13 bp   standard deviation   277.7 bp
+   sideways  mean   -2.20 bp   standard deviation   261.6 bp
+   high_vol  mean   -2.41 bp   standard deviation   283.6 bp
+   low_vol   mean   -1.41 bp   standard deviation   257.7 bp
+   range of the mean -5.1 to -0.4 bp, standard deviation 258 to 284 bp; share of the variance of the return due to the regime at most 0.009%
+
+3. EXPECTED GROSS SIMPLE RETURN GIVEN THE TRUE CURRENT REGIME, by scenario, bp
+   scenario   24 h, worst  24 h, best  best - worst, any horizon  30 days, stationary
+   base             -1.28       +3.00                       4.30                +30.9
+   bull             +0.34       +1.85                       1.51                +34.7
+   bear             -1.35       +1.16                       2.52                 +0.2
+   sideways         -0.32       +0.88                       1.21                 +9.9
+   high_vol         -0.85       +2.66                       3.53                +31.3
+   best over regimes and scenarios +3.0 bp in 24 hours; largest difference between two current regimes 4.3 bp at any horizon up to 30 days
+   a full round trip costs 35 to 48 bp when each leg is split over 24 hours (experiments/m1/tools/round_trip_cost.txt)
+
+4. THE PULL TOWARDS THE REFERENCE PRICE
+   stationary mean of kappa 0.1572 a year: per 10% of log distance from the reference price, 12.8 bp of expected log return over 30 days, base scenario
+
+5. BUY-AND-HOLD BY SCENARIO, test set, primary campaign, net of the entry cost, pp per 30 days
+   base -0.400, bull +0.110, bear -0.677, sideways -0.108, high_vol +0.048
+   holding only in the scenarios where it is positive, cash elsewhere (chosen on the same test episodes): +0.031 on average

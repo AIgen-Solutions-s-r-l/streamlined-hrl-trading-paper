@@ -1,0 +1,29 @@
+Real-data search, base costs, nine blocks, 1,642 days, 54 months. Post hoc; development data.
+C1 with corrected marks (E4's rerun) and D1 (E5) have the same 1,642 daily net returns
+
+1. SHARPE RATIO BY TIME SCALE          daily x sqrt(365)   monthly x sqrt(12)
+   T06, against zero                              +0.56                +0.49
+   T09, against zero                              +0.56                +0.50
+   C1, stale marks, against zero                  +1.77                +2.44
+   C1, corrected marks, against zero              +6.27                +2.52
+   D1, over T-bills                               -4.42                -1.89
+   best E1 rule before costs, against zero        +0.68                +0.58
+   D1 before costs, over T-bills                  -3.43                -1.13
+   C2 to C6, against zero: daily -0.66, +0.40, +0.41, +0.44, +0.49; monthly -0.57, +0.57, +0.58, +0.47, +0.44
+   monthly ratios above 1.5 against zero among the 16 rules: C1
+
+2. SHARE OF THE SQUARED DEVIATIONS IN 8 DAYS (days without a mark price and the day after)
+   C1, stale marks         92.2%
+   C1, corrected marks      1.7%
+
+3. COSTS OF D1 AT THE HALF-YEAR RESTARTS (last and first day at the 8 inner boundaries, 16 days)
+   60.7% of the costs: 0.39 of 0.64 percentage points a year
+   mean return a year: net 2.41%, before all costs 3.05%, T-bills 4.08%
+
+4. THRESHOLD SR0 OF THE DEFLATED SHARPE RATIO, K = 17, annualized
+   mixed benchmark (as preregistered)  2.28
+   T-bills for all                     3.14
+   D1 over T-bills -4.42: below both
+
+5. DAILY-SCALED SHARPE RATIO OVER T-BILLS, 16 rules as run (E4 with its stale marks)
+   best: T09 +0.41; positive: T04, T06, T09, C6

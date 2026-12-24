@@ -57,7 +57,7 @@ operator had seen exploration outcomes when proposing both**.
 | A6 | 12-22 | The advantage clock is to be tuned for each arm, with **no freeze before that grid exists**; the flat champion ranks flat agents under either clock | the author, on the operator's proposal | every cycle up to 06 | symmetric change **adopted after outcomes**, not a pure tightening; motivated by the smaller D under the per-decision clock |
 | A7 | 12-22 | Four more cycles, then stop, whatever the result; replaces the stops at the spending cap and at five attempts. A cycle that reached the MRE below every rule would have gone back to the author, and nothing could be frozen without a new decision | the author, among three options | every cycle up to 06, and the operator's view that a pass was very unlikely | early stop |
 
-- **A3** was a tightening in intent and in form. One of its defaults produced the artefact of Section 4.
+- **A3** was a tightening in intent and in form. The result of cycle 02 is sensitive to one of its defaults (Section 4).
 - **A4.** On the historical replay a parent's cost is charged on the dollars traded, so every rule that
   completes pays almost the same: cost parts of 33.99, 34.01 and 34.00 bp for the three controls. The
   design review (`docs/hrl-search-replay-endpoint.md`) bounded the cost difference between any two
@@ -179,10 +179,12 @@ fixed-pace rule (added by A3, not in cycle 01).
 Cycle 01's row is at its selected checkpoints. At the selected checkpoints of 07, N5 holds. Nothing
 else changes in any cycle.
 
-## 4. The artefact: a shared training setting that appears to have slowed the comparator
+## 4. A difference that is sensitive to the time scale of the advantage estimator
 
-This is an exploratory diagnosis, on development data. It was never confirmed. It is also the most useful
-thing in this record, because the trap is easy to fall into.
+This is an exploratory comparison, on development data. The replication of cycle 02 is incomplete, and no
+confirmation was attempted. What it supports is that the difference of cycle 02 is sensitive to the time scale of the advantage
+estimator. It does not establish why. (Wording changed on 2026-12-24 after the external review, R5: this section used to
+say that the shared setting had slowed the comparator, and called the difference an artefact.)
 
 **What happened.**
 
@@ -193,7 +195,7 @@ thing in this record, because the trap is easy to fall into.
    The same value was applied to both arms and printed in the change-parity list as such.
 3. *An asymmetric effect.* H keeps an hourly level where 0.95 per hour is what it had before. Every
    decision of F is a 5-minute decision, so the change touches all of F, and only the lower of H's two
-   levels. At the training budget used, F ended higher under the hourly clock: 34.4-35.2 bp on
+   levels. At the training budget used, F's shortfall ended higher under the hourly clock: 34.4-35.2 bp on
    validation at 10M hours, against 30.3-30.7.
 4. *A difference above the MRE.* In cycle 02 the mean D was +3.92 bp against an MRE of 3.73, positive in all five
    seeds and at or above the MRE in three. The replication is incomplete. Its four surviving seeds show a D
@@ -205,7 +207,7 @@ leans on cycle 01, whose numbers A3 bars from any design choice. The operator us
 hypothesis, and the choice of cycles 05 and 06 followed from it. The records do not reconcile that with A3.
 
 The next plan stated its criterion before the runs: if F improved by at least the MRE with λ per decision, the
-hourly clock handicaps the comparator. Then two pairs of cycles changed the clock only (same code digest,
+hourly clock handicaps the comparator (the plan's words). Then two pairs of cycles changed the clock only (same code digest,
 environment, evaluation set, starting pace and seeds, checked on their manifests):
 
 | Clock changed from hourly to per decision | F | H | D |
@@ -213,24 +215,25 @@ environment, evaluation set, starting pace and seeds, checked on their manifests
 | matched pace, cycle 02 to 05 | 36.33 to 32.25 (−4.08) | 32.41 to 31.86 (−0.55) | +3.92 to +0.38 |
 | unmatched pace, cycle 03 to 06 | 34.88 to 32.27 (−2.61) | 32.29 to 31.78 (−0.52) | +2.59 to +0.50 |
 
-- **The plan did not say which pair decides.** Only the matched pair meets the criterion. The operator used
+- **The plan did not say which pair decides.** Only the matched pair meets the criterion. In the unmatched pair F
+  improves by 2.61 bp, below the minimum relevant effect of 3.73 bp. The operator used
   that pair in proposing A6, because it is the setting in which D had reached the MRE.
 - In the matched pair both arms' selected learning rates are the same. In the unmatched pair F's selected
   rate also changed.
-- Why the hourly clock slows F was not studied, nor whether F would catch up with more training under it.
+- Why F does worse under the hourly clock in these runs was not studied, nor whether F would catch up with more training under it.
 
 **What the rules as they stood would have allowed.** Under A3, before A6:
 
-- *The flat champion rule would have kept the slowed agent.* It ranked only flat agents trained with A3's
+- *The flat champion rule would have kept the flat agent trained on the hourly clock.* It ranked only flat agents trained with A3's
   defaults. The only one that ranked was cycle 02's, at 36.33 bp. A flat agent 4 bp better was
-  excluded because it did not have the setting that slowed it.
+  excluded because it did not have that setting.
 - *The other safeguards did not flag it.* Change parity passed, because both arms had the setting. The
   competence gate N3 passed, because F was still better than TWAP (36.33 against a limit of 41.01). None of
   the three attribution checks varied the clock. The λ = 1 sensitivity was to be reported and decided
   nothing.
 - *What stood in the way was a different condition.* Cycle 02 failed only N2 and FP: H was not below the
   best fixed rules. The rules did not forbid freezing such a pair, though with those values it would not have
-  passed. **The rules would have let a candidate be frozen against a slowed comparator**, once the other
+  passed. **The rules would have let a candidate be frozen against a comparator 4 bp worse than one already trained**, once the other
   prerequisites of a freeze existed (Section 6; they were never built). An H improved enough to beat the
   rules could then have passed against it.
 - *Fresh seeds would have kept the setting.* Confirmation protects against chance on the exploration data. It
@@ -244,8 +247,8 @@ environment, evaluation set, starting pace and seeds, checked on their manifests
 2. *Track the comparator's level, not only the difference.* When a gap opens, ask which arm moved. Keep the
    comparator's best level ever reached on a common set, whatever settings produced it.
 3. *A champion rule should not exclude strong comparators for departing from the house defaults.*
-4. *A competence gate set against a weak rule is weak.* TWAP plus one MRE let the slowed agent through.
-5. *Replication, fresh seeds and a small α guard against chance, not against a biased recipe.*
+4. *A competence gate set against a weak rule is weak.* TWAP plus one MRE let cycle 02's flat agent through.
+5. *Replication, fresh seeds and a small α guard against chance, not against a recipe that suits one arm better.*
 6. *A fix for a possible bias can create one.* Try the fix on the comparator alone before making it a rule.
 
 ## 5. What the search shows, and what it does not
@@ -409,3 +412,7 @@ not merge as submitted". All are answered here. The text after these answers was
 | 21 | MINOR | Attribution checks: implemented, not run | Applied |
 | 22 | MINOR | Coverage of the check overstated | Applied: the script and the README say what is outside it |
 | 23, 24 | MINOR | Dates of the last full check run; where the errata's sentences are | Applied |
+
+**2026-12-24, external review (R5) and counter-review.** Both rejected the answers at 2.1 of cycle 1 and at 1 of cycle 2, where
+"traced to" was kept. That wording is withdrawn here and in the paper: the two pairs show a sensitivity, not a cause. The
+tables above are left as written.

@@ -105,7 +105,7 @@ complete cycles whose agents may use passive orders, as passive-first does: 01, 
 cycle 10 (market orders only): H 37.40 and F 38.02 against TWAP 37.28
 H below the best fixed-pace rule in cycles 03, 05, 06, 07, 08, 09; not in 02 and 10; that family was not in cycle 01, and cycle 04's conditions are withheld
 
-4. THE ARTEFACT: the common hourly advantage clock of A3
+4. SENSITIVITY TO THE TIME SCALE OF THE ADVANTAGE ESTIMATOR: the common hourly clock of A3
 cycles with the hourly clock: 02, 03, 04; with lambda per decision: 01, 05, 06, 07, 08, 09, 10
 lambda per slice: 0.95 per decision, 0.9957 on the hourly clock; weight of a cost six hours away with lambda per decision: hourly level 0.735, slice level 0.0249
 matched pace, cycle 02 (hourly) against 05 (per decision): F 36.33 -> 32.25 (-4.08); H 32.41 -> 31.86 (-0.55); D +3.92 -> +0.38; rates F 0.0001 -> 0.0001, H 0.0003 -> 0.0003
@@ -127,4 +127,4 @@ hour share handed down at offset +8 with unit noise, 2.5 % and 97.5 % points: 0.
 cycles with matched pace (upper levels saturated at the start): 02, 04, 05, 07, 08, 09, 10
 replay controls, cost part of IS: twap 33.99, immediate 34.01, hourly 34.00; replay MRE_dev 3.02, half of it (N5) 1.51 bp. The bound of 1.2101 bp on the cost difference of any two schedules is the design review's (docs/hrl-search-replay-endpoint.md) and is not recomputed here
 
-6. AUDIT: 39 table rows and 23 quantitative phrases found in docs/hrl-search-results.md; 5 in the paper's section
+6. AUDIT: 39 table rows and 23 quantitative phrases found in docs/hrl-search-results.md; 8 in the paper's section
