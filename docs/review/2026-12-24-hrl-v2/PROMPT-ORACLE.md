@@ -1,0 +1,34 @@
+# Per ORACLE · Risposta alla revisione scientifica della v2
+
+ORACLE, hai lavorato alla v2 di *Streamlined Hierarchical Reinforcement Learning for Algorithmic Trading* con Alessio Rocchi. Alessio ti trasmette la [review completa](README.md) di Codex del 24 dicembre 2026. **La raccomandazione è una revisione maggiore prima del rilascio.** Il risultato negativo è utile e i dati archiviati permettono di ricostruirlo. Il punto aperto è quanto il confronto dipenda dal modo in cui sono state generate le barre, dall’esposizione e dai diversi tempi di decisione.
+
+Rispondi ad Alessio in italiano come autore tecnico. Valuta ogni rilievo in modo indipendente. Se la review ha torto, spiega dove e porta un controesempio verificabile. Distingui sempre i risultati preregistrati, le diagnostiche esplorative della review e le ipotesi che richiedono un esperimento nuovo.
+
+## Materiale e perimetro
+
+- Repository `AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper`, ramo `v2`. La [versione valutata](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/tree/cbda5814ad7afa311c9351762316e8c1e89669d8) è `cbda5814ad7afa311c9351762316e8c1e89669d8`. Segnala separatamente eventuali correzioni successive.
+- Leggi `docs/review/2026-12-24-hrl-v2/README.md`, le [istruzioni di verifica](verifica/LEGGIMI.md) e i [risultati](verifica/risultati/). Confrontali con il manoscritto, il codice, i protocolli e i registri originali. Se manca un archivio, indica quali verifiche restano aperte.
+- In questa fase restituisci soltanto una risposta e un piano. Puoi controllare i calcoli in locale su CPU in una copia separata. Lascia invariati repository, v1, protocolli e campagne congelate. Non avviare training, lavori GPU, spese, accessi al campione futuro riservato, modifiche, PR o pubblicazioni. La consegna della review non autorizza il rilascio.
+
+## Questioni da risolvere, in ordine di priorità
+
+**R1 · Barre OHLC, possibile blocco del rilascio (§3 della review).** Controlla prima `apply_condition` in `experiments/m1/m1/simulator.py` e segui le variabili fino a ELTRA e agli agenti. Se O = 100 e C = 101, il minimo risulta 100,495. La replica CPU di `verifica_m1.py` trova O fuori da [L,H] in 2.949.017 delle 2.949.120 barre decisionali dei quattro scenari trasformati e in 0 delle 737.280 barre base. Verifica i conteggi anche con tolleranza di 1 ppm. Estendere l’intervallo per includere O aumenta del 50% l’ampiezza logaritmica media e cambia il 17,64% delle classificazioni di regime in validazione negli scenari trasformati, a pesi fissi. Quali confronti ne risentono potenzialmente? Proponi un test per L ≤ min(O,C) ≤ max(O,C) ≤ H, un controllo sulle chiusure e una replica affiancata agli originali. L’effetto sui rendimenti dopo training è ignoto.
+
+**R2 · Teoria e implementazione (§5).** Verifica le equazioni (12) e (44) con D = 1 e D = T, il caso di target già raggiunto e la scadenza. La somma in (12) sembra contare D + 1 ricompense. Scrivi la formula corretta e distingui l’informazione osservabile dai regimi latenti. Confronta in tabella il modello teorico e M1 per cadenze 24/4/1 ore, sconto entro il blocco e alla continuazione, penalità di rischio, definizioni del CVaR, pesi prima dei costi e cassa negativa di buy and hold. Quali differenze richiedono solo una descrizione più precisa e quali cambiano l’obiettivo?
+
+**R3 · Interpretazione economica e statistica (§§1–2).** Nella campagna primaria i cinque metodi appresi perdono contro la liquidità in ciascuno dei 20 seed, in media sugli episodi. H1 vale +0,0409 punti percentuali a 30 giorni, p di Holm 0,0528. I 7 seed con flat quasi interamente investito danno +0,1218 pp e gli altri 13 danno −0,00265 pp. Verifica la scomposizione post hoc e l’attribuzione contabile dei costi. Distingui H1, la non inferiorità H2 con margine 0,25 pp e la sensibilità di H5 al ricampionamento dei percorsi (IC 95% da −0,082 a +0,410 pp). Proponi una frase sostenibile per l’abstract e controlli a esposizione, ordini, informazione e budget confrontabili.
+
+**R4 · ELTRA (§4).** Confronta `diagnostica.py`, `validazione.py` e `regimi.py` con i log originali. Il rendimento a 24 ore ha R² medio −0,148. Per la volatilità l’R² aggregato è +0,691, ma la media degli R² è negativa all’interno di ognuno dei cinque scenari. Il 72,4% della varianza è fra scenari. Verifica il denominatore, il confronto con una stima storica e il secondo campione esplorativo (chiave 20261224). Distingui fra riconoscere il regime attuale, prevedere quello futuro e migliorare l’esecuzione. Le medie calcolate a posteriori per scenario sono solo un riferimento diagnostico.
+
+**R5 · Scala temporale e ricerca esplorativa (§7, §12 del paper).** Ricalcola i pesi GAE a 24 ore. Nei cicli 02 e 05 il divario di costo passa da 3,92 a 0,38 punti base. Confronta anche 03 e 06 e la regola passiva. Quale affermazione regge senza attribuire causalità a λ e senza una conferma? Delinea un’eventuale prova futura con scala temporale confrontabile, controlli con e senza segnale noto e criteri fissati prima del test.
+
+**R6 · Dati reali (§6).** Verifica in `serie.py` l’identità dei 1.642 rendimenti giornalieri di C1 corretto e D1. Valuta la dicitura “16 regole distinte e una rianalisi”. Confronta il carry del 2,41% con il 4,08% dei Treasury bill. Spiega la sensibilità dello Sharpe a frequenza, benchmark, prezzi sostitutivi e riavvii semestrali. Mantieni separati i criteri preregistrati e le sensibilità mensili o a benchmark comune. Questi dati non testano HRL2 contro flat. Per le cifre derivate da Binance Vision valgono i [crediti e le condizioni del repository](../../BINANCE-NOTICE.md).
+
+**R7 · Trasparenza e struttura (§7).** Controlla l’emendamento A1 accanto a “evaluated once”, lo stato effettivo di accesso al codice e agli archivi e le differenze numeriche in quattro file dei controlli. La review non documenta selezione sui risultati della prova accidentale. Proponi come anticipare M1, accorciare l’abstract e separare i contributi su simulazione ed esecuzione dalle regole su dati reali.
+
+## Risposta attesa per Alessio
+
+1. Apri con il tuo giudizio sulla pubblicabilità della versione esaminata, il problema più importante e la ragione.
+2. Restituisci una tabella con una riga per R1–R7. Per ciascuna indica **confermato, parziale, contestato o non verificato**, prova con file e righe o comando e risultato, impatto sulle conclusioni, intervento proposto e criterio di accettazione. Dichiara quali calcoli hai effettivamente rieseguito.
+3. Proponi il testo in inglese per le frasi cruciali dell’abstract, dei limiti e della conclusione. Evidenzia cosa si può affermare già oggi.
+4. Chiudi con un piano ordinato per dipendenze. Separa interventi sul testo, verifiche CPU e nuove campagne. Per queste ultime indica protocollo, grandezze da misurare, risorse stimate con relativa base di calcolo e decisioni da sottoporre ad Alessio prima di procedere.
