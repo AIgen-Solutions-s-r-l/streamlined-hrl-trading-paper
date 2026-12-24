@@ -502,3 +502,18 @@ numbers are those of the sheet. Nothing was opened, rewritten or redacted with t
 - **READMEs inside code folders are documents**, so they have no licence. This is the stricter reading of answer 7.
 - **The paper and the README describe the state at release** (public repository, its address, the licences). Until the visibility is switched
   those sentences are ahead of the facts. The steps of the day are in `docs/release-checklist.md`.
+
+## 2026-12-24: public release, two more answers of the author; the release waits for his reading (issue #13)
+
+Asked on 2026-12-24 whether the paper could be published, the author gave these answers to the operator. Nothing was opened with
+this entry: the repository is private, and the author has **not yet read** the manuscript and the errata, so nothing is approved.
+
+- **The use of Binance data is non-commercial** (the point left open in decision 3 of 2026-12-22, step 2 of the day of the
+  release). The author declares that the paper is academic research, that the data and the results serve no product, client or
+  sale, and that the places of publication are free, without advertising, paywall or subscription. This is the author's
+  declaration; it was not checked against the organisation's activities. Whether the daily series in the four ledgers count as a
+  "derivative … historical data feed" under Binance's terms stays unsettled, as the notices say.
+- **SSRN: v2 is posted as a separate paper, grouped with v1** (option B of `docs/arxiv-submission.md`), so the v1 PDF stays
+  readable there. The author asks SSRN to put both in a version group. Still to do at upload: look up which licence v1 shows today.
+- **Not approved yet.** The author's reading and approval of the paper, the errata and the AI-use statement (step 1) are still
+  missing; the two pending sentences of the AI-use statement stay pending, and steps 3 to 8 wait for it.
