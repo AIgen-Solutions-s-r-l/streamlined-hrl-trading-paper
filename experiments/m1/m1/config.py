@@ -103,6 +103,17 @@ SCENARIOS: tuple[Scenario, ...] = (
 )
 
 
+# Bar convention of the transformed scenarios (simulator.apply_condition). "v1" is the frozen
+# protocol's: the open can lie outside [low, high]. "consistent": amendment A9's replication.
+BARS = ("v1", "consistent")
+
+
+def check_bars(bars: str) -> str:
+    if bars not in BARS:
+        raise ValueError(f"bars must be one of {BARS}, got {bars!r}")
+    return bars
+
+
 def scenario_arrays(sim: SimParams, scenarios=SCENARIOS) -> dict[str, np.ndarray]:
     sigma = model_annual_vol(sim)
     return {
@@ -230,6 +241,6 @@ def to_dict(obj) -> dict:
 
 __all__ = [
     "REGIMES", "N_REGIMES", "SimParams", "v1_sim_params", "stationary_distribution",
-    "model_annual_vol", "Scenario", "SCENARIOS", "scenario_arrays", "CostConfig", "EnvConfig",
+    "model_annual_vol", "Scenario", "SCENARIOS", "BARS", "check_bars", "scenario_arrays", "CostConfig", "EnvConfig",
     "EltraConfig", "PPOConfig", "Scale", "SCALES", "to_dict", "replace",
 ]

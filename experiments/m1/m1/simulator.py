@@ -21,6 +21,10 @@ half-spread of the bid/ask columns, 0.05%, is used by the cost model).
 `apply_condition` ports v1's `modify_data_for_market_condition` with one change: the volatility
 scale is a constant fixed from the model parameters (config.model_annual_vol), not the realized
 full-sample standard deviation of the path, which looked ahead (docs/b-leakage-audit.md).
+
+v1's transform sets open_t = close_{t-1} but keeps high and low around close_t, so the open lies
+outside [low, high] in every bar whose return is not zero (protocol amendment A9). The bar
+convention `bars` = "v1" (default) reproduces that; "consistent" extends high and low to the open.
 """
 from __future__ import annotations
 
@@ -29,7 +33,7 @@ from typing import NamedTuple
 import jax
 import jax.numpy as jnp
 
-from .config import SimParams
+from .config import SimParams, check_bars
 
 
 class Path(NamedTuple):
@@ -96,13 +100,18 @@ def simulate_path(key: jax.Array, p: SimParams, n_steps: int) -> Path:
     return Path(open_, high, low, close, volume, regimes, jump_full)
 
 
-def apply_condition(path: Path, transform: jax.Array, scale: jax.Array, trend: jax.Array) -> Path:
+def apply_condition(path: Path, transform: jax.Array, scale: jax.Array, trend: jax.Array,
+                    bars: str = "v1") -> Path:
     """v1 `modify_data_for_market_condition`, with a path-independent volatility scale.
 
     r'_i = r_i * scale + trend_per_hour,  close' = close_0 * prod(1 + r'),
     high' = close' (1 + |r'|/2), low' = close' (1 - |r'|/2), open'_i = close'_{i-1},
     volume' = volume * (1 + 0.3 scale).  `transform` = 0 returns the path unchanged.
+
+    `bars` = "consistent" then sets high' = max(high', open', close') and low' = min(low', open',
+    close'); every other field, and the whole path when `transform` = 0, is as with "v1".
     """
+    check_bars(bars)
     c = path.close
     r = c[1:] / c[:-1] - 1.0
     r2 = r * scale + trend
@@ -117,6 +126,9 @@ def apply_condition(path: Path, transform: jax.Array, scale: jax.Array, trend: j
         regime=path.regime,
         jump=path.jump,
     )
+    if bars == "consistent":
+        new = new._replace(high=jnp.maximum(new.high, jnp.maximum(new.open, new.close)),
+                           low=jnp.minimum(new.low, jnp.minimum(new.open, new.close)))
     t = transform > 0.5
     return Path(*[jnp.where(t, a, b) if a.dtype != jnp.int32 and a.dtype != bool else b
                   for a, b in zip(new, path)])
