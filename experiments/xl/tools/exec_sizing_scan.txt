@@ -1,6 +1,7 @@
 # exec_sizing.py at three noise levels, small runs of 2026-12-24, before SIGMA and KAPPA were fixed:
 #   for s in 1.5 2.0 2.5: exec_sizing.py --sigma $s --kappa 100 --n-a 128 --n-b 256 --out <scratch>
-# Fixed rules, streams design_a and design_b (their first episodes). Text output, wall times removed.
+# Made before the script skipped design_b's first 256 episodes (B_FIRST) and before it had the remainder rule,
+# so the present script does not reproduce these numbers. Fixed rules, streams design_a and design_b from episode 0. Text output, wall times removed.
 
 ######## sigma = 1.5
 EXECUTION STUDY, sizing with fixed rules. period 16 h, sigma 1.5, MRE 3.73 bp
