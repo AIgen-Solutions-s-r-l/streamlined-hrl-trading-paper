@@ -1,38 +1,38 @@
 1. THE CODE BEHIND EACH ROW OF THE TABLE (experiments/m1/)
    decision times
-      m1/config.py:137  SPA every 24 hours
-      m1/config.py:138  tactical level every 4 hours
+      m1/config.py:148  SPA every 24 hours
+      m1/config.py:149  tactical level every 4 hours
       m1/arms.py:108  one interval per level
       m1/arms.py:282  the episode is cut into fixed days
       m1/arms.py:160  deadline inside the block, 1..K hours
       m1/arms.py:230  a completed order is not followed by another before the next decision
    discount
-      m1/config.py:170  per hour
+      m1/config.py:181  per hour
       m1/arms.py:308,343,368  hourly rewards summed without discount inside a block
       m1/arms.py:431  gamma^K at the continuation
    SPA reward
       m1/execution.py:93  hourly reward
-      m1/config.py:141  CVaR weight
-      m1/config.py:142  drawdown weight
+      m1/config.py:152  CVaR weight
+      m1/config.py:153  drawdown weight
    CVaR
-      m1/config.py:139  hours
-      m1/config.py:140  confidence level
+      m1/config.py:150  hours
+      m1/config.py:151  confidence level
       m1/execution.py:44  the buffer starts at zero losses
       m1/metrics.py:68  the results table: across episodes
    SPA action
       m1/arms.py:100  SPA: weight and urgency; in hrl3, band centre and half-width
-      m1/config.py:136  the only risk limit, fixed
+      m1/config.py:147  the only risk limit, fixed
    execution
       m1/execution.py:82  market orders only
       m1/arms.py:211  a fraction of the remainder; all of it at the deadline
       m1/arms.py:151  smaller orders are not worked
       m1/arms.py:216  complete within the tolerance
-      m1/config.py:146  tolerance, fraction of portfolio value
+      m1/config.py:157  tolerance, fraction of portfolio value
    EOA reward
       m1/arms.py:217  shortfall and fees
       m1/arms.py:219  unfilled fraction
-      m1/config.py:144  impact is inside the shortfall
-      m1/config.py:145  per hour
+      m1/config.py:155  impact is inside the shortfall
+      m1/config.py:156  per hour
    weight constraint
       m1/execution.py:105  applied to the target, before costs
       m1/baselines.py:31  buy-and-hold buys with all capital

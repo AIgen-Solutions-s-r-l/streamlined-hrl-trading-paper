@@ -533,7 +533,8 @@ Text and CPU checks only. No section is moved: a second pass follows. Errata: th
 - **What replaces "it is not known how much a policy could earn".** A statement on the value of the current regime at the reference price,
   with the remaining sources of expected return named (scenario drift, pull towards the reference price). It is not a bound over
   policies; the bound removed on 2026-12-21 is not reinstated.
-- **The bar defect is quoted from the counter-review's output** (`r1_check.txt`), as issue #95 allows while no check of it is on `v2`.
+- **The bar defect is quoted from `checks/m1_bars.out`**, which covers every decision bar of the 5,120 test episodes. The paper does not
+  mention the replication of amendment A9.
 - **Outputs are compared with a tolerance** (`checks/compare_outputs.py`: 1e-9 relative, 1e-12 absolute; integers and text exactly;
   `--strict` for bytes). One printed value was outside it on the reviewer's CPU: the distance at which an iterative solver stops in
   `checks/almgren_chriss.py` (1.3e-9 against 1.1e-9). The script now prints whether it is within its declared 1e-8.

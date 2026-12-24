@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REL, ABS = 1e-9, 1e-12
-NUMBER = re.compile(r"(?<![\w.])[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?(?!\w|\.\d)")
+NUMBER = re.compile(r"(?<![\w.])[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?!\w|\.\d)")
 INTEGER = re.compile(r"[+-]?\d+")
 
 
@@ -56,7 +56,7 @@ def self_test() -> None:
     bad = [("p 0.053", "p 0.054"), ("n 13 seeds", "n 14 seeds"), ("T06 1.0", "T09 1.0"), ("[PASS] 1.0", "[FAIL] 1.0"),
            ("x 1.0", "x nan"), ("a 1.0", "a 1.0 2.0"), ("a\nb", "a"), ("err 1.32e-09", "err 1.07e-09"), ("1.0  b", "1.0 b"),
            ("n 1000000000001", "n 1000000000002"), ("d 0.5", "d -0.5"), ("sha 1e5f", "sha 1e6f"),
-           ("n 1000000000001", "n 1000000000002.0"), ("x 1e309", "x 1.0"), ("a 1.0\n", "a 1.0\r\n")]
+           ("n 1000000000001", "n 1000000000002.0"), ("n 1000000000001.", "n 1000000000002."), ("x 1e309", "x 1.0"), ("a 1.0\n", "a 1.0\r\n")]
     assert all(first_difference(*p) is None for p in ok), [p for p in ok if first_difference(*p)]
     assert all(first_difference(*p) for p in bad), [p for p in bad if not first_difference(*p)]
     print("self-test passed")

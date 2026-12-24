@@ -296,7 +296,7 @@ Descriptive, computed after the outcomes. They change no result above. The numbe
   accounting of gross return and costs: `checks/m1_exposure_modes.out`.
 - **ELTRA by scenario**: the R² of volatility is +0.691 on the pooled windows and negative inside every scenario: `checks/m1_eltra_by_scenario.out`.
 - **What the regime leaves to predict**: `checks/m1_regimes.out`. H3 and H4 could hardly show a benefit of ELTRA's 24-hour forecasts.
-- **Inconsistent bars** in the four rescaled scenarios: `docs/review/2026-12-24-hrl-v2-oracle/risultati/r1_check.txt`.
+- **Inconsistent bars** in the four rescaled scenarios: `checks/m1_bars.out`.
 
 ## Infrastructure incidents
 

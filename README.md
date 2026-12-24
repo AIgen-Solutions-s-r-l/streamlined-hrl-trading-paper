@@ -100,7 +100,7 @@ produced the numbers; a script in `checks/` is at the current commit.
 | Table 9 (accounting), §10.2, the flat agent's two modes and H1 with a seed left out (post hoc) | `m1_exposure_modes.py` → `.out` | `results/m1/m1-campaign-2026-12-18/per_seed.json` | `a171847` |
 | Table 10 (ELTRA by scenario, post hoc) | `m1_eltra_by_scenario.py` → `.out` | primary archive of the release `m1-campaign-2026-12-18` | `a171847` |
 | §10.2 and §10.4, what the regime predicts (post hoc) | `m1_regimes.py` → `.out` | parameters in `experiments/m1/m1/config.py` | `a171847` |
-| §10.4, bars with the open outside the range | `docs/review/2026-12-24-hrl-v2-oracle/r1_check.py` → `risultati/r1_check.txt` | simulator of the comparison | `a171847` |
+| §10.4, bars with the open outside the range | `m1_bars.py` → `.out` | simulator of the comparison | `a171847` |
 | §10.1, round-trip costs | `experiments/m1/tools/round_trip_cost.txt` | simulator of the comparison | – |
 | §10.2, compute and latency | none: read from `accounting.json` and `throughput.json` | `results/m1/m1-campaign-2026-12-18*/` | `a171847` |
 | §6.2, power of the controlled comparison | `m1_power.py` → `m1_power_eoa_gru.out` | `results/m1/pilot-val-eoa-gru-2026-12-17/` | `c7a3a2b` |

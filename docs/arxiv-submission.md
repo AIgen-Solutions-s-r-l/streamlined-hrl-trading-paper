@@ -53,7 +53,7 @@ We propose a two-level hierarchical reinforcement learning architecture for trad
 
 Every number in it is in the paper's abstract, except the SSRN number of v1, which the paper gives
 in "Use of AI Tools". Comments: page and figure count of the final build (2 figures; the local build has
-70 pages).
+71 pages).
 
 ## SSRN
 
