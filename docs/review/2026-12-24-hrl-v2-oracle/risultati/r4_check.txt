@@ -1,0 +1,21 @@
+distinct (path, time) pairs among the 4,096 windows: 4073 | paths: 512 | distinct paths drawn: 512
+volatility target, per scenario: mean, sd | ELTRA (mean of 20 encoders): R2, bias/sd, corr, R2 after affine recalibration | 48 h historical estimate: R2, corr
+base      n  805  target 0.00534 0.00132 | ELTRA R2 -0.033 bias/sd -0.035 corr +0.033 R2cal 0.002 | hist48 R2 -0.602 corr -0.011
+bull      n  827  target 0.00189 0.00049 | ELTRA R2 -0.302 bias/sd -0.128 corr +0.015 R2cal 0.000 | hist48 R2 -0.571 corr -0.005
+bear      n  865  target 0.00309 0.00077 | ELTRA R2 -0.237 bias/sd +0.206 corr +0.087 R2cal 0.008 | hist48 R2 -0.499 corr +0.072
+sideways  n  775  target 0.00148 0.00040 | ELTRA R2 -0.105 bias/sd +0.291 corr +0.105 R2cal 0.011 | hist48 R2 -0.312 corr +0.117
+high_vol  n  824  target 0.00437 0.00111 | ELTRA R2 -0.145 bias/sd -0.188 corr +0.015 R2cal 0.001 | hist48 R2 -0.479 corr +0.056
+all       n 4096  target 0.00324 0.00170 | ELTRA R2 +0.691 bias/sd -0.005 corr +0.832 R2cal 0.691 | hist48 R2 +0.576 corr +0.779
+return target, per scenario: ELTRA corr (mean of 20), share of encoders with corr > 0
+base      corr -0.0038  positive in 9 of 20
+bull      corr -0.0013  positive in 10 of 20
+bear      corr +0.0087  positive in 13 of 20
+sideways  corr +0.0091  positive in 13 of 20
+high_vol  corr -0.0064  positive in 9 of 20
+all       corr -0.0034  positive in 9 of 20
+base      share of future-vol variance between current regimes (label known): 0.018
+bull      share of future-vol variance between current regimes (label known): 0.031
+bear      share of future-vol variance between current regimes (label known): 0.011
+sideways  share of future-vol variance between current regimes (label known): 0.032
+high_vol  share of future-vol variance between current regimes (label known): 0.010
+JAX 0.12.1
