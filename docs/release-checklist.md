@@ -46,7 +46,7 @@ repository and its releases are public. Do not circulate the PDF before step 5.
 1. **Read and approve** the paper, the errata (`docs/errata.md`, `docs/errata/`) and the AI-use statement. Write the approval
    with its date in `docs/decisions.md`. Write there too that you accept the scope (point 5 above). Close the
    issues of point 6, or say what is missing; #13 stays open until step 8.
-2. **Settle the one open point on Binance.** Its terms, and the licence of the results, allow non-commercial use only. Write next to
+2. **Settle the one open point on Binance.** *Done on 2026-12-24: the author declared the use non-commercial on the three points below (`docs/decisions.md`).* Its terms, and the licence of the results, allow non-commercial use only. Write next to
    the approval: (a) which purpose permitted by the terms applies (§4.1: "academic research" or "non-commercial open-source data science
    evaluations", for example); (b) that the data and the results serve no product, client or sale; (c) that the places of publication are free,
    without advertising, paywall or subscription, and not meant to bring clients (Binance's FAQ 15). If one of these does not hold, stop: commercial
@@ -64,7 +64,7 @@ repository and its releases are public. Do not circulate the PDF before step 5.
 7. **Upload** (`docs/arxiv-submission.md`). First look up which licence v1 has on SSRN and choose between the two options below: the arXiv abstract
    names v1's number.
    - *arXiv:* the TeX source, with the **non-exclusive distribution licence 1.0**. The choice is final for that version.
-   - *SSRN:* the PDF, with **no Creative Commons licence**. Choose there between two options: "Revise" replaces the v1 PDF, which SSRN then
+   - *SSRN:* the PDF, with **no Creative Commons licence**. *Chosen on 2026-12-24: a separate paper, grouped with v1.* Choose there between two options: "Revise" replaces the v1 PDF, which SSRN then
      no longer shows; a separate paper, grouped with v1 at your request, keeps both.
 8. **Record the release**: gate 8 and the verdict of this checklist, the SSRN and arXiv numbers in the README. Close #13.
 

@@ -69,7 +69,7 @@ the providers' pages". That only PDF files are accepted is still unverified.
 | Option | What it does |
 |---|---|
 | A. "Revise" on 5458097 | The v2 PDF **replaces the v1 PDF** on SSRN: "Previous versions will not be saved." One paper, one page. v1 stays readable in this repository (`v1/paper_overleaf_safe.pdf`), not on SSRN. That the number 5458097 stays the same is not verified |
-| B. A separate paper, grouped with v1 | v2 gets its own page and number, and **the v1 PDF stays on SSRN**. The author asks SSRN to put both in a "Version Group". Until that is done, a reader of v1 is not led to the corrected version |
+| **B. A separate paper, grouped with v1** (chosen by the author on 2026-12-24) | v2 gets its own page and number, and **the v1 PDF stays on SSRN**. The author asks SSRN to put both in a "Version Group". Until that is done, a reader of v1 is not led to the corrected version |
 
 The abstract above calls v1 "the first version (SSRN 5458097)". Under option A that number may lead to v2: check the sentence then.
 
