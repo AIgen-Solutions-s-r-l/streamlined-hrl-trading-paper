@@ -483,6 +483,160 @@ show and replaces the corresponding statements of A7 items 2, 3 and 4.
 Outcomes seen before this amendment: all test outcomes of the three campaigns (all M1 results were
 already published in `docs/m1-results.md` and the paper). This amendment changes records only.
 
+**A9, 2026-12-24: replication of the three campaigns on consistent price bars, a sensitivity
+analysis decided after the outcomes; how it is read is fixed here, before any replication run.**
+The frozen sections and A1 to A8 are left as written.
+
+1. *What happened.* The external review of 2026-12-24 (point R1) found, after the three campaigns
+   had been analysed and written up, that the bars of the four transformed scenarios (`bull`,
+   `bear`, `sideways`, `high_vol`) are not valid price bars. The transform sets
+   `open_t = close_{t-1}` but `high = close (1 + |r|/2)` and `low = close (1 - |r|/2)`, so the open
+   lies outside `[low, high]` in every bar with a non-zero return, apart from float32 rounding:
+   2,949,012 of the 2,949,120 decision bars of the frozen test paths in these scenarios
+   (`checks/m1_bars.py`). The defect was inherited from v1's scenario transform and ported
+   faithfully; no test checked the invariants of a bar.
+   - *What it touches.* `high` and `low` enter 7 of the 50 features (indices 1, 2, 3 and 39 to 42),
+     in four scenarios of five, in the three campaigns. These features are inputs of ELTRA, and
+     so reach `hrl2`, `hrl3` and `hrl2_no_skb` through its outputs; `flat` and `hrl2_no_eltra` read
+     them directly. Every learned arm is affected.
+   - *What it does not touch.* Closes, volumes, regimes, costs, the base scenario, the rule
+     baselines, `buy_and_hold` and `cash`, which use closes only (the open is not a feature).
+2. *What is decided* (the author, 2026-12-24). The three campaigns (cost scale 1, 0.5 and 2) are
+   replicated with `run_campaign.py --bars consistent`, which sets, in the transformed scenarios,
+   `high = max(high, open, close)` and `low = min(low, open, close)` and changes nothing else.
+   Everything else is as frozen: campaign seed 20261217, seeds 0-19, the same random streams and
+   test paths (identical closes), arms, budgets, tuning grid and analysis. The selection rule of
+   Section 5 is applied again, to the replica's own validation results. The code is the frozen code
+   plus the option, the additive diagnostics of item 6 and the tests. It is commit
+   `49dc92734c7d67ced2e1498c95d931338bb277cd` (git tree of `experiments/m1/`:
+   `8b2ef8ae0654638ac9bf2fd0b89489a1d4c55ec0`); a replication run must use this tree.
+   `git diff --stat m1-protocol-frozen 49dc927 -- experiments/m1`:
+
+   ```
+    experiments/m1/README.md                       |  43 ++++-
+    experiments/m1/m1/config.py                    |  13 +-
+    experiments/m1/m1/eltra.py                     |  45 ++++-
+    experiments/m1/m1/market.py                    |  18 +-
+    experiments/m1/m1/simulator.py                 |  16 +-
+    experiments/m1/run_campaign.py                 |  98 +++++++++--
+    experiments/m1/tests/test_bars.py              | 223 +++++++++++++++++++++++++
+    experiments/m1/tests/test_cost_scale.py        |   2 +-
+    experiments/m1/tests/test_eltra_by_scenario.py |  90 ++++++++++
+    9 files changed, 515 insertions(+), 33 deletions(-)
+   ```
+
+   With the default `--bars v1`, a smoke-scale run of this code gives `per_seed.json`,
+   `analysis.json` and `selection.json` byte-identical to those of the frozen code.
+3. *Status of the two sets of results.* The original campaigns stay the preregistered confirmatory
+   results. The replication is a sensitivity analysis decided after the original outcomes were
+   known. It is reported next to the original whatever it shows, and it neither replaces nor
+   rescues any original result: no claim of Section 11 is made, changed or withdrawn on the
+   strength of a replica's p-value. **The test split, which Section 3 says is used once, is
+   evaluated a second time**, by the replica's models, in each of the three campaigns.
+4. *Integrity check of the replica, before anything is read.* The rule baselines and `cash` use
+   closes only, so their per-episode test results must be identical to the original's: for each
+   campaign, each of the seven methods (`buy_and_hold`, `ma_5_20`, `ma_10_50`,
+   `mean_reversion_z2`, `momentum_12h`, `random`, `cash`), each seed and each metric, the arrays in
+   `raw/test_shard*.pkl` are equal value by value, with no tolerance. (In the original primary
+   campaign the five non-random rules and `cash` have identical per-episode results on all 20 pods,
+   so this evaluation is repeatable on the campaign's hardware; `random` draws from a per-seed
+   key.) The check reads only these methods. A replica in which any value differs is invalid: it is
+   investigated, and the cause and the remedy are recorded in a further amendment, before any
+   result of a learned arm is read. The check runs on the complete set of 20 seeds; a campaign with
+   fewer is not read.
+5. *How the replica is read.* Every quantity in (a) to (d) is computed on the **test split**, from
+   `raw/test_shard*.pkl`, unrounded, for the selected configuration of each arm in each run (the
+   selected learning rates of both are reported; if they differ, the comparison is still between
+   the selected configurations). The endpoint of a seed is the mean net return of its 5,120 test
+   episodes; the endpoint of an arm is the mean over the 20 seeds. Section 12's imputation is the
+   one `run_campaign.py` applies, in both runs and in all of (a) to (d): an episode with a
+   non-finite net return counts as -100% before the mean is taken, and a seed whose evaluation is
+   impossible counts as -100% in every episode. The numbers without the imputed episodes are also
+   reported, and they decide nothing.
+
+   For each campaign and each of H1 to H5 the record gives the original and the replica estimate,
+   both intervals of each ($t$ and bootstrap) and the Holm-adjusted p.
+
+   The replica is called **materially different** from the original if at least one of these holds
+   in the primary campaign (cost scale 1):
+   - (a) the Holm decision at 0.05 (adjusted p < 0.05) changes, in either direction, for any of
+     H1 to H5; for H2 it is the non-inferiority decision at the margin of 0.25 pp;
+   - (b) the sign of the estimate changes for H2 or H5, the two hypotheses supported in the
+     original;
+   - (c) any learned arm has a positive mean net return on test over the 20 seeds, that is, beats
+     `cash` (this is not the validation check of Section 11 on whether the agents learn);
+   - (d) for any of the five learned arms, the per-seed paired difference (replica minus original)
+     in 30-day net return on test is not shown to be inside ±0.25 pp by two one-sided tests at
+     0.05 each, that is, the 90% $t$-interval of its mean over the 20 seeds (19 degrees of
+     freedom) is not strictly inside (-0.25, +0.25) pp.
+
+   Otherwise the paper says that the replica agrees with the original on (a) to (d), and nothing
+   stronger. Under (d) an interval too wide to be inside the margin counts as materially different:
+   the label then says that agreement was not shown, not that a difference was. The paper states
+   which of (a) to (d) hold, with their numbers, in either case.
+
+   The 0.5x and 2x campaigns are read with the same (a) to (d), each against its own original, and
+   reported as sensitivity analyses; they do not enter the verdict above. For them the "Holm
+   decision" is the one computed within the campaign (`p_holm` in its `analysis.json`). As in
+   Section 8, it is descriptive and supports no claim.
+
+   For every arm the per-seed paired differences in net return, mean exposure and turnover are
+   tabulated, with the ELTRA diagnostics by scenario of both runs. The original's are computed from
+   its released encoders on the same validation windows. These tables are descriptive and have no
+   threshold; exposure and turnover are averaged over the finite episodes, with the number of the
+   others.
+
+   GPU training is not bitwise reproducible (A3), so the replica is also a fresh draw of every
+   training run. A difference between the two runs therefore mixes the effect of the bars with that
+   of retraining, and is not attributed to the bars alone.
+6. *Additive diagnostics.* The campaign's ELTRA validation diagnostics pool the five scenarios. The
+   same diagnostics are now also written within each scenario, on the same windows
+   (`diag_by_scenario` in `raw/eltra*.pkl`, a table in `summary.md`). No existing key, value or
+   random draw changes. On the original primary campaign's 20 encoders this code gives the numbers
+   of `docs/review/2026-12-24-hrl-v2-oracle/risultati/r4_check.txt`.
+7. *One change only.* The time scale of the advantage estimator, the parameter counts and every
+   other matter raised by the review are not changed in this replica.
+8. *Runs.* One replica per campaign, each in a new, empty output directory, with one GPU of the
+   originals' kind (RTX 4090) per job and the phases run separately (`docs/m1-sizing.md`
+   Section 4c). With `RUN=replica-a9-primary CS=1.0`, `RUN=replica-a9-cost0.5 CS=0.5` and
+   `RUN=replica-a9-cost2 CS=2.0`, from `experiments/m1/`:
+
+   ```bash
+   R="uv run python run_campaign.py --scale full --seeds 20 --cost-scale $CS --bars consistent --out ../../results/m1/$RUN"
+   $R --phase a --shard-seeds $s --shard-tag _shard$s   # one job per seed s = 0..19
+   $R --phase select                                    # once, when phase A is complete for all 20 seeds
+   $R --phase b --shard-seeds $s --shard-tag _shard$s   # one job per seed s = 0..19
+   $R --phase merge                                     # once, after the integrity check of item 4
+   ```
+
+   Section 12's rule for reruns applies: only attempts that wrote no result are rerun, never
+   because of an outcome. The unit is one seed in one phase.
+   - *Result.* The complete set of the phase's files for that seed, retrieved from the machine that
+     wrote it: in phase A `eltra`, the five `train_<arm>` and `throughput_a`, in phase B `test`.
+     The first attempt with a complete set is final.
+   - *No result.* An attempt that ends, for any cause, without a complete retrieved set, including
+     a set lost in transfer, which nobody can have read. Whatever did come back is set aside unread,
+     never resumed or mixed with another attempt's, and that seed's phase is rerun from the start
+     with the same arguments. The logs and partial files of every attempt are kept, and the reruns
+     are listed with their causes.
+   - *Impossible run* (Section 12, -100%). Only if three attempts of the same seed and phase end
+     with the same error raised by the program for the same arm, and not with a timeout, a lost
+     machine, a failed transfer or a device error. The other arms of the seed are run without it
+     (`--arms`). That arm and seed count as -100%, in the selection if the error is in phase A
+     and in every test episode. `run_campaign.py` does not impute a missing arm, so a script
+     committed with the outputs writes these values before selection and merge. Non-finite
+     parameters do not raise an error: they are evaluated as they are.
+
+   Estimated cost: 25 to 30 USD for the three campaigns. The basis is `docs/m1-sizing.md`
+   Section 4b (17.38-18.56 USD of GPU time for 20 seeds and three campaigns, without start-up,
+   transfer and merge) and the originals' bills of December 2026, about 20 USD
+   according to the counter-review; the bills are not in this repository.
+
+Outcomes seen before this amendment: all test outcomes of the three original campaigns, and the
+review's and counter-review's analyses of them. No replication run has been made: the option has
+been run at smoke scale on CPU only (not a result), and `checks/m1_bars.py` generates the test
+paths without evaluating any policy on them.
+
 ## 15. Reproduction
 
 ```bash
