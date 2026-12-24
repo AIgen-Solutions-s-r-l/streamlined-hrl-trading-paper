@@ -41,15 +41,15 @@
    last reward of a 24-hour block: weight 1 in the code, gamma^23 = 0.988563 in the theory, difference 1.14 %; for a 4-hour block 0.15 %
 
 2. OBSERVED ON ONE SIMULATED EPISODE PER ARCHITECTURE, UNTRAINED POLICIES (720 hours, key 0)
-   hrl2: decisions per level eoa 720, spa 30
+   hrl2: policy evaluations per level eoa 720, spa 30
       hourly reward = return - (0.1 CVaR_0.95 of 168 hours, zeros first, + 0.01 drawdown) / 24; level rewards = plain sums over the block
       in the hours after an order is complete nothing is traded; no order starts inside a 24-hour block
-   hrl3: decisions per level eoa 720, spa 30, taa 180
+   hrl3: policy evaluations per level eoa 720, spa 30, taa 180
       hourly reward = return - (0.1 CVaR_0.95 of 168 hours, zeros first, + 0.01 drawdown) / 24; level rewards = plain sums over the block
       in the hours after an order is complete nothing is traded; no order starts inside a 4-hour block
-   flat: decisions per level flat 720
+   flat: policy evaluations per level flat 720
       hourly reward = return - (0.1 CVaR_0.95 of 168 hours, zeros first, + 0.01 drawdown) / 24; level rewards = plain sums over the block
-   a purchase with target weight 1 leaves negative cash, equal to its costs: True
+   a purchase with target weight 1 leaves negative cash, equal to its costs (within 1 of 1,000,000)
    CVaR of the buffer after one loss L, the other 167 entries zero: 0.1190 L
    mean exposure of buy-and-hold on the test set (per_seed.json): 1.004
 

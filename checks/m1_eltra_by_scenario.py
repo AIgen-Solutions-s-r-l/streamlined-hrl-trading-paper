@@ -21,7 +21,7 @@ codex/hrl-v2-review-2026-12-24) and from the counter-review's r4_check.py
 
 Not run by checks/run_all.sh: it needs the release archive (139 MB; never committed).
 
-usage (repository root, CPU, about two minutes):
+usage (repository root, CPU, about a minute):
     gh release download m1-campaign-2026-12-18 -p 'm1-campaign-2026-12-18-raw.tar.gz' -D <release-dir>
     UV_PROJECT_ENVIRONMENT=/tmp/m1venv uv run --project experiments/m1 python -I \
         checks/m1_eltra_by_scenario.py <release-dir>
@@ -109,7 +109,19 @@ def sample(key):
     bank = rc.M.make_eltra_bank(key, n, setup.sim, setup.scen, sc.env, cfg)
     wk = jax.random.PRNGKey(5)
     w, y, reg = rc.E._sample(bank, wk, N, cfg.window)
-    path = np.asarray(jax.random.randint(jax.random.split(wk)[0], (N,), 0, n))
+    kp, kt = jax.random.split(wk)
+    path = np.asarray(jax.random.randint(kp, (N,), 0, n))
+    # the labels are right: the paths simulated again with `ids` give the same targets at (path, t),
+    # the same regimes, and the 48-hour estimate as the sd of the last 48 log returns
+    t = np.asarray(jax.random.randint(kt, (N,), bank.lo, bank.hi + 1))
+    again = rc.M.simulate_scenarios(jax.random.split(key)[1], setup.sim, setup.scen, ids, rc.M.n_bars(sc.env) + cfg.target_horizon)
+    r = np.diff(np.log(np.asarray(again.close, float)), axis=1)  # r[p, i] is the return of bar i + 1
+    ahead = np.stack([r[p, i:i + cfg.target_horizon] for p, i in zip(path, t)])
+    past = np.stack([r[p, i - 48:i] for p, i in zip(path, t)])
+    if not (np.allclose(ahead.sum(1), y[:, 0], atol=1e-5) and np.allclose(ahead.std(1, ddof=1), y[:, 1], atol=1e-5)
+            and np.array_equal(np.asarray(again.regime)[path, t], reg)
+            and min(np.abs(past.std(1, ddof=d) - np.asarray(w[:, -1, 10])).max() for d in (0, 1)) < 1e-5):
+        raise SystemExit("the reconstructed windows are not those of the bank")
     out = [predict(states[k], w) for k in range(K)]
     return (np.stack([np.asarray(o[0], float) for o in out]), np.stack([np.asarray(o[1]) for o in out]),
             np.asarray(y, float), np.asarray(reg), ids[path], np.asarray(w[:, -1, 10], float))
@@ -128,11 +140,12 @@ for k in range(K):
                       (r2(pred[k, :, 1], y[:, 1]), diag[k]["r2_vol"], 1e-3), (acc[k], diag[k]["regime_accuracy"], 1e-3)):
         if abs(a - b) > tol:
             raise SystemExit(f"encoder {k}: {a} against the stored {b}")
-say("the campaign's stored diagnostics are reproduced for every encoder (within 0.001)")
+say("the campaign's stored diagnostics are reproduced for every encoder (within 0.001); targets, regimes, scenario labels and "
+    "the 48-hour estimate are recomputed from the paths")
 say()
 say("1. VALIDATION WINDOWS OF THE CAMPAIGN")
 say("   ret = 24-hour log return ahead, vol = standard deviation of the 24 hourly log returns ahead")
-say(f"   {'group':<9}{'n':>5}{'R2 ret':>8}{'R2 vol':>8}{'>0':>4}{'corr vol':>10}{'R2 vol recal.':>15}{'corr ret':>10}"
+say(f"   {'group':<9}{'n':>5}{'R2 ret':>8}{'R2 vol':>8}{'>=0':>4}{'corr vol':>10}{'R2 vol recal.':>15}{'corr ret':>10}"
     f"{'48h est. R2':>13}{'48h corr':>10}{'vol by regime':>15}")
 for name, g in groups(scen):
     t, e = y[g], pred[:, g]
@@ -141,10 +154,10 @@ for name, g in groups(scen):
     within = sum(((v[reg[g] == r] - v[reg[g] == r].mean()) ** 2).sum() for r in np.unique(reg[g]))
     share = 100 * (1 - within / ((v - v.mean()) ** 2).sum())
     rv = r2(e[:, :, 1], v)
-    say(f"   {name:<9}{g.sum():>5}{r2(e[:, :, 0], t[:, 0]).mean():>+8.3f}{rv.mean():>+8.3f}{int((rv > 0).sum()):>4}"
+    say(f"   {name:<9}{g.sum():>5}{r2(e[:, :, 0], t[:, 0]).mean():>+8.3f}{rv.mean():>+8.3f}{int((rv >= 0).sum()):>4}"
         f"{c.mean():>+10.3f}{(c ** 2).mean():>15.3f}{corr(e[:, :, 0], t[:, 0]).mean():>+10.3f}"
         f"{r2(hist[g], v):>+13.3f}{corr(hist[g], v)[0]:>+10.3f}{f'{share:.1f}%':>15}")
-say("   >0: encoders of 20 with a positive R2 of volatility. 48h est.: standard deviation of the last 48 hourly returns.")
+say("   >=0: encoders of 20 with an R2 of volatility that is not negative. 48h est.: standard deviation of the last 48 hourly returns.")
 say("   vol by regime: share of the variance of the volatility target between the true current regimes")
 means = np.array([y[scen == i, 1].mean() for i in range(5)])
 say(f"   share of the variance of the volatility target between the five scenarios: "

@@ -11,12 +11,15 @@ Written after the outcomes; descriptive.
    (r' = scale r + trend, m1/simulator.py apply_condition): expected sum of the 24 hourly simple
    returns given the regime, and the largest difference between two current regimes in the
    expected gross return accumulated over any number of hours.
-   Here the pull towards the reference price is taken at the reference price, where it is zero.
-4. That pull: expected log return over 30 days per 10 % of distance from the reference price.
+   A first-order calculation: compounding is neglected, and so is the pull towards the reference price
+   (it is zero at that price). In the rescaled scenarios the pull acts on the price before rescaling.
+4. That pull: expected log return over 30 days and 24 hours per 10 % of distance from the reference price.
+   Given the scenario, the regime and this distance are the simulator's whole state (simulator.py,
+   simulate_path: every other draw is independent of the past), so no function of the past predicts better.
 5. Buy-and-hold by scenario on the test set (results/m1, 20 seeds, the same for every seed).
 
-These numbers bound what the current regime is worth to a trader at the reference price. They are not a
-bound on what a policy could earn over an episode.
+These numbers describe what the current regime is worth at the reference price. They are not a bound on what
+a policy could earn over an episode.
 
 Parts 1 and 2 are ported from verifica/regimi.py of the external review (branch
 codex/hrl-v2-review-2026-12-24), with the parameters read from experiments/m1/m1/config.py.
@@ -101,21 +104,27 @@ for i, sc in enumerate(C.SCENARIOS):
     best24.append(x.max())
     spreads.append(1e4 * k * spread)
     say(f"   {sc.name:<9}{x.min():>+13.2f}{x.max():>+12.2f}{spreads[-1]:>27.2f}{1e4 * H * (k * (pi @ hour) + c):>+21.1f}")
-cost = (ROOT / "experiments/m1/tools/round_trip_cost.txt").read_text()
+table = [x.split() for x in (ROOT / "experiments/m1/tools/round_trip_cost.txt").read_text().splitlines()]
+split = [float(x[-1]) for x in table if x and x[0] in {c.name for c in C.SCENARIOS}]
+assert len(split) == 5
+cc = C.CostConfig()
 say(f"   best over regimes and scenarios {max(best24):+.1f} bp in 24 hours; largest difference between two current regimes "
     f"{max(spreads):.1f} bp at any horizon up to 30 days")
-say("   a full round trip costs 35 to 48 bp when each leg is split over 24 hours (experiments/m1/tools/round_trip_cost.txt)")
+say(f"   a full round trip costs {min(split):.1f} to {max(split):.1f} bp when each leg is split over 24 hours "
+    f"(experiments/m1/tools/round_trip_cost.txt); fee and half spread alone {1e4 * (cc.fee + cc.half_spread):.0f} bp per leg")
 say()
 
 say("4. THE PULL TOWARDS THE REFERENCE PRICE")
 kbar = float(pi @ p.kappa)
-say(f"   stationary mean of kappa {kbar:.4f} a year: per 10% of log distance from the reference price, "
-    f"{1e4 * 0.1 * (1 - np.exp(-kbar * 30 / 365)):.1f} bp of expected log return over 30 days, base scenario")
+say(f"   stationary mean of kappa {kbar:.4f} a year: per 10% of log distance below the reference price, "
+    f"{1e4 * 0.1 * (1 - np.exp(-kbar * 30 / 365)):.1f} bp of expected log return over 30 days and "
+    f"{1e4 * 0.1 * (1 - np.exp(-kbar / 365)):.1f} bp over 24 hours, base scenario")
 say()
 
 say("5. BUY-AND-HOLD BY SCENARIO, test set, primary campaign, net of the entry cost, pp per 30 days")
 rows = json.loads((ROOT / "results/m1/m1-campaign-2026-12-18/per_seed.json").read_text())
-bh = {r["scenario"]: 100 * r["net_return"] for r in rows if r["method"] == "buy_and_hold" and r["seed"] == 0}
+bh = {r["scenario"]: 100 * r["net_return"] for r in rows if r["method"] == "buy_and_hold"}
+assert all(100 * r["net_return"] == bh[r["scenario"]] for r in rows if r["method"] == "buy_and_hold")
 say("   " + ", ".join(f"{x.name} {bh[x.name]:+.3f}" for x in C.SCENARIOS))
 say(f"   holding only in the scenarios where it is positive, cash elsewhere (chosen on the same test episodes): "
     f"{sum(max(bh[x.name], 0) for x in C.SCENARIOS) / 5:+.3f} on average")

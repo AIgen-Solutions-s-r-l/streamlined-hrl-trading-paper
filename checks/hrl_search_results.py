@@ -533,7 +533,7 @@ sentences = [
 ]
 need(status["abandoned"] == 0, "none abandoned")
 m2, m5, m3, m6 = (C[k]["fin"] for k in ("02", "05", "03", "06"))
-need(m2["D"] >= mre > m3["F"] - m6["F"] and m2["F"] - m5["F"] >= mre, "which pair reaches the minimum relevant effect")
+need(m2["D"] > mre > m3["F"] - m6["F"] and m2["F"] - m5["F"] >= mre, "which pair reaches the minimum relevant effect")
 sentences += [
     f"favoured the hierarchy by {m2['D']:.2f}~bp, above the minimum relevant effect of {mre:.2f}~bp",
     f"The flat agent's shortfall fell from {m2['F']:.2f} to {m5['F']:.2f}~bp and the hierarchy's from {m2['H']:.2f} to "

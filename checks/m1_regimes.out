@@ -24,10 +24,10 @@ Simulator parameters of experiments/m1/m1/config.py (v1). Descriptive, computed 
    sideways         -0.32       +0.88                       1.21                 +9.9
    high_vol         -0.85       +2.66                       3.53                +31.3
    best over regimes and scenarios +3.0 bp in 24 hours; largest difference between two current regimes 4.3 bp at any horizon up to 30 days
-   a full round trip costs 35 to 48 bp when each leg is split over 24 hours (experiments/m1/tools/round_trip_cost.txt)
+   a full round trip costs 34.9 to 48.1 bp when each leg is split over 24 hours (experiments/m1/tools/round_trip_cost.txt); fee and half spread alone 15 bp per leg
 
 4. THE PULL TOWARDS THE REFERENCE PRICE
-   stationary mean of kappa 0.1572 a year: per 10% of log distance from the reference price, 12.8 bp of expected log return over 30 days, base scenario
+   stationary mean of kappa 0.1572 a year: per 10% of log distance below the reference price, 12.8 bp of expected log return over 30 days and 0.4 bp over 24 hours, base scenario
 
 5. BUY-AND-HOLD BY SCENARIO, test set, primary campaign, net of the entry cost, pp per 30 days
    base -0.400, bull +0.110, bear -0.677, sideways -0.108, high_vol +0.048

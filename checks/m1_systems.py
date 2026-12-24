@@ -44,6 +44,15 @@ from m1.market import Normalizer  # noqa: E402
 lines: list[str] = []
 
 
+def dicts(x):
+    """Every dictionary inside a JSON value."""
+    if isinstance(x, (dict, list)):
+        if isinstance(x, dict):
+            yield x
+        for y in x.values() if isinstance(x, dict) else x:
+            yield from dicts(y)
+
+
 def say(s: str = "") -> None:
     lines.append(s)
 
@@ -123,10 +132,10 @@ sc, setup = rc.build("full", dict(seeds=20, cost_scale=1.0))
 env, ppo = setup.env, setup.ppo
 need(env.horizon == 720 and env.max_leverage == 1.0 and ppo.gae_lambda == 0.95, "campaign configuration")
 conf = json.loads((CAMPAIGN / "config.json").read_text())
-flat_conf = json.dumps(conf)
 for k, v in (("k_spa", 24), ("k_taa", 4), ("cvar_window", 168), ("lambda_risk", 0.1), ("lambda_dd", 0.01),
              ("done_tol", 1e-4), ("gamma", 0.9995), ("gae_lambda", 0.95), ("lambda_speed", 1e-4)):
-    need(f'"{k}": {json.dumps(v)}' in flat_conf, f"{k} = {v} in the campaign's config.json")
+    found = [d[k] for d in dicts(conf) if k in d]
+    need(found and all(x == v for x in found), f"{k} = {v} wherever it is in the campaign's config.json: {found}")
 say("   the same constants are in the primary campaign's config.json")
 g = ppo.gamma
 say(f"   last reward of a 24-hour block: weight 1 in the code, gamma^23 = {g ** 23:.6f} in the theory, difference "
@@ -155,7 +164,7 @@ for name in ("hrl2", "hrl3", "flat"):
     one = jax.tree_util.tree_map(lambda a: a[0], ep)
     traj, hi = jax.jit(lambda e, k: A.rollout(params, e, k, spec, setup, False))(one, jax.random.fold_in(key, 4))
     traj, hi = jax.tree_util.tree_map(np.asarray, (traj, hi))
-    say(f"   {name}: decisions per level " + ", ".join(f"{lv} {traj[lv].reward.shape[0]}" for lv in traj))
+    say(f"   {name}: policy evaluations per level " + ", ".join(f"{lv} {traj[lv].reward.shape[0]}" for lv in traj))
     # reward of every hour from the hourly returns alone
     buf, peak, val, worst = np.zeros(168), 1.0, 1.0, 0.0
     for t, ret in enumerate(hi.ret.astype(float)):
@@ -183,8 +192,8 @@ one_dollar = jnp.float32(1.0)
 p2, info = X.hour_step(port, X.target_units(port, jnp.float32(1.0), one_dollar, env), one_dollar, one_dollar,
                        jnp.float32(1e6), jnp.float32(0.005), setup.cost, env)
 need(float(p2.cash) < 0, "negative cash")
-say("   a purchase with target weight 1 leaves negative cash, equal to its costs: "
-    f"{abs(float(p2.cash) + float(info.spread_cost + info.impact_cost + info.fee)) < 1.0}")
+need(abs(float(p2.cash) + float(info.spread_cost + info.impact_cost + info.fee)) < 1.0, "cash = - costs")
+say("   a purchase with target weight 1 leaves negative cash, equal to its costs (within 1 of 1,000,000)")
 buf = np.zeros(168)
 buf[0] = 1.0
 say(f"   CVaR of the buffer after one loss L, the other 167 entries zero: {cvar(buf):.4f} L")

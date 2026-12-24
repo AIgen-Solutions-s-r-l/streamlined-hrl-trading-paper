@@ -10,8 +10,8 @@
 # m1-campaign-2026-12-18, the primary archive only, 139 MB; usage in its header). See README.md.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-case "${1:-}" in ""|--strict) ;; *) echo "usage: checks/run_all.sh [--strict]"; exit 2 ;; esac
-git diff --quiet HEAD -- checks || { echo "checks/ has uncommitted changes"; exit 2; }
+case "$*" in ""|--strict) ;; *) echo "usage: checks/run_all.sh [--strict]"; exit 2 ;; esac
+[ -z "$(git status --porcelain -- checks)" ] || { echo "checks/ has uncommitted or untracked files"; exit 2; }
 LOG=$(mktemp -d)
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
 PY=(uv run -q --no-project --python 3.13 --with numpy==2.5.5 --with scipy==1.18.1)
@@ -51,5 +51,5 @@ fail=0
 for name in "${!PID[@]}"; do
     if wait "${PID[$name]}"; then echo "ok    $name"; else echo "FAIL  $name ($LOG/$name.log)"; fail=1; fi
 done
-"${PY[@]}" python checks/compare_outputs.py "$@" || fail=1
+"${PY[@]}" python checks/compare_outputs.py "${1:---restore}" || fail=1
 exit $fail

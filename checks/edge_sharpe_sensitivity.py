@@ -101,6 +101,9 @@ say("2. SHARE OF THE SQUARED DEVIATIONS IN 8 DAYS (days without a mark price and
 for name, x in (("C1, stale marks", stale), ("C1, corrected marks", fixed)):
     mu = st.mean(x)
     say(f"   {name:<22}{100 * sum((x[i] - mu) ** 2 for i in idx) / sum((v - mu) ** 2 for v in x):6.1f}%")
+err = [a - b for a, b in zip(stale, fixed)]
+say("   error of the stale marks (stale minus corrected return), that day and the next, bp: "
+    + "; ".join(f"{d} {1e4 * err[dates.index(d)]:+.0f} {1e4 * err[dates.index(d) + 1]:+.0f}" for d in gaps))
 say()
 edge = {i - j for i in range(1, len(dates)) if dates[i][5:] in ("01-01", "07-01") for j in (0, 1)}
 assert len(edge) == 16

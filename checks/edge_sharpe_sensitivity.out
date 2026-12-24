@@ -15,6 +15,7 @@ C1 with corrected marks (E4's rerun) and D1 (E5) have the same 1,642 daily net r
 2. SHARE OF THE SQUARED DEVIATIONS IN 8 DAYS (days without a mark price and the day after)
    C1, stale marks         92.2%
    C1, corrected marks      1.7%
+   error of the stale marks (stale minus corrected return), that day and the next, bp: 2022-07-31 -35 +35; 2022-10-02 -93 +94; 2023-02-24 -141 +143; 2026-06-29 +85 -84
 
 3. COSTS OF D1 AT THE HALF-YEAR RESTARTS (last and first day at the 8 inner boundaries, 16 days)
    60.7% of the costs: 0.39 of 0.64 percentage points a year

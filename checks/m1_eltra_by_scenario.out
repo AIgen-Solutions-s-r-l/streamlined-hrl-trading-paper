@@ -1,16 +1,16 @@
 ELTRA of the primary campaign, 20 encoders, 4,096 windows, mean over encoders. Post hoc, descriptive.
-the campaign's stored diagnostics are reproduced for every encoder (within 0.001)
+the campaign's stored diagnostics are reproduced for every encoder (within 0.001); targets, regimes, scenario labels and the 48-hour estimate are recomputed from the paths
 
 1. VALIDATION WINDOWS OF THE CAMPAIGN
    ret = 24-hour log return ahead, vol = standard deviation of the 24 hourly log returns ahead
-   group        n  R2 ret  R2 vol  >0  corr vol  R2 vol recal.  corr ret  48h est. R2  48h corr  vol by regime
+   group        n  R2 ret  R2 vol >=0  corr vol  R2 vol recal.  corr ret  48h est. R2  48h corr  vol by regime
    base       805  -0.254  -0.033   0    +0.033          0.002    -0.004       -0.602    -0.011           1.8%
    bull       827  -0.010  -0.302   0    +0.015          0.000    -0.001       -0.571    -0.005           3.1%
    bear       865  -0.029  -0.237   0    +0.087          0.008    +0.009       -0.499    +0.072           1.1%
    sideways   775  -0.008  -0.105   0    +0.105          0.011    +0.009       -0.312    +0.117           3.2%
    high_vol   824  -0.094  -0.145   0    +0.015          0.001    -0.006       -0.479    +0.056           1.0%
    pooled    4096  -0.148  +0.691  20    +0.832          0.691    -0.003       +0.576    +0.779           0.7%
-   >0: encoders of 20 with a positive R2 of volatility. 48h est.: standard deviation of the last 48 hourly returns.
+   >=0: encoders of 20 with an R2 of volatility that is not negative. 48h est.: standard deviation of the last 48 hourly returns.
    vol by regime: share of the variance of the volatility target between the true current regimes
    share of the variance of the volatility target between the five scenarios: 72.4%
    R2 of the return, pooled: -0.201 to -0.086, positive for 0 of 20 encoders

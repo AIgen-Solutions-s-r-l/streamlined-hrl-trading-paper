@@ -54,7 +54,7 @@ get access on request. Step 3 flips both to the public state. Do not circulate t
 3. **Add the two pending sentences** of `docs/ai-use-statement-draft.md` to "Use of AI Tools", with the date, and correct the sentence on human review as that draft says. An agent can do this and the rest of
    this step: **flip the release switch**, `\releasedfalse` to `\releasedtrue`, near the top of `manuscript/paper.tex` (§9.7 then says that the
    repository and its releases are public), and make the README say the same in its two places ("Status" and "What stays private"); set `\date{}`, update that draft's status and this checklist, run `checks/run_all.sh`, build with `latexmk -pdf` where
-   `lmodern` or `cm-super` is installed (node s02 has `lmodern` since 2026-12-22: a build of `v2` there gives 66 pages, Type 1 fonts only, no
+   `lmodern` or `cm-super` is installed (node s02 has `lmodern` since 2026-12-22: a build of `v2` there gave 66 pages before the corrections of 2026-12-24, Type 1 fonts only, no
    error, no undefined reference and no overfull box). Merge into `v2`.
 4. **Tag the release commit**, and keep its PDF for step 7.
 5. **Switch the visibility to public** (GitHub: Settings, General, Danger Zone). It cannot be undone in practice: others can copy everything

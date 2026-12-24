@@ -207,7 +207,7 @@ leans on cycle 01, whose numbers A3 bars from any design choice. The operator us
 hypothesis, and the choice of cycles 05 and 06 followed from it. The records do not reconcile that with A3.
 
 The next plan stated its criterion before the runs: if F improved by at least the MRE with λ per decision, the
-hourly clock handicaps the comparator (the plan's words). Then two pairs of cycles changed the clock only (same code digest,
+hourly clock handicaps the comparator (the plan's words). Then two pairs of cycles changed one protocol setting, the clock (same code digest,
 environment, evaluation set, starting pace and seeds, checked on their manifests):
 
 | Clock changed from hourly to per decision | F | H | D |
@@ -217,7 +217,7 @@ environment, evaluation set, starting pace and seeds, checked on their manifests
 
 - **The plan did not say which pair decides.** Only the matched pair meets the criterion. In the unmatched pair F
   improves by 2.61 bp, below the minimum relevant effect of 3.73 bp. The operator used
-  that pair in proposing A6, because it is the setting in which D had reached the MRE.
+  the matched pair in proposing A6, because it is the setting in which D had reached the MRE.
 - In the matched pair both arms' selected learning rates are the same. In the unmatched pair F's selected
   rate also changed.
 - Why F does worse under the hourly clock in these runs was not studied, nor whether F would catch up with more training under it.

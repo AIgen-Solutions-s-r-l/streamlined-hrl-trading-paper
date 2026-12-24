@@ -294,8 +294,8 @@ Descriptive, computed after the outcomes. They change no result above. The numbe
   estimator per level: `checks/m1_systems.out`.
 - **The flat agent's two modes** (13 seeds below 0.1% exposure, 7 above 99%), H1 inside each, H1 with one seed left out, and the
   accounting of gross return and costs: `checks/m1_exposure_modes.out`.
-- **ELTRA by scenario**: the pooled R² of volatility (+0.691) is negative inside every scenario: `checks/m1_eltra_by_scenario.out`.
-- **What the regime leaves to predict**: `checks/m1_regimes.out`. H3 and H4 had almost no chance of showing a benefit of ELTRA's forecasts.
+- **ELTRA by scenario**: the R² of volatility is +0.691 on the pooled windows and negative inside every scenario: `checks/m1_eltra_by_scenario.out`.
+- **What the regime leaves to predict**: `checks/m1_regimes.out`. H3 and H4 could hardly show a benefit of ELTRA's 24-hour forecasts.
 - **Inconsistent bars** in the four rescaled scenarios: `docs/review/2026-12-24-hrl-v2-oracle/risultati/r1_check.txt`.
 
 ## Infrastructure incidents
