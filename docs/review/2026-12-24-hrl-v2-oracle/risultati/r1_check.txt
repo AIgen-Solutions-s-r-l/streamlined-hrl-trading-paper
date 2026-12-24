@@ -1,0 +1,16 @@
+feature index: 0 = log return r, 1 = log(H/L), 2 = log(H/C), 3 = log(C/L); 41-44 = rolling means of log(H/L)
+base      open outside [L,H]  0.0000%  close outside  0.0000%  features changed by the fix: []
+          base: corr(log(H/L), |r|) = +0.0022; mean log(H/L) 0.003381; corr(log(H/L), regime vol) n/a (H,L are i.i.d. noise around the close in v1's generator)
+bull      open outside [L,H] 99.8754%  close outside  0.0000%  features changed by the fix: [1, 2, 3, 39, 40, 41, 42]
+          original H,L are a function of the return alone: max abs error 2.31e-07; after the fix too: 2.31e-07
+          mean log(H/L): 0.001434 -> 0.002151 (x1.500); corr(log(H/L), |r|) 0.999993 -> 1.000000
+bear      open outside [L,H] 99.8774%  close outside  0.0000%  features changed by the fix: [1, 2, 3, 39, 40, 41, 42]
+          original H,L are a function of the return alone: max abs error 2.12e-07; after the fix too: 2.12e-07
+          mean log(H/L): 0.002389 -> 0.003583 (x1.500); corr(log(H/L), |r|) 0.999982 -> 0.999999
+sideways  open outside [L,H] 99.8716%  close outside  0.0000%  features changed by the fix: [1, 2, 3, 39, 40, 41, 42]
+          original H,L are a function of the return alone: max abs error 2.05e-07; after the fix too: 2.05e-07
+          mean log(H/L): 0.001146 -> 0.001718 (x1.500); corr(log(H/L), |r|) 0.999996 -> 1.000000
+high_vol  open outside [L,H] 99.8700%  close outside  0.0000%  features changed by the fix: [1, 2, 3, 39, 40, 41, 42]
+          original H,L are a function of the return alone: max abs error 2.30e-07; after the fix too: 2.09e-07
+          mean log(H/L): 0.003330 -> 0.004996 (x1.500); corr(log(H/L), |r|) 0.999964 -> 0.999999
+JAX 0.12.1

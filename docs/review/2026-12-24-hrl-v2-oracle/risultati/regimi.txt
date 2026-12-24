@@ -1,0 +1,22 @@
+Ordine dei regimi: bull, bear, sideways, high-vol, low-vol
+Distribuzione stazionaria: [0.30120482 0.32589819 0.19657006 0.10702269 0.06930424]
+Cambi attesi in 24 ore a regime: 5.108759361772281
+Accuratezza del classificatore costante a regime: 0.3258981873439556
+ 1 h   TV massima 0.592977   accuratezza 0.787135   classi ['bull', 'bear', 'sideways', 'high-vol', 'low-vol']
+ 4 h   TV massima 0.270396   accuratezza 0.476554   classi ['bull', 'bear', 'sideways', 'high-vol', 'bull']
+ 8 h   TV massima 0.108538   accuratezza 0.377615   classi ['bull', 'bear', 'bear', 'bear', 'bull']
+12 h   TV massima 0.044635   accuratezza 0.342824   classi ['bull', 'bear', 'bear', 'bear', 'bull']
+24 h   TV massima 0.003389   accuratezza 0.325898   classi ['bear', 'bear', 'bear', 'bear', 'bear']
+P elevata alla 24:
+[[0.30453655 0.32317676 0.19612844 0.10693011 0.06922814]
+ [0.29781602 0.32883487 0.19694466 0.10705608 0.06934837]
+ [0.30152015 0.32553222 0.19658096 0.1070478  0.06931887]
+ [0.30052455 0.32623361 0.19674611 0.10713397 0.06936177]
+ [0.30281642 0.32443634 0.19642518 0.1070249  0.06929717]]
+Log-rendimento lordo a 24 ore in punti base, al prezzo di riferimento
+bull         media -0.3769   deviazione standard 259.7657
+bear         media -5.1340   deviazione standard 277.6758
+sideways     media -2.2031   deviazione standard 261.6302
+high-vol     media -2.4130   deviazione standard 283.6154
+low-vol      media -1.4107   deviazione standard 257.7170
+Differenza massima fra le medie in punti base: 4.757183682216181
