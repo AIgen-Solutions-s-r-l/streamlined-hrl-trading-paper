@@ -1830,5 +1830,5 @@ and none of its outcomes is used as evidence. Nothing was trained; the numbers c
 | A diverged seed gets the immediate rule's IS | the same penalty for both arms. The untrained policy's IS would depend on each arm's start |
 | Each seed has its own paths | the estimand is over paths too. The search's exploration used one common set, so its SDs miss that part; it was added from fixed rules |
 | Gross cap raised to 100 | it has no role in the task, and it voided a cycle of the search for both arms alike |
-| Matched pace kept, H-free added | the author's instruction; H-free measures the handicap that the match may put on H |
+| Starting pace: a common moderate start if its calibration passes, else the search's match; H-free added | ORACLE's choice of 2026-12-25 after reading the draft, to be confirmed by the author at the freeze. The task brief asked for the search's match; that was the brief's wording, not the author's instruction. The author chose a common moderate start for the search on 2026-12-21 (A5, not adopted because its calibration failed). The match starts H's upper level where it hardly explores, a handicap in the positive control. The rule is decided by calibrations of untrained policies only. H-free measures how much the start matters |
 | The freeze comes before tuning | from the first tuning fit on, H and F can be compared |

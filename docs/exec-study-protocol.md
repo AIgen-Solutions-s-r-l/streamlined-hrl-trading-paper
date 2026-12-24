@@ -195,20 +195,34 @@ them. The study therefore compares recipes, and does not isolate the hierarchy f
 
 ### 4.3 Starting pace
 
-Matched as in the search (A3 item 2, which A6 left in place): H's actor biases carry offsets such that
-untrained H and untrained F fill the same quantities in the first hour, within A3's acceptance (0.25 pp
-pooled, 1 pp in each cell). F has no offsets. The calibration is redone for this study's networks on its own
-streams. Its check uses other initialisations, other paths and, unlike A3's, other exploration-noise keys. It
-must pass in each of the three environments. If it fails, no fit starts, and the author decides before the
-freeze.
+**Rule, fixed here before any calibration of this study ran** (ORACLE's choice of 2026-12-25; it replaces the
+task brief's "matched as in the search", which was the brief's wording and not an instruction of the author;
+the author confirms or changes it at the freeze, Section 13, decision 1):
 
-**Known weakness.** In the search this match put H's upper level at the bound of its offset, where it hands
-down 99.8 % to 100 % of the remainder and hardly explores (`docs/hrl-search-results.md`, Section 5). In the
-positive control that level has to learn to hand down *nothing*. The control can therefore handicap H, exactly
-where the study looks for its benefit. Three provisions. Every claim is about a hierarchy *started at the
-matched pace* (Section 9). *H-free* describes how much the start matters; it inherits H's selected point, so a
-small difference does not clear the start. And the author may choose another start before the freeze (Section
-13, decision 1).
+1. **First choice, a common moderate start.** Both arms start from one moderate pace, matched directly to each
+   other: a joint search over both arms' actor offsets on `pace_calib` such that untrained H and untrained F
+   fill the same quantities in the first hour within A3's acceptance (0.25 pp pooled, 1 pp in each cell), with
+   the non-degeneracy condition of the search's amendment A5 (no level starts saturated: H's upper level must
+   keep a spread of its hourly share that allows exploration). This is what the author chose for the search on
+   2026-12-21 (A5). A5's own calibration, which matched each arm to a predeclared reference pace, failed its
+   acceptance and was not adopted; the joint search targets the acceptance between the two arms instead.
+2. **Fallback, the search's match (A3 item 2, which A6 left in place).** H's actor biases carry offsets such
+   that untrained H fills what untrained F fills; F has no offsets.
+3. **Which one applies is decided by the calibration alone**, with untrained policies and before any fit: the
+   common start if its check passes the acceptance and the non-degeneracy condition in each of the three
+   environments, otherwise the fallback, if the fallback's check passes in each of the three. If neither
+   passes, no fit starts and the author decides before the freeze. The check uses other initialisations, other
+   paths and other exploration-noise keys than the calibration. Both calibrations are run and both records are
+   committed, whichever applies. `freeze.json` records the start that applies; nothing can change it later.
+
+**Known weakness of the fallback.** In the search the A3 match put H's upper level at the bound of its offset,
+where it hands down 99.8 % to 100 % of the remainder and hardly explores (`docs/hrl-search-results.md`,
+Section 5). In the positive control that level has to learn to hand down *nothing*. Under the fallback the
+control can therefore handicap H exactly where the study looks for its benefit, and every claim then says "a
+hierarchy started at the matched pace" (Section 9).
+
+**In both cases** *H-free* (no offsets) describes how much the start matters; it inherits H's selected point,
+so a small difference does not clear the start.
 
 ### 4.4 Details fixed now
 
@@ -351,7 +365,7 @@ relevant difference" is concluded from the equivalence test only, never from pow
 ## 9. Decision rules: what each outcome lets the paper say
 
 Written before any outcome. "Found" means rejected in Step 2. In every sentence "the hierarchy" is the
-two-level recipe of this protocol, *started at the matched pace*, and "the flat agent" is its flat recipe.
+two-level recipe of this protocol, *started as Section 4.3 fixes* (the sentence names the start that applied: the common moderate start, or the matched pace), and "the flat agent" is its flat recipe.
 
 | Outcome (positive control) | What the paper may say | What it may not say |
 |---|---|---|
@@ -447,11 +461,12 @@ plan.
 
 The default is used if there is no answer by the freeze.
 
-1. **Starting pace.** *Default (used without an answer): matched as in A3, with H-free as the check.* This is
-   the author's instruction of 2026-12-24. The alternative is a moderate start for both arms, matched directly
-   to each other. It gives the hierarchy a fairer chance in the positive control, but A5's attempt at one
-   failed its acceptance and it needs a new calibration. This is the choice most likely to matter. The draft's
-   recommendation is the alternative, but it departs from the instruction, so it needs an explicit yes.
+1. **Starting pace.** *Default (used without an answer): the rule of Section 4.3, a common moderate start for
+   both arms if its calibration passes, otherwise the search's match, with H-free as the check in both cases.*
+   The author chose a common moderate start for the search on 2026-12-21 (A5); it could not be adopted then
+   because its calibration failed. The other option is the search's match in every case: simpler and already
+   calibrated once, but it starts H's upper level where it hardly explores, which handicaps the hierarchy in
+   the positive control. This is the choice most likely to matter.
 2. **Bar of the assay.** *Default: 50 % of the hand-written rule's gain (about 7.9 bp).* 60 % (9.5 bp) would
    also exclude the best memoryless rule found without impact (9.0 bp), but a four-hour average of the signal
    would fail it, and the risk of an uninformative study grows.

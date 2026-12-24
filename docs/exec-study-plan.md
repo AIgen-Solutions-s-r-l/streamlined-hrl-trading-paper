@@ -16,7 +16,7 @@ difference between trained arms.
 | 1 | streams, seeds, guard | - | 700 |
 | 2 | control environments and surcharge | 1 | 1,100 |
 | 3 | arms: signal, horizon, H-fixed, F-belief, H-free, masks | 2 | 1,400 |
-| 4 | pace calibration | 3 | 600 |
+| 4 | pace calibration: common start, fallback, rule | 3 | 1,300 |
 | 5 | ledger, budget script, launcher | 1 | 800 |
 | 6 | runner: tuning and selection | 3, 4, 5 | 1,400 |
 | 7 | runner: sealed confirmation | 6 | 1,200 |
@@ -93,9 +93,12 @@ difference between trained arms.
 - One calibration, checked in the three environments; writes `xl/exec_pace.json` and
   `checks/exec_pace_calibration.out`.
 - Reports the spread of H's starting hourly share.
-- If the author chooses decision 1's alternative: a joint search on both arms' offsets that targets the
-  acceptance itself, with the non-degeneracy check of A5 as a condition, in a pull request of its own (about
-  700 lines) before step 6.
+- The common moderate start of Section 4.3 of the protocol (first choice): a joint search on both arms' offsets
+  that targets the acceptance itself, with the non-degeneracy check of A5 as a condition; its record
+  `xl/exec_pace_common.json` and its check output are committed. The fallback (A3's match) is calibrated and
+  checked as well. A pure function `start_that_applies(records)` implements item 3 of Section 4.3 and is the
+  only source of `freeze.json`'s start. About 700 more lines; a pull request of its own if the step exceeds
+  1,500 lines.
 - **Tests:** a record with a tampered number, another configuration or a missing environment is refused.
 
 ## 5. Ledger, budget, launcher: `xl/exec_ledger.py`, `tools/exec_budget.py`, `tools/runpod_job.py` (repository root)
