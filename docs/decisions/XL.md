@@ -1804,3 +1804,29 @@ both arms' policy masks exclude the whole action. The mask is the same for H and
   horizon further, which is what A6 item 3 asks a freeze to report on.
 - **Optimizer calls.** H's levels take 48 per batch in `mandate-sim-08` and 32 in `-09`, F 16. The
   compute-matched F is not part of this round.
+
+## 2026-12-25: execution study, draft protocol (issues #95, #1)
+
+New study, new ledger, new streams: `docs/exec-study-protocol.md` (draft, not frozen), `docs/exec-study-plan.md`. The HRL search stays closed
+and none of its outcomes is used as evidence. Nothing was trained; the numbers come from fixed rules on the design stream
+(`experiments/xl/tools/exec_sizing.py`, `.txt`, `.json`) and from committed records (`exec_design.py`, `.txt`).
+
+| Decision | Reason |
+|---|---|
+| The slow signal is a hidden 16-hour cost cycle with one random phase per week, seen through noise (SD 2 on a step of 1) | A two-state Markov chain seen with noise was tried first in a small model without market. A rule that looks only at the current reading kept 50 to 82 % of the filter's gain (`exec_signal_forms.txt`), because a persistent state gives a fresh chance to get a low reading every hour. Announced switches gave 33 to 74 %, and the low end only where the gain itself is small. With the cycle, evidence adds up over the week, and the memoryless share is 45 % without impact and 38 % in the market |
+| Noise SD 2, after 1.5, 2 and 2.5 on small design runs (128 and 256 episodes, `exec_sizing_scan.txt`) | at 1.5 the memoryless rule reached half of the belief's gain, the bar of the assay; at 2.5 it was no weaker relative to the belief, and the signal is harder to learn |
+| Surcharge on every traded unit, kappa = 80 bp | A state that multiplies only temporary impact is avoided with passive orders, one that changes spread, depth or volume can be read off within the hour. A flat surcharge can be avoided only by trading at other hours. 80 gives the rule 4.2 times the minimum relevant effect; 60 gives 3.1 |
+| Surcharge booked in the shortfall, not in cash | cash and weights are inputs of both arms and would reveal the state |
+| The rule waits only when the order can still be completed | Without that condition the first version of the rules lost money at the 2- and 6-hour deadlines: illiquid assets were left to the settlement |
+| One market-wide state, not one per asset | H's upper level has separate weights for each asset, F shares them. Twenty separate states would favour F for a reason that is not the hierarchy |
+| Negative control: the signal of an independent phase, same surcharge | the input keeps its law and loses its information; removing the input would change the networks' inputs |
+| Negative control not tuned | it asks whether the recipes selected in the positive control differ where there is nothing to find |
+| The horizon is tuned at the level that sends orders; H's upper level stays at 19.5 h | 0.95 per hour was its value in every cycle of the search under either clock. Tuning two horizons would give H more grid points than F |
+| The assay needs one arm, not both | if it needed both, "the hierarchy finds the signal and the flat agent does not" would be called uninformative |
+| Assay bar 50 % of the rule's gain | above what a memoryless rule gets, 38 % in the market and 45 % in the idealisation |
+| Minimum relevant effect 3.73 bp everywhere | the search's formula gives 3.42 in the default market here, and 7.44 in the controls only because the surcharge is added to every rule |
+| Holm with Shaffer's divisors on superiority and equivalence nulls | at most one null per environment can be true; "no relevant difference" gets a test of its own |
+| Each seed has its own paths | the estimand is over paths too. The search's exploration used one common set, so its SDs miss that part; it was added from fixed rules |
+| Gross cap raised to 100 | it has no role in the task, and it voided a cycle of the search for both arms alike |
+| Matched pace kept, H-free added | the author's instruction; H-free measures the handicap that the match may put on H |
+| The freeze comes before tuning | from the first tuning fit on, H and F can be compared |

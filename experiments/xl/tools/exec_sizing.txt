@@ -1,0 +1,48 @@
+EXECUTION STUDY, sizing with fixed rules. period 16 h, sigma 2.0, MRE 3.73 bp
+rules chosen on design_a (256 episodes), measured on design_b (2048 episodes)
+
+1. DEFAULT MARKET (no surcharge): pooled IS, bp of arrival notional
+  twap             34.19   minus passive-first   +6.73   share in expensive hours 0.502
+  immediate        42.15   minus passive-first  +14.69   share in expensive hours 0.498
+  hourly           38.19   minus passive-first  +10.72   share in expensive hours 0.502
+  passive_first    27.47   minus passive-first   +0.00   share in expensive hours 0.502
+  fixed_m0_p0      41.59   minus passive-first  +14.13   share in expensive hours 0.502
+  fixed_m0_p1      31.74   minus passive-first   +4.28   share in expensive hours 0.500
+  fixed_m0_p2      29.55   minus passive-first   +2.09   share in expensive hours 0.498
+  fixed_m1_p0      36.20   minus passive-first   +8.74   share in expensive hours 0.500
+  fixed_m1_p1      32.38   minus passive-first   +4.91   share in expensive hours 0.499
+  fixed_m1_p2      30.55   minus passive-first   +3.08   share in expensive hours 0.498
+  fixed_m2_p0      35.41   minus passive-first   +7.95   share in expensive hours 0.499
+  fixed_m2_p1      33.85   minus passive-first   +6.39   share in expensive hours 0.499
+  fixed_m2_p2      32.19   minus passive-first   +4.73   share in expensive hours 0.498
+  TWAP / 10 = 3.42 bp (the search's rule for the minimum relevant effect)
+  episodes in which the account's gross cap of 2 binds: passive-first 0.0000%, largest over the rules 0.0000%
+
+2. POSITIVE CONTROL: gain over passive-first, bp (positive = cheaper), by surcharge kappa
+                 kappa   60  kappa   80  kappa  100  kappa  120
+   no signal          -0.07       -0.07       -0.09       -0.10
+   memoryless          4.44        6.05        8.24        9.93
+   mean2               5.19        7.29        9.22       11.15
+   mean4               6.47        8.66       10.84       13.02
+   mean8               5.61        7.54        9.47       11.40
+   BELIEF             11.57       15.75       19.79       23.19
+   belief_4h          11.43       15.34       19.24       23.80
+   belief_24h          8.05       10.80       14.46       17.44
+   true state         16.89       23.06       29.23       35.39
+   best fixed-p       -1.86       -1.78       -1.71       -1.63
+   memoryless / belief      0.38       0.38       0.42       0.43 
+   belief / MRE             3.10       4.22       5.30       6.22 
+
+3. AT kappa = 80: rules (channel, th0, th1, pace, slack), IS, gain in both controls, SD per set of 256 episodes
+  no signal   (0, +0.19, -1.00,  1, 4)  IS  67.71  gain  -0.07 (SD 0.66)  negative control  -0.07 (SD 0.66)  expensive share 0.502  by deadline 2/6/12/24 h -0.1 +0.2 -0.3 -0.1
+  memoryless  (1, -1.50, -2.00,  1, 2)  IS  61.59  gain  +6.05 (SD 0.76)  negative control  -0.09 (SD 0.81)  expensive share 0.422  by deadline 2/6/12/24 h +0.2 +2.4 +8.7 +12.7
+  mean2       (2, -1.41, +0.00,  1, 2)  IS  60.35  gain  +7.29 (SD 0.79)  negative control  -0.03 (SD 0.86)  expensive share 0.406  by deadline 2/6/12/24 h +0.3 +3.3 +11.3 +14.1
+  mean4       (3, -0.50, +0.00,  1, 2)  IS  58.98  gain  +8.66 (SD 0.88)  negative control  +0.13 (SD 0.94)  expensive share 0.393  by deadline 2/6/12/24 h +0.7 +5.7 +12.5 +15.6
+  mean8       (4, -0.35, +0.00,  1, 2)  IS  60.10  gain  +7.54 (SD 0.89)  negative control  +0.17 (SD 0.95)  expensive share 0.406  by deadline 2/6/12/24 h +0.9 +6.2 +10.1 +12.9
+  BELIEF      (5, +0.30, +0.00,  1, 2)  IS  51.89  gain +15.75 (SD 0.88)  negative control  -0.21 (SD 1.20)  expensive share 0.300  by deadline 2/6/12/24 h +0.7 +8.9 +23.7 +29.3
+  belief_4h   (6, +0.50, +0.00,  1, 2)  IS  52.30  gain +15.34 (SD 0.97)  negative control  -0.11 (SD 1.27)  expensive share 0.307  by deadline 2/6/12/24 h +0.8 +10.6 +22.9 +26.7
+  belief_24h  (7, +0.70, +0.00,  1, 2)  IS  56.83  gain +10.80 (SD 1.03)  negative control  -0.38 (SD 1.23)  expensive share 0.364  by deadline 2/6/12/24 h +0.8 +10.0 +16.2 +16.0
+  true state  (8, +0.50, +0.00,  1, 1)  IS  44.58  gain +23.06 (SD 0.89)  negative control +23.06 (SD 0.89)  expensive share 0.194  by deadline 2/6/12/24 h +1.9 +15.9 +35.5 +38.5
+  passive-first IS 67.64; TWAP 74.37
+  mean4 minus belief: +7.09 bp, SD per set 0.95
+  last minus belief: +9.70 bp, SD per set 0.99
