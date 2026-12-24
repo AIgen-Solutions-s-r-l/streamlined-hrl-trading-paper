@@ -36,6 +36,7 @@ job e5 in_dir experiments/data bash -c \
 job m1_power in_dir experiments/m1 bash -c \
     'uv run -q python ../../checks/m1_power.py &&
      uv run -q python ../../checks/m1_power.py ../../results/m1/pilot-val-eoa-gru-2026-12-17 ../../checks/m1_power_eoa_gru.out'
+job m1_bars in_dir experiments/m1 uv run -q python ../../checks/m1_bars.py
 
 fail=0
 for name in "${!PID[@]}"; do

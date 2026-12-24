@@ -84,7 +84,7 @@ def test_cli_option_default_and_forwarding(monkeypatch, tmp_path):
             return 0
     monkeypatch.setattr(RC.subprocess, "Popen", P)
     args = type("A", (), dict(scale="full", out=tmp_path, arms=["hrl2"], seeds=None,
-                              cost_scale=0.5))()
+                              cost_scale=0.5, bars="v1"))()
     RC.spawn("a", args, [[0], [1]])
     assert all(c[c.index("--cost-scale") + 1] == "0.5" for c in calls) and len(calls) == 2
 

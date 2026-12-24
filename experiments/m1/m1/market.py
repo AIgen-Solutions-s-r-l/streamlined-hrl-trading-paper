@@ -8,6 +8,7 @@ with distinct fold-in constants (`split_key`), so no path is shared between spli
 """
 from __future__ import annotations
 
+from functools import partial
 from typing import NamedTuple
 
 import jax
@@ -55,9 +56,12 @@ def n_bars(env: EnvConfig) -> int:
 
 
 def simulate_scenarios(key, sim: SimParams, scen: dict, scenario_ids: jax.Array, n: int):
+    """Every generator of a campaign draws its bars here. scen["bars"] (a Python string, absent =
+    "v1") is the bar convention; it is fixed when the program is traced and consumes no key."""
     paths = simulate_batch(key, sim, scenario_ids.shape[0], n)
-    return jax.vmap(apply_condition)(paths, scen["transform"][scenario_ids],
-                                     scen["scale"][scenario_ids], scen["trend"][scenario_ids])
+    cond = partial(apply_condition, bars=scen.get("bars", "v1"))
+    return jax.vmap(cond)(paths, scen["transform"][scenario_ids],
+                          scen["scale"][scenario_ids], scen["trend"][scenario_ids])
 
 
 def _rule_inputs(close: jax.Array) -> jax.Array:
@@ -127,12 +131,18 @@ def eltra_outputs(state: EltraState, raw: jax.Array, t: jax.Array, ecfg: EltraCo
     return out.reshape(n_env, t.shape[0], -1)
 
 
+def eltra_bank_scenarios(key, n_paths: int, scen: dict) -> jax.Array:
+    """[n_paths] scenario index of every path of `make_eltra_bank(key, n_paths, ...)`."""
+    k_s, _ = jax.random.split(key)
+    return jax.random.randint(k_s, (n_paths,), 0, scen["scale"].shape[0])
+
+
 def make_eltra_bank(key, n_paths: int, sim: SimParams, scen: dict, env: EnvConfig,
                     ecfg: EltraConfig) -> Bank:
     """Training/calibration bank for ELTRA: random scenarios, episode-length paths plus the
     target horizon."""
-    k_s, k_p = jax.random.split(key)
-    ids = jax.random.randint(k_s, (n_paths,), 0, scen["scale"].shape[0])
+    _, k_p = jax.random.split(key)
+    ids = eltra_bank_scenarios(key, n_paths, scen)
     n = n_bars(env) + ecfg.target_horizon
     paths = simulate_scenarios(k_p, sim, scen, ids, n)
     feats = jax.vmap(compute_features)(paths.close, paths.high, paths.low, paths.volume)

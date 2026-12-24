@@ -5,10 +5,16 @@ the JAX port of the v1 simulator, with paired seeds and a frozen test split.
     uv run python run_campaign.py --scale smoke --out ../../results/m1/<run-id>/
     uv run python run_campaign.py --scale full  --out ../../results/m1/<run-id>/
     uv run python run_campaign.py --scale full  --cost-scale 2.0 --out ../../results/m1/<run-id>/
+    uv run python run_campaign.py --scale smoke --bars consistent --out ../../results/m1/<run-id>/
 
 --cost-scale multiplies every cost component (half spread, impact, fee) for the whole campaign:
 training, validation, selection and test. The protocol's cost-sensitivity analyses (0.5x, 2x)
 are separate campaigns with the same seeds and splits (docs/protocol-m1.md Sec. 8).
+
+--bars sets the bar convention of the transformed scenarios for the whole campaign (every path
+generator): "v1" (default, the frozen protocol) or "consistent" (the replication of amendment A9,
+whose commands are in docs/protocol-m1.md, A9 item 8).
+Phases run separately must all receive the same value; select, b and merge check it against raw/.
 
 Phases
   A  (sharded by seed)  ELTRA per seed; every learned arm x tuning config x seed trained in one
@@ -49,8 +55,8 @@ import jax.numpy as jnp  # noqa: E402
 import numpy as np  # noqa: E402
 
 from m1 import analysis, arms as A, baselines as BL, eltra as E, market as M  # noqa: E402
-from m1.config import (SCALES, SCENARIOS, CostConfig, N_REGIMES, scenario_arrays,  # noqa: E402
-                       to_dict, v1_sim_params)
+from m1.config import (BARS, SCALES, SCENARIOS, CostConfig, N_REGIMES, check_bars,  # noqa: E402
+                       scenario_arrays, to_dict, v1_sim_params)
 from m1.metrics import episode_metrics, run_summary  # noqa: E402
 from m1.nets import count as count_params  # noqa: E402
 from m1.profiling import (device_info, eltra_forward_flops, latency,  # noqa: E402
@@ -113,6 +119,8 @@ def build(scale_name: str, overrides: dict):
         sc = replace(sc, seeds=overrides["seeds"])
     sim = v1_sim_params()
     scen = {k: jnp.asarray(v) for k, v in scenario_arrays(sim).items()}
+    # read by market.simulate_scenarios, through which every path of the campaign is generated
+    scen["bars"] = check_bars(overrides.get("bars", "v1"))
     cost_scale = float(overrides.get("cost_scale") or 1.0)
     if not (np.isfinite(cost_scale) and cost_scale >= 0.0):
         raise ValueError(f"cost scale must be finite and >= 0, got {cost_scale}")
@@ -161,6 +169,14 @@ def analytic_train_flops(spec, params_one, sc, nu: int) -> dict:
         pol += dec * policy_forward_flops(params_one[lv]) * (1 + 3 * sc.ppo.epochs)
     el = steps * eltra_fwd_flops(sc.eltra) if spec.uses_eltra else 0
     return dict(policy=pol, eltra_inference=el, total=pol + el)
+
+
+def require_bars(want: str, recorded: dict, path: Path) -> None:
+    """Stop if an output of an earlier phase was made with another bar convention (files written
+    before the option existed carry no record: they are "v1")."""
+    got = recorded.get("bars", "v1")
+    if got != want:
+        raise SystemExit(f"{path} was produced with --bars {got}, this phase runs --bars {want}")
 
 
 def n_updates(sc) -> int:
@@ -222,7 +238,13 @@ def phase_a(sc, setup, seeds: list[int], arms: list[str], out: Path, tag: str) -
     vb = M.make_eltra_bank(vb_key, max(8, ecfg.calib_paths), setup.sim, setup.scen, env, ecfg)
     ediag = [to_np(E.evaluate(take(eltra_states, i), vb, ecfg, jax.random.PRNGKey(5)))
              for i in range(len(seeds))]
-    save(dict(seeds=seeds, states=eltra_states, norms=norms, log=elog, diag=ediag),
+    # the same diagnostics, on the same windows, within each scenario (additive: A9)
+    vb_scen = M.eltra_bank_scenarios(vb_key, max(8, ecfg.calib_paths), setup.scen)
+    ediag_scen = [E.evaluate_by_scenario(take(eltra_states, i), vb, vb_scen,
+                                         [s.name for s in SCENARIOS], ecfg, jax.random.PRNGKey(5))
+                  for i in range(len(seeds))]
+    save(dict(seeds=seeds, states=eltra_states, norms=norms, log=elog, diag=ediag,
+              diag_by_scenario=ediag_scen, bars=setup.scen["bars"]),
          out / "raw" / f"eltra{tag}.pkl")
 
     # --- RL arms ---------------------------------------------------------------------------------
@@ -268,7 +290,7 @@ def phase_a(sc, setup, seeds: list[int], arms: list[str], out: Path, tag: str) -
             em = episode_metrics(hi, env.initial_capital)
             val.append(dict(seed=seeds[si], config=ci, lr=lrs[ci], **run_summary(em)))
         save(dict(arm=arm, runs=[(seeds[si], ci) for si, ci in runs], params=params, logs=logs,
-                  validation=val), out / "raw" / f"train_{arm}{tag}.pkl")
+                  validation=val, bars=setup.scen["bars"]), out / "raw" / f"train_{arm}{tag}.pkl")
     with open(out / "raw" / f"throughput_a{tag}.json", "w") as f:
         json.dump(thr, f, indent=2)
 
@@ -276,13 +298,15 @@ def phase_a(sc, setup, seeds: list[int], arms: list[str], out: Path, tag: str) -
 # ----------------------------------------------------------------------------------------------
 # Selection (validation only)
 # ----------------------------------------------------------------------------------------------
-def select_configs(out: Path, arms: list[str]) -> dict:
+def select_configs(out: Path, arms: list[str], bars: str = "v1") -> dict:
     sel = {}
     for arm in arms:
         rows = []
         for p in sorted((out / "raw").glob(f"train_{arm}_shard*.pkl")) + sorted(
                 (out / "raw").glob(f"train_{arm}.pkl")):
-            rows += load(p)["validation"]
+            tr = load(p)
+            require_bars(bars, tr, p)
+            rows += tr["validation"]
         cfgs = sorted({r["config"] for r in rows})
         # protocol Sec. 12: a non-finite outcome counts as a total loss (-100%), also here
         score = {c: float(np.mean([r[PRIMARY] if np.isfinite(r[PRIMARY]) else -1.0
@@ -290,6 +314,8 @@ def select_configs(out: Path, arms: list[str]) -> dict:
         best = max(cfgs, key=lambda c: score[c])  # ties: first = smallest learning rate
         sel[arm] = dict(config=best, lr=[r["lr"] for r in rows if r["config"] == best][0],
                         validation_mean_primary=score)
+        if bars != "v1":  # the v1 file keeps the format of the original campaigns
+            sel[arm]["bars"] = bars
     with open(out / "selection.json", "w") as f:
         json.dump(sel, f, indent=2)
     return sel
@@ -308,10 +334,13 @@ def phase_b(sc, setup, seeds: list[int], arms: list[str], out: Path, tag: str, s
     test_ids = layout(sc.test_paths_per_scenario)
     test_key = M.split_key(root, "test")
     el = load(out / "raw" / f"eltra{tag}.pkl")
+    require_bars(setup.scen["bars"], el, out / "raw" / f"eltra{tag}.pkl")
     chunk = TEST_CHUNK
     res: dict = {}
     for arm in arms:
         tr = load(out / "raw" / f"train_{arm}{tag}.pkl")
+        require_bars(setup.scen["bars"], tr, out / "raw" / f"train_{arm}{tag}.pkl")
+        require_bars(setup.scen["bars"], sel[arm], out / "selection.json")
         ev = jax.jit(A.make_eval(A.ARMS[arm], setup))
         per_seed = {}
         for si, s in enumerate(seeds):
@@ -341,7 +370,8 @@ def phase_b(sc, setup, seeds: list[int], arms: list[str], out: Path, tag: str, s
             per_seed[s] = {k: np.concatenate([q[k] for q in parts]) for k in parts[0]}
         res[rule] = per_seed
     log("test baselines: done", out)
-    save(dict(seeds=seeds, scenario_ids=np.asarray(test_ids), results=res),
+    save(dict(seeds=seeds, scenario_ids=np.asarray(test_ids), results=res,
+              bars=setup.scen["bars"]),
          out / "raw" / f"test{tag}.pkl")
 
 
@@ -377,6 +407,8 @@ def latency_report(sc, setup, out: Path, arms: list[str], tag0: str) -> dict:
 
 def merge_and_summarize(sc, setup, out: Path, arms: list[str], tags: list[str], meta: dict):
     tests = [load(out / "raw" / f"test{t}.pkl") for t in tags]
+    for t, r in zip(tags, tests):
+        require_bars(setup.scen["bars"], r, out / "raw" / f"test{t}.pkl")
     seeds = sorted(s for t in tests for s in t["seeds"])
     methods = list(tests[0]["results"].keys())
     per = {m: {} for m in methods}
@@ -470,14 +502,37 @@ def merge_and_summarize(sc, setup, out: Path, arms: list[str], tags: list[str], 
                   indent=2)
     with open(out / "throughput.json", "w") as f:
         json.dump(thr, f, indent=2)
-    write_summary(sc, out, methods, seeds, per, acct, comps, meta)
+    ediag = []  # one entry per seed; empty for files written before the key existed
+    for t in tags:
+        el = load(out / "raw" / f"eltra{t}.pkl")
+        require_bars(setup.scen["bars"], el, out / "raw" / f"eltra{t}.pkl")
+        ediag += el.get("diag_by_scenario", [])
+    write_summary(sc, out, methods, seeds, per, acct, comps, meta, ediag)
 
 
 def _fmt(x, nd=2):
     return "n/a" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:.{nd}f}"
 
 
-def write_summary(sc, out, methods, seeds, per, acct, comps, meta):
+def eltra_scenario_table(ediag: list[dict]) -> list[str]:
+    """ELTRA validation diagnostics by scenario: mean over the encoders (one per seed)."""
+    cols = ["r2_return", "corr_return", "r2_recalibrated_return", "r2_vol", "corr_vol",
+            "r2_recalibrated_vol", "regime_accuracy", "regime_majority_rate"]
+    L = ["", "## ELTRA diagnostics by scenario (validation windows)", "",
+         f"Mean over {len(ediag)} encoders, one per seed; the windows are the same for all. "
+         "R2 cal.: after the best affine recalibration within the row's windows (squared "
+         "correlation).", "",
+         "| scenario | windows | return R2 | return corr | return R2 cal. | vol R2 | vol corr | "
+         "vol R2 cal. | regime accuracy | majority class |", "|" + "---|" * 10]
+    # explicit order: saving through a pytree sorts dictionary keys. n/a: not defined for every
+    # encoder (no window of the scenario, possible at smoke scale, or a constant forecast)
+    for g in [s.name for s in SCENARIOS] + ["all"]:
+        v = [_fmt(float(np.mean([d[g][c] for d in ediag])), 3) for c in cols]
+        L.append(f"| {g} | {ediag[0][g]['n_windows']} | " + " | ".join(v) + " |")
+    return L
+
+
+def write_summary(sc, out, methods, seeds, per, acct, comps, meta, ediag=()):
     smoke = sc.name == "smoke"
     L = []
     if smoke:
@@ -491,6 +546,10 @@ def write_summary(sc, out, methods, seeds, per, acct, comps, meta):
         L += [f"**Cost sensitivity: every cost component x {cm:g}. Secondary analysis, outside the "
               "Holm family of the primary campaign (docs/protocol-m1.md Sec. 8); its p-values are "
               "descriptive.**", ""]
+    if meta.get("bars", "v1") != "v1":
+        L += [f"**Bar convention `{meta['bars']}`: replication under amendment A9 of "
+              "docs/protocol-m1.md, a sensitivity analysis decided after the original outcomes "
+              "were known. It does not replace the preregistered campaigns.**", ""]
     L += [f"- run: `{out.name}`, commit `{meta['git']['commit']}` (dirty: {meta['git']['dirty']})",
           f"- devices: {meta['devices']['device_kinds']} x {meta['devices']['n_devices']}",
           f"- seeds: {seeds}; test episodes per seed: {len(next(iter(per[methods[0]].values()))[PRIMARY])}",
@@ -542,6 +601,8 @@ def write_summary(sc, out, methods, seeds, per, acct, comps, meta):
         fl = a["train_flops_per_run"]
         L.append(f"| {m} | {a['env_steps_per_s']:,.0f} | {fl:.3g} | {lat} |" if fl else
                  f"| {m} | {a['env_steps_per_s']:,.0f} | n/a | {lat} |")
+    if ediag:
+        L += eltra_scenario_table(ediag)
     (out / "summary.md").write_text("\n".join(L) + "\n")
 
 
@@ -567,7 +628,7 @@ def spawn(phase: str, args, shards: list[list[int]]) -> None:
                "--shard-tag", f"_shard{i}", "--arms", ",".join(args.arms)]
         if args.seeds:
             cmd += ["--seeds", str(args.seeds)]
-        cmd += ["--cost-scale", repr(args.cost_scale)]
+        cmd += ["--cost-scale", repr(args.cost_scale), "--bars", args.bars]
         procs.append(subprocess.Popen(cmd, env=envv))
     codes = [p.wait() for p in procs]
     if any(codes):
@@ -583,6 +644,10 @@ def main():
     ap.add_argument("--cost-scale", type=float, default=1.0,
                     help="multiply every cost component (half spread, impact, fee); default 1.0 "
                          "(primary). 0.5 and 2.0 are the protocol's cost-sensitivity campaigns")
+    ap.add_argument("--bars", choices=BARS, default="v1",
+                    help="bar convention of the transformed scenarios, for every path of the "
+                         "campaign; default v1 (the frozen protocol). consistent: high and low "
+                         "contain the open (amendment A9)")
     ap.add_argument("--phase", choices=["all", "a", "b", "select", "merge"], default="all",
                     help="all (default): the whole campaign. a/b: one worker's phase A/B for "
                          "--shard-seeds, outputs tagged --shard-tag. select: configuration "
@@ -592,7 +657,8 @@ def main():
     ap.add_argument("--shard-tag", default="", help="suffix of the outputs, e.g. _shard3")
     args = ap.parse_args()
     args.out = args.out.resolve()
-    sc, setup = build(args.scale, dict(seeds=args.seeds, cost_scale=args.cost_scale))
+    sc, setup = build(args.scale, dict(seeds=args.seeds, cost_scale=args.cost_scale,
+                                       bars=args.bars))
 
     if args.phase in ("a", "b"):  # worker
         seeds = [int(x) for x in args.shard_seeds.split(",")]
@@ -607,7 +673,7 @@ def main():
             phase_b(sc, setup, seeds, args.arms, args.out, args.shard_tag, sel)
         return
     if args.phase == "select":  # validation only: reads train_<arm>*.pkl, never the test split
-        sel = select_configs(args.out, args.arms)
+        sel = select_configs(args.out, args.arms, args.bars)
         log(f"selection: {json.dumps({a: v['lr'] for a, v in sel.items()})}", args.out)
         return
 
@@ -619,10 +685,12 @@ def main():
                 started=dt.datetime.now().isoformat(timespec="seconds"),
                 campaign_seed=CAMPAIGN_SEED, arms=args.arms, baselines=list(BL.BASELINES),
                 scenarios=[to_dict(s) for s in SCENARIOS], cost=to_dict(setup.cost),
+                bars=setup.scen["bars"],
                 n_updates=n_updates(sc), n_regimes=N_REGIMES, phase=args.phase,
                 protocol=dict(primary=PRIMARY, min_relevant_effect=MIN_RELEVANT_EFFECT,
                               ni_margin=NI_MARGIN, family=FAMILY,
-                              confirmatory=setup.cost.cost_multiplier == 1.0,
+                              confirmatory=(setup.cost.cost_multiplier == 1.0
+                                            and setup.scen["bars"] == "v1"),
                               status="see docs/protocol-m1.md (status and Freeze record)"))
     if args.phase == "merge":  # phase C over shards run on separate machines
         tags = sorted((p.name[len("test"):-len(".pkl")] for p in (args.out / "raw").glob("test_shard*.pkl")),
@@ -643,12 +711,12 @@ def main():
         shards = [seeds[i::g] for i in range(g) if seeds[i::g]]
         tags = [f"_shard{i}" for i in range(len(shards))]
         spawn("a", args, shards)
-        select_configs(args.out, args.arms)
+        select_configs(args.out, args.arms, args.bars)
         spawn("b", args, shards)
     else:
         tags = [""]
         phase_a(sc, setup, seeds, args.arms, args.out, "")
-        sel = select_configs(args.out, args.arms)
+        sel = select_configs(args.out, args.arms, args.bars)
         phase_b(sc, setup, seeds, args.arms, args.out, "", sel)
     merge_and_summarize(sc, setup, args.out, args.arms, tags, meta)
     meta["finished"] = dt.datetime.now().isoformat(timespec="seconds")

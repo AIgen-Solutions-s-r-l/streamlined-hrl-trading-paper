@@ -1,0 +1,23 @@
+M1 bars on the frozen test paths (checks/m1_bars.py; protocol amendment A9)
+paths 5120, decision bars per path 720, bars per scenario 737280
+
+scenario   bars        open outside  close outside  mean log(H/L)  max error of 'H, L are a function of r'
+base       v1                0.000%         0.000%       0.003378  not a function of r
+base       consistent        0.000%         0.000%       0.003378  not a function of r
+bull       v1               99.998%         0.000%       0.001436  2e-07
+bull       consistent        0.000%         0.000%       0.002153  2e-07
+bear       v1              100.000%         0.000%       0.002391  2e-07
+bear       consistent        0.000%         0.000%       0.003586  2e-07
+sideways   v1               99.996%         0.000%       0.001146  2e-07
+sideways   consistent        0.000%         0.000%       0.001719  2e-07
+high_vol   v1               99.992%         0.000%       0.003333  2e-07
+high_vol   consistent        0.000%         0.000%       0.005000  2e-07
+
+features (index, 0-49) that differ between the conventions
+base       []
+bull       [1, 2, 3, 39, 40, 41, 42]
+bear       [1, 2, 3, 39, 40, 41, 42]
+sideways   [1, 2, 3, 39, 40, 41, 42]
+high_vol   [1, 2, 3, 39, 40, 41, 42]
+
+open, close, volume and regime identical between the conventions: True

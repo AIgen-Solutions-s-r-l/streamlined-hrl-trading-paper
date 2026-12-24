@@ -26,6 +26,7 @@ from typing import NamedTuple
 
 import jax
 import jax.numpy as jnp
+import numpy as np
 import optax
 
 from .config import EltraConfig
@@ -168,10 +169,16 @@ def make_bank(feats, close, regime, cfg: EltraConfig) -> Bank:
     return Bank(feats, y, regime, lo, hi)
 
 
-def _sample(bank: Bank, key, batch: int, window: int):
+def sample_index(bank: Bank, key, batch: int):
+    """(path, bar) of each of the `batch` windows that `_sample` draws with this key."""
     kp, kt = jax.random.split(key)
     p = jax.random.randint(kp, (batch,), 0, bank.feats.shape[0])
     t = jax.random.randint(kt, (batch,), bank.lo, bank.hi + 1)
+    return p, t
+
+
+def _sample(bank: Bank, key, batch: int, window: int):
+    p, t = sample_index(bank, key, batch)
 
     def get(pi, ti):
         w = jax.lax.dynamic_slice_in_dim(bank.feats[pi], ti - window + 1, window, axis=0)
@@ -265,3 +272,39 @@ def evaluate(state: EltraState, bank: Bank, cfg: EltraConfig, key, n: int = 4096
     return dict(regime_accuracy=acc, regime_majority_rate=majority, r2_return=r2[0],
                 r2_vol=r2[1])
 
+
+def _group_diagnostics(pred, y, pred_regime, regime, n_regimes: int) -> dict:
+    """Diagnostics of one group of windows (float64, targets in their own units). A quantity that
+    is not defined for the group (no window, a constant target or forecast) is NaN."""
+    d = dict(n_windows=int(len(y)))
+    for j, name in enumerate(("return", "vol")):
+        p, t = pred[:, j], y[:, j]
+        r2 = corr = float("nan")
+        if len(t) and t.std() > 0:
+            r2 = float(1.0 - np.mean((t - p) ** 2) / t.var())
+            if p.std() > 0:
+                corr = float(np.corrcoef(p, t)[0, 1])
+        # R^2 after the best affine recalibration inside the group = squared correlation
+        d.update({f"r2_{name}": r2, f"corr_{name}": corr, f"r2_recalibrated_{name}": corr ** 2})
+    d["regime_accuracy"] = float(np.mean(pred_regime == regime)) if len(y) else float("nan")
+    d["regime_majority_rate"] = (float(np.bincount(regime, minlength=n_regimes).max() / len(y))
+                                 if len(y) else float("nan"))
+    return d
+
+
+def evaluate_by_scenario(state: EltraState, bank: Bank, path_scenario, names, cfg: EltraConfig,
+                         key, n: int = 4096) -> dict:
+    """The diagnostics of `evaluate`, on the same windows (same key and n), within each scenario
+    and pooled ("all"). `path_scenario` [P] is the scenario index of every path of the bank
+    (`market.eltra_bank_scenarios`); `names` are the scenario names in index order."""
+    w, y, reg = _sample(bank, key, n, cfg.window)
+    path, _ = sample_index(bank, key, n)
+    out = jax.vmap(lambda wi: skb_outputs(state, wi, cfg.n_regimes))(w)
+    pred = np.asarray(out[:, :2] * state.y_sd + state.y_mu, np.float64)
+    pred_reg = np.asarray(out[:, 2:2 + cfg.n_regimes].argmax(-1))
+    y, reg = np.asarray(y, np.float64), np.asarray(reg)
+    scen = np.asarray(path_scenario)[np.asarray(path)]
+    groups = {name: scen == k for k, name in enumerate(names)}
+    groups["all"] = np.ones(n, bool)
+    return {g: _group_diagnostics(pred[m], y[m], pred_reg[m], reg[m], cfg.n_regimes)
+            for g, m in groups.items()}
