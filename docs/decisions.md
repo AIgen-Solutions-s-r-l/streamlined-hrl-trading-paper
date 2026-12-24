@@ -517,3 +517,25 @@ this entry: the repository is private, and the author has **not yet read** the m
   readable there. The author asks SSRN to put both in a version group. Still to do at upload: look up which licence v1 shows today.
 - **Not approved yet.** The author's reading and approval of the paper, the errata and the AI-use statement (step 1) are still
   missing; the two pending sentences of the AI-use statement stay pending, and steps 3 to 8 wait for it.
+
+## 2026-12-24: corrections after the external review of 2026-12-24, first text pass, R2 to R7 (issue #95)
+
+Text and CPU checks only. No section is moved: a second pass follows. Errata: the rows R1 to R7.
+
+- **A directive lasts at least one step** ($\tau_\epsilon\ge1$). The alternative, $\tau=0$ when the target is already met, makes eq. (44)
+  read $V=V$ and lets the SPA decide without time passing. It is also what the M1 code does: the next decision is never earlier.
+- **"Objective" or "description" in Table 6.** A row is "objective" if an agent that optimises what is written in §§4 and 9 would face
+  other decision times or another reward; otherwise the row only makes the description exact. The undiscounted sum inside a block
+  is counted as description because it changes one weight by at most 1.14%; the table says that it is a change of weights.
+- **"Almost no chance", not "could not", for H3 and H4.** ELTRA does identify the scenario, whose drift has a small value, so a
+  benefit was not impossible. The counter-review's wording is stronger than its numbers.
+- **What replaces "it is not known how much a policy could earn".** A statement on the value of the current regime at the reference price,
+  with the remaining sources of expected return named (scenario drift, pull towards the reference price). It is not a bound over
+  policies; the bound removed on 2026-12-21 is not reinstated.
+- **The bar defect is quoted from the counter-review's output** (`r1_check.txt`), as issue #95 allows while no check of it is on `v2`.
+- **Outputs are compared with a tolerance** (`checks/compare_outputs.py`: 1e-9 relative, 1e-12 absolute; integers and text exactly;
+  `--strict` for bytes). One printed value was outside it on the reviewer's CPU: the distance at which an iterative solver stops in
+  `checks/almgren_chriss.py` (1.3e-9 against 1.1e-9). The script now prints whether it is within its declared 1e-8.
+- **Release switch.** `\releasedfalse` in `manuscript/paper.tex`; the flip is in step 3 of the day of the release.
+- **Records left as written:** `docs/hrl-search.md` and `docs/hrl-search-cycles.md` keep "handicaps"; they are the closed protocol and
+  the plans as run.

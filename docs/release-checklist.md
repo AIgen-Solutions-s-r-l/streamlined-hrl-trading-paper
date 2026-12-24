@@ -26,7 +26,7 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 3. ~~Decide what to do with the unverified v1 figures.~~ Decided on 2026-12-21 (remove; recompute
    what committed files hold) and applied: table below, last column.
 4. **Make the evidence accessible.** All decisions are taken (2026-12-22, `docs/decisions.md`): this repository is opened as it is, at
-   release. The licences, the notices and the sentences of the paper and the README for the public state are in place, and the
+   release. The licences and the notices are in place, the paper and the README switch to the public state in step 3 of the day of the release, and the
    last scan found no credential (`docs/public-release-audit.md`, last section). What remains is the switch itself, and the
    releases: "The day of the release" below.
 5. **Accept the scope**: a proposal with two negative studies, a search for an advantage of the hierarchy
@@ -40,8 +40,8 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 
 ## The day of the release: the author's steps, in this order
 
-**Until step 5 is done, the paper (§9.7) and the README describe the state at release, not the present one:** they say that the
-repository and its releases are public. Do not circulate the PDF before step 5.
+**The paper (§9.7) and the README say what is true now:** the repository becomes public at release, and until then reviewers
+get access on request. Step 3 flips both to the public state. Do not circulate the PDF built in step 3 before step 5.
 
 1. **Read and approve** the paper, the errata (`docs/errata.md`, `docs/errata/`) and the AI-use statement. Write the approval
    with its date in `docs/decisions.md`. Write there too that you accept the scope (point 5 above). Close the
@@ -52,7 +52,8 @@ repository and its releases are public. Do not circulate the PDF before step 5.
    without advertising, paywall or subscription, and not meant to bring clients (Binance's FAQ 15). If one of these does not hold, stop: commercial
    use needs a written agreement with Binance.
 3. **Add the two pending sentences** of `docs/ai-use-statement-draft.md` to "Use of AI Tools", with the date, and correct the sentence on human review as that draft says. An agent can do this and the rest of
-   this step: set `\date{}`, update that draft's status and this checklist, run `checks/run_all.sh`, build with `latexmk -pdf` where
+   this step: **flip the release switch**, `\releasedfalse` to `\releasedtrue`, near the top of `manuscript/paper.tex` (§9.7 then says that the
+   repository and its releases are public), and make the README say the same in its two places ("Status" and "What stays private"); set `\date{}`, update that draft's status and this checklist, run `checks/run_all.sh`, build with `latexmk -pdf` where
    `lmodern` or `cm-super` is installed (node s02 has `lmodern` since 2026-12-22: a build of `v2` there gives 66 pages, Type 1 fonts only, no
    error, no undefined reference and no overfull box). Merge into `v2`.
 4. **Tag the release commit**, and keep its PDF for step 7.
@@ -78,7 +79,7 @@ repository and its releases are public. Do not circulate the PDF before step 5.
   (`experiments/xl/`). It was run at smoke scale, and simulator-trained policies were replayed
   as exploration (XL-3 (c)).
 - **Net return of the v1 baselines.** It needs a rerun with costs and stored trade counts. The
-  comparison on the same simulator with costs (Table 7) answers the same question on another setup.
+  comparison on the same simulator with costs (Table 8) answers the same question on another setup.
 - ~~The oracle bound of +0.078 pp.~~ Removed from the paper on 2026-12-21 with the statements
   resting on it (`docs/decisions/M1.md`). A bound on the attainable edge in the simulator would need
   a new derivation for the M1 environment.
