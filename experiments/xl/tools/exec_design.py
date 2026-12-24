@@ -28,6 +28,7 @@ MRE, ALPHA, N_SEEDS = 3.73, 0.05, 20
 NEG_MARGIN = MRE / 2
 PERIOD, SIGMA, KAPPA = 16, 2.0, 80.0
 CAP, USD_H = 150.0, 0.89
+FACTOR, MAX_RES = 1.25, 25.0
 OUT = []
 
 
@@ -41,7 +42,8 @@ def capacities():
     cfg, n = MA.ArmsCfg(), 20
     d = MA.obs_dims(cfg, n)
     P = lambda din, dout, h: MA.count(lambda k: MA.net_init(k, "gru", din, dout, h))  # noqa: E731
-    up, lo = P(d["up0"] + 1, n, 64), P(d["lo"], 2, 64)
+    LO = d["lo"] + n + 1  # the study gives H's slice level the asset's one-hot and the signal, as F has
+    up, lo = P(d["up0"] + 1, n, 64), P(LO, 2, 64)
     H = up + lo
     f = lambda extra: min(((h, P(d["f_step"] + d["f_hourly"] + extra, 2, h)) for h in range(40, 120)),  # noqa: E731
                           key=lambda x: abs(x[1] - H))
@@ -51,13 +53,18 @@ def capacities():
             ("H-free", up + lo, "as H (no pace offsets)"),
             ("F-belief", f(2)[1], f"12 x 20 slice evaluations ({f(2)[0]} units)")]
     say("1. PARAMETERS with the study's signal added to the hourly inputs (one number; F-belief two)")
-    say(f"   inputs: upper level {d['up0'] + 1}, slice level {d['lo']}, F {d['f_step'] + d['f_hourly'] + 1}")
-    # GRU actor-critic: multiply-accumulates of one evaluation are its weights; count weights ~ parameters
+    say(f"   inputs: upper level {d['up0'] + 1}, slice level {LO}, F {d['f_step'] + d['f_hourly'] + 1}")
+    # GRU actor-critic: the multiply-accumulates of one evaluation are about its parameters. F's embedding of
+    # the hourly inputs is computed once per hour (marms.policy_f), the rest at each of the 240 slice evaluations
     lo_n, up_n = lo, up
+
+    def flat(p, h, extra):
+        g = (d["f_hourly"] + extra) * h
+        return 240 * (p - g) + g
     for name, p, what in rows:
-        mac = {"H": up_n + 240 * lo_n, "F": 240 * p, "H-fixed": up_n, "H-free": up_n + 240 * lo_n, "F-belief": 240 * p}[name]
+        mac = {"H": up_n + 240 * lo_n, "F": flat(p, f(1)[0], 1), "H-fixed": up_n, "H-free": up_n + 240 * lo_n, "F-belief": flat(p, f(2)[0], 2)}[name]
         say(f"   {name:9s} {p:7d} parameters ({p / H - 1:+.1%} of H)   {what}; about {mac / 1e6:.2f}M "
-            "multiply-accumulates per simulated hour, before sharing F's hourly embedding")
+            "multiply-accumulates per simulated hour (forward)")
 
 
 # ------------------------------------------------------------------ 2. what memory is worth, without impact
@@ -134,16 +141,20 @@ def memory():
         say(f"   D = {D:2d} h   memoryless {m:.3f}   belief {b:.3f}   true state {s:.3f}")
     say(f"   gain over 0.5, mean of the deadlines: memoryless {g[0]:.3f}, belief {g[1]:.3f}, state {g[2]:.3f}; "
         f"memoryless / belief = {g[0] / g[1]:.2f}")
+    say(f"   at kappa {KAPPA:.0f}: memoryless {KAPPA * g[0]:.1f} bp, belief {KAPPA * g[1]:.1f} bp")
 
 
 # ------------------------------------------------------------------ 3. power
 def search_sds():
+    """{cycle: (n, SD of D)}, final checkpoints (01: selected, the only ones it has), as reported."""
     txt = (REPO / "checks/hrl_search_results.out").read_text()
     out = {}
-    for m in re.finditer(r"^cycle (\d\d): .*?(?=^cycle \d\d:|\Z)", txt, re.M | re.S):
-        r = re.search(r"D per seed, (?:final|selected):\s+(.*)", m.group(0))
-        if r:
-            out[m.group(1)] = np.array([float(x.split(":")[1]) for x in r.group(1).split()])
+    for m in re.finditer(r"^\| `mandate-sim-(\d\d)`(.*?)\|.*\|$", txt, re.M):
+        cells = [c.strip() for c in m.group(0).strip("|").split("|")]
+        sd = [re.search(r"\(([\d.]+)\)", c) for c in cells[-2:]]
+        if len(cells) == 9 and any(sd):
+            out[m.group(1)] = (4 if "n = 4" in cells[0] else 5, float((sd[0] or sd[1]).group(1)))
+    assert sorted(out) == [f"{i:02d}" for i in range(1, 11)], sorted(out)
     return out
 
 
@@ -166,12 +177,10 @@ def power(sz):
     say("   selected), and its one-sided 80 % upper bound:")
     from scipy import stats
     ub = {}
-    for c, x in D.items():
-        m = len(x)
-        s = x.std(ddof=1)
+    for c, (m, s) in D.items():
         ub[c] = s * math.sqrt((m - 1) / stats.chi2.ppf(0.2, m - 1))
         say(f"     cycle {c}: n {m}  SD {s:.2f}  upper {ub[c]:.2f}")
-    two = [k for k in D if k not in ("08", "09", "10")]  # default two-level arms, default inputs, passive on
+    two = ("01", "02", "03", "04", "05", "06", "07")  # default two-level arms, default inputs, passive on
     seed_sd = max(ub[k] for k in two)
     path = max(sz["path_sd_mean4_minus_belief"]["sd_per_set"], sz["path_sd_last_minus_belief"]["sd_per_set"])
     tot = math.hypot(seed_sd, path)
@@ -187,13 +196,14 @@ def power(sz):
     def tost(margin, a):
         return lambda n: (lambda m, se: (np.abs(m) + tq(1 - a, n - 1) * se) < margin)
     G = sz["chosen"]["belief"]["gain_pos"]
-    rows = [("primary: D = MRE, two-sided, alpha/3", MRE, sup(ALPHA / 3)),
+    rows = [("primary: D = MRE, two-sided, alpha/4", MRE, sup(ALPHA / 4)),
             ("primary: D = MRE, two-sided, alpha", MRE, sup(ALPHA)),
-            (f"no relevant difference: TOST +-{MRE:.2f}, D = 0, alpha/3", 0.0, tost(MRE, ALPHA / 3)),
-            (f"negative control: TOST +-{NEG_MARGIN:.3f}, D = 0, alpha/3", 0.0, tost(NEG_MARGIN, ALPHA / 3)),
-            (f"negative control: TOST +-{NEG_MARGIN:.3f}, D = 0.5, alpha/3", 0.5, tost(NEG_MARGIN, ALPHA / 3)),
+            (f"no relevant difference: TOST +-{MRE:.2f}, D = 0, alpha/4", 0.0, tost(MRE, ALPHA / 4)),
+            (f"negative control: TOST +-{NEG_MARGIN:.3f}, D = 0, alpha/4", 0.0, tost(NEG_MARGIN, ALPHA / 4)),
+            (f"negative control: TOST +-{NEG_MARGIN:.3f}, D = 0.5, alpha/4", 0.5, tost(NEG_MARGIN, ALPHA / 4)),
             (f"assay: true gain 75 % of the rule's {G:.1f}, bar 50 %, alpha/2 one-sided", 0.25 * G,
              lambda n: (lambda m, se: m / se > tq(1 - ALPHA / 2, n - 1)))]
+    say(f"   alpha/4 is the first step of the family of six (protocol, Section 7)")
     sds = (1.0, 1.5, 2.0, round(tot, 2), 4.0, 5.0, 6.0)
     say("   " + " " * 68 + "".join(f"SD {s:4.2f}  " for s in sds) + "largest SD for 0.80")
     for n in (12, 16, 20, 30):
@@ -206,11 +216,26 @@ def power(sz):
             say(f"   n {n:2d}  {lab:62s}" + "".join(f"{x:7.2f}  " for x in p) + f"{lo:6.2f}")
 
 
+def size():
+    """Size of the two-sided t-test, n = 20, when a share p of the seeds differs by a jump of 10 bp from the
+    rest (one arm misses the signal there) and the mean is exactly 0; the rest has SD 1."""
+    rng, n = np.random.default_rng(1), N_SEEDS
+    say()
+    say("   Size of the two-sided t-test at a true mean of 0 when seeds are a mixture (share p shifted by 10 bp, SD 1):")
+    for p in (0.05, 0.1, 0.2, 0.5):
+        x = 10.0 * (rng.random((40000, n)) < p) - 10.0 * p + rng.standard_normal((40000, n))
+        t = np.abs(x.mean(1)) / (x.std(1, ddof=1) / math.sqrt(n))
+        say(f"     p {p:.2f}: SD {math.sqrt(1 + 100 * p * (1 - p)):.1f}, rejects {np.mean(t > tq(1 - ALPHA / 8, n - 1)):.3f} at "
+            f"level 0.0125, {np.mean(t > tq(1 - ALPHA / 2, n - 1)):.3f} at 0.05")
+
+
 # ------------------------------------------------------------------ 4. budget
 def budget():
     rows = [json.loads(x) for x in (REPO / "results/hrl-search/ledger.jsonl").read_text().splitlines()]
-    c = {r["cycle"]: r for r in rows if r.get("status") == "ok" and (r.get("usd") or 0) > 0}
-    like = [c[f"mandate-sim-{k}"] for k in ("02", "03", "05", "06")]
+    like = [r for r in rows if r.get("cycle") in {f"mandate-sim-{k}" for k in ("02", "03", "05", "06")}
+            and r["status"] != "running"]  # every closed run of these cycles
+    txt = (REPO / "checks/hrl_search_results.out").read_text()
+    assert len(like) == 4 and all(re.search(rf"^cycle {k}: .*fits 16,", txt, re.M) for k in ("02", "03", "05", "06"))
     fits = 16 * len(like)
     gph, usd = sum(r["gpu_hours"] for r in like) / fits, sum(r["usd"] for r in like) / fits
     say()
@@ -236,8 +261,21 @@ def budget():
     say(f"   | cap | | | {CAP / USD_H:.1f} | {CAP:.1f} |")
     say(f"   the reserve is {(CAP - s) / s:.0%} of the subtotal: the cap holds if a fit costs up to "
         f"{(CAP - 4) / tot:.3f} USD, {(CAP - 4) / tot / usd - 1:+.0%} of the measured rate")
-    say("   cuts, in this order: C4 "
-        f"(-{30 * usd:.1f}), the attribution arms' tuning (-{36 * usd:.1f}), C3 and E2 (-{(40 + 36) * usd:.1f})")
+    say(f"   cuts, in this order: C4 with the tuning of H-fixed and F-belief (-{(30 + 36) * usd:.1f}); C3 with E2 "
+        f"(-{(40 + 36) * usd:.1f})")
+    say()
+    say(f"   Jobs in order; a reservation is {FACTOR} x its estimate, at most {MAX_RES:.0f} USD. Peak = billed + reservation,")
+    say("   with every job billed at its estimate, and with every job billed at its whole reservation")
+    say("   | Job | Fits | Estimate | Reservation | Peak, as planned | Peak, all at the reservation |")
+    say("   |---|---:|---:|---:|---:|---:|")
+    b1 = b2 = 0.0
+    for j, k in (("E0", None), ("E1a H, F positive", 36), ("E2 H, F default", 36), ("E1b H-fixed, F-belief", 36),
+                 ("C1", 40), ("C2", 40), ("C3", 40), ("C4", 30)):
+        e = 4.0 if k is None else k * usd
+        res = FACTOR * e
+        assert res <= MAX_RES, (j, res)
+        say(f"   | {j} | {k or '-'} | {e:.1f} | {res:.1f} | {b1 + res:.1f} | {b2 + res:.1f} |")
+        b1, b2 = b1 + e, b2 + res
 
 
 def main():
@@ -249,6 +287,7 @@ def main():
     capacities()
     memory()
     power(sz)
+    size()
     budget()
     (HERE / "exec_design.txt").write_text("\n".join(OUT) + "\n")
 

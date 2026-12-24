@@ -44,6 +44,7 @@ PERIOD = 16
 MRE = 3.73  # bp, the search's (docs/hrl-search-results.md)
 KAPPAS = (60.0, 80.0, 100.0, 120.0)
 WINDOWS = (2, 4, 8)
+B_FIRST = 256  # design_b's first episodes served the choice of SIGMA and KAPPA (exec_sizing_scan.txt)
 SET_EPISODES = 256  # one confirmation set (search, section 5.1)
 PARTICIPATION = 0.1  # envs_xl default: the most an order may take of a slice's volume
 F32 = jnp.float32
@@ -86,19 +87,24 @@ CHANNELS = ("none", "last", *(f"mean{w}" for w in WINDOWS), "belief", "belief_4h
 
 
 # ---------------------------------------------------------------- rules
-def two_level(ch, th0, th1, pace, slack) -> T.Policy:
+def two_level(ch, th0, th1, pace, slack, th_low, part, stop) -> T.Policy:
     """Upper level, hourly, per asset: hand down nothing while score > th0 + th1 (hours left / 24) AND
     the order can still afford to wait, i.e. the hours after this one are at least `slack` times those
     the participation cap needs for the remainder at the last hour's volume (and at least one);
     otherwise 1 / min(hours left, pace) of the remainder (pace 24 = passive-first's own R / h). The
-    deadline hour works everything (the task's rule). Lower level: passive-first's slices, unchanged."""
+    deadline hour works everything (the task's rule). Lower level: passive-first's slices, unchanged.
+    `th_low, part, stop` make a rule without memory use the order's own remainder as one: while waiting,
+    a score at or below th_low sends the fraction `part`; once less than `stop` of the order is left, it is
+    sent. So the remainder counts the low readings seen so far. Off with part = 0, stop = 0."""
     low = T.control("passive_first")
 
     def hour(pc, mh, key):
         left = jnp.maximum(mh.hours_left, 1).astype(F32)
         need = jnp.abs(mh.rem) * mh.close / (PARTICIPATION * jnp.maximum(mh.volume, 1.0))
         wait = (mh.mkt[0, ch] > th0 + th1 * left / 24.0) & (left - 1.0 >= jnp.maximum(slack * need, 1.0))
-        return jnp.where(wait, 0.0, 1.0 / jnp.minimum(left, pace)), pc, None
+        wait &= jnp.abs(mh.rem) >= stop * jnp.abs(mh.q)
+        slow = jnp.where(mh.mkt[0, ch] <= th_low, part, 0.0)
+        return jnp.where(wait, slow, 1.0 / jnp.minimum(left, pace)), pc, None
     return T.Policy(lambda n: (), hour, low.slice)
 
 
@@ -128,10 +134,14 @@ def build(n_eps, chunk):
     H = rc.horizon
     mk = jax.jit(lambda k: make_market(k, jnp.zeros((k.shape[0], 4)), rc, pe, Need()))
 
+    if n_eps % chunk:
+        raise ValueError(f"{n_eps} episodes are not a whole number of chunks of {chunk}")
+
     def blocks(stream):
+        first = B_FIRST if stream == "design_b" else 0
         root = jax.random.fold_in(jax.random.PRNGKey(EXEC_ROOT), STREAMS[stream])
         for s in range(0, n_eps, chunk):
-            yield mk(jax.vmap(lambda e: jax.random.fold_in(root, e))(s + jnp.arange(chunk)))
+            yield mk(jax.vmap(lambda e: jax.random.fold_in(root, e))(first + s + jnp.arange(chunk)))
 
     def runner(make_pol):
         def one(par, e, sigma, inf):
@@ -144,7 +154,7 @@ def build(n_eps, chunk):
         f = jax.vmap(jax.vmap(one, (None, 0, None, None)), (0, None, None, None))
         return jax.jit(f)
 
-    return blocks, runner(lambda p: two_level(p[0].astype(jnp.int32), p[1], p[2], p[3], p[4])), \
+    return blocks, runner(lambda p: two_level(p[0].astype(jnp.int32), *p[1:])), \
         {c: runner(lambda p, c=c: T.control(c)) for c in T.CONTROLS}, \
         runner(lambda p: T.fixed_pace(p[0], p[1]))
 
@@ -213,6 +223,12 @@ def main():
         grid[c] = [(b0 + j, t, 0.0, *r) for t in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8) for r in rest]
     grid["state"] = [(b0 + 3, 0.5, 0.0, *r) for r in rest]
 
+    grid = {c: [(*g, 0.0, 0.0, 0.0) for g in v] for c, v in grid.items()}
+    # memoryless, with the remainder as memory: k low readings send the rest
+    grid["last_rem"] = [(1, t0 * sigma, 0.0, 1.0, 2.0, t1 * sigma, a_, (1 - a_) ** k + 0.5 * a_ * (1 - a_) ** k)
+                        for t0 in (-9.0, -1.5, -1.0, -0.75) for t1 in (-0.5, -0.25, 0.0, 0.25)
+                        for a_ in (0.05, 0.1, 0.2) for k in (1, 2, 3)]
+
     blocks_a, tl, ctl, fixed = build(a.n_a, chunk)
     blocks_b = build(a.n_b, chunk)[0]
     names = list(grid)
@@ -241,7 +257,7 @@ def main():
     D = PF["D"][0]
 
     say(f"EXECUTION STUDY, sizing with fixed rules. period {PERIOD} h, sigma {sigma}, MRE {MRE} bp")
-    say(f"rules chosen on design_a ({a.n_a} episodes), measured on design_b ({a.n_b} episodes)")
+    say(f"rules chosen on design_a ({a.n_a} episodes), measured on design_b ({a.n_b} episodes, from its episode {B_FIRST})")
     say()
     say("1. DEFAULT MARKET (no surcharge): pooled IS, bp of arrival notional")
     for c in base_names:
@@ -259,11 +275,11 @@ def main():
     say()
     say("2. POSITIVE CONTROL: gain over passive-first, bp (positive = cheaper), by surcharge kappa")
     say("   " + " " * 12 + "".join(f"  kappa {k:4.0f}" for k in KAPPAS))
-    label = {"none": "no signal", "last": "memoryless", "belief": "BELIEF", "state": "true state"}
+    label = {"none": "no signal", "last": "memoryless", "last_rem": "  + remainder", "belief": "BELIEF", "state": "true state"}
     G = {}
     for c in names:
         G[c] = [-ep_ratio_se(B1, pos[pick[k][c]], PF, 0, k)[0] for k in KAPPAS]
-        say(f"   {label.get(c, c):12s}" + "".join(f"  {x:10.2f}" for x in G[c]))
+        say(f"   {label.get(c, c):13s}" + "".join(f"  {x:10.2f}" for x in G[c]))
     fp = [min((isb(base[c], 0, k), c) for c in T.FIXED_PACE) for k in KAPPAS]
     say("   best fixed-p" + "".join(f"  {isb(PF, 0, k) - f[0]:10.2f}" for k, f in zip(KAPPAS, fp)))
     say("   memoryless / belief" + "".join(f"  {m / b:8.2f} " for m, b in zip(G["last"], G["belief"])))
@@ -271,6 +287,11 @@ def main():
     res["kappas"] = {str(k): dict(gain={c: G[c][i] for c in names},
                                   rule={c: [float(v) for v in flat[pick[k][c]]] for c in names})
                      for i, k in enumerate(KAPPAS)}
+
+    g_all = max(float(x["gross"].mean()) for x in (A, B1, B0))
+    say(f"   gross cap of 2 over all signal rules, both controls and streams: {g_all:.4%} of the episodes; largest "
+        f"gross / value {max(float(x['max_gross'].max()) for x in (A, B1, B0, *base.values())):.2f}")
+    res["gross_bound_rate_signal_rules"] = g_all
 
     k = a.kappa
     say()
@@ -289,7 +310,7 @@ def main():
                                              for h in (2, 6, 12, 24)})
         q = res["chosen"][c]
         q["se_pos"], q["se_neg"] = (v * np.sqrt(SET_EPISODES / a.n_b) for v in (s1, s0))
-        say(f"  {label.get(c, c):11s} ({flat[r][0]}, {flat[r][1]:+.2f}, {flat[r][2]:+.2f}, {flat[r][3]:2.0f}, {flat[r][4]:.0f})  IS "
+        say(f"  {label.get(c, c):13s} ({flat[r][0]}, {flat[r][1]:+.2f}, {flat[r][2]:+.2f}, {flat[r][3]:2.0f}, {flat[r][4]:.0f})  IS "
             f"{q['is_pos']:6.2f}  gain {q['gain_pos']:+6.2f} (SD {s1:.2f})  negative control {q['gain_neg']:+6.2f} "
             f"(SD {s0:.2f})  expensive share {q['expensive_share']:.3f}  by deadline 2/6/12/24 h "
             + " ".join(f"{v:+.1f}" for v in q["by_deadline"].values()))
