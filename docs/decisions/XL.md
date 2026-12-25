@@ -1953,3 +1953,35 @@ initialisation. Acceptance, sizes and threshold are A3's and A5's constants in `
 2,800,003 (calibration) and 2,800,100 to 2,800,103 (check) of the `policy` stream; exploration noise from the same keys, so the check's
 differs. Only faults of the code are repaired after the first run on the study's streams; any such repair is listed below.
 Trials of the script use the test root.
+
+### What was built, and what the calibrations show
+
+`experiments/xl/xl/exec_pace.py`, `checks/exec_pace_calibration.{py,out}`, the records `xl/exec_pace_common.json` and `xl/exec_pace.json`,
+`tests/test_exec_pace.py`. Untrained policies and fixed rules only. The procedure above was not changed after the first run on the
+study's streams. Before it, the script was tried at small sizes under the test root.
+
+- **Target:** 9.445 % of the notional by market orders and 8.810 % by passive ones (TWAP 18.107 and 0, passive-first 0.783 and 17.620).
+- **Common start: passes** in the three environments, with u = 0. H - F on the check: pooled -0.018 and +0.032 pp, largest cell 0.334 and
+  0.534 pp; lowest head 4.10 pp. H's hourly share starts at a median of 0.50 (16th to 84th percentile 0.27 to 0.73).
+- **Match: fails** in the three environments. Pooled -0.310 and +0.251 pp against 0.25, largest cell 1.225 and 1.150 pp against 1. H's upper
+  offset is 7.5625 and its hourly share 0.9986 to 0.9998. The cause was not investigated.
+- **H-fixed's own offset fails** under both. Under the common start (u = -1.656) by one tolerance: largest cell 1.149 pp against 1, pooled
+  +0.029. Under the match also by non-degeneracy (0.039 pp). It therefore starts with no offset.
+- **The common start applies.** The match is no longer available as a fallback: if the common start were given up, no start would be left.
+
+| Decision | Reason |
+|---|---|
+| A module of its own, `xl/exec_pace.py`; `xl/pace.py` stays as it is | the plan named `xl/pace.py`. Its streams, seeds and rollouts are the search's, and its records and tests stay valid |
+| A start names H-fixed's offset (`exec_arms.offsets`) | settled for this step: its slices are passive-first's, so H's offset does not give it the pace |
+| `pace` may use the `policy` stream, with seeds 2,800,000 to 2,800,999 only | untrained initialisations need keys, and no other purpose may share them |
+| An unsound record raises, a sound one that fails gives reasons | otherwise a damaged record of the common start would silently bring in the fallback |
+| Every verdict is computed again from the stored fills, next to a digest of the content | a flag cannot be trusted alone (review of A5, finding 9) |
+| The noise of H and of F comes from each arm's own key, where A3 used one key for both | it is how the arms are trained. The gaps of the check then include the noise of both |
+
+The three checks share paths, orders, initialisations and noise. Untrained policies hardly react to the signal, so the three results are almost
+the same numbers and are not three independent confirmations.
+
+**Review** (Gemini 4 Hydrogen, high; read-only, on the code, the tests and this section; the results were in it). Two MAJOR findings, both on
+what `check_record` accepts from a record changed consistently, digest included. Both applied, with tests: the cells' weights must
+be positive and add up to 1, and every candidate of the search must name all heads and carry its own upper offset. No number changed.
+The report and the two records came out byte for byte the same in a second run with 23 processes instead of 32.

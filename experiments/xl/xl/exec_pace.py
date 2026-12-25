@@ -305,7 +305,8 @@ def _key() -> str:
 def setup() -> dict:
     """What a calibration of the study was made with. A record made with anything else is refused."""
     return json.loads(json.dumps(dict(
-        protocol=PROTOCOL, arms=json.loads(_key()), root=XS.ExecDataSet(CALIB, CALIB, None, "pace", 1, 1).ident()["root"], preset=PRODUCTION.preset,
+        protocol=PROTOCOL, arms=json.loads(_key()), preset=PRODUCTION.preset,
+        root=XS.ExecDataSet(CALIB, CALIB, None, "pace", 1, 1).ident()["root"],
         episode_h=PRODUCTION.horizon, max_gross=X.MAX_GROSS, normaliser_episodes=N_NORM, policies="stochastic",
         calibration=dict(stream=CALIB, environment=CALIBRATED_IN, episodes=PRODUCTION.episodes, init_seeds=INIT_SEEDS[CALIB]),
         check=dict(stream=CHECK, environments=list(X.ENVS), episodes=PRODUCTION.episodes, init_seeds=INIT_SEEDS[CHECK]),
@@ -383,6 +384,9 @@ def _refuse(kind: str, r: dict) -> str | None:
         for a, cells in c["cells"].items():
             if set(cells) != {*PC.CELL_NAMES, "all"} or not _numbers(cells):
                 return f"{env}, {a}: a cell is missing or not finite"
+            w = [cells[x]["w"] for x in PC.CELL_NAMES]
+            if min(w) <= 0 or abs(sum(w) - 1) > 1e-9 or cells["all"]["w"] != 1:
+                return f"{env}, {a}: the cells' weights are not shares of the orders"
             if any(cells[x]["w"] != c["cells"]["F"][x]["w"] for x in cells):
                 return f"{env}: {a} and F were not checked on the same orders"
             if any(abs(sum(cells[x]["w"] * cells[x][k] for x in PC.CELL_NAMES) - cells["all"][k]) > 1e-9 for k in LEGS):
@@ -398,6 +402,11 @@ def _refuse(kind: str, r: dict) -> str | None:
         t, tried = r["target"], r["search"]["tried"]
         if {k: t[k] for k in LEGS} != midpoint(t["rules"]):
             return "the target is not the midpoint of the two rules"
+        for x in tried:
+            EA.offsets("H", dict(x["offsets"], **{"H-fixed": off["H-fixed"]}))  # malformed: ValueError
+            if x["offsets"]["H"]["up0"] != [x["u"]] or set(x["spread"]) != {*head_names("H"), *head_names("F")} \
+                    or not _numbers(x["spread"]) or not PC._num(x["gap_ratio"]) or x["gap_ratio"] < 0:
+                return f"the search's candidate {x['u']} is incomplete or not at its upper offset"
         if [x["u"] for x in tried] != list(UPPER) or any(x["load"] != load(x["gap_ratio"], x["spread"]) for x in tried):
             return "the search's candidates or their loads are not the procedure's"
         best = tried[UPPER.index(choose({x["u"]: x["load"] for x in tried}))]

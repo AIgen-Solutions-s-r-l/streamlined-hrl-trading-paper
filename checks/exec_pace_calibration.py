@@ -206,8 +206,9 @@ def main() -> int:
     sizes = EP.Sizes(horizon=48, episodes=32, nd_draws=4, nd_episodes=16) if a.trial else EP.PRODUCTION
     t0 = time.perf_counter()
     LAB = EP.Lab(sizes, a.trial)
-    with tempfile.TemporaryDirectory() as cache, ProcessPoolExecutor(min(a.workers, os.cpu_count() or 1), mp_context=mp.get_context("spawn"),
-                             initializer=_init, initargs=(sizes, a.trial, cache)) as pool:
+    with tempfile.TemporaryDirectory() as cache, \
+            ProcessPoolExecutor(min(a.workers, os.cpu_count() or 1), mp_context=mp.get_context("spawn"),
+                                initializer=_init, initargs=(sizes, a.trial, cache)) as pool:
         bench = Bench(pool, sizes, LAB.adv)
         bench.compile()
         print(f"compiled: {time.perf_counter() - t0:.0f} s", file=sys.stderr, flush=True)
