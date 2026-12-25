@@ -1,0 +1,30 @@
+EXECUTION STUDY, reference rules through xl.exec_env. NOT A RESULT: fixed rules, no learned policy
+design_b, 2048 episodes from 256; surcharge 80 bp; tolerance 0.001 bp
+
+1. Pooled IS, bp, at caps 2 and 100, against tools/exec_sizing.json
+  passive_first positive   66.4698  66.4698  committed  66.4698  largest difference 2.4e-06
+  passive_first default    26.3809  26.3809  committed  26.3809  largest difference 3.3e-07
+  twap          positive   73.1695  73.1695  committed  73.1695  largest difference 2.0e-06
+  twap          default    33.0801  33.0801  committed  33.0801  largest difference 2.6e-09
+  two_level     positive   50.6852  50.6852  committed  50.6852  largest difference 1.1e-06
+  two_level     negative   66.7161  66.7161  committed  66.7161  largest difference 1.8e-06
+  two_level     default    27.1315  27.1315  not in the committed file
+  memoryless    positive   60.6515  60.6515  committed  60.6515  largest difference 1.6e-06
+  memoryless    negative   66.7818  66.7818  committed  66.7818  largest difference 1.9e-06
+  memoryless    default    26.7900  26.7900  not in the committed file
+  state         positive   43.4765  43.4765  committed  43.4765  largest difference 6.8e-07
+  state         default    27.1315  27.1315  not in the committed file
+
+2. Buys and sells apart, bp (cap 100): booked in the episode, and added afterwards from the fills
+  passive_first positive  buys  71.9349  71.9349 (surcharge 39.9234)   sells  59.1731  59.1731 (surcharge 40.3099)
+  twap          positive  buys  78.6238  78.6238 (surcharge 39.9261)   sells  65.8873  65.8873 (surcharge 40.3073)
+  two_level     positive  buys  56.8948  56.8948 (surcharge 24.7910)   sells  42.3945  42.3945 (surcharge 22.8449)
+  two_level     negative  buys  72.1377  72.1377 (surcharge 39.9507)   sells  59.4776  59.4776 (surcharge 40.4472)
+  memoryless    positive  buys  65.9924  65.9924 (surcharge 33.5829)   sells  53.5206  53.5206 (surcharge 34.0894)
+  memoryless    negative  buys  72.3891  72.3891 (surcharge 39.9870)   sells  59.2953  59.2953 (surcharge 40.5211)
+  state         positive  buys  48.9069  48.9069 (surcharge 15.2980)   sells  36.2263  36.2263 (surcharge 15.6118)
+
+3. The cap
+  per-parent numbers that differ between caps 2 and 100: 0; episodes flagged (non-finite, price, cap): 0; largest gross / value 1.34
+
+ALL CHECKS PASS

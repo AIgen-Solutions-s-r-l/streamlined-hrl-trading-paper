@@ -1851,3 +1851,20 @@ confirmation streams was derived. Nothing was trained beyond one golden PPO upda
 | `test=True` gives any other purpose's key from the test root, under the same rules | tests of the runner need tuning and validation sets without drawing the study's paths |
 | `tests/test_confirm.py` lets `xl/exec_streams.py` name `confirm`, and checks that it does not touch the search's streams | the search's scan refuses the word anywhere else in `xl/` and `tools/`. Here it is a purpose of the plan, under another root |
 | The golden records are digests with the host they were made on; on another host the reference is made again there, from the recorded commit | floats depend on the instruction set and the library versions, and a tolerance would not be "bit for bit" |
+
+## 2026-12-25: execution study, step 2: control environments and surcharge (issues #95, #1)
+
+`experiments/xl/xl/exec_env.py`, the surcharge and the signal in `xl/mtask.py`, `tests/test_exec_env.py`, smoke run
+`checks/exec_reference_rules.{py,out}` (fixed rules on `design_b`, NOT A RESULT). Nothing was trained.
+
+| Decision | Reason |
+|---|---|
+| With the surcharge off, `Parents.state` and `Steps.state` are None, not zeros | the search's records keep their fields and its compiled program does not change (golden test) |
+| `Parents` also holds the surcharge by source (`state_mkt`, `state_pas`, `state_settle`) | a unit charged twice or not at all by one source would not show in the total. `check_result` compares their sum with `state` |
+| `check_result(..., surcharge=False)`: a result with a surcharge is refused unless the caller says it expects one, and the reverse | otherwise a result of a control could pass as one of the default market |
+| Cash is reconciled with S - state | the surcharge is booked in the shortfall only |
+| In the default market z, y and the belief are 0 and the surcharge is None | the protocol fixes y = 0. No hour is expensive there, so P(expensive) is 0. Bayes on a constant 0 would give 1/2, and the hand-written rule would wait for nothing |
+| In the negative control the belief is computed from y as if y were informative | it is what the sizing measured (-0.25 bp) |
+| The reference rules read their constants from `tools/exec_sizing.json`, refused if made for another period, noise or surcharge | one source; the file is in the study's code digest |
+| The two-level rule moved from the sizing script to `exec_env.py` with the cycle, the signal and the belief; the script imports all four | one implementation. The script's `--quick` output is the same before and after |
+| The smoke run compares with the committed numbers rule by rule, and buys and sells with the surcharge added afterwards | the committed file has no numbers by side |
