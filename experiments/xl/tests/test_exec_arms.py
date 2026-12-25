@@ -29,7 +29,7 @@ from xl.market import Need, env_params, make_market
 H48, L = 48, 12
 T0 = 5.628
 SMALL = dict(n_envs=2, ppo=PPOConfig(epochs=1, minibatches=2))
-START = {"H": {"up0": [0.7], "lo": [-1.0, -0.4]}, "F": {"f": [-1.5, 0.3]}}
+START = {"H": {"up0": [0.7], "lo": [-1.0, -0.4]}, "F": {"f": [-1.5, 0.3]}, "H-fixed": {"up0": [0.2]}}
 PROTOCOL = (Path(__file__).resolve().parents[3] / "docs" / "exec-study-protocol.md").read_text()
 A = np.asarray
 
@@ -342,7 +342,7 @@ def test_both_arms_take_starting_offsets_and_h_free_differs_from_h_by_them_only(
         assert set(d) == {"['f']['a']['b']"}
         np.testing.assert_allclose(d["['f']['a']['b']"], [-1.5, 0.3], rtol=1e-6)
     d = _diff(init("H-fixed", EA.NO_OFFSETS), init("H-fixed", START))
-    assert set(d) == {"['up0']['a']['b']"} and np.allclose(d["['up0']['a']['b']"], 0.7)
+    assert set(d) == {"['up0']['a']['b']"} and np.allclose(d["['up0']['a']['b']"], 0.2)  # its own, not H's
     # F's zero offsets are the search's F
     f = arm_of("F")
     raw = MA.init_f(jax.random.PRNGKey(3), f.cfg, 4, f.f_hidden)
@@ -369,7 +369,8 @@ def test_offsets_are_refused_unless_they_are_the_arms():
         with pytest.raises(ValueError):
             arm.init(k)
     for bad in ({}, {"H": START["H"]}, dict(START, F={"f": [0.0]}), dict(START, F={"f": [math.nan, 0.0]}),
-                dict(START, H={"up0": [9.0], "lo": [0.0, 0.0]})):
+                dict(START, H={"up0": [9.0], "lo": [0.0, 0.0]}),
+                {k: v for k, v in START.items() if k != "H-fixed"}, dict(START, **{"H-fixed": START["H"]})):
         for a in EA.KINDS:  # H-free takes none, but is not built on a wrong record either
             with pytest.raises(ValueError):
                 EA.offsets(a, bad)

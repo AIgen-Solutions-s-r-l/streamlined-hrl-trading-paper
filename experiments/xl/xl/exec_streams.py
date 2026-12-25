@@ -40,7 +40,7 @@ STREAMS = {"design_a": 201, "design_b": 202, "norm": 211, "pace_calib": 221, "pa
            "tune_train": 231, "validation": 241, "smoke": 251, "confirm_train": 261, "confirm_eval": 262,
            "policy": 271}
 # purpose -> the streams it can reach
-ALLOWED = {"design": ("design_a", "design_b"), "norm": ("norm",), "pace": ("pace_calib", "pace_check"),
+ALLOWED = {"design": ("design_a", "design_b"), "norm": ("norm",), "pace": ("pace_calib", "pace_check", "policy"),
            "tune": ("tune_train", "validation", "policy"), "smoke": ("smoke", "policy"),
            "confirm": ("confirm_train", "confirm_eval", "policy")}
 PURPOSES = tuple(ALLOWED)
@@ -55,6 +55,7 @@ NOT_TUNED = ("H-free",)  # it takes H's selected point
 TUNE_SEEDS = (2_000_000, 2_000_001)
 CONFIRM_SEEDS = tuple(range(2_100_000, 2_100_020))
 ATTRIBUTION_SEEDS = CONFIRM_SEEDS[:10]
+PACE_SEED_LO, PACE_SEED_HI = 2_800_000, 2_800_999  # untrained initialisations of the pace calibrations; inclusive
 SMOKE_SEED_LO = 2_900_000
 SEED_MAX = 2 ** 31  # seeds are traced as int32
 
@@ -81,8 +82,9 @@ def _int(x, what: str) -> int:
 
 
 def check_seeds(purpose: str, seeds, auth: ExecAuth | RehearsalAuth | None = None) -> list[int]:
-    """The seeds as ints, refused unless they are the purpose's own: `tune` the two tuning seeds, `smoke`
-    from SMOKE_SEED_LO, `confirm` those of the authorisation. The other purposes have no seeds."""
+    """The seeds as ints, refused unless they are the purpose's own: `tune` the two tuning seeds, `pace` from
+    PACE_SEED_LO to PACE_SEED_HI, `smoke` from SMOKE_SEED_LO, `confirm` those of the authorisation. The other
+    purposes have no seeds."""
     _check_purpose(purpose, auth)
     return _own_seeds(purpose, seeds, auth)
 
@@ -91,7 +93,8 @@ def _own_seeds(purpose: str, seeds, auth) -> list[int]:
     seeds = [_int(s, "a seed") for s in seeds]
     if len(set(seeds)) != len(seeds):
         raise ValueError(f"repeated seeds: {seeds}")
-    ok = {"tune": lambda s: s in TUNE_SEEDS, "smoke": lambda s: s >= SMOKE_SEED_LO,
+    ok = {"tune": lambda s: s in TUNE_SEEDS, "pace": lambda s: PACE_SEED_LO <= s <= PACE_SEED_HI,
+          "smoke": lambda s: s >= SMOKE_SEED_LO,
           "confirm": lambda s: s in auth.seeds}.get(purpose, lambda s: False)
     bad = [s for s in seeds if not ok(s)]
     if bad:
@@ -431,6 +434,6 @@ def verify(auth: ExecAuth | RehearsalAuth) -> dict:
 
 
 __all__ = ["ROOT", "TEST_ROOT", "STREAMS", "ALLOWED", "PURPOSES", "ARMS", "ARM_INDEX", "ATTRIBUTION_ARMS", "TUNE_SEEDS",
-           "CONFIRM_SEEDS", "ATTRIBUTION_SEEDS", "SMOKE_SEED_LO", "check_seeds", "stream_key", "root_of",
+           "CONFIRM_SEEDS", "ATTRIBUTION_SEEDS", "PACE_SEED_LO", "PACE_SEED_HI", "SMOKE_SEED_LO", "check_seeds", "stream_key", "root_of",
            "ExecDataSet", "ExecAuth", "RehearsalAuth", "code_digest", "evidence", "open_attempt", "study_auth",
            "open_rehearsal", "rehearsal_auth", "verify"]

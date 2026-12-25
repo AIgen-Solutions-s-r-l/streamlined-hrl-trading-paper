@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "xl"))
 
-START = {"H": {"up0": [0.5], "lo": [-1.0, -0.5]}, "F": {"f": [-1.5, -1.0]}}
+START = {"H": {"up0": [0.5], "lo": [-1.0, -0.5]}, "F": {"f": [-1.5, -1.0]}, "H-fixed": {"up0": [0.5]}}
 JOBS = [(a, e) for e in ("positive", "negative", "default") for a in ("H", "F")]
 JOBS += [(a, "positive") for a in ("H-fixed", "F-belief", "H-free")]
 SEED, N_ENVS, HORIZON_H, LR = 2_900_000, 4, 5.628, 3e-4
