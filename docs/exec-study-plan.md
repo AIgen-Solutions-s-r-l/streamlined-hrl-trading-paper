@@ -26,20 +26,21 @@ difference between trained arms.
 ## 1. Streams, seeds, guard: `xl/exec_streams.py`
 
 - `ROOT = 20261224`, `STREAMS` and the seed ranges exactly as in Section 5 of the protocol.
-- `stream_key(name, sub, purpose, auth=None)`; `purpose` is one of `design`, `norm`, `pace`, `tune`, `smoke`,
-  `confirm`.
-- `check_seeds(purpose, seeds)`. `ExecAuth`, `open_attempt(...)`, `verify(auth)`: frozen-protocol digest,
-  selection record, opening row on `origin/v2`, clean tree, code digest equal to the opening's, one opening
-  ever. Follow `xl/confirm.py`; a test ledger uses another root.
-- Tests and rehearsals use a test root and a test ledger, with their own authorisation path that can never
-  yield a study key.
-- `ExecDataSet`, with the interface of `campaign.DataSet` (`block`, `n_blocks`, `key`), so that
-  `campaign.market` takes it.
+- `stream_key(name, sub, purpose, auth=None, *, test=False)`; `purpose` is one of `design`, `norm`, `pace`,
+  `tune`, `smoke`, `confirm`. `sub` is the seed, any integer (`smoke`), `(seed, arm name)` (`policy`) or None.
+- `check_seeds(purpose, seeds, auth=None)`. `ExecAuth`, `open_attempt(open_the_confirmation=True)`,
+  `study_auth()` for later processes, `verify(auth)`: frozen-protocol digest, selection record, opening row on
+  `origin/v2`, clean tree, code digest equal to the opening's, one opening ever.
+- Tests and rehearsals use a test root (`test=True`) and a test ledger, with their own authorisation path that
+  can never yield a study key: `RehearsalAuth`, `open_rehearsal(ledger, seeds, files)`, `rehearsal_auth(ledger)`.
+- `ExecDataSet(name, stream, sub, purpose, n_eps, chunk, auth, test, first)`, with the interface of
+  `campaign.DataSet` (`block`, `n_blocks`, `key`), so that `campaign.market` takes it.
 - **Tests** (`tests/test_exec_streams.py`): every purpose-stream pair allowed or refused as in the table;
   episode keys of all streams pairwise distinct on a sample; `design_a` and `design_b` equal to the sizing
   script's; no other module folds the root (a source scan), the sizing script included, which from this step
   imports its keys; a second opening refused; a changed protocol file refused.
-- Golden records of the search's paths (`tests/golden_exec.json`), made at the commit before step 2.
+- Golden records of the search's paths (`tests/golden_exec.json`, made by `tests/golden_exec.py` at the commit
+  before this step; `tests/test_exec_golden.py`).
 
 ## 2. Control environments: `xl/exec_env.py`, `xl/mtask.py`
 

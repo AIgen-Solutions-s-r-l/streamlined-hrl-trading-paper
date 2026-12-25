@@ -1832,3 +1832,22 @@ and none of its outcomes is used as evidence. Nothing was trained; the numbers c
 | Gross cap raised to 100 | it has no role in the task, and it voided a cycle of the search for both arms alike |
 | Starting pace: a common moderate start if its calibration passes, else the search's match; H-free added | ORACLE's choice of 2026-12-25 after reading the draft, to be confirmed by the author at the freeze. The task brief asked for the search's match; that was the brief's wording, not the author's instruction. The author chose a common moderate start for the search on 2026-12-21 (A5, not adopted because its calibration failed). The match starts H's upper level where it hardly explores, a handicap in the positive control. The rule is decided by calibrations of untrained policies only. H-free measures how much the start matters |
 | The freeze comes before tuning | from the first tuning fit on, H and F can be compared |
+
+## 2026-12-25: execution study, step 1: streams, seeds, guard (issues #95, #1)
+
+`experiments/xl/xl/exec_streams.py`, `tests/test_exec_streams.py`, golden records in `tests/golden_exec.{py,json}`. No key of the study's
+confirmation streams was derived. Nothing was trained beyond one golden PPO update of the search's arms.
+
+| Decision | Reason |
+|---|---|
+| Two authorisation types: `ExecAuth` (study, row on `origin/v2`) and `RehearsalAuth` (test ledger). The type fixes the root | in `xl/confirm.py` one type serves both and the ledger's path picks the root. Here a rehearsal cannot reach the study's root whatever its fields say |
+| Confirmation keys do not fold in the attempt or the row's id, as the search's do | Section 5 of the protocol fixes the formula: root, index, seed, episode. There is one attempt |
+| The code is bound by a digest of its content, not by a comparison of commits | the opening row and later ledger rows have to be merged after the opening, and other work goes on in the repository. Files that git ignores count too: they can be imported |
+| `freeze.json` and `selection.json` live in `results/exec-study/`; the opening needs them, and the protocol, byte for byte as on `origin/v2` | the protocol names the files, not their place. `freeze.json` must hold `protocol_sha256` and `code_sha256` |
+| The opening refuses a protocol without the text `**Status: FROZEN` | a digest of a draft can match as well |
+| A data set verifies its authorisation when made and at every block | as in the search. The check is a few git calls and a hash of the code, small next to a block of 128 episodes |
+| Arms' indices in the `policy` stream: H 0, F 1, H-fixed 2, F-belief 3, H-free 4 | the order of the protocol's table (Section 3), which gives no numbers |
+| Beyond the table: H-free cannot be tuned, the attribution arms are confirmed on the first ten seeds only, `smoke` needs a sub-stream | the first two are Sections 4.2 and 5; without a sub-stream an episode key of `smoke` equals the key of a sub-stream |
+| `test=True` gives any other purpose's key from the test root, under the same rules | tests of the runner need tuning and validation sets without drawing the study's paths |
+| `tests/test_confirm.py` lets `xl/exec_streams.py` name `confirm`, and checks that it does not touch the search's streams | the search's scan refuses the word anywhere else in `xl/` and `tools/`. Here it is a purpose of the plan, under another root |
+| The golden records are digests with the host they were made on; on another host the reference is made again there, from the recorded commit | floats depend on the instruction set and the library versions, and a tolerance would not be "bit for bit" |

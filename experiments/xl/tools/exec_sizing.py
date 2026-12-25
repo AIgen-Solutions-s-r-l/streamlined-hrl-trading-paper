@@ -35,10 +35,9 @@ import numpy as np  # noqa: E402
 
 from xl import mtask as T  # noqa: E402
 from xl.backend import SimBackend  # noqa: E402
+from xl.exec_streams import stream_key  # noqa: E402
 from xl.market import Need, env_params, make_market  # noqa: E402
 
-EXEC_ROOT = 20261224  # the study's key root (the search: 20261218; M1: 20261217)
-STREAMS = {"design_a": 201, "design_b": 202}  # the protocol's table lists the other streams
 TAG_PHASE, TAG_DECOY, TAG_NOISE = 0x50484153, 0x4445434F, 0x4E4F4953
 PERIOD = 16
 MRE = 3.73  # bp, the search's (docs/hrl-search-results.md)
@@ -139,7 +138,7 @@ def build(n_eps, chunk):
 
     def blocks(stream):
         first = B_FIRST if stream == "design_b" else 0
-        root = jax.random.fold_in(jax.random.PRNGKey(EXEC_ROOT), STREAMS[stream])
+        root = stream_key(stream, None, "design")
         for s in range(0, n_eps, chunk):
             yield mk(jax.vmap(lambda e: jax.random.fold_in(root, e))(first + s + jnp.arange(chunk)))
 
