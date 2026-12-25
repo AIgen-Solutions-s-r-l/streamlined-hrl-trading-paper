@@ -1,36 +1,36 @@
 {
- "launch_id": "local-20261225T064007-2658",
- "reservation": "c9f351cd16e241acbf29173eea23b311",
- "plan_sha256": "cf364e28b545eaed0aa1a44125d4cab3470809238047237857cc012fccac730a",
- "started": "2026-12-25T06:40:08+00:00",
+ "launch_id": "local-20261225T070236-1494",
+ "reservation": "b1164d38d8184c7393f1e6d7fe391828",
+ "plan_sha256": "73d4943b0e63b91646eabba39b27b6c5527db8547059fb03b003382ba57bf4fb",
+ "started": "2026-12-25T07:02:36+00:00",
  "arms": {
   "H": {
-   "compile_s": 26.22861094097607,
-   "update_s": 3.1874683880014345,
-   "evaluation_block_s": 0.1867313040420413,
+   "compile_s": 22.95135832001688,
+   "update_s": 3.056193209020421,
+   "evaluation_block_s": 0.1793395049753599,
    "program_gib": 7.2352603264153,
-   "sim_hours_per_s": 6746.419848726143
+   "sim_hours_per_s": 7036.204365787633
   },
   "F": {
-   "compile_s": 21.333855253993534,
-   "update_s": 3.529918525950052,
-   "evaluation_block_s": 0.19690993905533105,
+   "compile_s": 21.173379460989963,
+   "update_s": 3.396333855984267,
+   "evaluation_block_s": 0.19868319598026574,
    "program_gib": 10.576434973627329,
-   "sim_hours_per_s": 6091.925307033072
+   "sim_hours_per_s": 6331.533032923256
   },
   "H-fixed": {
-   "compile_s": 15.35432707099244,
-   "update_s": 0.2830304579110816,
-   "evaluation_block_s": 0.11971311003435403,
+   "compile_s": 12.130774380988441,
+   "update_s": 0.2732657050364651,
+   "evaluation_block_s": 0.1199285889742896,
    "program_gib": 0.2905248962342739,
-   "sim_hours_per_s": 75977.68861595742
+   "sim_hours_per_s": 78692.64091200345
   },
   "F-belief": {
-   "compile_s": 17.76563864108175,
-   "update_s": 3.4802320459857583,
-   "evaluation_block_s": 0.20127011998556554,
+   "compile_s": 14.708485027018469,
+   "update_s": 3.3411890160059556,
+   "evaluation_block_s": 0.19844491395633668,
    "program_gib": 10.5784394107759,
-   "sim_hours_per_s": 6178.898336622005
+   "sim_hours_per_s": 6436.032172075616
   }
  },
  "n_envs": 128,
@@ -38,6 +38,6 @@
  "reps": 3,
  "note": null,
  "device": "NVIDIA GeForce RTX 4090",
- "commit": "b5f8f68b0dd6b50b5d7ee303bcaf67e6633d1b9d",
+ "commit": "19326aff2cc362bfaaf31157151c03948f5acf65",
  "peak_gib": 10.586364030838013
 }
