@@ -67,28 +67,33 @@ difference between trained arms.
   afterwards at cap 2 (tolerance 1e-3 bp on the pooled IS, float64 denominators):
   `checks/exec_reference_rules.py`, output beside it.
 
-## 3. Arms: `xl/marms.py`
+## 3. Arms: `xl/marms.py`, `xl/exec_arms.py`
 
-- `Shared.signal` in {0, 1, 2} (none, y, y and belief): a global hourly part `signal` in `upper_parts` and so
-  in F's hourly part. `Shared.horizon_h`: T of the sending level; H's upper level fixed at 19.496 h;
-  `level_lambda` reads them when set.
-- H's slice level gets `asset_id` and `signal` (option `lower_full`, on for the study), so that information is
+- `xl/exec_arms.py` builds the five arms and runs them in an environment: `make_arm(name, n, horizon_h, start,
+  **shared)`, `make_update(arm, env, backend, pe)`, `make_eval(arm, env, backend, pe)`, `runner(env, arm)`,
+  `HORIZONS_H`. The options below are fields of `marms`, off by default.
+- `Shared.signal` in {0, 1} (none, y): a global hourly part `signal` in `upper_parts` and so in F's hourly part.
+  The belief is F-belief's alone, `FCfg.belief`, one more part, so that no configuration shows it to H.
+  `Shared.horizon_h`: T of the sending level; H's upper level fixed at 19.496 h; `level_lambda` reads them when set.
+- H's slice level gets `asset_id` and `signal` (`HCfg.lower_full`, on for the study), so that information is
   equal at the level that sends orders.
 - H's upper level: a coordinate whose asset has nothing left, or no active parent, has its mean and log-std
   fixed at 0 in the rollout and in PPO's re-evaluation (the device of `fix_passive`, per step), and an hour
-  with nothing left on any asset leaves the policy mask (option `mask_done`, on for the study).
+  with nothing left on any asset leaves the policy mask (`HCfg.mask_done`, on for the study). `m1.ppo.update`
+  takes one log-std per batch, so this level has its own copy of the update, `marms.update_masked`.
 - `HCfg.lower = "learned" | "passive_first"`: H-fixed has only the `up0` level, and its slices call
-  `mtask.control("passive_first").slice`, without the learned arms' deadline floor. This needs changes in
-  `Arm.levels`, `policy_h`, `trajectories`, `make_arms`, `f_hidden` (no parameter match) and the pace lookup,
-  which all assume a learned slice level. It starts with H's upper offset. F-belief starts with no offsets, as
-  F.
+  `mtask.control("passive_first").slice`, without the learned arms' deadline floor. No F is matched to it. It
+  starts with H's upper offset.
+- Starting offsets: `Shared.init_pace = "given"` and `Arm.offsets`, for either arm (F included), refused if
+  missing; the values may be traced, for step 4's joint search. H-free: `init_pace = "default"`, no offsets, and
+  H's keys (`exec_streams.ARM_INDEX`). F-belief takes F's offsets: none under the search's match.
 - `trajectories`: the reward includes the surcharge part.
-- F-belief: `FCfg.belief`. H-free: `init_pace = "default"`.
 - **Tests** (`tests/test_exec_arms.py`): the information test by input names; parameters within 5 %, and equal
   to the numbers in the protocol; lambda per level for the three horizons; an untrained H-fixed equals the
   rule fed the same shares; F-belief differs from F by one input; one PPO update finite for each arm in each
   environment.
-- **Smoke:** two updates of every arm on CPU at 4 environments, a save and a restore.
+- **Smoke** (`checks/exec_arms_smoke.py`): two updates of every arm on CPU at 4 environments, a save and a
+  restore.
 
 ## 4. Pace calibration: `xl/pace.py`, `checks/exec_pace_calibration.py`
 

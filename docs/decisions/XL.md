@@ -1868,3 +1868,22 @@ confirmation streams was derived. Nothing was trained beyond one golden PPO upda
 | The reference rules read their constants from `tools/exec_sizing.json`, refused if made for another period, noise or surcharge | one source; the file is in the study's code digest |
 | The two-level rule moved from the sizing script to `exec_env.py` with the cycle, the signal and the belief; the script imports all four | one implementation. The script's `--quick` output is the same before and after |
 | The smoke run compares with the committed numbers rule by rule, and buys and sells with the surcharge added afterwards | the committed file has no numbers by side |
+
+## 2026-12-25: execution study, step 3: arms (issues #95, #1)
+
+Options in `experiments/xl/xl/marms.py`, the five arms in `xl/exec_arms.py`, `tests/test_exec_arms.py`, smoke run
+`checks/exec_arms_smoke.{py,out}` (two updates per arm, NOT A RESULT). No trained arm was evaluated or compared.
+
+| Decision | Reason |
+|---|---|
+| H-free has H's index in the `policy` stream (H 0, F 1, H-fixed 2, F-belief 3) | settled for the protocol (Section 4.4): H-free and H then differ only by the starting offsets. Step 1 had given it 4 |
+| The belief is an option of F (`FCfg.belief`), not a value 2 of `Shared.signal` as the plan had it | `Shared` applies to both arms, and the protocol gives b to F-belief only |
+| An episode that shows an arm more or fewer signal columns than it reads is refused | a belief shown by mistake cannot go unnoticed |
+| H's upper level has its own PPO update, `update_masked` | the mask makes the log-std vary by step, and `m1.ppo.update` takes one per batch; `experiments/m1/` is not to change. A test compares the two where every coordinate is live |
+| The mask of the upper level is part of the stored observation (`MaskedObs`), not read back from the inputs | the re-evaluation uses the very mask of the rollout |
+| A finished hour leaves the policy mask of H's upper level, not its value mask | as at the slice levels of both arms: the protocol speaks of decisions, and the state still belongs to the task |
+| Offsets come with the arm (`init_pace = "given"`, `Arm.offsets`), for H and F alike; missing ones are refused | the study's start has one source, `freeze.json`. The search's files are not looked up: the study's networks have other inputs, and `pace_key` names them |
+| F-belief takes F's offsets, H-fixed H's upper one, under either start | the plan says "as F" and "H's upper offset"; it was written for the match, where F has none |
+| `cfg_to_dict` leaves out the study's fields where they are off | the digests in the search's committed records stay valid |
+| The study's update and evaluation refuse a gross cap other than 100 | the search's default of 2 would pass unnoticed |
+| The horizons are the protocol's rounded values 1.625, 5.628 and 19.496 h | one source; lambda per hour of the upper level is 0.9500007, not 0.95 |
