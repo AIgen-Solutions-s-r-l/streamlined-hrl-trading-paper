@@ -1,0 +1,358 @@
+{
+ "schema": 1,
+ "root": 20261224,
+ "streams": {
+  "design_a": 201,
+  "design_b": 202,
+  "norm": 211,
+  "pace_calib": 221,
+  "pace_check": 222,
+  "tune_train": 231,
+  "validation": 241,
+  "smoke": 251,
+  "confirm_train": 261,
+  "confirm_eval": 262,
+  "policy": 271
+ },
+ "seeds": {
+  "tune": [
+   2000000,
+   2000001
+  ],
+  "confirmation": [
+   2100000,
+   2100001,
+   2100002,
+   2100003,
+   2100004,
+   2100005,
+   2100006,
+   2100007,
+   2100008,
+   2100009,
+   2100010,
+   2100011,
+   2100012,
+   2100013,
+   2100014,
+   2100015,
+   2100016,
+   2100017,
+   2100018,
+   2100019
+  ],
+  "attribution": [
+   2100000,
+   2100001,
+   2100002,
+   2100003,
+   2100004,
+   2100005,
+   2100006,
+   2100007,
+   2100008,
+   2100009
+  ],
+  "smoke_from": 2900000
+ },
+ "environments": {
+  "order": [
+   "positive",
+   "negative",
+   "default"
+  ],
+  "period_h": 16,
+  "expensive_h": 8,
+  "signal_noise_sd": 2.0,
+  "max_gross": 100.0,
+  "positive": {
+   "kappa_bp": 80.0,
+   "signal": "own_cycle"
+  },
+  "negative": {
+   "kappa_bp": 80.0,
+   "signal": "independent_cycle"
+  },
+  "default": {
+   "kappa_bp": 0.0,
+   "signal": "zero"
+  }
+ },
+ "arms": {
+  "order": [
+   "H",
+   "F",
+   "H-fixed",
+   "F-belief",
+   "H-free"
+  ],
+  "primary": [
+   "H",
+   "F"
+  ],
+  "attribution": [
+   "H-fixed",
+   "F-belief",
+   "H-free"
+  ],
+  "parameters": {
+   "H": 142574,
+   "F": 141531,
+   "H-fixed": 107689,
+   "F-belief": 141608,
+   "H-free": 142574
+  },
+  "parameter_tolerance": 0.05
+ },
+ "references": {
+  "positive": [
+   "passive_first",
+   "twap",
+   "immediate",
+   "belief",
+   "last",
+   "state"
+  ],
+  "negative": [
+   "passive_first",
+   "twap",
+   "immediate",
+   "belief",
+   "last"
+  ],
+  "default": [
+   "passive_first",
+   "twap",
+   "immediate"
+  ]
+ },
+ "fit": {
+  "updates": 465,
+  "episodes_per_update": 128,
+  "episode_h": 168,
+  "simulated_h": 9999360,
+  "epochs": 4,
+  "minibatches": 4,
+  "gamma_per_hour": 0.9995,
+  "normaliser_episodes": 64
+ },
+ "evaluation": {
+  "validation_episodes": 256,
+  "confirm_episodes": 256,
+  "checkpoint": "final",
+  "policy": "deterministic"
+ },
+ "tuning": {
+  "learning_rates": [
+   0.0001,
+   0.0003,
+   0.001
+  ],
+  "horizons_h": {
+   "1.6": 1.625,
+   "5.6": 5.628,
+   "19.5": 19.496
+  },
+  "upper_horizon_h": 19.496,
+  "tuned": {
+   "positive": [
+    "H",
+    "F",
+    "H-fixed",
+    "F-belief"
+   ],
+   "default": [
+    "H",
+    "F"
+   ]
+  },
+  "takes_point_of": {
+   "H-free": "H"
+  },
+  "negative_takes_points_of": "positive",
+  "ties": [
+   "smaller learning rate",
+   "shorter horizon"
+  ],
+  "futility_share": 0.25
+ },
+ "analysis": {
+  "alpha": 0.05,
+  "min_relevant_effect_bp": 3.73,
+  "interval_level": 0.95,
+  "assay": {
+   "share": 0.5,
+   "rule": "belief",
+   "against": "passive_first",
+   "divisors": [
+    2,
+    1
+   ]
+  },
+  "nulls": {
+   "positive_superiority": {
+    "env": "positive",
+    "kind": "superiority"
+   },
+   "positive_equivalence": {
+    "env": "positive",
+    "kind": "equivalence",
+    "margin_bp": 3.73
+   },
+   "negative_equivalence": {
+    "env": "negative",
+    "kind": "equivalence",
+    "margin_bp": 1.865
+   },
+   "default_superiority": {
+    "env": "default",
+    "kind": "superiority"
+   },
+   "default_equivalence": {
+    "env": "default",
+    "kind": "equivalence",
+    "margin_bp": 3.73
+   },
+   "contrast": {
+    "env": "positive",
+    "minus": "negative",
+    "kind": "superiority"
+   }
+  },
+  "divisors": {
+   "with_default": [
+    4,
+    4,
+    4,
+    3,
+    2,
+    1
+   ],
+   "without_default": [
+    3,
+    3,
+    2,
+    1
+   ]
+  },
+  "max_diverged_seeds": 2,
+  "diverged_seed_gets": "immediate"
+ },
+ "budget": {
+  "cap_usd": 150.0,
+  "reservation_factor": 1.25,
+  "max_reservation_usd": 25.0,
+  "forecast_factor": 1.1,
+  "gpus_per_pod": 3,
+  "planning_usd_per_fit": 0.45,
+  "planning_gpu_h_per_fit": 0.506,
+  "order": [
+   "E0",
+   "E1a",
+   "futility_check",
+   "E2",
+   "E1b",
+   "opening",
+   "C1",
+   "C2",
+   "C3",
+   "C4"
+  ],
+  "jobs": {
+   "E0": {
+    "usd": 4.0
+   },
+   "E1a": {
+    "env": "positive",
+    "arms": [
+     "H",
+     "F"
+    ],
+    "fits": 36
+   },
+   "E2": {
+    "env": "default",
+    "arms": [
+     "H",
+     "F"
+    ],
+    "fits": 36
+   },
+   "E1b": {
+    "env": "positive",
+    "arms": [
+     "H-fixed",
+     "F-belief"
+    ],
+    "fits": 36
+   },
+   "C1": {
+    "env": "positive",
+    "arms": [
+     "H",
+     "F"
+    ],
+    "fits": 40
+   },
+   "C2": {
+    "env": "negative",
+    "arms": [
+     "H",
+     "F"
+    ],
+    "fits": 40
+   },
+   "C3": {
+    "env": "default",
+    "arms": [
+     "H",
+     "F"
+    ],
+    "fits": 40
+   },
+   "C4": {
+    "env": "positive",
+    "arms": [
+     "H-fixed",
+     "F-belief",
+     "H-free"
+    ],
+    "fits": 30
+   }
+  },
+  "checks": [
+   "after E0",
+   "after E2",
+   "before opening"
+  ],
+  "cuts": [
+   [
+    "C4",
+    "E1b"
+   ],
+   [
+    "C3",
+    "E2"
+   ]
+  ],
+  "never_cut": [
+   "C1",
+   "C2"
+  ]
+ },
+ "status": "frozen",
+ "start": {
+  "applies": "common",
+  "records": {
+   "experiments/xl/xl/exec_pace_common.json": "e3f3b02b3c6f9b32bab625f9dd687d77d5b2cd2107aecbde74f74be96cd02c75",
+   "experiments/xl/xl/exec_pace.json": "8e43f7b9f6684ecd9a05c4a385476a1652ca46d4c65d512584e5149560eaac83"
+  }
+ },
+ "plan": {
+  "sha256": "e273c869b0f26f4e0f42ecd35b3ffb90aa17dd53e76c729413eec15425ea3b73",
+  "usd_per_fit": 0.411226,
+  "cuts_made": []
+ },
+ "protocol_sha256": "08c4afde31cd79636db888677040c47a8cef2800f82adf96d233c6d1a1911fa9",
+ "code_sha256": "56571c4e7e09827ace00b395f3546388275ec6041863fe298d5d59c36aa3fc18"
+}
