@@ -133,6 +133,8 @@ Built. `tools/exec_budget.py` is under `experiments/xl/`; only the launcher is i
 - **For step 6:** `--stage bench` gives the rates file, `{"usd_per_gpu_hour": p, "sim_hours_per_s": {arm:
   training throughput on one GPU}}` (`H-free` optional). A run of a job is closed with `--outcome
   '{"job": "E1a", "fits_done": n}'`, n the fits that run completed; `ok` without it means all that was left.
+- **Before the opening** `confirmation_payable` also asks that billed cost, open reservations and 1.25 times the
+  estimates of C1 and C2 stay within the cap (`opening_level_usd`; protocol, section 10).
 - **For step 7:** a job that is not started for lack of budget after the opening has no reservation; its record
   is a row by hand (`ledger.enter_billed`, `abandoned`, 0 USD, `config={"job": ...}`). The pod of a
   confirmation job needs `runpod_job.py --programme exec-study --reservation ID --bundle --ref <commit>`.
@@ -205,6 +207,24 @@ the row of a job that the cap refuses, and both need checks.
   `values` if its job is not complete), `files` (digests of what was read), `unused_references`.
 - **Tests:** `tests/test_exec_confirm.py` (`tests/exec_confirm_driver.py` makes one fit diverge). **Smoke:**
   `checks/exec_confirm_smoke.py`, output beside it.
+
+### 7.1 A repair of the merge or of the report (protocol, section 11): `--stage repair`
+
+    run_exec.py --stage repair --runs DIR [DIR ...] --reason "..."           # on the branch of the amendment
+
+- `exec_streams.write_repair` appends a row of kind `merge_repair`: `replaced` and `repaired` (each `protocol_sha256`,
+  `freeze_sha256`, `code_sha256`), `files` `{job: {name: sha256}}`, `reason`, `opens`. It refuses files that are not those of the job's
+  closing row (`outcome.files_sha256`, which `--stage status` prints), a freeze that differs in more than its two digests,
+  code changed outside `REPAIRABLE`, and a protocol that was not amended. The stage also refuses while a planned file is
+  missing: nothing is fitted after the row. `merge` compares the files with the closing rows in any case.
+- `study_auth(reading=True)` and `rehearsal_auth(ledger, reading=True)` take the last repair on `origin/v2`. Only `merge`
+  asks for it. Such an authorisation has no policy key and draws no training path, and `World.block` refuses. Every other
+  authorisation is refused once a repair row exists. A result recorded before the row does not close the attempt; the
+  repaired merge writes another, which does.
+- Repaired files name the freeze of the opening, on which the fits ran; `disclosures.json` lists the repairs. The old files
+  stay as `<name>-before-<row>.<ext>`.
+- The analysis of a confirmation refuses changed code, protocol or freeze without a repair row, and a per-seed file that
+  the last merge did not write.
 
 ## 8. Analysis: `xl/exec_analysis.py`, `xl/exec_report.py`, `xl/exec_freeze.py`, `checks/exec_results.py`
 
@@ -285,16 +305,21 @@ controls share paths, orders and surcharge).
 
 ## 9. GPU smoke, rates, rehearsal, freeze
 
-1. Plan and reservation of E0 (4 USD) in the ledger, merged first.
-2. E0 on one GPU: `--stage bench` for each arm (simulated hours per second, memory at 128 environments), then
-   a two-update smoke of `tune`, `confirm` and `merge` on the smoke stream, with a kill and a resume. No IS is
-   printed.
+Every command, in order: [`docs/exec-study-runbook.md`](exec-study-runbook.md).
+
+1. Plan and reservation of E0 (4 USD) in the ledger, merged first. **Done** (step 9a). The plan is the budget script's
+   `initial` one on an empty ledger; the row has its digest.
+2. E0 on one GPU: `tools/exec_e0.py`, which runs `--stage bench` for each arm (simulated hours per second, memory at 128
+   environments), then a two-update smoke of `tune`, `confirm` and `merge` on the smoke stream, with a kill and a
+   resume. No IS is printed.
 3. `tools/exec_budget.py` with the measured rates; the plan and its cuts are committed.
-4. Rehearsal: `merge` and `verdict` on simulated per-seed files: every row of the decision table, every
-   failure case, every cut.
-5. The freeze pull request: the checklist of Section 12 of the protocol.
+4. Rehearsal, **done** (step 9a) and run again for the freeze: `checks/exec_rehearsal.py`, output beside it. `write_merge`, the
+   analysis and the report on simulated per-seed files (every row of the decision table, every failure case, every cut),
+   and the whole pipeline at smoke scale with the real commands.
+5. The freeze pull request: the checklist of Section 12 of the protocol. `run_exec.py --stage freeze --plan PLAN` writes
+   `freeze.json`.
 
 After the author's sign-off: E1a, `select` and the futility check, E2, E1b, the budget check, the opening, C1
 to C4, `merge`, results. Each cycle is planned and reserved in the ledger before it runs. A pod has three
-GPUs, as in the search. By the measured rates E1 and E2 take about 18 hours of such a pod, C1 to C4 about 25;
-several pods can run at once within the reservation rule.
+GPUs, as in the search. By the planning rate E1 and E2 take about 18 hours of such a pod, C1 to C4 about 25. One
+job runs at a time: each waits for the close, or the check, of the one before.
