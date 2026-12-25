@@ -1,0 +1,211 @@
+2026-12-25T16:21:16Z started 3 shards: run_exec.py --stage tune --job E1a --plan ../../results/exec-study/plan-04-after-E0.json --reservation b7f0763d49de40fabedfeb08f2ae49c8
+16:25:46 [0] [2026-12-25T16:25:11] [shard 0] fit positive_H_lr0.0001_T1.6_s2000000: update 46/465
+16:25:46 [1] [2026-12-25T16:24:50] [shard 1] fit positive_H_lr0.0001_T5.6_s2000000: update 46/465
+16:25:46 [2] [2026-12-25T16:24:50] [shard 2] fit positive_H_lr0.0001_T19.5_s2000000: update 46/465
+16:30:46 [0] [2026-12-25T16:30:08] [shard 0] fit positive_H_lr0.0001_T1.6_s2000000: update 138/465
+16:30:46 [1] [2026-12-25T16:29:47] [shard 1] fit positive_H_lr0.0001_T5.6_s2000000: update 138/465
+16:30:46 [2] [2026-12-25T16:29:48] [shard 2] fit positive_H_lr0.0001_T19.5_s2000000: update 138/465
+16:35:46 [0] [2026-12-25T16:35:05] [shard 0] fit positive_H_lr0.0001_T1.6_s2000000: update 230/465
+16:35:46 [1] [2026-12-25T16:34:45] [shard 1] fit positive_H_lr0.0001_T5.6_s2000000: update 230/465
+16:35:46 [2] [2026-12-25T16:34:45] [shard 2] fit positive_H_lr0.0001_T19.5_s2000000: update 230/465
+16:40:46 [0] [2026-12-25T16:40:02] [shard 0] fit positive_H_lr0.0001_T1.6_s2000000: update 322/465
+16:40:46 [1] [2026-12-25T16:39:41] [shard 1] fit positive_H_lr0.0001_T5.6_s2000000: update 322/465
+16:40:46 [2] [2026-12-25T16:39:42] [shard 2] fit positive_H_lr0.0001_T19.5_s2000000: update 322/465
+16:45:46 [0] [2026-12-25T16:44:58] [shard 0] fit positive_H_lr0.0001_T1.6_s2000000: update 414/465
+16:45:46 [1] [2026-12-25T16:44:38] [shard 1] fit positive_H_lr0.0001_T5.6_s2000000: update 414/465
+16:45:46 [2] [2026-12-25T16:44:39] [shard 2] fit positive_H_lr0.0001_T19.5_s2000000: update 414/465
+16:50:46 [0] [2026-12-25T16:50:23] [shard 0] fit positive_H_lr0.0003_T1.6_s2000000: update 46/465
+16:50:46 [1] [2026-12-25T16:50:04] [shard 1] fit positive_H_lr0.0003_T5.6_s2000000: update 46/465
+16:50:46 [2] [2026-12-25T16:50:05] [shard 2] fit positive_H_lr0.0003_T19.5_s2000000: update 46/465
+16:55:46 [0] [2026-12-25T16:55:20] [shard 0] fit positive_H_lr0.0003_T1.6_s2000000: update 138/465
+16:55:46 [1] [2026-12-25T16:55:02] [shard 1] fit positive_H_lr0.0003_T5.6_s2000000: update 138/465
+16:55:46 [2] [2026-12-25T16:55:02] [shard 2] fit positive_H_lr0.0003_T19.5_s2000000: update 138/465
+17:00:46 [0] [2026-12-25T17:00:17] [shard 0] fit positive_H_lr0.0003_T1.6_s2000000: update 230/465
+17:00:46 [1] [2026-12-25T16:59:59] [shard 1] fit positive_H_lr0.0003_T5.6_s2000000: update 230/465
+17:00:46 [2] [2026-12-25T17:00:00] [shard 2] fit positive_H_lr0.0003_T19.5_s2000000: update 230/465
+17:05:46 [0] [2026-12-25T17:05:14] [shard 0] fit positive_H_lr0.0003_T1.6_s2000000: update 322/465
+17:05:46 [1] [2026-12-25T17:04:57] [shard 1] fit positive_H_lr0.0003_T5.6_s2000000: update 322/465
+17:05:46 [2] [2026-12-25T17:04:57] [shard 2] fit positive_H_lr0.0003_T19.5_s2000000: update 322/465
+17:10:46 [0] [2026-12-25T17:10:11] [shard 0] fit positive_H_lr0.0003_T1.6_s2000000: update 414/465
+17:10:46 [1] [2026-12-25T17:09:55] [shard 1] fit positive_H_lr0.0003_T5.6_s2000000: update 414/465
+17:10:46 [2] [2026-12-25T17:09:54] [shard 2] fit positive_H_lr0.0003_T19.5_s2000000: update 414/465
+17:15:46 [0] [2026-12-25T17:15:28] [shard 0] fit positive_H_lr0.001_T1.6_s2000000: update 46/465
+17:15:46 [1] [2026-12-25T17:15:13] [shard 1] fit positive_H_lr0.001_T5.6_s2000000: update 46/465
+17:15:46 [2] [2026-12-25T17:15:13] [shard 2] fit positive_H_lr0.001_T19.5_s2000000: update 46/465
+17:20:47 [0] [2026-12-25T17:20:26] [shard 0] fit positive_H_lr0.001_T1.6_s2000000: update 138/465
+17:20:47 [1] [2026-12-25T17:20:11] [shard 1] fit positive_H_lr0.001_T5.6_s2000000: update 138/465
+17:20:47 [2] [2026-12-25T17:20:11] [shard 2] fit positive_H_lr0.001_T19.5_s2000000: update 138/465
+17:25:47 [0] [2026-12-25T17:25:23] [shard 0] fit positive_H_lr0.001_T1.6_s2000000: update 230/465
+17:25:47 [1] [2026-12-25T17:25:09] [shard 1] fit positive_H_lr0.001_T5.6_s2000000: update 230/465
+17:25:47 [2] [2026-12-25T17:25:09] [shard 2] fit positive_H_lr0.001_T19.5_s2000000: update 230/465
+17:30:47 [0] [2026-12-25T17:30:20] [shard 0] fit positive_H_lr0.001_T1.6_s2000000: update 322/465
+17:30:47 [1] [2026-12-25T17:30:07] [shard 1] fit positive_H_lr0.001_T5.6_s2000000: update 322/465
+17:30:47 [2] [2026-12-25T17:30:06] [shard 2] fit positive_H_lr0.001_T19.5_s2000000: update 322/465
+17:35:47 [0] [2026-12-25T17:35:18] [shard 0] fit positive_H_lr0.001_T1.6_s2000000: update 414/465
+17:35:47 [1] [2026-12-25T17:35:05] [shard 1] fit positive_H_lr0.001_T5.6_s2000000: update 414/465
+17:35:47 [2] [2026-12-25T17:35:04] [shard 2] fit positive_H_lr0.001_T19.5_s2000000: update 414/465
+17:40:47 [0] [2026-12-25T17:38:04] [shard 0] fit positive_H_lr0.001_T1.6_s2000000: finished, 6,652 simulated hours per second
+17:40:47 [1] [2026-12-25T17:37:51] [shard 1] fit positive_H_lr0.001_T5.6_s2000000: finished, 6,637 simulated hours per second
+17:40:47 [2] [2026-12-25T17:37:50] [shard 2] fit positive_H_lr0.001_T19.5_s2000000: finished, 6,641 simulated hours per second
+17:45:47 [0] [2026-12-25T17:43:54] [shard 0] fit positive_F_lr0.0001_T1.6_s2000000: update 92/465
+17:45:47 [1] [2026-12-25T17:43:46] [shard 1] fit positive_F_lr0.0001_T5.6_s2000000: update 92/465
+17:45:47 [2] [2026-12-25T17:43:48] [shard 2] fit positive_F_lr0.0001_T19.5_s2000000: update 92/465
+17:50:47 [0] [2026-12-25T17:49:20] [shard 0] fit positive_F_lr0.0001_T1.6_s2000000: update 184/465
+17:50:47 [1] [2026-12-25T17:49:18] [shard 1] fit positive_F_lr0.0001_T5.6_s2000000: update 184/465
+17:50:47 [2] [2026-12-25T17:49:24] [shard 2] fit positive_F_lr0.0001_T19.5_s2000000: update 184/465
+17:55:47 [0] [2026-12-25T17:54:46] [shard 0] fit positive_F_lr0.0001_T1.6_s2000000: update 276/465
+17:55:47 [1] [2026-12-25T17:54:51] [shard 1] fit positive_F_lr0.0001_T5.6_s2000000: update 276/465
+17:55:47 [2] [2026-12-25T17:54:59] [shard 2] fit positive_F_lr0.0001_T19.5_s2000000: update 276/465
+18:00:47 [0] [2026-12-25T18:00:12] [shard 0] fit positive_F_lr0.0001_T1.6_s2000000: update 368/465
+18:00:47 [1] [2026-12-25T18:00:24] [shard 1] fit positive_F_lr0.0001_T5.6_s2000000: update 368/465
+18:00:47 [2] [2026-12-25T18:00:35] [shard 2] fit positive_F_lr0.0001_T19.5_s2000000: update 368/465
+18:05:47 [0] [2026-12-25T18:05:38] [shard 0] fit positive_F_lr0.0001_T1.6_s2000000: update 460/465
+18:05:47 [1] [2026-12-25T18:03:10] [shard 1] fit positive_F_lr0.0001_T5.6_s2000000: update 414/465
+18:05:47 [2] [2026-12-25T18:03:23] [shard 2] fit positive_F_lr0.0001_T19.5_s2000000: update 414/465
+18:10:47 [0] [2026-12-25T18:08:50] [shard 0] fit positive_F_lr0.0003_T1.6_s2000000: update 46/465
+18:10:47 [1] [2026-12-25T18:09:12] [shard 1] fit positive_F_lr0.0003_T5.6_s2000000: update 46/465
+18:10:47 [2] [2026-12-25T18:09:28] [shard 2] fit positive_F_lr0.0003_T19.5_s2000000: update 46/465
+18:15:47 [0] [2026-12-25T18:14:16] [shard 0] fit positive_F_lr0.0003_T1.6_s2000000: update 138/465
+18:15:47 [1] [2026-12-25T18:14:44] [shard 1] fit positive_F_lr0.0003_T5.6_s2000000: update 138/465
+18:15:47 [2] [2026-12-25T18:15:03] [shard 2] fit positive_F_lr0.0003_T19.5_s2000000: update 138/465
+18:20:47 [0] [2026-12-25T18:19:42] [shard 0] fit positive_F_lr0.0003_T1.6_s2000000: update 230/465
+18:20:47 [1] [2026-12-25T18:20:16] [shard 1] fit positive_F_lr0.0003_T5.6_s2000000: update 230/465
+18:20:47 [2] [2026-12-25T18:20:39] [shard 2] fit positive_F_lr0.0003_T19.5_s2000000: update 230/465
+18:25:48 [0] [2026-12-25T18:25:08] [shard 0] fit positive_F_lr0.0003_T1.6_s2000000: update 322/465
+18:25:48 [1] [2026-12-25T18:23:02] [shard 1] fit positive_F_lr0.0003_T5.6_s2000000: update 276/465
+18:25:48 [2] [2026-12-25T18:23:27] [shard 2] fit positive_F_lr0.0003_T19.5_s2000000: update 276/465
+18:30:48 [0] [2026-12-25T18:30:33] [shard 0] fit positive_F_lr0.0003_T1.6_s2000000: update 414/465
+18:30:48 [1] [2026-12-25T18:28:34] [shard 1] fit positive_F_lr0.0003_T5.6_s2000000: update 368/465
+18:30:48 [2] [2026-12-25T18:29:02] [shard 2] fit positive_F_lr0.0003_T19.5_s2000000: update 368/465
+18:35:48 [0] [2026-12-25T18:33:35] [shard 0] fit positive_F_lr0.0003_T1.6_s2000000: finished, 6,071 simulated hours per second
+18:35:48 [1] [2026-12-25T18:34:26] [shard 1] fit positive_F_lr0.0003_T5.6_s2000000: finished, 5,956 simulated hours per second
+18:35:48 [2] [2026-12-25T18:34:58] [shard 2] fit positive_F_lr0.0003_T19.5_s2000000: finished, 5,894 simulated hours per second
+18:40:48 [0] [2026-12-25T18:39:03] [shard 0] fit positive_F_lr0.001_T1.6_s2000000: update 92/465
+18:40:48 [1] [2026-12-25T18:39:59] [shard 1] fit positive_F_lr0.001_T5.6_s2000000: update 92/465
+18:40:48 [2] [2026-12-25T18:40:36] [shard 2] fit positive_F_lr0.001_T19.5_s2000000: update 92/465
+18:45:48 [0] [2026-12-25T18:44:29] [shard 0] fit positive_F_lr0.001_T1.6_s2000000: update 184/465
+18:45:48 [1] [2026-12-25T18:45:32] [shard 1] fit positive_F_lr0.001_T5.6_s2000000: update 184/465
+18:45:48 [2] [2026-12-25T18:43:24] [shard 2] fit positive_F_lr0.001_T19.5_s2000000: update 138/465
+18:50:48 [0] [2026-12-25T18:49:55] [shard 0] fit positive_F_lr0.001_T1.6_s2000000: update 276/465
+18:50:48 [1] [2026-12-25T18:48:18] [shard 1] fit positive_F_lr0.001_T5.6_s2000000: update 230/465
+18:50:48 [2] [2026-12-25T18:49:00] [shard 2] fit positive_F_lr0.001_T19.5_s2000000: update 230/465
+18:55:48 [0] [2026-12-25T18:55:21] [shard 0] fit positive_F_lr0.001_T1.6_s2000000: update 368/465
+18:55:48 [1] [2026-12-25T18:53:49] [shard 1] fit positive_F_lr0.001_T5.6_s2000000: update 322/465
+18:55:48 [2] [2026-12-25T18:54:36] [shard 2] fit positive_F_lr0.001_T19.5_s2000000: update 322/465
+19:00:48 [0] [2026-12-25T19:00:46] [shard 0] fit positive_F_lr0.001_T1.6_s2000000: update 460/465
+19:00:48 [1] [2026-12-25T18:59:21] [shard 1] fit positive_F_lr0.001_T5.6_s2000000: update 414/465
+19:00:48 [2] [2026-12-25T19:00:12] [shard 2] fit positive_F_lr0.001_T19.5_s2000000: update 414/465
+19:05:48 [0] [2026-12-25T19:03:35] [shard 0] fit positive_H_lr0.0001_T1.6_s2000001: update 46/465
+19:05:48 [1] [2026-12-25T19:04:57] [shard 1] fit positive_H_lr0.0001_T5.6_s2000001: update 46/465
+19:05:48 [2] [2026-12-25T19:03:19] [shard 2] fit positive_F_lr0.001_T19.5_s2000000: finished, 5,887 simulated hours per second
+19:10:48 [0] [2026-12-25T19:08:31] [shard 0] fit positive_H_lr0.0001_T1.6_s2000001: update 138/465
+19:10:48 [1] [2026-12-25T19:09:54] [shard 1] fit positive_H_lr0.0001_T5.6_s2000001: update 138/465
+19:10:48 [2] [2026-12-25T19:10:48] [shard 2] fit positive_H_lr0.0001_T19.5_s2000001: update 138/465
+19:15:48 [0] [2026-12-25T19:13:27] [shard 0] fit positive_H_lr0.0001_T1.6_s2000001: update 230/465
+19:15:48 [1] [2026-12-25T19:14:51] [shard 1] fit positive_H_lr0.0001_T5.6_s2000001: update 230/465
+19:15:48 [2] [2026-12-25T19:15:46] [shard 2] fit positive_H_lr0.0001_T19.5_s2000001: update 230/465
+19:20:49 [0] [2026-12-25T19:18:22] [shard 0] fit positive_H_lr0.0001_T1.6_s2000001: update 322/465
+19:20:49 [1] [2026-12-25T19:19:48] [shard 1] fit positive_H_lr0.0001_T5.6_s2000001: update 322/465
+19:20:49 [2] [2026-12-25T19:20:43] [shard 2] fit positive_H_lr0.0001_T19.5_s2000001: update 322/465
+19:25:49 [0] [2026-12-25T19:25:46] [shard 0] fit positive_H_lr0.0001_T1.6_s2000001: update 460/465
+19:25:49 [1] [2026-12-25T19:24:45] [shard 1] fit positive_H_lr0.0001_T5.6_s2000001: update 414/465
+19:25:49 [2] [2026-12-25T19:25:41] [shard 2] fit positive_H_lr0.0001_T19.5_s2000001: update 414/465
+19:30:49 [0] [2026-12-25T19:28:33] [shard 0] fit positive_H_lr0.0003_T1.6_s2000001: update 46/465
+19:30:49 [1] [2026-12-25T19:30:02] [shard 1] fit positive_H_lr0.0003_T5.6_s2000001: update 46/465
+19:30:49 [2] [2026-12-25T19:28:27] [shard 2] fit positive_H_lr0.0001_T19.5_s2000001: finished, 6,649 simulated hours per second
+19:35:49 [0] [2026-12-25T19:33:29] [shard 0] fit positive_H_lr0.0003_T1.6_s2000001: update 138/465
+19:35:49 [1] [2026-12-25T19:34:59] [shard 1] fit positive_H_lr0.0003_T5.6_s2000001: update 138/465
+19:35:49 [2] [2026-12-25T19:33:27] [shard 2] fit positive_H_lr0.0003_T19.5_s2000001: update 92/465
+19:40:49 [0] [2026-12-25T19:38:24] [shard 0] fit positive_H_lr0.0003_T1.6_s2000001: update 230/465
+19:40:49 [1] [2026-12-25T19:39:56] [shard 1] fit positive_H_lr0.0003_T5.6_s2000001: update 230/465
+19:40:49 [2] [2026-12-25T19:38:25] [shard 2] fit positive_H_lr0.0003_T19.5_s2000001: update 184/465
+19:45:49 [0] [2026-12-25T19:45:48] [shard 0] fit positive_H_lr0.0003_T1.6_s2000001: update 368/465
+19:45:49 [1] [2026-12-25T19:44:53] [shard 1] fit positive_H_lr0.0003_T5.6_s2000001: update 322/465
+19:45:49 [2] [2026-12-25T19:43:23] [shard 2] fit positive_H_lr0.0003_T19.5_s2000001: update 276/465
+19:50:49 [0] [2026-12-25T19:50:44] [shard 0] fit positive_H_lr0.0003_T1.6_s2000001: update 460/465
+19:50:49 [1] [2026-12-25T19:49:51] [shard 1] fit positive_H_lr0.0003_T5.6_s2000001: update 414/465
+19:50:49 [2] [2026-12-25T19:48:21] [shard 2] fit positive_H_lr0.0003_T19.5_s2000001: update 368/465
+19:55:49 [0] [2026-12-25T19:53:32] [shard 0] fit positive_H_lr0.001_T1.6_s2000001: update 46/465
+19:55:49 [1] [2026-12-25T19:55:08] [shard 1] fit positive_H_lr0.001_T5.6_s2000001: update 46/465
+19:55:49 [2] [2026-12-25T19:53:36] [shard 2] fit positive_H_lr0.0003_T19.5_s2000001: finished, 6,639 simulated hours per second
+20:00:49 [0] [2026-12-25T19:58:28] [shard 0] fit positive_H_lr0.001_T1.6_s2000001: update 138/465
+20:00:49 [1] [2026-12-25T20:00:05] [shard 1] fit positive_H_lr0.001_T5.6_s2000001: update 138/465
+20:00:49 [2] [2026-12-25T19:58:37] [shard 2] fit positive_H_lr0.001_T19.5_s2000001: update 92/465
+20:05:49 [0] [2026-12-25T20:03:24] [shard 0] fit positive_H_lr0.001_T1.6_s2000001: update 230/465
+20:05:49 [1] [2026-12-25T20:05:03] [shard 1] fit positive_H_lr0.001_T5.6_s2000001: update 230/465
+20:05:49 [2] [2026-12-25T20:03:35] [shard 2] fit positive_H_lr0.001_T19.5_s2000001: update 184/465
+20:10:49 [0] [2026-12-25T20:10:49] [shard 0] fit positive_H_lr0.001_T1.6_s2000001: update 368/465
+20:10:49 [1] [2026-12-25T20:10:00] [shard 1] fit positive_H_lr0.001_T5.6_s2000001: update 322/465
+20:10:49 [2] [2026-12-25T20:08:33] [shard 2] fit positive_H_lr0.001_T19.5_s2000001: update 276/465
+20:15:49 [0] [2026-12-25T20:15:45] [shard 0] fit positive_H_lr0.001_T1.6_s2000001: update 460/465
+20:15:49 [1] [2026-12-25T20:14:58] [shard 1] fit positive_H_lr0.001_T5.6_s2000001: update 414/465
+20:15:49 [2] [2026-12-25T20:13:31] [shard 2] fit positive_H_lr0.001_T19.5_s2000001: update 368/465
+20:20:50 [0] [2026-12-25T20:18:47] [shard 0] fit positive_F_lr0.0001_T1.6_s2000001: update 46/465
+20:20:50 [1] [2026-12-25T20:20:31] [shard 1] fit positive_F_lr0.0001_T5.6_s2000001: update 46/465
+20:20:50 [2] [2026-12-25T20:18:46] [shard 2] fit positive_H_lr0.001_T19.5_s2000001: finished, 6,642 simulated hours per second
+20:25:50 [0] [2026-12-25T20:24:13] [shard 0] fit positive_F_lr0.0001_T1.6_s2000001: update 138/465
+20:25:50 [1] [2026-12-25T20:23:17] [shard 1] fit positive_F_lr0.0001_T5.6_s2000001: update 92/465
+20:25:50 [2] [2026-12-25T20:24:23] [shard 2] fit positive_F_lr0.0001_T19.5_s2000001: update 92/465
+20:30:50 [0] [2026-12-25T20:29:39] [shard 0] fit positive_F_lr0.0001_T1.6_s2000001: update 230/465
+20:30:50 [1] [2026-12-25T20:28:50] [shard 1] fit positive_F_lr0.0001_T5.6_s2000001: update 184/465
+20:30:50 [2] [2026-12-25T20:30:00] [shard 2] fit positive_F_lr0.0001_T19.5_s2000001: update 184/465
+20:35:50 [0] [2026-12-25T20:35:05] [shard 0] fit positive_F_lr0.0001_T1.6_s2000001: update 322/465
+20:35:50 [1] [2026-12-25T20:34:22] [shard 1] fit positive_F_lr0.0001_T5.6_s2000001: update 276/465
+20:35:50 [2] [2026-12-25T20:35:35] [shard 2] fit positive_F_lr0.0001_T19.5_s2000001: update 276/465
+20:40:50 [0] [2026-12-25T20:40:30] [shard 0] fit positive_F_lr0.0001_T1.6_s2000001: update 414/465
+20:40:50 [1] [2026-12-25T20:39:54] [shard 1] fit positive_F_lr0.0001_T5.6_s2000001: update 368/465
+20:40:50 [2] [2026-12-25T20:38:23] [shard 2] fit positive_F_lr0.0001_T19.5_s2000001: update 322/465
+20:45:50 [0] [2026-12-25T20:43:31] [shard 0] fit positive_F_lr0.0001_T1.6_s2000001: finished, 6,076 simulated hours per second
+20:45:50 [1] [2026-12-25T20:45:44] [shard 1] fit positive_F_lr0.0001_T5.6_s2000001: finished, 5,959 simulated hours per second
+20:45:50 [2] [2026-12-25T20:43:58] [shard 2] fit positive_F_lr0.0001_T19.5_s2000001: update 414/465
+20:50:50 [0] [2026-12-25T20:48:58] [shard 0] fit positive_F_lr0.0003_T1.6_s2000001: update 92/465
+20:50:50 [1] [2026-12-25T20:48:31] [shard 1] fit positive_F_lr0.0003_T5.6_s2000001: update 46/465
+20:50:50 [2] [2026-12-25T20:49:54] [shard 2] fit positive_F_lr0.0003_T19.5_s2000001: update 46/465
+20:55:50 [0] [2026-12-25T20:54:23] [shard 0] fit positive_F_lr0.0003_T1.6_s2000001: update 184/465
+20:55:50 [1] [2026-12-25T20:54:03] [shard 1] fit positive_F_lr0.0003_T5.6_s2000001: update 138/465
+20:55:50 [2] [2026-12-25T20:55:29] [shard 2] fit positive_F_lr0.0003_T19.5_s2000001: update 138/465
+21:00:50 [0] [2026-12-25T20:59:49] [shard 0] fit positive_F_lr0.0003_T1.6_s2000001: update 276/465
+21:00:50 [1] [2026-12-25T20:59:35] [shard 1] fit positive_F_lr0.0003_T5.6_s2000001: update 230/465
+21:00:50 [2] [2026-12-25T20:58:17] [shard 2] fit positive_F_lr0.0003_T19.5_s2000001: update 184/465
+21:05:50 [0] [2026-12-25T21:05:15] [shard 0] fit positive_F_lr0.0003_T1.6_s2000001: update 368/465
+21:05:50 [1] [2026-12-25T21:05:07] [shard 1] fit positive_F_lr0.0003_T5.6_s2000001: update 322/465
+21:05:50 [2] [2026-12-25T21:03:52] [shard 2] fit positive_F_lr0.0003_T19.5_s2000001: update 276/465
+21:10:50 [0] [2026-12-25T21:10:41] [shard 0] fit positive_F_lr0.0003_T1.6_s2000001: update 460/465
+21:10:50 [1] [2026-12-25T21:10:39] [shard 1] fit positive_F_lr0.0003_T5.6_s2000001: update 414/465
+21:10:50 [2] [2026-12-25T21:09:27] [shard 2] fit positive_F_lr0.0003_T19.5_s2000001: update 368/465
+21:15:50 [0] [2026-12-25T21:13:43] [shard 0] fit positive_F_lr0.001_T1.6_s2000001: update 46/465
+21:15:50 [1] [2026-12-25T21:13:43] [shard 1] fit positive_F_lr0.0003_T5.6_s2000001: finished, 5,963 simulated hours per second
+21:15:50 [2] [2026-12-25T21:15:21] [shard 2] fit positive_F_lr0.0003_T19.5_s2000001: finished, 5,900 simulated hours per second
+21:20:51 [0] [2026-12-25T21:19:10] [shard 0] fit positive_F_lr0.001_T1.6_s2000001: update 138/465
+21:20:51 [1] [2026-12-25T21:19:17] [shard 1] fit positive_F_lr0.001_T5.6_s2000001: update 92/465
+21:20:51 [2] [2026-12-25T21:18:11] [shard 2] fit positive_F_lr0.001_T19.5_s2000001: update 46/465
+21:25:51 [0] [2026-12-25T21:24:36] [shard 0] fit positive_F_lr0.001_T1.6_s2000001: update 230/465
+21:25:51 [1] [2026-12-25T21:24:49] [shard 1] fit positive_F_lr0.001_T5.6_s2000001: update 184/465
+21:25:51 [2] [2026-12-25T21:23:46] [shard 2] fit positive_F_lr0.001_T19.5_s2000001: update 138/465
+21:30:51 [0] [2026-12-25T21:30:02] [shard 0] fit positive_F_lr0.001_T1.6_s2000001: update 322/465
+21:30:51 [1] [2026-12-25T21:30:20] [shard 1] fit positive_F_lr0.001_T5.6_s2000001: update 276/465
+21:30:51 [2] [2026-12-25T21:29:22] [shard 2] fit positive_F_lr0.001_T19.5_s2000001: update 230/465
+21:35:51 [0] [2026-12-25T21:35:28] [shard 0] fit positive_F_lr0.001_T1.6_s2000001: update 414/465
+21:35:51 [1] [2026-12-25T21:33:06] [shard 1] fit positive_F_lr0.001_T5.6_s2000001: update 322/465
+21:35:51 [2] [2026-12-25T21:34:58] [shard 2] fit positive_F_lr0.001_T19.5_s2000001: update 322/465
+21:40:51 [0] [2026-12-25T21:38:29] [shard 0] fit positive_F_lr0.001_T1.6_s2000001: finished, 6,067 simulated hours per second
+21:40:51 [1] [2026-12-25T21:38:38] [shard 1] fit positive_F_lr0.001_T5.6_s2000001: update 414/465
+21:40:51 [2] [2026-12-25T21:40:33] [shard 2] fit positive_F_lr0.001_T19.5_s2000001: update 414/465
+2026-12-25T21:41:51Z shard 1 exited with status 0
+2026-12-25T21:43:51Z shard 0 exited with status 0
+2026-12-25T21:43:51Z shard 2 exited with status 0
+--- shard 0 (last lines)
+[2026-12-25T21:35:28] [shard 0] fit positive_F_lr0.001_T1.6_s2000001: update 414/465
+[2026-12-25T21:38:11] [shard 0] fit positive_F_lr0.001_T1.6_s2000001: update 460/465
+[2026-12-25T21:38:29] [shard 0] fit positive_F_lr0.001_T1.6_s2000001: finished, 6,067 simulated hours per second
+[2026-12-25T21:43:40] [shard 0] E1a: all fits are done; close the run with --outcome '{"job": "E1a", "fits_done": 36, "files_sha256": "d5e3f33e53c0f1ea2e19e366f5e1833ade2d326a6efa9f49e003995e2feab935"}'
+--- shard 1 (last lines)
+[2026-12-25T21:35:52] [shard 1] fit positive_F_lr0.001_T5.6_s2000001: update 368/465
+[2026-12-25T21:38:38] [shard 1] fit positive_F_lr0.001_T5.6_s2000001: update 414/465
+[2026-12-25T21:41:24] [shard 1] fit positive_F_lr0.001_T5.6_s2000001: update 460/465
+[2026-12-25T21:41:42] [shard 1] fit positive_F_lr0.001_T5.6_s2000001: finished, 5,964 simulated hours per second
+--- shard 2 (last lines)
+[2026-12-25T21:37:45] [shard 2] fit positive_F_lr0.001_T19.5_s2000001: update 368/465
+[2026-12-25T21:40:33] [shard 2] fit positive_F_lr0.001_T19.5_s2000001: update 414/465
+[2026-12-25T21:43:20] [shard 2] fit positive_F_lr0.001_T19.5_s2000001: update 460/465
+[2026-12-25T21:43:39] [shard 2] fit positive_F_lr0.001_T19.5_s2000001: finished, 5,898 simulated hours per second

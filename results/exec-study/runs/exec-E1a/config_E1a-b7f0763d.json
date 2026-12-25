@@ -1,0 +1,403 @@
+{
+ "launch_id": "E1a-b7f0763d",
+ "reservation": "b7f0763d49de40fabedfeb08f2ae49c8",
+ "plan_sha256": "e273c869b0f26f4e0f42ecd35b3ffb90aa17dd53e76c729413eec15425ea3b73",
+ "started": "2026-12-25T16:21:21+00:00",
+ "argv": [
+  "run_exec.py",
+  "--stage",
+  "tune",
+  "--job",
+  "E1a",
+  "--plan",
+  "../../results/exec-study/plan-04-after-E0.json",
+  "--reservation",
+  "b7f0763d49de40fabedfeb08f2ae49c8",
+  "--out",
+  "/root/repo/results/exec-study/runs/exec-E1a"
+ ],
+ "commit": "c5dfa5221ecada19a104a35854fa4f325c64e3cc",
+ "nshards": 3,
+ "job": "E1a",
+ "note": null,
+ "parity": [
+  {
+   "what": "reward, discount, optimiser, networks, passive orders, signal (Shared), T = 1.6 h",
+   "values": {
+    "H": "1ba3e5f9dbaa38c9",
+    "F": "1ba3e5f9dbaa38c9"
+   },
+   "matched": true
+  },
+  {
+   "what": "lambda per 5-minute decision or per hour, T = 1.6 h",
+   "values": {
+    "H": {
+     "up0": 0.950001,
+     "lo": 0.950011
+    },
+    "F": {
+     "f": 0.950011
+    }
+   },
+   "matched": null
+  },
+  {
+   "what": "reward, discount, optimiser, networks, passive orders, signal (Shared), T = 5.6 h",
+   "values": {
+    "H": "9ee955860841960a",
+    "F": "9ee955860841960a"
+   },
+   "matched": true
+  },
+  {
+   "what": "lambda per 5-minute decision or per hour, T = 5.6 h",
+   "values": {
+    "H": {
+     "up0": 0.950001,
+     "lo": 0.985302
+    },
+    "F": {
+     "f": 0.985302
+    }
+   },
+   "matched": null
+  },
+  {
+   "what": "reward, discount, optimiser, networks, passive orders, signal (Shared), T = 19.5 h",
+   "values": {
+    "H": "1e1da1b28ae25427",
+    "F": "1e1da1b28ae25427"
+   },
+   "matched": true
+  },
+  {
+   "what": "lambda per 5-minute decision or per hour, T = 19.5 h",
+   "values": {
+    "H": {
+     "up0": 0.950001,
+     "lo": 0.995735
+    },
+    "F": {
+     "f": 0.995735
+    }
+   },
+   "matched": null
+  },
+  {
+   "what": "parameters",
+   "values": {
+    "H": 142574,
+    "F": 141531
+   },
+   "matched": true
+  },
+  {
+   "what": "simulated hours per fit",
+   "values": {
+    "H": 9999360,
+    "F": 9999360
+   },
+   "matched": true
+  },
+  {
+   "what": "environments",
+   "values": {
+    "H": 128,
+    "F": 128
+   },
+   "matched": true
+  },
+  {
+   "what": "optimiser steps per update",
+   "values": {
+    "H": {
+     "up0": 16,
+     "lo": 16
+    },
+    "F": {
+     "f": 16
+    }
+   },
+   "matched": null
+  },
+  {
+   "what": "tuning points and seeds",
+   "values": {
+    "H": [
+     [
+      0.0001,
+      "1.6",
+      2000000
+     ],
+     [
+      0.0001,
+      "5.6",
+      2000000
+     ],
+     [
+      0.0001,
+      "19.5",
+      2000000
+     ],
+     [
+      0.0003,
+      "1.6",
+      2000000
+     ],
+     [
+      0.0003,
+      "5.6",
+      2000000
+     ],
+     [
+      0.0003,
+      "19.5",
+      2000000
+     ],
+     [
+      0.001,
+      "1.6",
+      2000000
+     ],
+     [
+      0.001,
+      "5.6",
+      2000000
+     ],
+     [
+      0.001,
+      "19.5",
+      2000000
+     ],
+     [
+      0.0001,
+      "1.6",
+      2000001
+     ],
+     [
+      0.0001,
+      "5.6",
+      2000001
+     ],
+     [
+      0.0001,
+      "19.5",
+      2000001
+     ],
+     [
+      0.0003,
+      "1.6",
+      2000001
+     ],
+     [
+      0.0003,
+      "5.6",
+      2000001
+     ],
+     [
+      0.0003,
+      "19.5",
+      2000001
+     ],
+     [
+      0.001,
+      "1.6",
+      2000001
+     ],
+     [
+      0.001,
+      "5.6",
+      2000001
+     ],
+     [
+      0.001,
+      "19.5",
+      2000001
+     ]
+    ],
+    "F": [
+     [
+      0.0001,
+      "1.6",
+      2000000
+     ],
+     [
+      0.0001,
+      "5.6",
+      2000000
+     ],
+     [
+      0.0001,
+      "19.5",
+      2000000
+     ],
+     [
+      0.0003,
+      "1.6",
+      2000000
+     ],
+     [
+      0.0003,
+      "5.6",
+      2000000
+     ],
+     [
+      0.0003,
+      "19.5",
+      2000000
+     ],
+     [
+      0.001,
+      "1.6",
+      2000000
+     ],
+     [
+      0.001,
+      "5.6",
+      2000000
+     ],
+     [
+      0.001,
+      "19.5",
+      2000000
+     ],
+     [
+      0.0001,
+      "1.6",
+      2000001
+     ],
+     [
+      0.0001,
+      "5.6",
+      2000001
+     ],
+     [
+      0.0001,
+      "19.5",
+      2000001
+     ],
+     [
+      0.0003,
+      "1.6",
+      2000001
+     ],
+     [
+      0.0003,
+      "5.6",
+      2000001
+     ],
+     [
+      0.0003,
+      "19.5",
+      2000001
+     ],
+     [
+      0.001,
+      "1.6",
+      2000001
+     ],
+     [
+      0.001,
+      "5.6",
+      2000001
+     ],
+     [
+      0.001,
+      "19.5",
+      2000001
+     ]
+    ]
+   },
+   "matched": true
+  },
+  {
+   "what": "training pool of each seed",
+   "values": {
+    "H": {
+     "2000000": {
+      "name": "pool_s2000000",
+      "stream": "tune_train",
+      "index": 231,
+      "sub": 2000000,
+      "purpose": "tune",
+      "root": 20261224,
+      "cond": "base",
+      "first": 0,
+      "n_eps": 59520,
+      "chunk": 128
+     },
+     "2000001": {
+      "name": "pool_s2000001",
+      "stream": "tune_train",
+      "index": 231,
+      "sub": 2000001,
+      "purpose": "tune",
+      "root": 20261224,
+      "cond": "base",
+      "first": 0,
+      "n_eps": 59520,
+      "chunk": 128
+     }
+    },
+    "F": {
+     "2000000": {
+      "name": "pool_s2000000",
+      "stream": "tune_train",
+      "index": 231,
+      "sub": 2000000,
+      "purpose": "tune",
+      "root": 20261224,
+      "cond": "base",
+      "first": 0,
+      "n_eps": 59520,
+      "chunk": 128
+     },
+     "2000001": {
+      "name": "pool_s2000001",
+      "stream": "tune_train",
+      "index": 231,
+      "sub": 2000001,
+      "purpose": "tune",
+      "root": 20261224,
+      "cond": "base",
+      "first": 0,
+      "n_eps": 59520,
+      "chunk": 128
+     }
+    }
+   },
+   "matched": true
+  },
+  {
+   "what": "validation set",
+   "values": {
+    "H": {
+     "name": "validation",
+     "stream": "validation",
+     "index": 241,
+     "sub": null,
+     "purpose": "tune",
+     "root": 20261224,
+     "cond": "base",
+     "first": 0,
+     "n_eps": 256,
+     "chunk": 128
+    },
+    "F": {
+     "name": "validation",
+     "stream": "validation",
+     "index": 241,
+     "sub": null,
+     "purpose": "tune",
+     "root": 20261224,
+     "cond": "base",
+     "first": 0,
+     "n_eps": 256,
+     "chunk": 128
+    }
+   },
+   "matched": true
+  }
+ ]
+}

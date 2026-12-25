@@ -1,0 +1,442 @@
+{
+ "jobs": [
+  "E1a"
+ ],
+ "tuning": {
+  "points": [
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "1.6",
+    "is_bp": 70.23093177086007,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "5.6",
+    "is_bp": 70.60660315581909,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "19.5",
+    "is_bp": 71.27210146755502,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "1.6",
+    "is_bp": 69.84042561825433,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "5.6",
+    "is_bp": 69.6282451289952,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "19.5",
+    "is_bp": 69.65130889684093,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "1.6",
+    "is_bp": 73.22152618756694,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "5.6",
+    "is_bp": 71.83523301339223,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "19.5",
+    "is_bp": 70.09570381269305,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "1.6",
+    "is_bp": 72.41930311517858,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "5.6",
+    "is_bp": 71.45056547260971,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "19.5",
+    "is_bp": 71.40127843547054,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "1.6",
+    "is_bp": 72.67925980923695,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "5.6",
+    "is_bp": 70.53770763280411,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "19.5",
+    "is_bp": 70.34459730601908,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "1.6",
+    "is_bp": 72.91789512916277,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "5.6",
+    "is_bp": 71.90550057149646,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "19.5",
+    "is_bp": 70.9303046993305,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "1.6",
+    "is_bp": 81.94308646225281,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "5.6",
+    "is_bp": 76.92412440091584,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "19.5",
+    "is_bp": 71.82869100033516,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "1.6",
+    "is_bp": 94.14326715061442,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "5.6",
+    "is_bp": 78.95100858572502,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "19.5",
+    "is_bp": 70.05028447947892,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "1.6",
+    "is_bp": 124.45845198093787,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "5.6",
+    "is_bp": 78.1092115954592,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "19.5",
+    "is_bp": 72.57036415249163,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "1.6",
+    "is_bp": 78.11267862984438,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "5.6",
+    "is_bp": 76.76309511498967,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "19.5",
+    "is_bp": 71.72860908929547,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "1.6",
+    "is_bp": 93.06128211532909,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "5.6",
+    "is_bp": 73.87441960906149,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "19.5",
+    "is_bp": 69.87849787316054,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "1.6",
+    "is_bp": 104.06341753619195,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "5.6",
+    "is_bp": 75.82202362919251,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "19.5",
+    "is_bp": 70.72421112312168,
+    "diverged": false
+   }
+  ],
+  "selected": [
+   {
+    "env": "positive",
+    "arm": "H",
+    "learning_rate": 0.0003,
+    "horizon": "19.5"
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "learning_rate": 0.0003,
+    "horizon": "19.5"
+   }
+  ],
+  "validation": {
+   "belief": 53.4737287881455,
+   "passive_first": 68.67826930383302
+  }
+ },
+ "details": [
+  {
+   "job": "E1a",
+   "env": "positive",
+   "arm": "H",
+   "point": {
+    "env": "positive",
+    "arm": "H",
+    "learning_rate": 0.0003,
+    "horizon": "19.5",
+    "mean_is_bp": 69.99795310143,
+    "at_edge": [
+     "horizon"
+    ]
+   },
+   "diverged_fits": 0
+  },
+  {
+   "job": "E1a",
+   "env": "positive",
+   "arm": "F",
+   "point": {
+    "env": "positive",
+    "arm": "F",
+    "learning_rate": 0.0003,
+    "horizon": "19.5",
+    "mean_is_bp": 69.96439117631974,
+    "at_edge": [
+     "horizon"
+    ]
+   },
+   "diverged_fits": 0
+  }
+ ],
+ "futility": {
+  "share": 0.25,
+  "bar_bp": 3.8011351289218798,
+  "gain_bp": {
+   "H": -1.31968379759698,
+   "F": -1.2861218724867172
+  },
+  "futile": true
+ },
+ "stop": "futility",
+ "schema": 1,
+ "kind": "study",
+ "note": null,
+ "freeze_sha256": "fd3de2472150fc7477d504118d2392aae7b552c0620b228be74be5c43a0dd9b9",
+ "inputs": {
+  "E1a": {
+   "manifest.json": "83b1a20905e6e14a3d136d1b8b9708fa5a096207a99b92629d775f9180774f18",
+   "fit_positive_H_lr0.0001_T1.6_s2000000.pkl": "af5be01a03df409ae5abef00386208ff6ca49f5fe6c1f046c117ebd420273a3d",
+   "fit_positive_H_lr0.0001_T5.6_s2000000.pkl": "0b91d84a8c96115b32a8b14abbd782ef9806efc71031868af6182fc107fd4de2",
+   "fit_positive_H_lr0.0001_T19.5_s2000000.pkl": "163da0e1a88a25ad89783728ab3bd79c1773570b2dc321bc260fc54969ccc8c7",
+   "fit_positive_H_lr0.0003_T1.6_s2000000.pkl": "0eb6a18fd109651f74d4574288c0815152d4380ca47728a434de1374e1164340",
+   "fit_positive_H_lr0.0003_T5.6_s2000000.pkl": "3a3f501ba133588ad5dafa301fb196cd69d0f7cba58886c0f657f0a703d83e27",
+   "fit_positive_H_lr0.0003_T19.5_s2000000.pkl": "e4b6cd48a1423fff538898295ca92a58dae36561c5248c5d20be0c9a1de9f1dd",
+   "fit_positive_H_lr0.001_T1.6_s2000000.pkl": "382e774363d016d026e335fd54a0ec29fdcb189e0ac1607e5b4f7dd6e44c6bd0",
+   "fit_positive_H_lr0.001_T5.6_s2000000.pkl": "4bc00522e0385a792f58e815a13639229f11d5901709a0a0b649a2de93c41d6a",
+   "fit_positive_H_lr0.001_T19.5_s2000000.pkl": "b2acedb85c81fbd8ac0113b9ee65bd932456f6e1fbbb9182c2eb1ec8158979a7",
+   "fit_positive_F_lr0.0001_T1.6_s2000000.pkl": "389ea62f8a580c1edfe5dd4ea500aa4cb536f46e3d1a30acffb44275182011ff",
+   "fit_positive_F_lr0.0001_T5.6_s2000000.pkl": "24ead60c80bd4f7455cf0cfac4e6c3e05b020d28bf12ca04a00d14a76c1e2984",
+   "fit_positive_F_lr0.0001_T19.5_s2000000.pkl": "d850534134da46af371f41aa4a715b85c0067619f470867cab2716ed7c6c987c",
+   "fit_positive_F_lr0.0003_T1.6_s2000000.pkl": "76ed26f1b6c86c2f7139566544cd27e25c8b765ec1fbaf2f1a2e21a12946f1e7",
+   "fit_positive_F_lr0.0003_T5.6_s2000000.pkl": "e94f70cb3b614e42ccb2b9763113b85a06b362b1f5dd6155b7fd0e82ea25c2ca",
+   "fit_positive_F_lr0.0003_T19.5_s2000000.pkl": "9cc086f0dd771366c1129909bb3c3bb44694359a8119a0f7860697a8c8921733",
+   "fit_positive_F_lr0.001_T1.6_s2000000.pkl": "665950a60d378f42fe48e14ce5093e906b472f1cbaba94882df4a665c88e33df",
+   "fit_positive_F_lr0.001_T5.6_s2000000.pkl": "c1ebed5eb656efb23380eb273ed1a19984885ac7ccaba1c645ce946e96faf30a",
+   "fit_positive_F_lr0.001_T19.5_s2000000.pkl": "f0051a697dc58f02f14adfa384840564a44b1d0a73bc58c98583021db419b13b",
+   "fit_positive_H_lr0.0001_T1.6_s2000001.pkl": "f16ca9fd8eb2cb248f9e187012e16b6f323903931151272f347b872a096d3eb7",
+   "fit_positive_H_lr0.0001_T5.6_s2000001.pkl": "05a4a3be5f28d5df341e77d0a57af3430fa130c7a3c9c0476a2e2903784da22b",
+   "fit_positive_H_lr0.0001_T19.5_s2000001.pkl": "70ab41a6962bdeb5373d7dd64bfd83820f6d497ab36a7f4cda7353704e831811",
+   "fit_positive_H_lr0.0003_T1.6_s2000001.pkl": "8a544fe8792d11fc23cb74ba4f24d22fc23ac44024a16b867d962bc7b14f9ac8",
+   "fit_positive_H_lr0.0003_T5.6_s2000001.pkl": "5cfcb593d8796ba601b201bf4288153dfed3c279d04187194d6b996da520d5d7",
+   "fit_positive_H_lr0.0003_T19.5_s2000001.pkl": "2c081d5fe5bbfab9efed5ade79e4e9c93237cd3eaa67a23e3349710e76f95499",
+   "fit_positive_H_lr0.001_T1.6_s2000001.pkl": "d357ab39a0bd99a3fdfdfc218305ad9d5c92ba2551453773fd0aab811ec20dce",
+   "fit_positive_H_lr0.001_T5.6_s2000001.pkl": "86107cff8c06bcc407475fd85c65889936f86ac6b6943f380a1a02000ca1ea2a",
+   "fit_positive_H_lr0.001_T19.5_s2000001.pkl": "9e833c93a0ac4107c65394176366181ea18d43e643d76c0b40a75421d709fac4",
+   "fit_positive_F_lr0.0001_T1.6_s2000001.pkl": "0fbe9e731965578e3dead2ebbf8ae1cb8a91b1830f996783a1d794e739240038",
+   "fit_positive_F_lr0.0001_T5.6_s2000001.pkl": "034821b43d23e35619719ece54cb0ef4976f47b42bae10ce77217d8ab793e4da",
+   "fit_positive_F_lr0.0001_T19.5_s2000001.pkl": "94991309d67e929469b7a8bd1e55d60d6123479cc6b2f264f8d1e761147dab54",
+   "fit_positive_F_lr0.0003_T1.6_s2000001.pkl": "14933f7f166041fccaa1ef67e2bff99fc0617f4fa3f4290b2dee6f566a1bb83c",
+   "fit_positive_F_lr0.0003_T5.6_s2000001.pkl": "da04992dc6d4e688d8bcbcbe0f79bb6045f57bcb810a92499e586bacc164a9f2",
+   "fit_positive_F_lr0.0003_T19.5_s2000001.pkl": "7fccf9dab509d19e518d33286166591933171a157246a38043f63a8a64a0f72d",
+   "fit_positive_F_lr0.001_T1.6_s2000001.pkl": "8de6e2561612b31bd5f055340f5128ff9814f3ddea34da920d6fceda891f4a36",
+   "fit_positive_F_lr0.001_T5.6_s2000001.pkl": "8c0a0a6a09d1a9a70a181c4f9e10490f26599ef60866a3fc6e53878d26e161d4",
+   "fit_positive_F_lr0.001_T19.5_s2000001.pkl": "aaa15eba42f5145d2873156811ac62c31752e24908bec16d29041c97de781f35",
+   "references.pkl": "04fe40a99217c910e4192b85aa079b28507cf9b18aa2299023e4d6c9c7f90b36"
+  }
+ },
+ "previous_sha256": null
+}

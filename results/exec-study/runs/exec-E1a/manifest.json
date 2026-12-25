@@ -1,0 +1,100 @@
+{
+ "code_sha256": "56571c4e7e09827ace00b395f3546388275ec6041863fe298d5d59c36aa3fc18",
+ "environment": {
+  "backend": "gpu",
+  "deps": {
+   "envs-xl": "0.1.0",
+   "jax": "0.12.1",
+   "jax-cuda12-plugin": "0.12.1",
+   "jaxlib": "0.12.1",
+   "numpy": "2.5.5",
+   "optax": "0.2.9"
+  },
+  "device": "NVIDIA GeForce RTX 4090",
+  "matmul_precision": "None",
+  "prng": "threefry2x32",
+  "uv_lock": "94df2b92801955c9",
+  "x64": false
+ },
+ "evaluation": {
+  "checkpoint": "final",
+  "confirm_episodes": 256,
+  "policy": "deterministic",
+  "validation_episodes": 256
+ },
+ "fit": {
+  "episode_h": 168,
+  "episodes_per_update": 128,
+  "epochs": 4,
+  "gamma_per_hour": 0.9995,
+  "minibatches": 4,
+  "normaliser_episodes": 64,
+  "simulated_h": 9999360,
+  "updates": 465
+ },
+ "fits": [
+  "positive_H_lr0.0001_T1.6_s2000000",
+  "positive_H_lr0.0001_T5.6_s2000000",
+  "positive_H_lr0.0001_T19.5_s2000000",
+  "positive_H_lr0.0003_T1.6_s2000000",
+  "positive_H_lr0.0003_T5.6_s2000000",
+  "positive_H_lr0.0003_T19.5_s2000000",
+  "positive_H_lr0.001_T1.6_s2000000",
+  "positive_H_lr0.001_T5.6_s2000000",
+  "positive_H_lr0.001_T19.5_s2000000",
+  "positive_F_lr0.0001_T1.6_s2000000",
+  "positive_F_lr0.0001_T5.6_s2000000",
+  "positive_F_lr0.0001_T19.5_s2000000",
+  "positive_F_lr0.0003_T1.6_s2000000",
+  "positive_F_lr0.0003_T5.6_s2000000",
+  "positive_F_lr0.0003_T19.5_s2000000",
+  "positive_F_lr0.001_T1.6_s2000000",
+  "positive_F_lr0.001_T5.6_s2000000",
+  "positive_F_lr0.001_T19.5_s2000000",
+  "positive_H_lr0.0001_T1.6_s2000001",
+  "positive_H_lr0.0001_T5.6_s2000001",
+  "positive_H_lr0.0001_T19.5_s2000001",
+  "positive_H_lr0.0003_T1.6_s2000001",
+  "positive_H_lr0.0003_T5.6_s2000001",
+  "positive_H_lr0.0003_T19.5_s2000001",
+  "positive_H_lr0.001_T1.6_s2000001",
+  "positive_H_lr0.001_T5.6_s2000001",
+  "positive_H_lr0.001_T19.5_s2000001",
+  "positive_F_lr0.0001_T1.6_s2000001",
+  "positive_F_lr0.0001_T5.6_s2000001",
+  "positive_F_lr0.0001_T19.5_s2000001",
+  "positive_F_lr0.0003_T1.6_s2000001",
+  "positive_F_lr0.0003_T5.6_s2000001",
+  "positive_F_lr0.0003_T19.5_s2000001",
+  "positive_F_lr0.001_T1.6_s2000001",
+  "positive_F_lr0.001_T5.6_s2000001",
+  "positive_F_lr0.001_T19.5_s2000001"
+ ],
+ "freeze_sha256": "fd3de2472150fc7477d504118d2392aae7b552c0620b228be74be5c43a0dd9b9",
+ "job": "E1a",
+ "kind": "study",
+ "normaliser": "d87761a22b47727e",
+ "schema": 1,
+ "start": {
+  "F": {
+   "f": [
+    -5.14645557072763,
+    -4.9392728937687025
+   ]
+  },
+  "H": {
+   "lo": [
+    -4.291865384047865,
+    -4.040011987414895
+   ],
+   "up0": [
+    0.0
+   ]
+  },
+  "H-fixed": {
+   "up0": [
+    0.0
+   ]
+  }
+ }
+}
