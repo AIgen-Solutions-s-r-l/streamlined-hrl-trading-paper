@@ -12,6 +12,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
+from xl import exec_arms as EA
 from xl import exec_env as X
 from xl import exec_streams as ES
 from xl import marms as MA
@@ -215,11 +216,14 @@ def _spy():
 def _policy(name):
     if name == "spy":
         return _spy()
+    if name in EA.KINDS and name not in ("H", "F") or name.startswith("study "):
+        arm = EA.make_arm(name.removeprefix("study "), cell()[2].n, 5.628, EA.NO_OFFSETS)
+        return arm.policy(arm.init(jax.random.PRNGKey(1)), H48, 12, False)
     arm = {a.name: a for a in MA.make_arms(CFG, cell()[2].n)[:2]}[name]
     return arm.policy(arm.init(jax.random.PRNGKey(1)), H48, 12, False)
 
 
-@pytest.mark.parametrize("name", ["spy", "H", "F"])
+@pytest.mark.parametrize("name", ["spy", "H", "F", "study H", "study F", "H-fixed", "F-belief"])
 def test_no_input_depends_on_the_state_or_the_phase_except_through_the_signal(name):
     """The cycle under the surcharge is replaced, the signal is held: every input and action of the hour and
     of the slices (cash, weights, value, remainders ... of the spy; the networks' inputs of the arms) is the
@@ -229,7 +233,8 @@ def test_no_input_depends_on_the_state_or_the_phase_except_through_the_signal(na
     f = jax.jit(lambda e, s, y: T.run_episode(_policy(name), e, jax.random.PRNGKey(7), be, pe, mk,
                                               surcharge=s, signal=y))
     e = jax.tree_util.tree_map(lambda a: a[0], ep)
-    y = X.observe(X.ENVS["negative"], e.key, H48).y
+    o = X.observe(X.ENVS["negative"], e.key, H48)
+    y = jnp.stack([o.y, o.b], -1) if name == "F-belief" else o.y
     res = [f(e, 80e-4 * X.cycle(p, H48), y) for p in (0, 3, 8)]
     assert len({float(r[0].parents.S.sum()) for r in res}) > 1  # the costs do differ
     base = jax.tree_util.tree_flatten_with_path(res[0][1:])[0]

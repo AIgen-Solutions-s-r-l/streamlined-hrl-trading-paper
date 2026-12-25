@@ -230,8 +230,9 @@ so a small difference does not clear the start.
   seed's own pool. 4 epochs, 4 minibatches, gamma 0.9995 per hour, as in the search. Training uses the
   stochastic policy, every evaluation the deterministic one.
 - The normaliser uses 64 episodes of `norm` and is common to all arms, seeds and environments.
-- Initialisation and exploration keys: `fold_in(PRNGKey(20261224), 271)`, then the seed, then the arm's index.
-  A seed uses the same ones in the three environments.
+- Initialisation and exploration keys: `fold_in(PRNGKey(20261224), 271)`, then the seed, then the arm's index:
+  H 0, F 1, H-fixed 2, F-belief 3. H-free uses H's index, so that it and H differ only by the starting offsets.
+  A seed uses the same keys in the three environments.
 - All of this and the protocol's digest are in one file, `freeze.json`. The selected points, which come after
   the freeze, are in `selection.json`, written by the script. The runner has no other source.
 

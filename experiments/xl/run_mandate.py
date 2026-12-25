@@ -1437,7 +1437,7 @@ def _summarise(out, sc, cfg, n, plan, reasons, complete, unit_ok, arm_res, cres,
         flat_record["is_by_seed"] = isf("final")
         flat_record["mean_is"] = _mean(list(flat_record["is_by_seed"].values()))
         flat_record["mean_is_selected"] = _mean(list(isf("selected").values()))
-        flat_record["config"] = dict(arms_config_sha=cfg_sha(cfg), f=dataclasses.asdict(cfg.f),
+        flat_record["config"] = dict(arms_config_sha=cfg_sha(cfg), f=MA.cfg_to_dict(cfg)["f"],
                                      lambda_clock=cfg.shared.lambda_clock)
     elif f_complete:
         flat_record["reason"] = "no final-checkpoint evaluation (shared.validation_controls is off)"

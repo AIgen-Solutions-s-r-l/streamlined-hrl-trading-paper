@@ -1,0 +1,12 @@
+NOT A RESULT: smoke run of the execution study's arms (two updates of four episodes, smoke stream)
+arm       environment  levels  parameters  finite  all levels moved  restore = straight run  episode flags
+H         positive     up0+lo     142,574    True              True                    True              0
+F         positive     f          141,531    True              True                    True              0
+H         negative     up0+lo     142,574    True              True                    True              0
+F         negative     f          141,531    True              True                    True              0
+H         default      up0+lo     142,574    True              True                    True              0
+F         default      f          141,531    True              True                    True              0
+H-fixed   positive     up0        107,689    True              True                    True              0
+F-belief  positive     f          141,608    True              True                    True              0
+H-free    positive     up0+lo     142,574    True              True                    True              0
+all checks pass

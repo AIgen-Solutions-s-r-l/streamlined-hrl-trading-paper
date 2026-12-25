@@ -111,7 +111,8 @@ def test_seeds_of_each_purpose(rehearsal):
 
 def test_the_policy_streams_arms(rehearsal):
     keys = {a: tuple(A(ES.stream_key("policy", (SMOKE, a), "smoke", test=True))) for a in ES.ARMS}
-    assert len(set(keys.values())) == 5
+    assert len(set(keys.values())) == 4 and keys["H-free"] == keys["H"]  # they differ by the starting offsets only
+    assert ES.ARM_INDEX == {"H": 0, "F": 1, "H-fixed": 2, "F-belief": 3, "H-free": 0}
     k = jax.random.fold_in(jax.random.PRNGKey(ES.TEST_ROOT), 271)  # section 4.4: the seed, then the arm's index
     np.testing.assert_array_equal(keys["F"], A(jax.random.fold_in(jax.random.fold_in(k, SMOKE), 1)))
     with pytest.raises(PermissionError):  # H-free takes H's selected point
@@ -164,7 +165,7 @@ def test_episode_keys_of_all_streams_are_pairwise_distinct(rehearsal):
         sets += [ES.ExecDataSet("t", "tune_train", s, "tune", 256, 128, test=test) for s in ES.TUNE_SEEDS]
         sets += [ES.ExecDataSet("s", "smoke", s, "smoke", 256, 128, test=test) for s in (0, 1, 2, SMOKE)]
         bare += [ES.stream_key("policy", (s, a), p, test=test) for p, s in (("tune", TUNE), ("smoke", SMOKE))
-                 for a in ES.ARMS if (p, a) != ("tune", "H-free")]
+                 for a in ES.ARMS if a != "H-free"]  # H-free has H's
     sets += [ES.ExecDataSet("c", n, s, "confirm", 256, 128, rehearsal) for n in ("confirm_train", "confirm_eval")
              for s in ES.CONFIRM_SEEDS]
     bare += [ES.stream_key("policy", (s, "H"), "confirm", rehearsal) for s in ES.CONFIRM_SEEDS]

@@ -46,7 +46,9 @@ ALLOWED = {"design": ("design_a", "design_b"), "norm": ("norm",), "pace": ("pace
 PURPOSES = tuple(ALLOWED)
 BY_SEED = ("tune_train", "confirm_train", "confirm_eval")  # the sub-stream is a seed of the purpose
 
-ARMS = ("H", "F", "H-fixed", "F-belief", "H-free")  # an arm's index in the `policy` stream: its place here
+# an arm's index in the `policy` stream. H-free shares H's: they differ by the starting offsets only
+ARM_INDEX = {"H": 0, "F": 1, "H-fixed": 2, "F-belief": 3, "H-free": 0}
+ARMS = tuple(ARM_INDEX)
 ATTRIBUTION_ARMS = ("H-fixed", "F-belief", "H-free")  # confirmed on the first ATTRIBUTION_SEEDS only
 NOT_TUNED = ("H-free",)  # it takes H's selected point
 
@@ -121,7 +123,7 @@ def _folds(name: str, sub, purpose: str, auth) -> tuple[int, ...]:
                                   f"{ATTRIBUTION_SEEDS[-1]} only: {seed}")
         if purpose == "tune" and arm in NOT_TUNED:
             raise PermissionError(f"{arm} is not tuned")
-        return seed, ARMS.index(arm)
+        return seed, ARM_INDEX[arm]
     if name in BY_SEED:
         return tuple(_own_seeds(purpose, [_int(sub, f"the sub-stream of {name}")], auth))
     if name == "smoke":  # any sub-stream, but one: its episodes must not share keys with sub-streams
@@ -428,7 +430,7 @@ def verify(auth: ExecAuth | RehearsalAuth) -> dict:
     return row
 
 
-__all__ = ["ROOT", "TEST_ROOT", "STREAMS", "ALLOWED", "PURPOSES", "ARMS", "ATTRIBUTION_ARMS", "TUNE_SEEDS",
+__all__ = ["ROOT", "TEST_ROOT", "STREAMS", "ALLOWED", "PURPOSES", "ARMS", "ARM_INDEX", "ATTRIBUTION_ARMS", "TUNE_SEEDS",
            "CONFIRM_SEEDS", "ATTRIBUTION_SEEDS", "SMOKE_SEED_LO", "check_seeds", "stream_key", "root_of",
            "ExecDataSet", "ExecAuth", "RehearsalAuth", "code_digest", "evidence", "open_attempt", "study_auth",
            "open_rehearsal", "rehearsal_auth", "verify"]
