@@ -23,6 +23,9 @@ The measured rate, per fit and arm: the fit's simulated hours at the arm's throu
 ratio of billed GPU-time to training time (evaluation, setup, rejected pods), times the price. Once runs
 of fit jobs are billed, it is scaled by (their billed USD) / (what the rates predicted for their fits).
 
+Jobs, cuts, factors and planning rates are those of xl/exec_freeze.py, which `freeze.json` holds. The
+freeze takes the plan's `sha256`, `usd_per_fit` (the mean over all planned fits) and `cuts_made`.
+
 The total is billed + open reservations + what is left to run at the measured rate times 1.10. Above
 150 USD it cuts what has not been spent: first C4 with E1b, then C3 with E2. A cut stays cut in every
 later plan. After the opening nothing is cut: only `after-opening` plans, and admission alone decides.
@@ -40,19 +43,21 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from xl import exec_freeze as XF  # noqa: E402
 from xl import exec_ledger as EL  # noqa: E402
 from xl import ledger as LG  # noqa: E402
 
-CHECKS = ("initial", "after-E0", "after-E2", "before-opening", "after-opening")
+_C = XF.constants()
+# the protocol's three checks, and one plan before E0 and one for resuming after the opening
+CHECKS = ("initial", *(c.replace(" ", "-") for c in _C["budget"]["checks"]), "after-opening")
 MARGINS_MIN = LG.WATCHDOG_MIN + LG.SETUP_MIN + LG.REJECTED_MIN
-MARGIN = 1.10  # on what is left to run
 # the search's cycles 02, 03, 05 and 06, everything included (protocol, section 10)
-SEARCH_USD_PER_FIT = 28.82 / 64
-SEARCH_GPU_H_PER_FIT = 0.506
+SEARCH_USD_PER_FIT = _C["budget"]["planning_usd_per_fit"]
+SEARCH_GPU_H_PER_FIT = _C["budget"]["planning_gpu_h_per_fit"]
 SEARCH_SIM_H_PER_S = (6987.0, 6501.0)  # H and F in training (docs/hrl-search.md, A2)
-FIT_SIM_H = 9_999_360  # protocol, section 4.4
+FIT_SIM_H = _C["fit"]["simulated_h"]
 OVERHEAD = SEARCH_GPU_H_PER_FIT / (FIT_SIM_H / (sum(SEARCH_SIM_H_PER_S) / 2) / 3600)
-ARMS = ("H", "F", "H-fixed", "F-belief", "H-free")
+ARMS = tuple(_C["arms"]["order"])
 
 
 def predicted(rates: dict | None) -> tuple[dict, dict]:
@@ -132,14 +137,14 @@ def make_plan(check: str, rows: list[dict], rates: dict | None = None, previous:
             # the arms of a job take turns in its fits: what is left is priced at their mean
             cost[j.name] = left * sum(fit_usd[a] for a in j.arms) / len(j.arms)
         status = "done" if EL.is_done(rows, j.name) else "reserved" if j.name in reserved else "to run"
-        jobs[j.name] = dict(run_id=j.run_id, what=j.what, env=j.env, arms=list(j.arms), fits=len(j.fits()),
+        jobs[j.name] = dict(run_id=j.run_id, env=j.env, arms=list(j.arms), fits=len(j.fits()),
                             fits_left=left, status=status)
     for name in (previous or {}).get("cuts", []):
         if jobs[name]["status"] == "to run":
             jobs[name]["status"] = "cut"
 
     def margin(name):
-        return cost[name] * (1.0 if name == "E0" else MARGIN)
+        return cost[name] * (1.0 if name == "E0" else EL.MARGIN)
 
     def total():
         t = b["billed_usd"] + b["reserved_usd"]
@@ -181,9 +186,13 @@ def make_plan(check: str, rows: list[dict], rates: dict | None = None, previous:
             tight.append(j.name)
         acc += margin(j.name)
 
+    all_fits = [f for j in EL.JOBS for f in j.fits()]
     plan = dict(check=check, cap_usd=g.cap, billed_usd=round(b["billed_usd"], 6),
                 reserved_usd=round(b["reserved_usd"], 6), rates=rec, rate_calibration=round(factor, 9),
-                usd_per_fit={a: round(v, 6) for a, v in fit_usd.items()},
+                # `sha256`, `usd_per_fit` and `cuts_made` are what `exec_freeze.build` takes as its plan
+                usd_per_fit=round(sum(fit_usd[f["arm"]] for f in all_fits) / len(all_fits), 6),
+                usd_per_fit_by_arm={a: round(v, 6) for a, v in fit_usd.items()},
+                cuts_made=[group[0] for group in EL.CUTS if group[0] in cuts],
                 total_before_cuts_usd=round(before, 6), total_usd=round(after, 6), cuts=cuts,
                 confirmation_payable=bool(opened or after <= g.cap + 1e-9), not_admissible_at_margin=tight,
                 order=[j.name for j in EL.JOBS], jobs=jobs,

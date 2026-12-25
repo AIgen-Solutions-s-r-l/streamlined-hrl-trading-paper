@@ -115,19 +115,28 @@ the first run (`docs/decisions/XL.md`).
   the rule; every environment and every fault; a record with a tampered number, another configuration or a missing
   environment is refused, also when its digest is made again.
 
-## 5. Ledger, budget, launcher: `xl/exec_ledger.py`, `tools/exec_budget.py`, `tools/runpod_job.py` (repository root)
+## 5. Ledger, budget, launcher: `xl/ledger.py`, `xl/exec_ledger.py`, `tools/exec_budget.py`, `tools/runpod_job.py` (repository root)
 
-- `xl/ledger.py` gets a `Programme(path, cap, reserve_factor, max_reservation)` value; the search's constants
-  become its default one, so its behaviour and tests do not change. The study's:
-  `results/exec-study/ledger.jsonl`, 150, 1.25, 25. Today `check_launch` compares with the module's own cap
-  and `is_production` knows one path only; both must take the programme.
-- `tools/exec_budget.py`: rates, billed cost and open reservations in, plan out. Jobs, order and cuts as in
-  Section 10 of the protocol; work already done is not a cut. Writes the plan (fits per shard, estimate,
-  reservation, timeout) and its digest.
-- `runpod_job.py`: `--programme exec-study` selects the ledger, for reservation and price checks.
-- `results/.gitignore`: exceptions for `exec-study/ledger.jsonl` and the small files of its runs.
-- **Tests:** admission at the cap's edge; the planned sequence of reservations fits under 150, also with 25 %
-  overruns and one repeated job; each cut at each of the three checks; the search's ledger tests unchanged.
+Built. `tools/exec_budget.py` is under `experiments/xl/`; only the launcher is in the repository root's `tools/`.
+
+- `ledger.Programme(path, cap, reserve_factor, max_reservation)`; `ledger.programmes()` has `hrl-search` (the
+  default, unchanged) and `exec-study` (`results/exec-study/ledger.jsonl`, 150, 1.25, 25). A ledger's terms
+  follow from its path, so `tools/hrl_ledger.py --ledger ../../results/exec-study/ledger.jsonl` serves the
+  study's `status`, `launch-check`, `close`, `cancel` and `correct`.
+- `exec_ledger`: `JOBS` (from `exec_freeze.constants()`), `Job.fits()` as `{env, arm, seed}` plus, in tuning,
+  `{learning_rate, horizon}`; `load_plan(path)`, `reserve_job(plan, job, commit=)`, `fits_left(rows, job)`.
+  A job's run is `exec-<job>`.
+- `tools/exec_budget.py plan --check {initial,after-E0,after-E2,before-opening,after-opening} [--rates]
+  [--previous] --out`, and `reserve --plan --job`. The plan: `jobs.<name>` = `{status, fits_left, estimate_usd,
+  reservation_usd, gpus, pod_timeout_min, max_minutes, shards}`, `cuts`, `confirmation_payable`, and `sha256`,
+  `usd_per_fit`, `cuts_made` for `exec_freeze.build`.
+- **For step 6:** `--stage bench` gives the rates file, `{"usd_per_gpu_hour": p, "sim_hours_per_s": {arm:
+  training throughput on one GPU}}` (`H-free` optional). A run of a job is closed with `--outcome
+  '{"job": "E1a", "fits_done": n}'`, n the fits that run completed; `ok` without it means all that was left.
+- **For step 7:** a job that is not started for lack of budget after the opening has no reservation; its record
+  is a row by hand (`ledger.enter_billed`, `abandoned`, 0 USD, `config={"job": ...}`). The pod of a
+  confirmation job needs `runpod_job.py --programme exec-study --reservation ID --bundle --ref <commit>`.
+- **Tests:** `tests/test_exec_ledger.py`, `tools/test_runpod_job.py`, the search's ledger tests unchanged.
 
 ## 6. Runner, tuning and selection: `run_exec.py`
 

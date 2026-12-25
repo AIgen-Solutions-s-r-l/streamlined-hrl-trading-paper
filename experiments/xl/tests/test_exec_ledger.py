@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from xl import exec_freeze as XF
 from xl import exec_ledger as EL
 from xl import exec_streams as ES
 from xl import ledger as LG
@@ -55,6 +56,9 @@ def test_the_programmes_terms_and_paths():
     s, e = LG.programmes()[LG.SEARCH], EL.programme()
     assert (s.path, s.cap, s.reserve_factor, s.max_reservation) == (LG.DEFAULT_LEDGER, 1000.0, 2.0, None)
     assert (e.cap, e.reserve_factor, e.max_reservation) == (150.0, 1.25, 25.0)
+    b = XF.constants()["budget"]  # ledger.py is loaded without the package: its terms are the freeze's
+    assert (e.cap, e.reserve_factor, e.max_reservation) == (b["cap_usd"], b["reservation_factor"],
+                                                            b["max_reservation_usd"])
     assert e.path == REPO / ES.LEDGER  # the ledger the opening is written to
     assert LG.is_production(e.path) and LG.is_production(s.path) and LG.is_production(None)
     assert LG.terms(e.path) == e and LG.terms(None) == s
@@ -129,18 +133,21 @@ def test_the_jobs_are_the_protocols():
     assert [j.name for j in EL.JOBS] == ["E0", "E1a", "E2", "E1b", "C1", "C2", "C3", "C4"]
     for name, n in FITS.items():
         fits = EL.BY_NAME[name].fits()
-        assert len(fits) == n and len({json.dumps(f, sort_keys=True) for f in fits}) == n
+        assert len(fits) == n == XF.constants()["budget"]["jobs"][name]["fits"]
+        assert len({json.dumps(f, sort_keys=True) for f in fits}) == n
     assert {f["seed"] for f in EL.BY_NAME["C4"].fits()} == set(ES.ATTRIBUTION_SEEDS)
     assert {f["seed"] for f in EL.BY_NAME["E1a"].fits()} == set(ES.TUNE_SEEDS)
-    assert {(f["lr"], f["T_h"]) for f in EL.BY_NAME["E2"].fits()} == {(a, b) for a in EL.GRID_LR for b in EL.GRID_T_H}
+    assert {(f["learning_rate"], f["horizon"]) for f in EL.BY_NAME["E2"].fits()} == \
+        {(a, b) for a in (1e-4, 3e-4, 1e-3) for b in ("1.6", "5.6", "19.5")}
+    assert [list(c) for c in EL.CUTS] == [["C4", "E1b"], ["C3", "E2"]] and EL.NEVER_CUT == ("C1", "C2")
 
 
 def test_the_first_plan_reproduces_the_design_arithmetic():
     plan = BU.make_plan("initial", [])
     j = plan["jobs"]
     assert [round(j[n]["estimate_usd"], 1) for n in plan["order"]] == [4.0, 16.2, 16.2, 16.2, 18.0, 18.0, 18.0, 13.5]
-    assert round(sum(e["estimate_usd"] for e in j.values()), 1) == 120.2  # tools/exec_design.txt, part 4
-    assert [round(j[n]["reservation_usd"], 1) for n in plan["order"]] == [5.0, 20.3, 20.3, 20.3, 22.5, 22.5, 22.5,
+    assert round(sum(e["estimate_usd"] for e in j.values()), 1) == 120.1  # 4 + 258 fits x 0.450
+    assert [round(j[n]["reservation_usd"], 1) for n in plan["order"]] == [5.0, 20.2, 20.2, 20.2, 22.5, 22.5, 22.5,
                                                                          16.9]
     assert plan["cuts"] == [] and plan["confirmation_payable"] and plan["not_admissible_at_margin"] == []
     for name, n in FITS.items():
@@ -149,6 +156,7 @@ def test_the_first_plan_reproduces_the_design_arithmetic():
         price = plan["rates"]["usd_per_gpu_hour"]
         assert j[name]["max_minutes"] == LG.pod_minutes(j[name]["reservation_usd"], 3, price)["max_minutes"]
     assert plan == BU.make_plan("initial", []) and plan["sha256"] == EL.plan_digest(plan)
+    assert plan["usd_per_fit"] == 0.45 and plan["cuts_made"] == []
 
 
 def test_a_job_of_the_study_is_not_written_to_the_searchs_ledger():
@@ -251,6 +259,10 @@ def test_the_cuts(tmp_path, check, k, cuts):
             EL.reserve_job(plan, "C1", commit="abc", path=p)
         return
     assert plan["cuts"] == cuts and plan["confirmation_payable"] and plan["total_usd"] <= 150
+    assert plan["cuts_made"] == [c for c in ("C4", "C3") if c in cuts]
+    XF.check(dict(XF.constants(), status="draft", protocol_sha256="0" * 64, code_sha256="0" * 64,
+                  start=dict(applies="match", records={"x": "0" * 64}),
+                  plan={k: plan[k] for k in ("sha256", "usd_per_fit", "cuts_made")}))  # the freeze takes it
     assert (plan["total_before_cuts_usd"] > 150) == bool(cuts)
     for job in cuts:
         with pytest.raises(PermissionError, match="cut"):
@@ -285,8 +297,8 @@ def test_after_the_opening_a_job_that_ran_out_is_reserved_again_and_nothing_is_c
     e = plan["jobs"]["C1"]
     assert plan["cuts"] == [] and plan["total_usd"] > 150 and plan["confirmation_payable"]
     assert e["fits_left"] == 2 and e["gpus"] == 2
-    assert e["estimate_usd"] > 2 * plan["usd_per_fit"]["H"]  # the pod's margins do not shrink with the job
-    per_fit_min = plan["usd_per_fit"]["F"] / 0.89 * 60
+    assert e["estimate_usd"] > 2 * plan["usd_per_fit_by_arm"]["H"]  # the pod's margins do not shrink with the job
+    per_fit_min = plan["usd_per_fit_by_arm"]["F"] / 0.89 * 60
     assert e["max_minutes"] >= per_fit_min
     assert EL.reserve_job(plan, "C1", commit="abc", path=p)["max_minutes"] == e["max_minutes"]
     with pytest.raises(LG.BudgetExceeded):  # admission alone decides
@@ -337,12 +349,13 @@ def test_the_planned_sequence_stays_under_the_cap(tmp_path, over, lost, cuts):
 
 
 def test_without_cuts_25_percent_overruns_do_not_fit(tmp_path):
-    """The last reservation of the uncut plan is refused (tools/exec_design.txt, part 4: 150.2 USD)."""
+    """The last reservation of the uncut plan is refused (tools/exec_design.txt, part 4: 150.2 USD at its unrounded rate, 150.1
+    at 0.450)."""
     g = dataclasses.replace(EL.programme(), path=tmp_path / "l.jsonl")
     plan = BU.make_plan("initial", [])
     for name in plan["order"][:-1]:
         _run(g.path, plan, name, usd=plan["jobs"][name]["reservation_usd"])
-    assert _billed(g.path) + plan["jobs"]["C4"]["reservation_usd"] == pytest.approx(150.2, abs=0.1)
+    assert _billed(g.path) + plan["jobs"]["C4"]["reservation_usd"] == pytest.approx(150.1, abs=0.1)
     with pytest.raises(LG.BudgetExceeded):
         EL.reserve_job(plan, "C4", commit="abc", path=g.path)
 
