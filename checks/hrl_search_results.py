@@ -78,6 +78,7 @@ def dec(x: float, p: str = "0.01") -> str:
 rows = [json.loads(x) for x in (HRL / "ledger.jsonl").read_text().splitlines() if x.strip()]
 spec = importlib.util.spec_from_file_location("ledger", ROOT / "experiments/xl/xl/ledger.py")
 ledger = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = ledger  # a dataclass in the module needs it registered before execution
 sys.dont_write_bytecode = True
 spec.loader.exec_module(ledger)
 
