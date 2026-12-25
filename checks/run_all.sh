@@ -26,6 +26,8 @@ for c in almgren_chriss e1_stats e4_stats execution_units m6_theory power_units 
     job "$c" "${PY[@]}" python "checks/$c.py"
 done
 job edge_sharpe_sensitivity "${PY[@]}" python checks/edge_sharpe_sensitivity.py
+job exec_paper "${PY[@]}" python checks/exec_paper.py
+job exec_results "${PY[@]}" python checks/exec_results.py
 job m1_exposure_modes "${PY[@]}" python checks/m1_exposure_modes.py
 job m1_replica_a9 "${PY[@]}" python checks/m1_replica_a9.py
 job m1_regimes "${PY[@]}" python checks/m1_regimes.py

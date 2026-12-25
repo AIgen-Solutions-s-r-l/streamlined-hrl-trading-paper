@@ -2131,3 +2131,38 @@ Gemini Hydrogen on the guard.
   unchanged. `exec_e0.py --cpu` now passes with `--out results/exec-study/runs/...`, the pod's path.
 - **Rates.** Both failed runs measured them (H 6,752 and 6,746 simulated hours per second, F 6,134 and 6,092);
   neither is used: the rates of the freeze are those of the E0 that passes.
+
+## 2026-12-25: execution study, stopped for futility: how the paper reports it (issues #95, #1)
+
+New §13 of the paper, `docs/exec-study-results.md`, `checks/exec_paper.py`; `checks/exec_results.py` joins `checks/run_all.sh`. Nothing was
+trained, and nothing under `results/`, `experiments/` or in the protocol changed.
+
+| Decision | Reason |
+|---|---|
+| A section of its own, not a subsection of §12 | the study has its own protocol, ledger and streams, and the search is closed. Under §12's title it would read as a part of an exploration |
+| The section gives one rounded number for both agents ("about 1.3 bp dearer") and no tuning table | the two values are for the futility check only. Side by side they would be read as the comparison that Section 9 of the protocol forbids. They are in the committed report and in the results page, with the warning |
+| "Neither agent's selected configuration had a lower shortfall on the validation set than a rule that ignores the signal", not "neither agent learned to use the signal" | the task brief proposed the second. Sections 7 and 9 of the protocol do not allow the inference from a missed bar to "did not learn the signal", and the test that would show it (the signal replaced by an uninformative one) belonged to the confirmation |
+| "Uninformative" for the study, "a negative observation" for the two trained configurations on this task | Section 7 of the protocol: uninformative, not negative. The conclusion says "negative or inconclusive" of the three later studies together |
+| "Hand-written rule", not "two-line rule" | it computes a posterior over 16 phases and checks whether the order can wait |
+| Both gains of that rule are given: 15.78 bp (design stream) and 15.20 bp (validation set) | the first shows that the signal is worth using, the second sets the bar |
+| The start is described by its target, first-hour fills midway between a uniform schedule's and the passive rule's | that is its definition (protocol, Section 4.3). It is not near the passive rule, as the brief had it |
+| "None of the 36 fits had a lower shortfall than the passive rule" is reported | it is read off the committed fits, holds for both agents alike and shows that the stop does not hang on the choice of the points |
+| §9.6 is shortened, with its old text in `docs/v1-baseline-supplement.md`; the rest of the v1 material stays | §9.6 only repeated other subsections. The withdrawn power analysis (§6.2), the corrected model (§6.1) and the settings (§9.7) are each the only place where a fact, or a correction that a check refers to, is stated |
+| §11 stays where it is | the author has not decided |
+
+- **A slip in the frozen protocol.** Section 10 names reservation `c9f351cd` for the E0 run that passed. The ledger has `b1164d38`; `c9f351cd`
+  is the second, failed run. No number depends on it. The protocol is not edited: `docs/exec-study-results.md` says it.
+- **Licences.** The two releases of 2026-12-25 and `results/exec-study/` are not covered by the licence statements. Nothing was changed; the
+  question is point 8 of the author's list in `docs/release-checklist.md`.
+
+**Review** (read-only, by other models, of the section, the abstract, the claims, the conclusion, the results page and §9.6 against the report and
+Sections 7 and 9 of the protocol): Codex (`gpt-6.3-astra`, high) twice, Claude Fable 5.2 (high) once, before Codex. None found a sentence that states D for this study.
+
+| Finding | Answer |
+|---|---|
+| "Turned the signal into a lower cost" reads as a statement on the use of the signal | fixed: only the shortfall on the validation set is stated |
+| Give each agent's share of the rule's gain separately (-8.7 %, -8.5 %), or the common "about 1.3 bp" and "-8 % to -9 %" may suggest that they are alike | not done: the author's brief rules out the two values side by side in the prose. The paper says next to them that they say nothing about D, and that no statement is possible that the agents are alike |
+| The conclusion listed the difference found in the search of §12 under "what the paper supports" | fixed: an apparent advantage, sensitive and not confirmed |
+| The futility bar (25 %, tuning) was mixed up with the assay (50 %, confirmation) | fixed |
+| The start, the conditions of the estimand, what is matched, and the ten seeds of the attribution arms were left out or loose | fixed |
+| §9.6 had dropped consequences of some limitations (regime strategies overstated, dependence on parameters, effect of omitted costs) | restored |

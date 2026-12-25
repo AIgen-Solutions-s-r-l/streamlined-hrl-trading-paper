@@ -515,7 +515,7 @@ doc, tex = flat(DOC.read_text()), flat(PAPER.read_text())
 for r in doc_rows + cond_rows + cost_rows:
     need(flat(r) in doc, f"row in {DOC.name}: {r}")
 WORD = {6: "six", 10: "ten"}
-sec = tex[tex.index(r"\label{sec:hrl-search}"):tex.index(r"\section{Conclusion}")]
+sec = tex[tex.index(r"\label{sec:hrl-search}"):tex.index(r"\section{A Preregistered Execution Study")]
 
 
 def printed(x: str, text: str, where: str) -> None:

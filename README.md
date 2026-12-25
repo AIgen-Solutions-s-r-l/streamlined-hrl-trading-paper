@@ -10,11 +10,13 @@ what the evidence supports, including null and negative results, not to make the
 The repository, <https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper>, becomes public, with its releases, when the paper is
 released. Until then it is available to reviewers on request. Not everything in it is free to
 reuse: see [Licences](#licences).
-Both empirical studies of v2 are negative: no learned agent beat cash on the synthetic simulator, and
+The first two empirical studies of v2 are negative: no learned agent beat cash on the synthetic simulator, and
 17 preregistered trials of simple rules on real data found no credible edge. A later exploratory search for
 an execution task on which the hierarchy beats a flat agent ended on 2026-12-22 without a candidate or a
 confirmation attempt: no confirmed advantage under that budget, which is not evidence that a hierarchy
-cannot help ([`docs/hrl-search-results.md`](docs/hrl-search-results.md)). No full-scale comparison of a
+cannot help ([`docs/hrl-search-results.md`](docs/hrl-search-results.md)). A new preregistered study of the same
+question stopped at its futility check on 2026-12-25: it is uninformative and says nothing on which agent executes
+better ([`docs/exec-study-results.md`](docs/exec-study-results.md)). No full-scale comparison of a
 hierarchical and a flat agent was made on real data.
 
 ## Layout
@@ -34,7 +36,9 @@ hierarchical and a flat agent was made on real data.
 | `checks/` | One script per derivation or table, with its expected output. `checks/run_all.sh` runs them. |
 | `metrics/metrics.yaml` | Register of the headline numbers, audited by `checks/economics.py`. |
 | `docs/hrl-search-results.md` | The HRL search as it ended; its rules and amendments are in `docs/hrl-search.md`. |
-| `experiments/`, `results/` | Code, protocols' grids, ledgers and campaign records of the two v2 studies and of the HRL search. |
+| `docs/exec-study-results.md` | The execution study as it stopped, for futility; its frozen protocol is `docs/exec-study-protocol.md`. |
+| `docs/v1-baseline-supplement.md` | The lists of Section 9.6 of the paper (v1 baseline study) before it was shortened. |
+| `experiments/`, `results/` | Code, protocols' grids, ledgers and campaign records of the two first v2 studies, of the HRL search and of the execution study. |
 
 The tag `v1-ssrn-5458097` marks the import. Work happens on branch `v2`, the default branch.
 
@@ -70,7 +74,7 @@ It trains nothing and backtests nothing. The steps below go further back towards
 
 | Step | Command | Needs | Last run |
 |---|---|---|---|
-| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-24, working copy: passes. Numbers are compared within 1e-9 relative or 1e-12 absolute and everything else exactly (`checks/compare_outputs.py`), so rounding residuals on another CPU do not fail the run; `--strict` compares byte for byte |
+| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-25, working copy: passes. Numbers are compared within 1e-9 relative or 1e-12 absolute and everything else exactly (`checks/compare_outputs.py`), so rounding residuals on another CPU do not fail the run; `--strict` compares byte for byte |
 | ELTRA by scenario (post hoc) | header of `checks/m1_eltra_by_scenario.py` | the primary archive of the release `m1-campaign-2026-12-18`, 139 MB; CPU, under a minute | 2026-12-24 |
 | M1 selection and tables from the raw test outputs | header of `checks/m1_results.py` | release [`m1-campaign-2026-12-18`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-campaign-2026-12-18), 430 MB, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` | 2026-12-18, clean clone: statistics identical |
 | M1, the replications of amendment A9 from the raw episodes | header of `checks/m1_replica_a9_raw.py` | releases `m1-campaign-2026-12-18` and [`m1-replica-a9-2026-12-25`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-replica-a9-2026-12-25), 430 MB each, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` and `results/m1/m1-replica-a9-raw-SHA256SUMS`; CPU, a few minutes | 2026-12-25 |
@@ -79,6 +83,7 @@ It trains nothing and backtests nothing. The steps below go further back towards
 | Real-data backtests E1, E4, E5 | `experiments/data/README.md`, then `experiments/edge/README.md` | about 4 GB (spot) and 6 GB (perpetuals) from the Binance archive; CPU | not re-run for this release |
 | HRL search: counts, cycle statistics and pass conditions of its write-up, from the committed summaries and ledger | `python checks/hrl_search_results.py` (part of `checks/run_all.sh`) | nothing else | 2026-12-22 |
 | HRL search: the summaries themselves, from the raw fits and evaluations | `experiments/xl/run_mandate.py --stage merge` at the run's commit (`SOURCE_COMMIT`) with its options (`config.json`), both in `results/hrl-search/runs/*/` | releases `hrl-search-mandate-sim-*` (checksums in each run's `raw-SHA256SUMS`) with the run's committed manifests; the merge accepts only the manifest's environment (GPU backend, locked dependencies, source as an archive of the commit) and needs `NSHARDS=3` and a `LAUNCH_ID`; `mandate-sim-09` also the encoder (`--xl1`) | not verified: not re-run |
+| Execution study: selection, analysis and report from the raw fits | `experiments/xl/run_exec.py`, commands in `docs/exec-study-runbook.md` | release [`exec-study-2026-12-25`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/exec-study-2026-12-25), 172 MB. The futility check and the verdict need only committed files (`checks/run_all.sh`) | not re-run from the raw files |
 | Exploratory campaign XL: the numbers of `docs/xl-results.md` | header of `checks/xl_results.py` | release `xl-2026-12-21`, 347 MB | 2026-12-21 |
 | HRL search: training | plans and settings in `docs/hrl-search-cycles.md`, `experiments/xl/configs/` | RTX 4090 GPUs, 97 GPU-hours for the ten simulator cycles; `mandate-sim-09` also needs an encoder from the XL release | not re-run |
 | M1 training and test evaluation | `docs/protocol-m1.md` §15 from tag `m1-protocol-frozen` | RTX 4090 GPUs, 20 seeds, three campaigns: one GPU per seed in the primary, three seeds per GPU in the two cost campaigns | not re-run with the same bars; replicated on consistent bars on 2026-12-24 and 25 (amendments A9 and A10, `49dc927`, one GPU per seed) |
@@ -115,7 +120,8 @@ produced the numbers; a script in `checks/` is at the current commit.
 | Trial thresholds SR*(K) | `e5_prereg.py` → `.out` | `results/edge/trials.json` | – |
 | Table 14 (basis audit) | `basis_audit.py` → `.out` | `checks/basis_audit_manifest.json` | protocol `f5ac560`, report `0cb1772` |
 | §12, counts of the HRL search and the two pairs of cycles | `hrl_search_results.py` → `.out` (asserts the counts in the manuscript) | `results/hrl-search/ledger.jsonl`, `results/hrl-search/runs/*/summary.json` | each run's `SOURCE_COMMIT` (the ledger row names the reservation's commit) |
-| Table 15 (TCA metrics) | definitions, no numbers | – | – |
+| Table 15 and §13 (execution study) | `exec_paper.py` → `.out` (asserts every number of the section); verdict recomputed by `exec_results.py` → `.out` | `results/exec-study/`, `experiments/xl/tools/exec_sizing.json` | code digest in `results/exec-study/freeze.json`; E1a ran at `c5dfa52` (its `SOURCE_COMMIT`) |
+| Table 16 (TCA metrics) | definitions, no numbers | – | – |
 | Appendix A examples | `var_cvar_example.py` → `.out` | – | – |
 | Appendix B example | `execution_units.py` → `.out` | – | – |
 | Appendix C, table and schedules | `almgren_chriss.py` → `.out` | – | – |
