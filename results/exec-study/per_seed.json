@@ -1,0 +1,363 @@
+{
+ "schema": 1,
+ "kind": "confirmation",
+ "freeze_sha256": "fd3de2472150fc7477d504118d2392aae7b552c0620b228be74be5c43a0dd9b9",
+ "selection_sha256": "9add7a7a619c34dab0c69129073269c0a4baab04ae573df1b5ee8d72ebaee591",
+ "stop": "futility",
+ "jobs": {
+  "C1": "not_opened",
+  "C2": "not_opened",
+  "C3": "not_opened",
+  "C4": "not_opened"
+ },
+ "dropped_arms": [],
+ "environments": {},
+ "attribution": null,
+ "tuning": {
+  "points": [
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "1.6",
+    "is_bp": 70.23093177086007,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "5.6",
+    "is_bp": 70.60660315581909,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "19.5",
+    "is_bp": 71.27210146755502,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "1.6",
+    "is_bp": 69.84042561825433,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "5.6",
+    "is_bp": 69.6282451289952,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "19.5",
+    "is_bp": 69.65130889684093,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "1.6",
+    "is_bp": 73.22152618756694,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "5.6",
+    "is_bp": 71.83523301339223,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "19.5",
+    "is_bp": 70.09570381269305,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "1.6",
+    "is_bp": 72.41930311517858,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "5.6",
+    "is_bp": 71.45056547260971,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "19.5",
+    "is_bp": 71.40127843547054,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "1.6",
+    "is_bp": 72.67925980923695,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "5.6",
+    "is_bp": 70.53770763280411,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "19.5",
+    "is_bp": 70.34459730601908,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "1.6",
+    "is_bp": 72.91789512916277,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "5.6",
+    "is_bp": 71.90550057149646,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "H",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "19.5",
+    "is_bp": 70.9303046993305,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "1.6",
+    "is_bp": 81.94308646225281,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "5.6",
+    "is_bp": 76.92412440091584,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0001,
+    "horizon": "19.5",
+    "is_bp": 71.82869100033516,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "1.6",
+    "is_bp": 94.14326715061442,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "5.6",
+    "is_bp": 78.95100858572502,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.0003,
+    "horizon": "19.5",
+    "is_bp": 70.05028447947892,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "1.6",
+    "is_bp": 124.45845198093787,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "5.6",
+    "is_bp": 78.1092115954592,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000000,
+    "learning_rate": 0.001,
+    "horizon": "19.5",
+    "is_bp": 72.57036415249163,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "1.6",
+    "is_bp": 78.11267862984438,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "5.6",
+    "is_bp": 76.76309511498967,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0001,
+    "horizon": "19.5",
+    "is_bp": 71.72860908929547,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "1.6",
+    "is_bp": 93.06128211532909,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "5.6",
+    "is_bp": 73.87441960906149,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.0003,
+    "horizon": "19.5",
+    "is_bp": 69.87849787316054,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "1.6",
+    "is_bp": 104.06341753619195,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "5.6",
+    "is_bp": 75.82202362919251,
+    "diverged": false
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "seed": 2000001,
+    "learning_rate": 0.001,
+    "horizon": "19.5",
+    "is_bp": 70.72421112312168,
+    "diverged": false
+   }
+  ],
+  "selected": [
+   {
+    "env": "positive",
+    "arm": "H",
+    "learning_rate": 0.0003,
+    "horizon": "19.5"
+   },
+   {
+    "env": "positive",
+    "arm": "F",
+    "learning_rate": 0.0003,
+    "horizon": "19.5"
+   }
+  ],
+  "validation": {
+   "belief": 53.4737287881455,
+   "passive_first": 68.67826930383302
+  }
+ },
+ "opening": null
+}

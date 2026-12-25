@@ -1,0 +1,57 @@
+{
+ "kind": "confirmation",
+ "start": "common",
+ "jobs": {
+  "C1": "not_opened",
+  "C2": "not_opened",
+  "C3": "not_opened",
+  "C4": "not_opened"
+ },
+ "stop": "futility",
+ "assay": null,
+ "family": null,
+ "estimates": {},
+ "verdict": {
+  "study": "uninformative",
+  "reason": "futility",
+  "positive": {
+   "row": "uninformative",
+   "say": [
+    "In the tuning, neither agent gained 25 % of what a simple rule that uses the signal gains. The study stopped there, and it cannot tell the recipes apart."
+   ],
+   "may_not_say": [
+    "anything about D, in any environment"
+   ]
+  }
+ },
+ "descriptive": {
+  "environments": {},
+  "attribution": {}
+ },
+ "selected": [
+  {
+   "env": "positive",
+   "arm": "H",
+   "learning_rate": 0.0003,
+   "horizon": "19.5",
+   "at_edge": [
+    "horizon"
+   ]
+  },
+  {
+   "env": "positive",
+   "arm": "F",
+   "learning_rate": 0.0003,
+   "horizon": "19.5",
+   "at_edge": [
+    "horizon"
+   ]
+  }
+ ],
+ "digests": {
+  "per_seed_sha256": "ef68db17e1df77d20d73f4d175ffeac72de9ee2dc1caa8d3630b01111adf2f7c",
+  "freeze_sha256": "fd3de2472150fc7477d504118d2392aae7b552c0620b228be74be5c43a0dd9b9",
+  "selection_sha256": "9add7a7a619c34dab0c69129073269c0a4baab04ae573df1b5ee8d72ebaee591",
+  "changed_since_freeze": []
+ }
+}
