@@ -121,6 +121,133 @@ def test_a_refused_second_launch_does_not_release_the_first_claim():
         assert json.load(open(os.path.join(claims, "r-abc.json"))) == {"run": "mandate-x", "first": True}
 
 
+def _repo(d):
+    """A clone-like repository: two commits on origin/v2, a third beside it, a remote URL that holds a token."""
+    src = os.path.join(d, "src")
+    subprocess.run(["git", "init", "-q", src], check=True)
+    for k, v in (("user.email", "t@example.invalid"), ("user.name", "t")):
+        J.git(src, "config", k, v)
+    J.git(src, "remote", "add", "origin", f"https://x-access-token:{TOKEN}@github.invalid/r.git")
+    J.git(src, "config", "http.extraheader", f"Authorization: Bearer {TOKEN}")
+    for name in ("a", "b", "c"):
+        open(os.path.join(src, name), "w").write(name + "\n")
+        J.git(src, "add", name); J.git(src, "commit", "-qm", name)
+        if name == "b":
+            J.git(src, "update-ref", "refs/remotes/origin/v2", "HEAD")
+    J.git(src, "branch", "unrelated", "HEAD")
+    return src
+
+
+TOKEN = "ghp_not_a_real_token_0123456789"
+
+
+def test_the_bundle_gives_a_checkout_with_origin_v2_and_no_credential():
+    with tempfile.TemporaryDirectory() as d:
+        src = _repo(d)
+        refs = J.git(src, "for-each-ref")
+        for i, ref in enumerate(("HEAD", "refs/remotes/origin/v2", "HEAD~2")):  # beside v2, its tip, behind it
+            sha, v2 = J.git(src, "rev-parse", ref), J.git(src, "rev-parse", "origin/v2")
+            bundle, dest = os.path.join(d, f"{i}.bundle"), os.path.join(d, f"pod{i}", "repo")
+            J.make_bundle(src, sha, bundle)
+            os.makedirs(os.path.dirname(dest))
+            subprocess.run(["bash", "-c", J.checkout_cmd(sha, bundle, dest)], check=True, capture_output=True)
+            assert J.git(dest, "rev-parse", "HEAD") == sha and J.git(dest, "rev-parse", "origin/v2") == v2
+            assert J.git(dest, "status", "--porcelain") == "" and J.git(dest, "remote") == ""
+            assert J.git(dest, "show", "origin/v2:b") == "b"
+            assert sorted(x.split()[1] for x in J.git(src, "bundle", "list-heads", bundle).splitlines()) == \
+                [J.JOB_REF, J.BUNDLE_REF]
+            assert TOKEN.encode() not in open(bundle, "rb").read()
+            for root, _, files in os.walk(os.path.join(dest, ".git")):
+                for f in files:
+                    assert TOKEN.encode() not in open(os.path.join(root, f), "rb").read(), f
+        assert J.git(src, "for-each-ref") == refs  # the clone is not touched
+
+
+def test_no_bundle_without_origin_v2():
+    with tempfile.TemporaryDirectory() as d:
+        src = _repo(d)
+        J.git(src, "update-ref", "-d", "refs/remotes/origin/v2")
+        try:
+            J.make_bundle(src, J.git(src, "rev-parse", "HEAD"), os.path.join(d, "x.bundle"))
+        except subprocess.CalledProcessError:
+            pass
+        else:
+            raise AssertionError("a bundle without origin/v2 was made")
+
+
+def _start(bundle):
+    """start() with ssh and scp replaced: the commands it sends."""
+    sent = []
+
+    def fake_run(cmd, *a, **k):
+        sent.append((cmd, k.get("input")))
+        out = "1\n" if "nvidia-smi -L | wc -l" in cmd[-1] else "started\n"
+        return types.SimpleNamespace(returncode=0, stdout=out, stderr="")
+    a = types.SimpleNamespace(bundle=bundle, sha="0" * 40, gpu_count=1, tarball="/l/repo-x", upload=[], watchdog_seconds=None,
+                              max_minutes=10, cmd="true")
+    real, subprocess.run = subprocess.run, fake_run
+    try:
+        J.start(a, {"id": "p1"}, ["ssh", "root@h"], "h", 22)
+    finally:
+        subprocess.run = real
+    return sent
+
+
+def test_start_ships_the_bundle_or_the_archive():
+    sent = _start(True)
+    scp = [c for c, _ in sent if c[0] == "scp"]
+    assert [c[-2:] for c in scp] == [["/l/repo-x", "root@h:/root/repo.bundle"]]
+    assert any(J.checkout_cmd("0" * 40) in c[-1] for c, _ in sent)
+    sent = _start(False)
+    assert [c[-2:] for c, _ in sent if c[0] == "scp"] == [["/l/repo-x", "root@h:/root/repo.tar"]]
+    assert any("tar -xf /root/repo.tar -C /root/repo" in c[-1] for c, _ in sent) and not any("git" in c[-1] for c, _ in sent)
+    # nothing of the provider key or of GitHub reaches the pod
+    assert not any(w in f"{c} {i}" for c, i in _start(True) for w in ("Bearer", "x-access-token", "config/runpod", "GITHUB_TOKEN"))
+
+
+def _launch(d, argv, ledger):
+    """main() up to the reservation check, with git and the ledger replaced; returns (error, git commands)."""
+    calls = []
+
+    def fake_run(cmd, *a, **k):
+        calls.append(cmd)
+        out = "0" * 40 + "\n" if "rev-parse" in cmd else '{"row_id": "other"}\n' if "show" in cmd else ""
+        return types.SimpleNamespace(returncode=0, stdout=out, stderr="")
+    real_run, real_load, old = subprocess.run, J.load_ledger, sys.argv
+    subprocess.run, J.load_ledger = fake_run, lambda clone: ledger
+    sys.argv = ["runpod_job.py", "--name", "exec-E1a", "--ref", "x", "--cmd", "true", "--fetch", "f", "--out", os.path.join(d, "out"),
+                "--max-minutes", "10", "--claims-dir", os.path.join(d, "claims"), "--state-dir", d, *argv]
+    try:
+        J.main()
+    except SystemExit as e:
+        return e, calls
+    finally:
+        subprocess.run, J.load_ledger, sys.argv = real_run, real_load, old
+    raise AssertionError("the launch was not refused")
+
+
+def test_the_programme_selects_the_ledger():
+    with tempfile.TemporaryDirectory() as d:
+        seen = {}
+        ledger = types.SimpleNamespace(programmes=lambda: {"exec-study": "the study"},
+                                       check_launch=lambda rid, programme=None: seen.update(rid=rid, programme=programme) or dict(ROW))
+        e, calls = _launch(d, ["--programme", "exec-study", "--reservation", "r-abc"], ledger)
+        assert "does not contain the reservation row" in str(e) and seen == {"rid": "r-abc", "programme": "the study"}
+        assert any(c[-1].endswith(":results/exec-study/ledger.jsonl") for c in calls)
+        e, calls = _launch(d, ["--programme", "exec-study"], ledger)  # no pod of the study without a reservation
+        assert e.code == 2 and calls == []
+        assert not os.path.exists(os.path.join(d, "claims"))
+
+
+def test_the_programmes_are_the_ledgers():
+    clone = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    m = J.load_ledger(clone)
+    assert tuple(m.programmes()) == J.PROGRAMMES
+    g = m.programmes()["exec-study"]
+    assert (g.cap, g.reserve_factor, g.max_reservation) == (150.0, 1.25, 25.0)
+    assert str(g.path) == os.path.join(clone, "results", "exec-study", "ledger.jsonl")
+
+
 def test_ledger_module_loads_by_path():
     clone = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     m = J.load_ledger(clone)
