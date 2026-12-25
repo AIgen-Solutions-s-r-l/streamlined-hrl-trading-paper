@@ -233,6 +233,25 @@ condition holds for it too. If either fails, H-fixed starts with no offset, and 
 **In both cases** *H-free* (no offsets) describes how much the start matters; it inherits H's selected point,
 so a small difference does not clear the start.
 
+**Outcome of the calibrations** (2026-12-25, untrained policies and fixed rules only, no shortfall computed;
+`checks/exec_pace_calibration.out`, records `xl/exec_pace_common.json` and `xl/exec_pace.json`):
+
+- **The common moderate start passed in each of the three environments, so it is the start that applies.** On
+  `pace_check` H minus F is -0.018 pp (market orders) and +0.032 pp (passive orders) pooled, against a tolerance
+  of 0.25, and at most 0.534 pp in a cell, against 1. No action head of H or F starts with a spread below
+  4.10 pp (the condition asks for at least 1). H's upper level starts by handing down between 27 % and 73 % of
+  the remainder (16th to 84th percentile).
+- **The search's match failed its check** (-0.310 and +0.251 pp pooled; 1.225 pp in a cell). There is therefore
+  no fallback: if the author gives up the common start at the freeze, no fit can start before a further
+  calibration passes.
+- **H-fixed's own offset failed** (1.149 pp in a cell), so H-fixed starts with no offset and hands down about
+  half of the remainder each hour. A comparison of H-fixed with H therefore also contains a difference in
+  starting pace, and is described as such.
+- **What "the same pace" covers.** The acceptance is on the fills of the first hour. Inside that hour H's
+  first slice is faster than F's (0.960 % against 0.846 % of arrival notional with market orders, 0.886 %
+  against 0.787 % with passive ones). The three checks share paths, orders, initialisations and noise, and are
+  not three independent confirmations.
+
 ### 4.4 Details fixed now
 
 - A fit is 465 updates of 128 episodes (9,999,360 simulated hours), each episode used once, drawn from the
@@ -242,6 +261,9 @@ so a small difference does not clear the start.
 - Initialisation and exploration keys: `fold_in(PRNGKey(20261224), 271)`, then the seed, then the arm's index:
   H 0, F 1, H-fixed 2, F-belief 3. H-free uses H's index, so that it and H differ only by the starting offsets.
   A seed uses the same keys in the three environments.
+- A finished hour (nothing left on any asset) leaves the upper level's policy mask and stays in its value mask,
+  as at the slice levels. The horizons are the printed values (1.625, 5.628 and 19.496 h), so the upper level's
+  lambda is 0.9500007 per hour.
 - All of this and the protocol's digest are in one file, `freeze.json`. The selected points, which come after
   the freeze, are in `selection.json`, written by the script. The runner has no other source.
 
@@ -271,6 +293,8 @@ The idealised numbers of `exec_design.py` and `exec_signal_forms.py` use NumPy g
   protocol whose digest matches, the committed selection record, and an opening row on `origin/v2`. A test
   checks that no other module derives a key from the root.
 - **The search's streams are not used at all**, its reserved confirmation stream included.
+- `freeze.json` and `selection.json` are in `results/exec-study/`. The number 20261224 also appears as an
+  unrelated key in `checks/m1_eltra_by_scenario.py`, on M1's simulator; it draws none of this study's streams.
 - Within a seed the three environments share paths and parent orders, so that D in two of them can be
   compared.
 
@@ -284,7 +308,7 @@ The idealised numbers of `exec_design.py` and `exec_signal_forms.py` use NumPy g
 | no eligible grid point | H or F, positive control | study uninformative, stops |
 | | H or F, default market | C3 is not run; its two hypotheses leave the family |
 | | an attribution arm | that arm is dropped; nothing else changes |
-| three or more diverged seeds of H or F in one environment | confirmation | that environment is uninformative. Its hypotheses, and the contrast if it is a control, keep their place in the family with p = 1. If it is the positive control, so is the study |
+| three or more distinct seeds at which H or F diverged, counted together, in one environment | confirmation | that environment is uninformative. Its hypotheses, and the contrast if it is a control, keep their place in the family with p = 1. If it is the positive control, so is the study |
 | | an attribution arm | reported, no comparison |
 | a non-positive execution price or a binding gross cap | any | the episode is counted, reported per arm and kept |
 | a bad but finite policy | any | counts with its own IS |
@@ -328,6 +352,12 @@ missed bar that the arm did not learn the signal.
   final checkpoints.
 - **Every per-seed value is published**, with a plot, because the t-test's level is not guaranteed for a
   skewed mixture of seeds (Section 8).
+- **Cases fixed now.** If an arm's values are identical in every seed, the test is undefined and its p is 1.
+  If D = 0 is rejected and equivalence is found for the same D, the row of Section 9 is "no relevant
+  difference", with the sign and size of the small difference. A contrast that is found without a better
+  recipe, or with the opposite sign, is reported in the table and gets no sentence.
+- **Default market.** Its signal is the constant 0 and its belief is 0 (no hour is expensive). The rules that
+  use the signal carry no information there and are not reported for it.
 
 **Descriptive, no test:** use of the signal by each trained policy, as its IS on the same positive-control
 sets with the signal replaced by the negative control's, minus its IS with the true one; the attribution arms
@@ -367,8 +397,16 @@ planning SD of **2.87 bp**. This is an assumption built from the records, not a 
 - *Normality.* When one seed in ten or twenty misses by 10 bp and the mean is zero, the test at 0.0125 rejects
   in 11 to 12 % of the experiments (`exec_design.txt`). Twenty seeds cannot exclude a rare failure. Claims are
   worded for the seeds run.
-- The power of the whole procedure (gate, family, failures) is simulated in step 8 of the plan and is part of
-  the freeze.
+- *The whole procedure* (gate, family, failures), simulated in `experiments/xl/tools/exec_power.txt`: with
+  normal differences the largest error of Step 2 over the corners is 0.053, within Monte Carlo error of 0.05.
+- *Diverged fits are costly.* A diverged fit gets the immediate rule's shortfall (Section 6). If each fit
+  diverges with probability 0.01, the chance of the row "hierarchy better" at a true D+ of 3.73 bp and SD 2.87
+  falls from 0.98 to 0.79; at 0.02, to 0.64. The rule is kept, because any milder value could make a diverging
+  recipe look better than it is, and the number of diverged fits is reported next to every result.
+- *The family is not protected against skewed seeds either.* If 5 to 10 % of the seeds differ by 10 bp from the
+  rest, the error of Step 2 is 0.13 to 0.20 with the mixture in the positive control only and 0.22 to 0.40
+  with it in all three environments. The per-seed plot is the reader's check, and a result that rests on one
+  or two seeds is described as such.
 
 The number of seeds is not raised after the data are seen. A wide interval is reported as inconclusive. "No
 relevant difference" is concluded from the equivalence test only, never from power or from a large p-value.
@@ -380,7 +418,7 @@ two-level recipe of this protocol, *started as Section 4.3 fixes* (the sentence 
 
 | Outcome (positive control) | What the paper may say | What it may not say |
 |---|---|---|
-| **Uninformative**: futility stop, no eligible point, three diverged seeds, or no arm passes the assay | "Under this budget neither agent reached half the gain of a simple rule that uses the signal, so the experiment cannot tell the recipes apart" (or the failure that occurred) | anything about D, in any environment |
+| **Uninformative**: futility stop, no eligible point, three diverged seeds, or no arm passes the assay | "Under this budget neither agent was shown to reach half the gain of a simple rule that uses the signal, so the experiment cannot tell the recipes apart", with the share each reached (or the failure that occurred) | anything about D, in any environment |
 | **Hierarchy better**: D+ = 0 rejected, D+ > 0 | "With slow information present, the hierarchy executed the same orders at a lower shortfall", the estimate, its interval, and whether the estimate is above or below 3.73 bp | "by a relevant amount", unless the lower end of the 95 % interval is above 3.73; that hierarchies are better in general, or in markets; that the hierarchy *alone*, apart from its two time scales, is the reason |
 | ... and the contrast is found, > 0 | adds "and the advantage was larger than where the signal carries no information" | without it: that the slow information is the reason |
 | ... and F misses the bar | adds the share of G that F reached | that a flat agent cannot, or did not, learn the signal |
@@ -447,7 +485,8 @@ change a margin, or change the grid, the seeds or the selection rule. Each state
 seen. A repair of a code defect that changes numbers is an amendment. After the opening it makes the attempt
 invalid, with one exception: the defect is in the merge or in the report, the files written by the fits and
 evaluations are unchanged (same digests), and the repair makes the code do what this file says. The numbers
-before and after are both published.
+before and after are both published. An amendment changes this file's digest: it also updates the protocol
+digest in `freeze.json`, in the same pull request, and states the digest it replaces.
 
 ## 12. Freeze
 
@@ -472,12 +511,13 @@ plan.
 
 The default is used if there is no answer by the freeze.
 
-1. **Starting pace.** *Default (used without an answer): the rule of Section 4.3, a common moderate start for
-   both arms if its calibration passes, otherwise the search's match, with H-free as the check in both cases.*
-   The author chose a common moderate start for the search on 2026-12-21 (A5); it could not be adopted then
-   because its calibration failed. The other option is the search's match in every case: simpler and already
-   calibrated once, but it starts H's upper level where it hardly explores, which handicaps the hierarchy in
-   the positive control. This is the choice most likely to matter.
+1. **Starting pace.** *Default (used without an answer): the common moderate start, which the rule of Section
+   4.3 selected because its calibration passed in the three environments.* "Moderate" is the midpoint of
+   TWAP's and passive-first's first-hour fills, a definition made by the implementation before any calibration
+   ran; the author confirms it with this decision. The author chose a common moderate start for the search on
+   2026-12-21 (A5), where it could not be adopted because its calibration failed. The other option, the
+   search's match, failed its check here, so choosing it means a new calibration before any fit. This is the
+   choice most likely to matter.
 2. **Bar of the assay.** *Default: 50 % of the hand-written rule's gain (about 7.9 bp).* 60 % (9.5 bp) would
    also exclude the best memoryless rule found without impact (9.0 bp), but a four-hour average of the signal
    would fail it, and the risk of an uninformative study grows.
