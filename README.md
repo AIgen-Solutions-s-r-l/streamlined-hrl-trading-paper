@@ -73,6 +73,7 @@ It trains nothing and backtests nothing. The steps below go further back towards
 | Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-24, working copy: passes. Numbers are compared within 1e-9 relative or 1e-12 absolute and everything else exactly (`checks/compare_outputs.py`), so rounding residuals on another CPU do not fail the run; `--strict` compares byte for byte |
 | ELTRA by scenario (post hoc) | header of `checks/m1_eltra_by_scenario.py` | the primary archive of the release `m1-campaign-2026-12-18`, 139 MB; CPU, under a minute | 2026-12-24 |
 | M1 selection and tables from the raw test outputs | header of `checks/m1_results.py` | release [`m1-campaign-2026-12-18`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-campaign-2026-12-18), 430 MB, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` | 2026-12-18, clean clone: statistics identical |
+| M1, the replications of amendment A9 from the raw episodes | header of `checks/m1_replica_a9_raw.py` | releases `m1-campaign-2026-12-18` and [`m1-replica-a9-2026-12-25`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-replica-a9-2026-12-25), 430 MB each, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` and `results/m1/m1-replica-a9-raw-SHA256SUMS`; CPU, a few minutes | 2026-12-25 |
 | Basis audit from the Binance archive | header of `checks/basis_audit.py` | network; 259 files, checksums in `checks/basis_audit_manifest.json` | 2026-12-18, clean clone: all 259 files fetched again, same checksums, output identical except the access time |
 | Tests of the experiment code | `uv run pytest` in `experiments/m1` and `experiments/data`; edge tests as in `experiments/edge/README.md` | market data for some tests | 2026-12-18, clean clone without market data: M1 64 passed; data and environments 128 passed, 26 skipped; edge 79 passed, 7 skipped |
 | Real-data backtests E1, E4, E5 | `experiments/data/README.md`, then `experiments/edge/README.md` | about 4 GB (spot) and 6 GB (perpetuals) from the Binance archive; CPU | not re-run for this release |
@@ -80,7 +81,7 @@ It trains nothing and backtests nothing. The steps below go further back towards
 | HRL search: the summaries themselves, from the raw fits and evaluations | `experiments/xl/run_mandate.py --stage merge` at the run's commit (`SOURCE_COMMIT`) with its options (`config.json`), both in `results/hrl-search/runs/*/` | releases `hrl-search-mandate-sim-*` (checksums in each run's `raw-SHA256SUMS`) with the run's committed manifests; the merge accepts only the manifest's environment (GPU backend, locked dependencies, source as an archive of the commit) and needs `NSHARDS=3` and a `LAUNCH_ID`; `mandate-sim-09` also the encoder (`--xl1`) | not verified: not re-run |
 | Exploratory campaign XL: the numbers of `docs/xl-results.md` | header of `checks/xl_results.py` | release `xl-2026-12-21`, 347 MB | 2026-12-21 |
 | HRL search: training | plans and settings in `docs/hrl-search-cycles.md`, `experiments/xl/configs/` | RTX 4090 GPUs, 97 GPU-hours for the ten simulator cycles; `mandate-sim-09` also needs an encoder from the XL release | not re-run |
-| M1 training and test evaluation | `docs/protocol-m1.md` §15 from tag `m1-protocol-frozen` | RTX 4090 GPUs, 20 seeds, three campaigns: one GPU per seed in the primary, three seeds per GPU in the two cost campaigns | not re-run |
+| M1 training and test evaluation | `docs/protocol-m1.md` §15 from tag `m1-protocol-frozen` | RTX 4090 GPUs, 20 seeds, three campaigns: one GPU per seed in the primary, three seeds per GPU in the two cost campaigns | not re-run with the same bars; replicated on consistent bars on 2026-12-24 and 25 (amendments A9 and A10, `49dc927`, one GPU per seed) |
 
 ### From tables to artifacts
 
@@ -99,21 +100,22 @@ produced the numbers; a script in `checks/` is at the current commit.
 | Table 7 (H1–H5), Table 8 (all methods), cost sensitivity, learning check, exposure regressions | `m1_results.py` → `.out` | `results/m1/m1-campaign-2026-12-18*/`; raw files in the release | `a171847` (tag `m1-protocol-frozen`) |
 | Table 9 (accounting), §10.2, the flat agent's two modes and H1 with a seed left out (post hoc) | `m1_exposure_modes.py` → `.out` | `results/m1/m1-campaign-2026-12-18/per_seed.json` | `a171847` |
 | Table 10 (ELTRA by scenario, post hoc) | `m1_eltra_by_scenario.py` → `.out` | primary archive of the release `m1-campaign-2026-12-18` | `a171847` |
+| Table 11 and §10.5 (replication on consistent bars, sensitivity analysis) | `m1_replica_a9.py` → `.out` (asserts the rows of the table in the manuscript); criteria from the single episodes, integrity check and ELTRA: `m1_replica_a9_raw.py` → `.out` | `results/m1/m1-campaign-2026-12-18*/`, `results/m1/replica-a9-*/`; raw files in two releases | `49dc927` (replicas), `a171847` (originals) |
 | §10.2 and §10.4, what the regime predicts (post hoc) | `m1_regimes.py` → `.out` | parameters in `experiments/m1/m1/config.py` | `a171847` |
 | §10.4, bars with the open outside the range | `m1_bars.py` → `.out` | simulator of the comparison | `a171847` |
 | §10.1, round-trip costs | `experiments/m1/tools/round_trip_cost.txt` | simulator of the comparison | – |
 | §10.2, compute and latency | none: read from `accounting.json` and `throughput.json` | `results/m1/m1-campaign-2026-12-18*/` | `a171847` |
 | §6.2, power of the controlled comparison | `m1_power.py` → `m1_power_eoa_gru.out` | `results/m1/pilot-val-eoa-gru-2026-12-17/` | `c7a3a2b` |
 | §6.2, v1's power analysis | `power_units.py` → `.out` | – | – |
-| Table 11, row E1 | `e1_stats.py` → `.out` | `results/edge/e1/ledger.jsonl.gz` | prereg. `1133bb2`, runner `77ebc3b` (the ledger holds the hashes from before a rebase; map in `docs/e1-results.md`) |
-| Table 11, row E4; Table 12, row 1 | `e4_stats.py` → `.out` | `results/edge/e4/ledger.jsonl.gz` | prereg. `823c2dd`, runner `f7da96a` |
-| Table 11, row E5; Table 12, rows 2 and 3 | `e5_stats.py` → `.out` | `results/edge/e5/ledger.jsonl.gz` | prereg. `b89bc9f`, runner `d9f1183` |
-| Tables 11 and 12, monthly Sharpe ratios; §11.3, sensitivity to time scale, restarts and benchmark (post hoc) | `edge_sharpe_sensitivity.py` → `.out` | the four ledgers of `results/edge/` | – |
-| Table 12, row 2, Sharpe ratio as first found (post hoc) | `e4_stats.py` → `.out` | `results/edge/e4/diag_markfill/ledger.jsonl.gz` | `0d3ff76`, run from a tree recorded as not clean |
+| Table 12, row E1 | `e1_stats.py` → `.out` | `results/edge/e1/ledger.jsonl.gz` | prereg. `1133bb2`, runner `77ebc3b` (the ledger holds the hashes from before a rebase; map in `docs/e1-results.md`) |
+| Table 12, row E4; Table 13, row 1 | `e4_stats.py` → `.out` | `results/edge/e4/ledger.jsonl.gz` | prereg. `823c2dd`, runner `f7da96a` |
+| Table 12, row E5; Table 13, rows 2 and 3 | `e5_stats.py` → `.out` | `results/edge/e5/ledger.jsonl.gz` | prereg. `b89bc9f`, runner `d9f1183` |
+| Tables 12 and 13, monthly Sharpe ratios; §11.3, sensitivity to time scale, restarts and benchmark (post hoc) | `edge_sharpe_sensitivity.py` → `.out` | the four ledgers of `results/edge/` | – |
+| Table 13, row 2, Sharpe ratio as first found (post hoc) | `e4_stats.py` → `.out` | `results/edge/e4/diag_markfill/ledger.jsonl.gz` | `0d3ff76`, run from a tree recorded as not clean |
 | Trial thresholds SR*(K) | `e5_prereg.py` → `.out` | `results/edge/trials.json` | – |
-| Table 13 (basis audit) | `basis_audit.py` → `.out` | `checks/basis_audit_manifest.json` | protocol `f5ac560`, report `0cb1772` |
+| Table 14 (basis audit) | `basis_audit.py` → `.out` | `checks/basis_audit_manifest.json` | protocol `f5ac560`, report `0cb1772` |
 | §12, counts of the HRL search and the two pairs of cycles | `hrl_search_results.py` → `.out` (asserts the counts in the manuscript) | `results/hrl-search/ledger.jsonl`, `results/hrl-search/runs/*/summary.json` | each run's `SOURCE_COMMIT` (the ledger row names the reservation's commit) |
-| Table 14 (TCA metrics) | definitions, no numbers | – | – |
+| Table 15 (TCA metrics) | definitions, no numbers | – | – |
 | Appendix A examples | `var_cvar_example.py` → `.out` | – | – |
 | Appendix B example | `execution_units.py` → `.out` | – | – |
 | Appendix C, table and schedules | `almgren_chriss.py` → `.out` | – | – |

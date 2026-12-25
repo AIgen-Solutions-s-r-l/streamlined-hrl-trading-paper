@@ -543,3 +543,8 @@ Text and CPU checks only. No section is moved: a second pass follows. Errata: th
 - **Release switch.** `\releasedfalse` in `manuscript/paper.tex`; the flip is in step 3 of the day of the release.
 - **Records left as written:** `docs/hrl-search.md` and `docs/hrl-search-cycles.md` keep "handicaps"; they are the closed protocol and
   the plans as run.
+
+## 2026-12-25: M1, the replications of amendment A9 are written up (issues #95, #1)
+
+The primary replica is "materially different" from the original by A9's criteria, under (a) only (H1's Holm decision). The original campaigns
+stay the confirmatory results and no claim changes. Details and reasons: `docs/decisions/M1.md`, last entry; record: protocol amendment A10.

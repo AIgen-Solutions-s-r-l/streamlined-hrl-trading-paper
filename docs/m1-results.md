@@ -2,6 +2,7 @@
 
 Review item M1 (issue #1). Protocol: `docs/protocol-m1.md`, frozen on 2026-12-18 (tag
 `m1-protocol-frozen`, commit `a171847`), 20 seeds (amendment A5). Incidents: amendments A6, A7 and A8.
+Replication on consistent bars: amendments A9 and A10, and its own section below.
 Every number below is in `checks/m1_results.out` (an independent recomputation) or in the original
 files under `results/m1/<run>/` (Provenance, below). pp = percentage points of 30-day net return.
 
@@ -27,6 +28,9 @@ files under `results/m1/<run>/` (Provenance, below). pp = percentage points of 3
   - At 0.5x costs the signs of H1, H3 and H5 reverse.
   - At 2x costs `hrl2` is near cash (exposure 0.001, turnover 0.005 per episode). Its +0.61 pp
     over `buy_and_hold` is driven by the rule's doubled cost.
+- **Replication on consistent bars (sensitivity analysis, amendments A9 and A10):** "materially different" under
+  criterion (a) only. H1's adjusted p goes from 0.053 to 0.0095 with nearly the same estimate (+0.041 and +0.044 pp). The results above
+  stay the confirmatory ones; H1 stays not supported.
 
 ## Provenance (read this first)
 
@@ -296,7 +300,81 @@ Descriptive, computed after the outcomes. They change no result above. The numbe
   accounting of gross return and costs: `checks/m1_exposure_modes.out`.
 - **ELTRA by scenario**: the R² of volatility is +0.691 on the pooled windows and negative inside every scenario: `checks/m1_eltra_by_scenario.out`.
 - **What the regime leaves to predict**: `checks/m1_regimes.out`. H3 and H4 could hardly show a benefit of ELTRA's 24-hour forecasts.
-- **Inconsistent bars** in the four rescaled scenarios: `checks/m1_bars.out`.
+- **Inconsistent bars** in the four rescaled scenarios: `checks/m1_bars.out`. The campaigns were replicated without the defect (next section).
+
+## Replication on consistent bars (amendments A9 and A10)
+
+**The primary replica is "materially different" from the original by the criteria of A9, under (a) only. The
+original campaigns stay the confirmatory results, H1 stays not supported, and no claim is made, changed or
+withdrawn.** Sources: `checks/m1_replica_a9.out` (committed files: full tables, per-seed differences for the three campaigns)
+and `checks/m1_replica_a9_raw.out` (raw episodes of the two releases: criteria, bootstrap, integrity, ELTRA). Runs:
+`results/m1/replica-a9-{primary,cost0.5,cost2}/`; attempts and incidents: A10.
+
+**What it is.** The three campaigns run again with `--bars consistent`: the high and the low of the four
+rescaled scenarios are extended to contain the open and the close, and nothing else changes. It is a sensitivity analysis decided after the original
+outcomes, with its reading fixed before it ran. It evaluates the test split a second time. It is also a fresh draw of every
+training run, so a difference between the runs is not attributed to the bars alone.
+
+### Primary campaign
+
+Selected learning rates are the same in both runs for all five arms. No episode was imputed in either run. pp of 30-day net return.
+
+| # | run | estimate | 95% t-CI | 95% crossed bootstrap | p (Holm) |
+|---|---|---|---|---|---|
+| H1 hrl2 vs flat | original | +0.0409 | [+0.0080, +0.0738] | [-0.0339, +0.1321] | 0.0528 |
+| | replica | +0.0436 | [+0.0166, +0.0707] | [-0.0306, +0.1316] | 0.0095 |
+| H2 hrl2 vs hrl3 (NI) | original | +0.0370 | [+0.0060, +0.0681] | [+0.0054, +0.0799] | 1.17e-13 |
+| | replica | +0.0401 | [+0.0144, +0.0658] | [+0.0094, +0.0789] | 3.72e-15 |
+| H3 hrl2 vs hrl2_no_eltra | original | +0.0069 | [-0.0177, +0.0314] | [-0.0233, +0.0316] | 0.565 |
+| | replica | +0.0074 | [-0.0161, +0.0308] | [-0.0202, +0.0338] | 0.871 |
+| H4 hrl2 vs hrl2_no_skb | original | -0.0055 | [-0.0108, -0.0003] | [-0.0127, -0.0003] | 0.0811 |
+| | replica | -0.0025 | [-0.0089, +0.0040] | [-0.0122, +0.0035] | 0.871 |
+| H5 hrl2 vs buy_and_hold | original | +0.1725 | [+0.1555, +0.1894] | [-0.0821, +0.4098] | 5.04e-14 |
+| | replica | +0.1746 | [+0.1596, +0.1897] | [-0.0803, +0.4100] | 3.77e-15 |
+
+| arm | net return, original / replica | replica minus original [90% t-CI] | exposure | turnover |
+|---|---|---|---|---|
+| hrl2 | -0.0331 / -0.0309 | +0.0022 [-0.0045, +0.0089] | 0.065 / 0.061 | 0.21 / 0.19 |
+| hrl3 | -0.0701 / -0.0710 | -0.0009 [-0.0099, +0.0081] | 0.140 / 0.147 | 0.42 / 0.44 |
+| flat | -0.0740 / -0.0746 | -0.0005 [-0.0015, +0.0004] | 0.349 / 0.349 | 0.43 / 0.43 |
+| hrl2_no_eltra | -0.0400 / -0.0383 | +0.0017 [-0.0039, +0.0073] | 0.020 / 0.017 | 0.21 / 0.19 |
+| hrl2_no_skb | -0.0276 / -0.0285 | -0.0009 [-0.0071, +0.0053] | 0.060 / 0.055 | 0.18 / 0.18 |
+
+| criterion of A9 item 5 | holds | numbers |
+|---|---|---|
+| (a) a Holm decision at 0.05 changes | **yes**, H1 only | adjusted p 0.0528 → 0.0095 |
+| (b) the sign of H2 or H5 changes | no | +0.0370 → +0.0401; +0.1725 → +0.1746 pp |
+| (c) a learned arm has a positive mean on test | no | -0.0746 to -0.0285 pp |
+| (d) an arm is not shown to be within ±0.25 pp of the original | no | the five 90% intervals lie inside ±0.010 pp |
+
+- **H1.** The estimate hardly moves; the sd of its per-seed differences goes from 0.070 to 0.058 pp, and the p with it. The replica
+  gives no confirmatory evidence for H1, and no claim is drawn from its p. It shows the size of the difference: +0.044 pp, 0.456 pp below the 0.5 pp minimum relevant effect, with a crossed
+  bootstrap interval that contains 0.
+- **The flat agent's modes** (descriptive). Below 0.1% exposure: 13 seeds in the original, 12 in the replica. Above 99%: 7 and 7. One seed of the
+  replica (seed 11) is in between, at 0.150%; it was at 0.075%. The mean H1 difference of the replica is +0.008 pp over
+  the 12 and +0.112 pp over the 7 (original: -0.003 and +0.122). The correlation over seeds between the H1 difference and the difference in
+  exposure is -0.94 (original -0.93).
+- **(d) does not hold:** for every learned arm the 90% interval of the mean difference in net return lies inside ±0.25 pp. That is agreement in mean net
+  return within the margin, nothing more. The margin is wider than every arm's distance from `cash` and than H1, so
+  (d) does not show that the bars had no effect.
+- **ELTRA by scenario** (validation windows, mean over 20 encoders, original → replica). R² of volatility: pooled +0.691 → +0.691;
+  base -0.033 → -0.027, bull -0.302 → -0.308, bear -0.237 → -0.248, sideways -0.105 → -0.109, high_vol -0.145 → -0.148. R² of the
+  return: pooled -0.148 → -0.131, negative in every scenario in both runs.
+
+### Cost campaigns (descriptive, outside the verdict)
+
+| # | 0.5x: estimate, original → replica | p (Holm) | 2x: estimate, original → replica | p (Holm) |
+|---|---|---|---|---|
+| H1 | -0.0118 → -0.0140 | 0.318 → 0.187 | +0.2076 → +0.2352 | 0.00653 → 0.00306 |
+| H2 | +0.0074 → +0.0057 | 6.66e-19 → 5.99e-20 | +0.0499 → +0.0502 | 2.82e-09 → 3e-09 |
+| H3 | -0.0057 → -0.0083 | 0.425 → 0.187 | +0.0118 → +0.0125 | 0.0189 → 0.0103 |
+| H4 | +0.0002 → -0.0006 | 0.93 → 0.617 | -0.0002 → +0.0002 | 0.0429 → 0.143 |
+| H5 | -0.0112 → -0.0136 | 0.0217 → 0.00591 | +0.6118 → +0.6119 | 1.84e-46 → 1.8e-49 |
+
+- **0.5x:** none of (a) to (d) holds. **2x:** (a) holds, for H4 only; (b), (c) and (d) do not.
+- The widest interval of (d) is that of `flat` at 2x, -0.0274 [-0.0746, +0.0198] pp: seed 6 went from 0.04% to 99.7% exposure. At 0.5x three
+  seeds of `flat` changed group: seed 0 from 99.243% to 0.218%, seed 8 from 0.117% to 0.080%, seed 11 from 0.195% to 99.110%. Bars and retraining cannot be told apart here.
+- Intervals of every comparison, per-seed differences and ELTRA's diagnostics of these campaigns are in the two outputs.
 
 ## Infrastructure incidents
 
@@ -356,6 +434,5 @@ launcher logs (`results/m1/campaign-launch-logs/`), causes by the failed attempt
 - The cause of the timeouts of primary phase-B seeds 1, 3 and 5 (no error in their logs).
 - Start and end times of the failed jobs: the launcher logs give pod durations, and only some
   program lines carry a timestamp.
-- ELTRA diagnostics (exploratory under §1) are in the release's `eltra_shard*.pkl` and are not
-  reported here.
+- The effect of the inconsistent bars alone: the replication also redraws every training run.
 - Real-data evaluation: outside this protocol (item B, issue #8).

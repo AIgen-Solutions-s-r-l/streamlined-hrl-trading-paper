@@ -36,7 +36,7 @@ AlphaPulse Research\\
 \maketitle
 
 \begin{abstract}
-We propose a two-level hierarchical reinforcement learning architecture for trading, in which a multi-task LSTM (ELTRA) informs a strategic and an execution agent, and report negative results. In a preregistered comparison on a synthetic regime-switching simulator, with costs and 20 paired seeds, no learned agent beat holding cash, and the two-level hierarchy did not differ significantly from a flat agent ($+0.04$ pp per 30 days, Holm-adjusted $p=0.053$). It was non-inferior to a three-level variant within 0.25 pp, a comparison between near-cash policies. It beat buy-and-hold by 0.17 pp, less than the prespecified relevant effect, with a bootstrap interval over market paths that contains zero. In an exploratory reading, the differences between arms largely follow exposure: the flat agent ended almost entirely in cash or almost fully invested, depending on the seed. Within a scenario the simulator leaves almost nothing to predict about the next 24 hours, so this comparison says little about the architecture. Separately, 17 preregistered trials of 16 simple rules on real cryptocurrency data (development data, assumed costs) found no credible edge; the best-looking one, a hedged carry, earned 2.41\% a year when Treasury bills paid 4.08\%. An exploratory search for an execution task that favours a hierarchy ended without a confirmation attempt; its one apparent advantage was sensitive to the time scale of the advantage estimator.
+We propose a two-level hierarchical reinforcement learning architecture for trading, in which a multi-task LSTM (ELTRA) informs a strategic and an execution agent, and report negative results. In a preregistered comparison on a synthetic regime-switching simulator, with costs and 20 paired seeds, no learned agent beat holding cash, and the two-level hierarchy did not differ significantly from a flat agent ($+0.04$ pp per 30 days, Holm-adjusted $p=0.053$; $+0.04$ pp and $p=0.0095$ in a later replication on repaired price bars, ``materially different'' by preset criteria and supporting no claim). It was non-inferior to a three-level variant within 0.25 pp, both near cash. It beat buy-and-hold by 0.17 pp, less than the prespecified relevant effect, with a bootstrap interval over market paths that contains zero. In an exploratory reading, the differences between arms largely follow exposure: the flat agent ended almost entirely in cash or almost fully invested, depending on the seed. Within a scenario the simulator leaves almost nothing to predict about the next 24 hours, so this comparison says little about the architecture. Separately, 17 preregistered trials of 16 simple rules on real cryptocurrency data (development data, assumed costs) found no credible edge; the best-looking, a hedged carry, earned 2.41\% a year when Treasury bills paid 4.08\%. An exploratory search for an execution task that favours a hierarchy ended without a confirmation attempt; its one apparent advantage was sensitive to the time scale of the advantage estimator.
 \end{abstract}
 
 \textbf{Keywords:} Hierarchical Reinforcement Learning, Algorithmic Trading, Market Regime Detection, LSTM, Architecture Simplification, Empirical Validation, Mean Reversion, Financial Machine Learning
@@ -1574,7 +1574,7 @@ Budget & Executed weights in $\mathcal{W}_{LO}$ & $w\in[0,1]$ binds the target b
 \end{tabular}
 \end{table}
 
-\textbf{Training and selection.} Every learned arm gets $2\times10^7$ hourly environment steps per run and the same tuning grid: learning rate $\in\{10^{-4},3\cdot10^{-4},10^{-3}\}$, with no other tuning and no early stopping. The configuration with the best mean validation return over seeds is selected. There are 20 seeds, paired across arms (same ELTRA, market stream and initialization). The test set is frozen: 5,120 episodes (1,024 per scenario), identical for all methods and seeds, and evaluated once for the selected configurations. Two events qualify ``once''. Before the freeze, a timing run evaluated by mistake seed 0's \texttt{hrl2} and \texttt{flat} and the rules on the test split; the protocol records that its test outputs were deleted unread (amendment A1). During the campaigns, seven test jobs whose first attempt wrote no result were run again (Section~\ref{sec:m1-limits}).
+\textbf{Training and selection.} Every learned arm gets $2\times10^7$ hourly environment steps per run and the same tuning grid: learning rate $\in\{10^{-4},3\cdot10^{-4},10^{-3}\}$, with no other tuning and no early stopping. The configuration with the best mean validation return over seeds is selected. There are 20 seeds, paired across arms (same ELTRA, market stream and initialization). The test set is frozen: 5,120 episodes (1,024 per scenario), identical for all methods and seeds, and evaluated once for the selected configurations. Three events qualify ``once''. Before the freeze, a timing run evaluated by mistake seed 0's \texttt{hrl2} and \texttt{flat} and the rules on the test split; the protocol records that its test outputs were deleted unread (amendment A1). During the campaigns, seven test jobs whose first attempt wrote no result were run again (Section~\ref{sec:m1-limits}). After them, the models of the replication of Section~\ref{sec:m1-replica} were evaluated on the same episodes.
 
 \textbf{Analysis.} The primary endpoint is the 30-day net return after all costs, averaged over test episodes for each seed. The seed is the unit, and methods are compared by per-seed differences. The confirmatory family is listed below. H1 and H3--H5 use two-sided paired $t$-tests. H2 is a one-sided non-inferiority test with margin $\delta=0.25$ percentage points (pp), fixed in advance. Holm's adjustment is applied at familywise $\alpha=0.05$.
 \begin{itemize}
@@ -1608,7 +1608,7 @@ H5 & hrl2 vs buy\_and\_hold & $+0.172$ & $[+0.156, +0.189]$ & $[-0.082, +0.410]$
 
 \textbf{Confirmatory outcome} (Table~\ref{tab:m1-confirmatory}).
 \begin{itemize}
-\item \textbf{H1, not supported} (Holm-adjusted $p=0.053$): the paper does not claim that the hierarchy improves on a flat agent.
+\item \textbf{H1, not supported} (Holm-adjusted $p=0.053$): the paper does not claim that the hierarchy improves on a flat agent. A sensitivity replication does not change this (Section~\ref{sec:m1-replica}).
 \item \textbf{H2, supported.} The two-level hierarchy is non-inferior to the three-level variant within 0.25 pp. The one-sided lower 95\% bound of the difference is $+0.011$ pp.
 \item \textbf{H3 and H4, not supported.} For H4 the point estimate is negative.
 \item \textbf{H5, supported}, with $+0.172$ pp, which is below the 0.5 pp relevant effect. The test treats the test episodes as fixed: the crossed bootstrap interval, which also resamples them, contains zero.
@@ -1732,11 +1732,64 @@ pooled & 4,096 & $-0.148$ & $+0.691$ & $+0.832$ & 0.691 & $+0.576$ & 0.7\% \\
 \item \emph{What it touches.} Seven of the 50 input features, those computed from highs and lows: directly for \texttt{flat} and \texttt{hrl2\_no\_eltra}, through ELTRA for the other arms. The three campaigns used the same generator. In these scenarios the ratios of high and low to the close are functions of the bar's return alone, before and after a minimal repair, which widens the mean log range by a factor of 1.5. The return is itself an input, so the defect distorts inputs that repeat it.
 \item \emph{What it does not touch.} Closing prices, volumes, market returns and the cost of a given order, and so the results of the rules, buy-and-hold and \texttt{cash}, whose signals use closing prices only.
 \end{itemize}
-Its effect on the trained policies, on their orders and returns, and so on the comparisons that involve them, is not known.
+The three campaigns were therefore replicated on consistent bars (Section~\ref{sec:m1-replica}). By the criteria fixed for its reading the primary replica is ``materially different'', because the Holm decision on H1 changes; for each learned arm, the 90\% interval of the mean difference in net return from the original lies within 0.25 pp. The replication also redraws every training run, so the effect of the defect alone on the trained policies, and on the comparisons that involve them, is not known.
 \item \textbf{What the results can and cannot say.} The agents' convergence to near-cash policies is consistent with an edge too small to pay the costs and with a reward whose risk penalties favour zero exposure; the comparison cannot tell these apart. It therefore cannot separate the architectures by skill.
 \item \textbf{No real data for the architecture.} None of these agents was trained or evaluated on real market data (repository issue \#8). The search of Section~\ref{sec:real-data} tests simple rules only, so nothing here bears on how the architecture would behave in real markets.
 \item \textbf{Records and reruns.} The campaigns' own result files, configurations and launch logs are in the repository (an earlier draft wrongly called them lost). Some jobs were rerun after an attempt that wrote no result: nine seeds in phase A (training; a rerun is a fresh training draw) and seven pods in phase B (test), because twelve pods timed out, one never started and one upload to a pod failed. The failed attempts' logs are kept: in nine of the twelve timeouts they show that CUDA failed to initialize and the job ran on the CPU; for the other three they show no error, and the cause is unknown. In one case (cost scale 0.5, seeds 15--17) the first attempt had already trained the ELTRA encoders, which the incident record says were written, so the protocol's rule to rerun only jobs without output is met only in part. No test value appears in the logs of the failed attempts, and no rerun depended on an outcome as far as the records show. The incidents are recorded in the protocol (amendments A6--A8).
 \end{itemize}
+
+\subsection{Replication on Consistent Bars}
+\label{sec:m1-replica}
+
+The three campaigns were run again with the bars repaired: in the four rescaled scenarios the high and the low are extended to contain the open and the close, and nothing else changes. Seeds, random streams, closing prices, test episodes, arms, tuning grid and analysis are those of the originals. How the replication would be read was fixed before it ran, but after the original outcomes were known (protocol, amendment A9; runs in amendment A10).
+
+\textbf{Status.} The replication is a sensitivity analysis. The original campaigns stay the preregistered confirmatory results, and no claim of this paper is made, changed or withdrawn on the strength of a replica's $p$-value. It evaluated the test episodes a second time, with its own trained models. Training on a GPU is not bitwise reproducible, so a replica is also a fresh draw of every training run: a difference between the two runs mixes the bars with retraining and is not attributed to the bars alone.
+
+\begin{table}[!htbp]
+\centering
+\caption{Primary campaign, original and replica on consistent bars (20 seeds, test set, percentage points of 30-day net return). Top: the five comparisons, A minus B. Bottom: the learned arms. ``Replica $-$ original'' is the mean of the per-seed paired differences with its 90\% $t$-interval, the one that criterion (d) reads. The replica is a sensitivity analysis; its $p$-values support no claim.}
+\label{tab:m1-replica}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\hline
+ & Run & Difference & 95\% $t$-CI & 95\% bootstrap CI & $p$ (Holm) \\
+\hline
+H1 hrl2 vs flat & original & $+0.0409$ & $[+0.0080, +0.0738]$ & $[-0.0339, +0.1321]$ & 0.0528 \\
+ & replica & $+0.0436$ & $[+0.0166, +0.0707]$ & $[-0.0306, +0.1316]$ & 0.0095 \\
+H2 hrl2 vs hrl3 (NI) & original & $+0.0370$ & $[+0.0060, +0.0681]$ & $[+0.0054, +0.0799]$ & $1\times10^{-13}$ \\
+ & replica & $+0.0401$ & $[+0.0144, +0.0658]$ & $[+0.0094, +0.0789]$ & $4\times10^{-15}$ \\
+H3 hrl2 vs hrl2\_no\_eltra & original & $+0.0069$ & $[-0.0177, +0.0314]$ & $[-0.0233, +0.0316]$ & 0.5652 \\
+ & replica & $+0.0074$ & $[-0.0161, +0.0308]$ & $[-0.0202, +0.0338]$ & 0.8709 \\
+H4 hrl2 vs hrl2\_no\_skb & original & $-0.0055$ & $[-0.0108, -0.0003]$ & $[-0.0127, -0.0003]$ & 0.0811 \\
+ & replica & $-0.0025$ & $[-0.0089, +0.0040]$ & $[-0.0122, +0.0035]$ & 0.8709 \\
+H5 hrl2 vs buy\_and\_hold & original & $+0.1725$ & $[+0.1555, +0.1894]$ & $[-0.0821, +0.4098]$ & $5\times10^{-14}$ \\
+ & replica & $+0.1746$ & $[+0.1596, +0.1897]$ & $[-0.0803, +0.4100]$ & $4\times10^{-15}$ \\
+\hline
+ & & \multicolumn{2}{c}{Net return} & Exposure & Turnover \\
+Arm & Learning rate, both runs & original / replica & replica $-$ original & original / replica & original / replica \\
+\hline
+hrl2 & $10^{-3}$ & $-0.0331$ / $-0.0309$ & $+0.0022$ $[-0.0045, +0.0089]$ & 0.065 / 0.061 & 0.21 / 0.19 \\
+hrl3 & $10^{-3}$ & $-0.0701$ / $-0.0710$ & $-0.0009$ $[-0.0099, +0.0081]$ & 0.140 / 0.147 & 0.42 / 0.44 \\
+flat & $10^{-4}$ & $-0.0740$ / $-0.0746$ & $-0.0005$ $[-0.0015, +0.0004]$ & 0.349 / 0.349 & 0.43 / 0.43 \\
+hrl2\_no\_eltra & $3\cdot10^{-4}$ & $-0.0400$ / $-0.0383$ & $+0.0017$ $[-0.0039, +0.0073]$ & 0.020 / 0.017 & 0.21 / 0.19 \\
+hrl2\_no\_skb & $10^{-3}$ & $-0.0276$ / $-0.0285$ & $-0.0009$ $[-0.0071, +0.0053]$ & 0.060 / 0.055 & 0.18 / 0.18 \\
+\hline
+\end{tabular}}
+\end{table}
+
+\textbf{Reading.} Amendment A9 calls the replica ``materially different'' from the original if at least one of four criteria holds in the primary campaign. One does, so the replica is \textbf{materially different}, under (a) only (Table~\ref{tab:m1-replica}; \path{checks/m1_replica_a9.out}, and \path{checks/m1_replica_a9_raw.out} from the single episodes).
+\begin{itemize}
+\item \textbf{(a) A Holm decision at 0.05 changes: yes, for H1.} Its adjusted $p$ goes from 0.053 to 0.0095, while its estimate goes from $+0.041$ to $+0.044$ pp and the standard deviation of its per-seed differences from 0.070 to 0.058 pp. The other four decisions are the same.
+\item \textbf{(b) The sign of H2 or H5 changes: no.} H2 goes from $+0.037$ to $+0.040$ pp and H5 from $+0.172$ to $+0.175$ pp.
+\item \textbf{(c) A learned arm has a positive mean net return: no.} The five means lie between $-0.075$ and $-0.028$ pp, below \texttt{cash}.
+\item \textbf{(d) An arm is not shown to be within $\pm0.25$ pp of its original: no.} All five 90\% intervals lie inside $\pm0.010$ pp. This shows that the mean net returns agree within the margin and nothing more. The margin is wider than every arm's distance from \texttt{cash} and than H1 itself, so (d) does not show that the bars had no effect.
+\end{itemize}
+
+\textbf{What follows for H1.} H1 stays not significant in the confirmatory campaign, the replica does not change that, and no claim is drawn from its $p$-value. What the replica shows is the size of the difference: $+0.044$ pp, 0.456 pp below the 0.5 pp minimum relevant effect. The crossed bootstrap interval, which also resamples the market paths, contains zero as in the original. The difference still follows the flat agent's exposure (descriptive): \texttt{flat} is below 0.1\% in 12 seeds, above 99\% in 7 and at 0.15\% in one (13, 7 and none in the original), and the mean H1 difference is $+0.008$ pp over the 12 and $+0.112$ pp over the 7.
+
+\textbf{Cost campaigns} (descriptive, outside the verdict). At 0.5x costs none of the four criteria holds: H1 is $-0.014$ pp against $-0.012$. At 2x costs (a) holds, for H4 only: its adjusted $p$ goes from 0.043 to 0.143 and its estimate from $-0.0002$ to $+0.0002$ pp. In both, every learned arm stays below \texttt{cash} on average and within the margin of (d). The widest interval is that of \texttt{flat} at 2x costs, $-0.027$ $[-0.075,+0.020]$ pp, where one seed went from almost entirely in cash to almost fully invested.
+
+\textbf{Checks.} In each campaign the rules and \texttt{cash}, which use closing prices only, gave the same result as in the original in every test episode, value by value, as they must if the closing prices and costs are the same. No net return, exposure or turnover of a test episode was non-finite in any of the six runs, so nothing was imputed. ELTRA's validation diagnostics keep, in the primary replica, the pattern of Table~\ref{tab:m1-eltra}: a volatility $R^2$ of $+0.691$ on the pooled windows and a negative average inside every scenario. Twenty-eight attempts wrote no result and were run again; the record shows no rerun decided by an outcome (amendment A10).
 
 \section{Search for an Edge on Real Data: a Negative Result}
 \label{sec:real-data}
@@ -1907,7 +1960,7 @@ This paper proposes an architecture: ELTRA, a multi-task LSTM for forecasts and 
 \begin{itemize}
 \item \textbf{Controlled comparison} (Section~\ref{sec:m1-results}). The trained architectures were compared under a frozen protocol, on the simulator used in v1, with transaction costs and 20 paired seeds. No learned agent beat holding cash.
 \begin{itemize}
-\item The two-level hierarchy did not differ significantly from a flat agent after multiplicity adjustment. The flat agent ended almost entirely in cash or almost fully invested, depending on the seed.
+\item The two-level hierarchy did not differ significantly from a flat agent after multiplicity adjustment. A later sensitivity replication on repaired price bars is ``materially different'' by its preset criteria, because the adjusted $p$ of this comparison goes from 0.053 to 0.0095. The estimate goes from $+0.041$ to $+0.044$ percentage points, less than a tenth of the relevant effect in both. The confirmatory result stands, and no claim of superiority is drawn from the replication. The flat agent ended almost entirely in cash or almost fully invested, depending on the seed.
 \item It was non-inferior to a three-level variant within 0.25 percentage points per 30 days, a comparison between two near-cash policies.
 \item It beat buy-and-hold by less than the prespecified relevant effect, a difference driven by buy-and-hold's trading costs. The interval that also resamples the market paths contains zero.
 \item Neither ablation (ELTRA's outputs; the execution agent's access to the shared knowledge base) showed a significant difference. Inside a scenario the simulator leaves almost nothing to predict about the next 24 hours, so these comparisons could hardly show a benefit of ELTRA's forecasts.

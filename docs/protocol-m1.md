@@ -637,6 +637,78 @@ review's and counter-review's analyses of them. No replication run has been made
 been run at smoke scale on CPU only (not a result), and `checks/m1_bars.py` generates the test
 paths without evaluating any policy on them.
 
+**A10, 2026-12-25: the three replications of A9 as they ran, and their reading; no change to any
+frozen element.** The frozen sections and A1 to A9 are left as written. This amendment is a record.
+Sources: `results/m1/replica-a9-launch-logs/` (launch record), `results/m1/replica-a9-*/`,
+`checks/m1_replica_a9.out` and `checks/m1_replica_a9_raw.out`.
+
+1. *When and on what code.* A9 was merged into `v2` on 2026-12-24 at 23:00:43 UTC (merge commit `5ea9da0`). The three replications ran one
+   after the other, each from phase A to the merge (`replica_all.log`, UTC):
+
+   | Campaign | Run | Start | End |
+   |---|---|---|---|
+   | primary | `replica-a9-primary` | 2026-12-24 23:05:45 | 2026-12-25 00:58:27 |
+   | cost 0.5x | `replica-a9-cost0.5` | 2026-12-25 00:58:27 | 2026-12-25 02:26:51 |
+   | cost 2x | `replica-a9-cost2` | 2026-12-25 02:26:51 | 2026-12-25 04:14:31 |
+
+   The code is the one A9 item 2 pins: commit `49dc92734c7d67ced2e1498c95d931338bb277cd`, git tree of `experiments/m1/`
+   `8b2ef8ae0654638ac9bf2fd0b89489a1d4c55ec0`. The driver passed this commit to the launcher for every GPU job (`replica.sh`),
+   and `config.json` of each run, written by its merge job, records it with source `git archive`. One RTX 4090 per job, at most 15 pods at a time, one seed per job in the three campaigns
+   (the originals of the cost campaigns had packed three seeds per GPU in phase A: A6 item 3).
+   Selection and the integrity check ran on the operator's CPU, from a local checkout whose commit the record does not
+   state; both were recomputed from the released raw files at the pinned tree, with the same result
+   (`checks/m1_replica_a9_raw.out`).
+2. *Integrity check of A9 item 4.* Passed in each campaign, on the complete set of 20 seeds and before the
+   merge: 1,680 arrays compared (7 methods x 20 seeds x 12 metrics), 0 different, in each of the three. Recomputed from the
+   released raw files with the same result (`checks/m1_replica_a9_raw.out`).
+3. *Attempts that wrote no result: 28*, all rerun with the same arguments. In every case the program had not
+   started or no pod existed, so there was no outcome to see. No seed and phase needed more than three attempts.
+
+   | Campaign, phase | Seeds | Attempt | Cause |
+   |---|---|---|---|
+   | primary, A | 4, 16 | 1 | time limit of 50 minutes (`exit 124`); the pod's output stops before the line that the GPU check prints, so the program had not started; why the pod hung is not known |
+   | primary, B | 0-5, 7-14 | 1 | launcher: `git fetch` failed on the operator's machine (`cannot lock ref` in the 14 launcher logs, several launchers at once); no pod was created |
+   | primary, B | 14 | 2 | the pod did not answer on ssh for 600 s; removed |
+   | cost 0.5x, A | 5, 8 | 1 | CUDA did not initialise (`cuInit(0)` failed); stopped by the check of item 5 |
+   | cost 0.5x, B | 12 | 1 | the same |
+   | cost 0.5x, B | 1 | 1 | time limit of 30 minutes, as for primary A |
+   | cost 2x, A | 2, 10, 12, 14 | 1 | CUDA did not initialise; stopped by the check of item 5 |
+   | cost 2x, A | 4, 8, 19 | 1 | time limit of 50 minutes, as for primary A |
+
+   No run was impossible in the sense of A9 item 8, and no value was imputed. The launcher's log of
+   every attempt is kept, with the pod's output for the 13 attempts without a result that reached a command. The
+   pods' output of the successful attempts is not in the repository; the program's own logs are.
+4. *A launch stopped by the operator.* A first launch of the primary replica, at 23:01 UTC on 2026-12-24, was stopped after
+   about three minutes because the command that launched it carried a ten-minute limit, which would
+   have killed the driver. By the operator's record no pod had finished its set-up and no file was
+   read. The pods were removed and the replica was launched again at 23:05 (`aborted-launch/`). It is
+   not counted in the 28.
+5. *One addition to the commands of A9 item 8.* In each job of phases A and B and of the merge, between the installation of the
+   environment and `run_campaign.py`, the pod runs `jax.default_backend()` and the job ends there
+   if the answer is not `gpu`. Without it, a pod whose CUDA does not initialise would run the program
+   on its CPU until the time limit, as in the originals (A8 item 2). The check reads the name of
+   the backend and nothing else, and it ends before `run_campaign.py` starts or writes anything in that job. It cannot depend on an outcome. It changes no argument, key or line of the code.
+6. *Verdict, in the words of A9 item 5.* The replica is **materially different** from the original:
+   at least one of (a) to (d) holds in the primary campaign.
+   - (a) **holds**: the Holm decision at 0.05 changes for H1 (adjusted p 0.0528 in the original,
+     0.0095 in the replica; estimate +0.0409 and +0.0436 pp). It does not change for H2 to H5.
+   - (b) does not hold: H2 +0.0370 and +0.0401 pp, H5 +0.1725 and +0.1746 pp.
+   - (c) does not hold: the means of the five learned arms of the replica are between -0.0746 and -0.0285 pp.
+   - (d) does not hold: the five 90% intervals are inside (-0.25, +0.25) pp; the widest is that of `hrl3`,
+     [-0.0099, +0.0081] pp.
+
+   The cost campaigns, descriptive and outside the verdict: at 0.5x none of the four holds; at 2x
+   (a) holds, for H4 (adjusted p 0.0429 and 0.143), and (b), (c) and (d) do not.
+
+   As A9 item 3 fixes, the original campaigns stay the preregistered confirmatory results: H1 stays not
+   supported, and no claim of Section 11 is made, changed or withdrawn on the strength of a replica's
+   p-value. The replica is also a fresh draw of every training run, so its difference from the
+   original is not attributed to the bars alone.
+
+Outcomes seen before this amendment: all test outcomes of the three original campaigns and of the three
+replications. The operator had read the replications by A9 item 5 (`a9_*_read.txt`), and the
+committed checks had recomputed that reading.
+
 ## 15. Reproduction
 
 ```bash
