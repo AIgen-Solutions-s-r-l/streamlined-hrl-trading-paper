@@ -1,9 +1,11 @@
 # Protocol: does a hierarchy execute better than a flat agent, and when? (issues #95, #1)
 
-**Status: DRAFT of 2026-12-25. NOT FROZEN.** No arm of this study has been trained. The only numbers in this
+**Status: FROZEN on 2026-12-25.** At the freeze no arm of this study had been trained beyond the two updates
+per arm of E0's smoke runs, under the test root. The only numbers in this
 file that were computed for it come from fixed rules on a design stream
-(`experiments/xl/tools/exec_sizing.txt`), and from arithmetic on committed records
-(`experiments/xl/tools/exec_design.txt`). Until the freeze (Section 12) the draft may change freely. Design
+(`experiments/xl/tools/exec_sizing.txt`), from arithmetic on committed records
+(`experiments/xl/tools/exec_design.txt`), from the pace calibrations (Section 4.3) and from E0's rates
+(Section 10). From the freeze (Section 12) on, a change is an amendment (Section 11). Design
 choices and reasons: `docs/decisions/XL.md`, section of 2026-12-25. Implementation: `docs/exec-study-plan.md`.
 
 **This is a new study with its own ledger.** The HRL search (`docs/hrl-search.md`) is closed by its amendments
@@ -480,6 +482,14 @@ rate (0.500 USD): such a job then reserves less than 1.25 times its estimate, an
   simulated hours per second), at 0.89 USD per GPU-hour, the most a pod of the study may cost. As soon as a run
   of a fit job has closed with finished fits, all arms' rates are multiplied by billed cost over predicted cost,
   summed over all such runs.
+- **E0 and the plan of the freeze (2026-12-25).** E0 passed on its third run (reservation `c9f351cd` of the
+  third plan; 0.25 USD). Two earlier runs failed before any smoke confirmation and cost 0.27 USD: the first on a
+  program the GPU compiler refused, the second in E0's own script (`docs/decisions/XL.md`). The rates of the
+  run that passed are used, as `bench` wrote them (`results/exec-study/rates.json`): 7,036 simulated hours per
+  second for H, 6,332 for F, 6,436 for F-belief and 78,693 for H-fixed; H-free takes H's. The plan of the check
+  after E0 (`plan-04-after-E0.json`, digest `e273c869b0f2`) gives 0.411 USD per fit on average, a total of
+  117.23 USD with the margin against the cap of 150 USD, **no cut**, and C1 and C2 payable. Billed so far: 0.52
+  USD.
 - **Order and jobs.** E0, E1a, futility check, E2, E1b, opening, C1, C2, C3, C4: seven jobs of 30 to 40 fits
   after E0, each with its own reservation, on one pod with three GPUs. The peak of billed cost plus
   reservation is 123.6 USD if jobs cost their estimate (`exec_design.txt`, part 4).
@@ -558,6 +568,11 @@ plan.
 ## 13. Open decisions for the author
 
 The default is used if there is no answer by the freeze.
+
+**The author's answers, 2026-12-25, given to the operator before the freeze and after E0, when no arm had been
+trained beyond E0's two updates and no shortfall of a trained arm had been read:** the default in all five.
+(1) the common moderate start, with "moderate" as defined below; (2) 50 %; (3) 1.865 bp; (4) 20 seeds; (5) the
+attribution arms are run, ten seeds, first to be cut. Nothing in `xl/exec_freeze.py` changes.
 
 1. **Starting pace.** *Default (used without an answer): the common moderate start, which the rule of Section
    4.3 selected because its calibration passed in the three environments.* "Moderate" is the midpoint of
