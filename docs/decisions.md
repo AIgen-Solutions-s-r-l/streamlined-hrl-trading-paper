@@ -548,3 +548,9 @@ Text and CPU checks only. No section is moved: a second pass follows. Errata: th
 
 The primary replica is "materially different" from the original by A9's criteria, under (a) only (H1's Holm decision). The original campaigns
 stay the confirmatory results and no claim changes. Details and reasons: `docs/decisions/M1.md`, last entry; record: protocol amendment A10.
+
+## 2026-12-25: the execution study is written up as uninformative; structure of the paper (issues #95, #1)
+
+The preregistered execution study stopped at its futility check. The paper reports it in a new §13, without any statement on which agent executes
+better. §1 gets a statement of claims and a reading guide, §9.6 is shortened with its text kept in `docs/v1-baseline-supplement.md`, and §11 is not
+moved. Details and reasons: `docs/decisions/XL.md`, last entry; record: `docs/exec-study-results.md`.

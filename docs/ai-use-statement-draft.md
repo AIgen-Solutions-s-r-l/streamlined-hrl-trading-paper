@@ -75,6 +75,17 @@
   its acceptance); the change of the clock rule (A6); the final round and the stop (A7). Models wrote
   these records too. The record still shows no human review of the mathematics, the code or the manuscript.
 
+## Update of 2026-12-25: the external review and the execution study
+
+- **The review of 2026-12-24** (pull request #93) was written by Codex. It proposed the question of the execution study. The author decided to
+  run the study (`docs/review/2026-12-24-hrl-v2-oracle/CONTRO-REVIEW.md`, last section).
+- **The execution study** (pull requests #98 to #122, except #107 to #109). AI agents wrote the protocol, the code, the reviews and the records, and launched the GPU
+  runs. The pull requests and decisions that name a model name Claude Opus 5.6, Claude Sonnet 5.6 (one step; one review), Codex (`gpt-6.3-astra`) and
+  Gemini 4 Hydrogen and Carbon (reviews). Sonnet 5.6 and Hydrogen are new in the statement.
+- **Human decisions on record.** The author's answers to the protocol's five open decisions (the default in each) and the sign-off of the
+  freeze, both of 2026-12-25 (protocol, Section 13; comment on pull request #119, written by the operator with the author's words).
+- **The write-up** is by Claude Opus 5.6, reviewed by other models. No human review of the study's code or text is on record.
+
 ## The author's answers (2026-12-21)
 
 1. **v1.** AI tools were used extensively for v1, for the text and the code. The record does not
@@ -88,21 +99,23 @@
    in the work, says that such tools are not authors, and makes the authors responsible for all of
    the content (citations in `docs/arxiv-submission.md`). SSRN's own wording was not checked.
 
-## Text in the paper (since 2026-12-21, updated on 2026-12-22)
+## Text in the paper (since 2026-12-21, updated on 2026-12-22 and 2026-12-25)
 
-> **Use of AI Tools.** AI tools were used extensively for the first version of this paper (v1, SSRN
-> 5458097), for its text and its code; the record does not show which tools. This version was
-> prepared with extensive use of AI agents: Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.5 and
-> Claude Fable 5.2 (Anthropic), Codex (OpenAI; model recorded as gpt-6.3-astra) and Gemini 4
-> Carbon (Google). They drafted and revised the text, derived and checked the corrected mathematics,
-> wrote the code of the experiments and of the checks, ran the analyses, checked the references
-> against public records, and reviewed one another's work. In the search of Section 12 an AI agent also
-> launched and recorded the GPU runs and proposed changes to the rules; the decisions recorded as the author's
-> are in `docs/hrl-search.md`. The reviews of the changes made for this
-> version were by models; the record shows no human review of its mathematics, code or text. The author wrote the plan of the revision, set
-> its goals, approved the frozen protocol of the controlled comparison and took the decisions
-> attributed to the author in the repository's decision log (`docs/decisions.md`), among them the
-> removal of the figures of v1 that had no source. No AI tool is an author of this paper.
+> **Use of AI Tools.** AI tools were used extensively for the first version of this paper (v1, SSRN 5458097),
+> for its text and its code; the record does not show which tools. This version was prepared with extensive use
+> of AI agents: Claude Opus 5.5, Claude Opus 5.6, Claude Sonnet 5.5, Claude Sonnet 5.6 and Claude Fable 5.2
+> (Anthropic), Codex (OpenAI; model recorded as gpt-6.3-astra) and Gemini 4 Carbon and Gemini 4 Hydrogen
+> (Google). They drafted and revised the text, derived and checked the corrected mathematics, wrote the code of
+> the experiments and of the checks, ran the analyses, checked the references against public records, and
+> reviewed one another's work. In the search of Section 12 an AI agent also launched and recorded the GPU runs
+> and proposed changes to the rules; the decisions recorded as the author's are in `docs/hrl-search.md`. The
+> study of Section 13 answers a review by Codex; AI agents wrote its protocol and code, ran it and wrote it up,
+> and the author answered the protocol's five open decisions and signed its freeze. The reviews of the changes
+> made for this version were by models; the record shows no human review of its mathematics, code or text. The
+> author wrote the plan of the revision, set its goals, approved the frozen protocols of the controlled
+> comparison and of the execution study, and took the decisions attributed to the author in the repository's
+> decision log (`docs/decisions.md`), among them the removal of the figures of v1 that had no source. No AI tool
+> is an author of this paper.
 
 ## Pending: to be added only after the author's approval
 
