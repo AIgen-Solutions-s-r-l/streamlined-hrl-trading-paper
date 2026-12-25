@@ -20,6 +20,7 @@ import jax
 import jax.numpy as jnp
 
 from . import exec_env as X
+from . import mandate as M
 from . import marms as MA
 from . import mtask as T
 
@@ -69,14 +70,16 @@ def shown(arm: MA.Arm, o: X.Observed) -> jax.Array:
     return jnp.stack((o.y, o.b)[:arm.signal_dim()], -1)
 
 
-def runner(env: X.ExecEnv, arm: MA.Arm):
-    """`mtask.run_episode` in `env`, with the surcharge booked and `arm`'s signal shown."""
+def runner(env: X.ExecEnv, arm: MA.Arm, signal_of: X.ExecEnv | None = None):
+    """`mtask.run_episode` in `env`, with the surcharge booked and `arm`'s signal shown. `signal_of`: show the signal
+    of this environment instead; the surcharge stays `env`'s (protocol, section 7: use of the signal)."""
     if not arm.signal_dim():
         raise ValueError("this arm reads no signal: not an arm of the study")
 
     def run(pol, ep, key, backend, pe, mkt=None, tape="mandate"):
         o = X.observe(env, ep.key, backend.rc.horizon)
-        return T.run_episode(pol, ep, key, backend, pe, mkt, tape, surcharge=o.surcharge, signal=shown(arm, o))
+        seen = o if signal_of is None else X.observe(signal_of, ep.key, backend.rc.horizon)
+        return T.run_episode(pol, ep, key, backend, pe, mkt, tape, surcharge=o.surcharge, signal=shown(arm, seen))
     return run
 
 
@@ -97,5 +100,46 @@ def make_eval(arm: MA.Arm, env: X.ExecEnv, backend, pe):
     return MA.make_eval(arm, backend, pe, runner=runner(env, arm))
 
 
+def expensive_notional(o: X.Observed, out: T.EpOut) -> jax.Array:
+    """[]: arrival notional executed or settled in the expensive hours, from the fills and the cycle. The booked
+    surcharge is not used, so that the two can be compared."""
+    p, st = out.parents, out.steps
+    B = p.B[jnp.arange(o.z.shape[0]) // M.DIRECTIVE_EVERY_H]  # [H, N]
+    fills = jnp.sum((jnp.abs(st.mkt) + jnp.abs(st.pas)).sum(1) * B, -1)  # [H]
+    ends = (p.issue + p.deadline).astype(jnp.int32) - 1  # [K] the hour of the settlement
+    return jnp.sum(o.z * fills) + jnp.sum(o.z[ends] * jnp.sum(jnp.abs(p.settled) * p.B, -1))
+
+
+def upper_shares(o: X.Observed, out: T.EpOut, aux_hour) -> dict:
+    """The hourly shares that H's upper level chose, summed over the asset-hours in which its choice counts (something
+    is left, not the deadline hour: the task hands everything down there), apart for b above and below 0.5."""
+    obs, a = aux_hour[-1][:2]
+    use = obs.live & ~out.steps.is_dl[:, None]
+    res = {}
+    for k, side in (("above", o.b > 0.5), ("below", o.b < 0.5)):
+        m = (use & side[:, None]).astype(jnp.float32)
+        res |= {f"upper_{k}": jnp.sum(m * jax.nn.sigmoid(a)), f"upper_{k}_n": jnp.sum(m)}
+    return res
+
+
+def make_measured_eval(arm: MA.Arm, env: X.ExecEnv, backend, pe, signal_of: X.ExecEnv | None = None):
+    """`make_eval` with what the confirmation reports besides: evaluate(params, ep [E], key) -> (EpOut [E], {measure:
+    [E]}). In the controls `expensive`; for an arm with an upper level also `upper_shares`' sums."""
+    _check_params(pe)
+    H, L, run = backend.rc.horizon, backend.L, runner(env, arm, signal_of)
+
+    def evaluate(params, ep, key):
+        def one(e, k):
+            out, aux_h, _ = run(arm.policy(params, H, L, True), e, k, backend, pe, MA.market_inputs(e, arm.cfg))
+            o, res = X.observe(env, e.key, H), {}
+            if env.control:
+                res["expensive"] = expensive_notional(o, out)
+                if "up0" in arm.levels():
+                    res |= upper_shares(o, out, aux_h)
+            return out, res
+        return jax.vmap(one)(ep, jax.random.split(key, ep.key.shape[0]))
+    return evaluate
+
+
 __all__ = ["HORIZONS_H", "NO_OFFSETS", "KINDS", "study_cfg", "offsets", "make_arm", "shown", "runner",
-           "make_update", "make_eval"]
+           "make_update", "make_eval", "expensive_notional", "upper_shares", "make_measured_eval"]

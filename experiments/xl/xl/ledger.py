@@ -44,7 +44,7 @@ KINDS = ("exploration", "confirmation_open", "confirmation_result", "real_data_s
 STATUSES = {
     "exploration": ("running", "ok", "failed", "abandoned"),
     "confirmation_open": ("opened",),
-    "confirmation_result": ("pass", "fail", "invalid"),
+    "confirmation_result": ("pass", "fail", "invalid", "merged"),  # merged: the execution study's, no verdict
     "real_data_seal": ("sealed",),
     "correction": ("ok",),
 }
