@@ -1,0 +1,8 @@
+NOT A RESULT: smoke run of the execution study's tuning (2 points, H and F, 1 seed, 2 updates of 4 episodes)
+ok    4 fits in each run
+ok    a fit was interrupted, resumed from its checkpoint and its restart counted
+ok    every record of the resumed run is the straight run's, bit for bit
+ok    both runs give the same selection record, input digests apart
+ok    no log holds a shortfall
+ok    the closing outcome counts the fits
+all checks pass

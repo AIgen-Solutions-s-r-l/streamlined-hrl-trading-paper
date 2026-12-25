@@ -22,8 +22,7 @@ SCHEMA = 1
 STARTS = ("common", "match")  # Section 4.3: the common moderate start, or the search's match (A3)
 ENVS = ("positive", "negative", "default")
 MRE = 3.73
-LAMBDA = 0.95  # per slice and per hour: the ends of the horizon grid
-T_SHORT, T_LONG = -1 / (12 * math.log(LAMBDA)), -1 / math.log(LAMBDA)
+HORIZONS_H = {"1.6": 1.625, "5.6": 5.628, "19.5": 19.496}  # hours: the printed values (Section 4.4)
 FIELDS = ("status", "start", "plan", "protocol_sha256", "code_sha256")  # what `build` adds
 
 
@@ -59,8 +58,8 @@ def constants() -> dict:
         evaluation=dict(validation_episodes=256, confirm_episodes=256, checkpoint="final", policy="deterministic"),
         tuning=dict(
             learning_rates=[1e-4, 3e-4, 1e-3],
-            horizons_h={"1.6": T_SHORT, "5.6": math.sqrt(T_SHORT * T_LONG), "19.5": T_LONG},
-            upper_horizon_h=T_LONG,  # H and H-free; H-fixed tunes its only level
+            horizons_h=HORIZONS_H,
+            upper_horizon_h=HORIZONS_H["19.5"],  # H and H-free; H-fixed tunes its only level
             tuned=dict(positive=["H", "F", "H-fixed", "F-belief"], default=hf),
             takes_point_of={"H-free": "H"}, negative_takes_points_of="positive",
             ties=["smaller learning rate", "shorter horizon"], futility_share=0.25),

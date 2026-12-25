@@ -2005,3 +2005,24 @@ nothing was trained.
 | A fifth check, `after-opening`: same cuts, no new one, admission alone decides | a confirmation job that ran out needs a current plan to be reserved again, and after the opening nothing is cut |
 | `--programme exec-study` refuses to start a pod without a reservation | the protocol: a cycle is planned and its reservation merged before it runs |
 | `--bundle` builds the git bundle in a temporary bare repository that borrows the clone's objects, with two refs: `origin/v2` and the job's commit | the confirmation's `verify` reads `origin/v2`; nothing else of the clone (remotes, configuration, other refs) can enter, and the clone is not touched |
+
+## 2026-12-25: execution study, step 6: runner, tuning and selection (issues #95, #1)
+
+`experiments/xl/run_exec.py`, `tests/test_exec_runner.py`, smoke run `checks/exec_runner_smoke.{py,out}` (two updates per fit, NOT A
+RESULT). No GPU job, nothing spent, no trained arm compared.
+
+| Decision | Reason |
+|---|---|
+| `exec_freeze` holds the horizons 1.625, 5.628 and 19.496 h, not the unrounded values | Section 4.4 of the protocol fixes the printed values, and `exec_arms` refuses any other |
+| `--job` instead of the plan's `--env` | E1a and E1b share an environment; reservation, plan and closing outcome name the job |
+| Nothing is evaluated before the final checkpoint | the protocol selects on that one only; intermediate evaluations would cost time and be outcomes nobody may use |
+| A fit ends at its first divergence: non-finite loss, parameter, optimizer state or action, or an episode without a finite shortfall | the grid point is lost already. `run_episode` has one flag for a non-finite action, value and shortfall, so the last two count as divergence too |
+| The tape digests of the pools come from a function of their own, tested against the tape in H's and F's programs | the update returns no parents; the shared code stays as it is |
+| The digests of the validation set are compared when a run starts, before any fit | hardware that gives other bits stops a resume before it costs |
+| The manifest has no commit, plan, reservation or number of shards; it has the code's digest and the kind of GPU | a resumed job has a new reservation, so a new commit and plan, and perhaps fewer GPUs. The numbers must not change |
+| A dead launch's leases are set aside only when the operator names it | after a lost pod nobody else can tell that it is dead |
+| Failed accounting checks do not stop `tune`; `select` makes them again and refuses | a stop would lose the pod's other fits; no point is selected on such a record |
+| `select` takes E1a first and alone; the futility check is written once and copied afterwards | the protocol checks it once, right after E1a |
+| The two rules of the check are evaluated in E1a's run, not by `select` | same device and same programs' precision as the arms |
+| Smoke runs and bench use the `smoke` stream under the test root, and may use a draft freeze | E0 comes before the freeze; a draft must not reach the study's streams |
+| The rate of `bench` includes the market pass | the search's 6,987 and 6,501 hours per second, to which the budget script's overhead ratio refers, do (A2 of its protocol) |

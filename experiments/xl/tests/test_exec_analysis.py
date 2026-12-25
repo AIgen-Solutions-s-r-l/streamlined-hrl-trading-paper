@@ -79,12 +79,12 @@ def test_freeze_holds_the_protocols_numbers(fr):
     for s in ("0.05 / 4, / 4, / 4, / 3, / 2, / 1", "/ 3, / 3, / 2, / 1", "`E[g(A) - 0.5 G] <= 0`", "1.865 bp",
               "**Minimum relevant effect: 3.73 bp**", "**kappa = 80 bp", "**Cap: 150 USD in all**", "times 1.10",
               "at most 25 USD", "1.25 times its estimate", "at least 25 % of the hand-written", "A fit is 465 updates",
-              "E0, E1a, futility check, E2, E1b, opening, C1, C2, C3, C4", "three or more diverged seeds"):
+              "E0, E1a, futility check, E2, E1b, opening, C1, C2, C3, C4", "three or more distinct seeds"):
         assert s in txt, s
     assert an["divisors"] == dict(with_default=[4, 4, 4, 3, 2, 1], without_default=[3, 3, 2, 1])
     assert [an["nulls"][f"{e}_equivalence"]["margin_bp"] for e in FZ.ENVS] == [3.73, 1.865, 3.73]
     assert (an["alpha"], an["assay"]["share"], an["max_diverged_seeds"]) == (0.05, 0.5, 2)
-    assert [round(x, 3) for x in fr["tuning"]["horizons_h"].values()] == [1.625, 5.628, 19.496]
+    assert list(fr["tuning"]["horizons_h"].values()) == [1.625, 5.628, 19.496]
     assert fr["fit"]["updates"] * 128 * 168 == fr["fit"]["simulated_h"] == 9_999_360
     assert sum(j.get("fits", 0) for j in b["jobs"].values()) == 258
     assert set(b["order"]) - {"futility_check", "opening"} == set(b["jobs"])

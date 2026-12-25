@@ -140,21 +140,32 @@ Built. `tools/exec_budget.py` is under `experiments/xl/`; only the launcher is i
 
 ## 6. Runner, tuning and selection: `run_exec.py`
 
-- `run_exec.py --stage {bench,tune,select} --env ... --plan plan.json --reservation ID`. Reuse
-  `run_mandate.fit`, `evaluate`, leases, barriers, manifests and `verify_fit` by import. Move what is needed
-  to `xl/fitting.py` if importing the script is not possible without side effects (a move only, in its own
-  commit).
-- `tune`: the 18 fits of an arm. `select`: Section 4.2 as a pure function of the fits' records
-  (`select_point(records)`), eligibility, ties and futility included; writes `selection.json` with the digest
-  of its inputs.
-- `load_freeze(path)`: every constant of the study from `freeze.json`, checked against the protocol's digest;
-  before the freeze the runner accepts a draft file only under the test root.
-- The parity table and the digests of q, B and y per seed (Section 3 of the protocol).
-- **Tests** (`tests/test_exec_runner.py`): `select_point` on constructed records (ties, divergence, no
-  eligible point, futility on each side of 25 %, evaluated after E1a only); an extra or a missing grid point
-  refused; a confirmation seed refused in `tune`.
-- **Smoke:** a tuning cycle with 2 points, 2 arms, 1 seed, 2 updates on CPU; a kill and a resume give the same
-  record.
+Built. Leases, barriers, manifests and the accounting checks are `run_mandate`'s, imported; the fit and the evaluation
+are the study's own. `--job` replaces `--env`: a job fixes its environment, arms and fits.
+
+    run_exec.py --stage draft  --plan PLAN --out DRAFT             # a draft freeze, for bench and --smoke only
+    run_exec.py --stage bench  --freeze DRAFT --usd-per-gpu-hour P --reservation ROW --out DIR   # rates.json
+    run_exec.py --stage tune   --job E1a --plan PLAN --reservation ROW --out DIR                 # one process per GPU
+    run_exec.py --stage status --reservation ROW --out DIR         # the closing outcome, also after a kill
+    run_exec.py --stage select --runs DIR [DIR ...]                # results/exec-study/selection.json
+
+- **Shards.** `SHARD`, `NSHARDS`, one fresh `LAUNCH_ID` (`tools/run_shards.sh`). Shard 0 splits the fits that are
+  left. A killed run goes on in the same `--out` with a new `LAUNCH_ID` and `--dead-launch <old>`, with any number of
+  GPUs of the same kind.
+- **A fit** (`fit(world, ctx, f, manifest, launch)`): pool, policy key and evaluation set come from the seed, inside
+  `World`. `raw/fit_<label>.pkl` holds `ident`, `params`, `logs`, `tape`, `evaluation`, `diverged`, `divergence`,
+  `simulator`, `problems`, and `meta` (launch, restarts, times). Divergence ends it. A price or gross-cap flag is
+  counted and kept (`check_eval`). `tune` prints no outcome.
+- **Tape.** Digests of q, B and y per pool and for the validation set; the first process records them
+  (`claim_tape`), any other must have the same.
+- **`selection.json`:** `schema`, `kind` (`study`, `smoke`), `note`, `freeze_sha256`, `jobs`, `tuning` (`points`,
+  `selected`, `validation`, as in 8.2), `details` (per arm: `point` with its mean IS and `at_edge`, or null;
+  `diverged_fits`), `futility` (`share`, `bar_bp`, `gain_bp`, `futile`), `stop` (null, `futility`, `no_eligible_point`),
+  `inputs` (digests of the files read), `previous_sha256`. The first `select` takes E1a alone and makes the futility
+  check; later ones add jobs and leave it as it is. `point_of(selection, freeze, env, arm)` gives step 7 the point
+  of any arm in any environment.
+- E2 and E1b start only with a selection record of this freeze whose `stop` is null.
+- **Tests:** `tests/test_exec_runner.py`. **Smoke:** `checks/exec_runner_smoke.py`, output beside it.
 
 ## 7. Runner, sealed confirmation: `run_exec.py --stage {confirm,merge}`
 
