@@ -2154,3 +2154,15 @@ trained, and nothing under `results/`, `experiments/` or in the protocol changed
   is the second, failed run. No number depends on it. The protocol is not edited: `docs/exec-study-results.md` says it.
 - **Licences.** The two releases of 2026-12-25 and `results/exec-study/` are not covered by the licence statements. Nothing was changed; the
   question is point 8 of the author's list in `docs/release-checklist.md`.
+
+**Review** (read-only, by other models, of the section, the abstract, the claims, the conclusion, the results page and §9.6 against the report and
+Sections 7 and 9 of the protocol): Codex (`gpt-6.3-astra`, high) twice, Claude Fable 5.2 (high) once, before Codex. None found a sentence that states D for this study.
+
+| Finding | Answer |
+|---|---|
+| "Turned the signal into a lower cost" reads as a statement on the use of the signal | fixed: only the shortfall on the validation set is stated |
+| Give each agent's share of the rule's gain separately (-8.7 %, -8.5 %), or the common "about 1.3 bp" and "-8 % to -9 %" may suggest that they are alike | not done: the author's brief rules out the two values side by side in the prose. The paper says next to them that they say nothing about D, and that no statement is possible that the agents are alike |
+| The conclusion listed the difference found in the search of §12 under "what the paper supports" | fixed: an apparent advantage, sensitive and not confirmed |
+| The futility bar (25 %, tuning) was mixed up with the assay (50 %, confirmation) | fixed |
+| The start, the conditions of the estimand, what is matched, and the ten seeds of the attribution arms were left out or loose | fixed |
+| §9.6 had dropped consequences of some limitations (regime strategies overstated, dependence on parameters, effect of omitted costs) | restored |
