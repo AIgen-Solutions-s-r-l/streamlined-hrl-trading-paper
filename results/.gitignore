@@ -107,3 +107,34 @@ hrl-search/runs/mandate-rates-gpu/envs*/*
 !hrl-search/runs/mandate-rates-gpu/envs*/bench.json
 !hrl-search/runs/mandate-rates-gpu/envs*/config_bench.json
 !hrl-search/runs/mandate-rates-gpu/envs*/stats_shard0.json
+# Execution study (docs/exec-study-protocol.md): its ledger, the records the confirmation's opening reads from
+# origin/v2 (freeze.json, selection.json), the budget plans, what the merge and the analysis write, and the
+# small files of GPU runs; raw/ (fits, evaluations) stays out.
+!exec-study/
+exec-study/*
+!exec-study/ledger.jsonl
+!exec-study/freeze.json
+!exec-study/selection.json
+!exec-study/plan*.json
+!exec-study/rates.json
+!exec-study/per_seed.json
+!exec-study/disclosures.json
+!exec-study/report.md
+!exec-study/runs/
+exec-study/runs/*
+!exec-study/runs/*/
+exec-study/runs/*/*
+!exec-study/runs/*/config.json
+!exec-study/runs/*/config_*.json
+!exec-study/runs/*/manifest*.json
+!exec-study/runs/*/summary.md
+!exec-study/runs/*/summary.json
+!exec-study/runs/*/stats_shard*.json
+!exec-study/runs/*/bench.json
+!exec-study/runs/*/shard*.out
+!exec-study/runs/*/SOURCE_COMMIT
+!exec-study/runs/*/spend.jsonl
+!exec-study/runs/*/job.log
+!exec-study/runs/*/raw-SHA256SUMS
+!exec-study/runs/*/logs/
+!exec-study/runs/*/logs/*
