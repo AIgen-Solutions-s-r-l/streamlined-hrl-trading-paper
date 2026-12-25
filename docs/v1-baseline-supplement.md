@@ -5,7 +5,8 @@ Directions", was shortened. Most of its lists repeated each other and Sections 9
 as it stood in v2 before that change (`git show e255759:manuscript/paper.tex`), verbatim. It is a corrected v2 text, not v1's:
 v1's wording is in `v1/paper_overleaf_safe.tex`, and what was wrong with it is in `docs/errata.md`.
 
-Nothing was withdrawn. Every limitation and every missing test listed here is still in Section 9.6 of the paper, in fewer words.
+Every limitation and every missing test listed here is still in Section 9.6 of the paper, in fewer words. Design suggestions that are not
+findings (a mean-reversion primitive as a component, a priority for regime detection) are kept only here.
 `\ref{sec:m1-results}` is Section 10 of the paper and `\ref{sec:real-data}` Section 11.
 
 ```latex

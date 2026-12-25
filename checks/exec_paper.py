@@ -73,6 +73,9 @@ need(all(chosen[a][1] == max(fr["tuning"]["horizons_h"], key=fr["tuning"]["horiz
 dearer = {f"{-g:.1f}" for g in gain.values()}
 need(len(dearer) == 1, "the two gains round to one number")
 dearer = dearer.pop()
+shares = [-100 * g / rule for g in gain.values()]
+lo = int(min(shares))
+need(all(lo < x < lo + 1 for x in shares), "both shares between the same two percentages")
 
 # --- the ledger -----------------------------------------------------------------------------------
 closed = [r for r in rows if "closes" in r]
@@ -89,7 +92,7 @@ cap = rows[0]["admission"]["cap_usd"]
 E, A, T = fr["environments"], fr["arms"]["parameters"], fr["tuning"]
 need(E["negative"]["kappa_bp"] == E["positive"]["kappa_bp"] == sizing["kappa"] and E["default"]["kappa_bp"] == 0, "kappa")
 need((sizing["period_h"], sizing["sigma"]) == (E["period_h"], E["signal_noise_sd"]), "the sizing's signal")
-need("Every unit traded in an expensive hour" in proto and "(F about 1.4 times H)" in proto, "the protocol's wording")
+need("Every unit traded in an expensive hour" in proto and "(F about 1.4 times H)" in proto and len(fr["seeds"]["attribution"]) == 10, "the protocol's wording")
 thousands = lambda n: f"{n:,}".replace(",", "{,}")  # noqa: E731
 say = an["verdict"]["positive"]["say"][0]
 design = sizing["kappas"]["80.0"]["gain"]["belief"]  # the hand-written rule against passive-first
@@ -104,11 +107,13 @@ section = [
     f"On {thousands(sizing['n_b'])} design episodes of the positive control it cost "
     f"{design:.2f}~bp less",
     f"{thousands(A['H'])} parameters", f"{thousands(A['F'])} parameters",
-    "about 1.4 times as much for F",
-    f"{n_r} learning rates by {n_h} horizons of the advantage estimator, {two} seeds each; 10M simulated hours per fit; "
+    "about 1.4 times as many for F",
+    f"the hourly level keeps {T['upper_horizon_h']:.1f}~h",
+    f"{n_r} learning rates by {n_h} horizons of the advantage estimator, {two} seeds each",
+    f"10M simulated hours per fit; "
     f"lowest mean IS on {fr['evaluation']['validation_episodes']} validation episodes",
     f"Minimum relevant effect {mre:.2f}~bp",
-    f"{len(fr['seeds']['confirmation'])} paired seeds",
+    f"{len(fr['seeds']['confirmation'])} paired seeds for the main comparisons, ten for the attribution arms",
     rf"at least {100 * share:.0f}\% of what the hand-written rule gains over the passive rule",
     rf"exceed {100 * fr['analysis']['assay']['share']:.0f}\% of that gain",
     f"{cap:.0f}~USD, failed runs included",
@@ -119,6 +124,7 @@ section = [
     f"the passive rule cost {val['passive_first']:.2f}~bp and the hand-written rule {val['belief']:.2f}, a gain of "
     f"{rule:.2f}~bp, so the bar was {bar:.2f}~bp",
     rf"each agent was about {dearer}~bp \emph{{dearer}} than the passive rule",
+    rf"between $-{lo}\%$ and $-{lo + 1}\%$",
     f"None of the {len(fits)} fits had a lower shortfall than the passive rule",
     "``" + say.replace(" %", r"~\%") + "''",
     f"a grid of {WORD[len(grid)]} points with {two} seeds, 10M simulated hours or {fr['fit']['updates']} updates per fit",

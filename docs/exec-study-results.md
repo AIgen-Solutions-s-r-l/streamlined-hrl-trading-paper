@@ -52,12 +52,12 @@ are in `results/exec-study/report.md`, under the same warning. None of them is b
 
 ## What it shows and what it leaves open
 
-- **Shown:** with this recipe and budget (PPO, nine grid points, two seeds, 10M simulated hours per fit) neither agent's selected
-  configuration turned the signal into a lower cost than that of a rule that ignores it, on a task where a hand-written rule that uses it saves
-  about 15 bp (15.78 bp on 2,048 design episodes). This is about these learners on this task.
-- **Not shown:** that the agents ignored the signal. The test for that, their shortfall with the signal replaced by an uninformative
-  one, belonged to the confirmation.
-- **Open:** the review's question, in both directions.
+- **Shown:** with this recipe and budget (PPO, the common moderate start, nine grid points, two seeds, 10M simulated hours per fit) neither agent's selected
+  configuration had a lower shortfall on the validation set than a rule that ignores the signal, where a hand-written rule that uses it saves
+  about 15 bp (15.78 bp on 2,048 design episodes). This is about these trained configurations on this task.
+- **Not shown:** that the agents ignored the signal. The measurement for that, the change in their shortfall when the signal
+  is replaced by an uninformative one, belonged to the confirmation.
+- **Open:** the review's question. Neither that one agent executes better nor that they are alike.
 - **Not known:** the reason. The paper names three hypotheses and tests none: the training budget, the starting pace, the edge of
   the grid.
 
