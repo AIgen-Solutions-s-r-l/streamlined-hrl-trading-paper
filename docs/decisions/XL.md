@@ -2107,3 +2107,16 @@ Gemini Hydrogen on the guard.
 | Guard: fits could be made again after a merge that read them and failed without a row | fixed: `confirm` refuses a job that is closed with all its fits |
 | Guard: a repair row could not be followed by one for a reworded amendment; a new untracked module or a lost status line was accepted | fixed |
 | Guard: a job reserved and closed again after a result could bind changed files | fixed: only closing rows before the first result or repair count |
+
+## 2026-12-25: execution study, E0 failed on the GPU; the belief without a cumulative sum (issues #95, #1)
+
+- **What happened.** The first E0 (reservation `9d76bd13`, 0.143 USD) measured the rates and then stopped in the
+  smoke `tune` of E1a, at the evaluation of the reference rules, with XLA's GPU error "Only one tiled scan per
+  fusion is currently supported". Nothing ran on a GPU before E0, and the CPU compiles the same program.
+- **Cause, as far as it is known.** `exec_env.belief` was the only cumulative sum the study added; the market path
+  of `envs_xl` has one, and the search ran on GPUs with that one alone. The compiler's rule itself was not
+  looked up beyond its message.
+- **Repair.** The belief's running sums are a product with a triangular matrix. On 400 episodes the belief
+  changes by at most 1.4e-6 and crosses the two-level rule's threshold of 0.3 in the same hours (0 of 67,200
+  differ). `checks/exec_reference_rules.out` is unchanged, and the study's tests and the search's golden test pass.
+- **Not shown yet.** That the program now compiles on a GPU: the second E0 is the test.
