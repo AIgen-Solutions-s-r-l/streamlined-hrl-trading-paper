@@ -39,7 +39,7 @@ strategies, performance measurement) are possible cross-lists. arXiv advises "ra
 than one or two cross-lists" ([cross](https://info.arxiv.org/help/cross.html)). If cs.LG is chosen
 as primary or cross-list, the cs policy on position papers above applies.
 
-## Metadata draft (ASCII, 1,501 characters)
+## Metadata draft (ASCII, 1,610 characters)
 
 Title: `Streamlined Hierarchical Reinforcement Learning for Algorithmic Trading: An Architectural Proposal and a Preliminary Synthetic Study`
 
@@ -48,12 +48,12 @@ Author: `Alessio Rocchi`
 Abstract:
 
 ```
-We propose a two-level hierarchical reinforcement learning architecture for trading, in which a multi-task LSTM (ELTRA) informs a strategic and an execution agent, and report negative results. In a preregistered comparison on a synthetic regime-switching simulator, with costs and 20 paired seeds, no learned agent beat holding cash, and the two-level hierarchy did not differ significantly from a flat agent (+0.04 pp per 30 days, Holm-adjusted p = 0.053). It was non-inferior to a three-level variant within 0.25 pp, a comparison between near-cash policies. It beat buy-and-hold by 0.17 pp, less than the prespecified relevant effect, with a bootstrap interval over market paths that contains zero. In an exploratory reading, the differences between arms largely follow exposure: the flat agent ended almost entirely in cash or almost fully invested, depending on the seed. Within a scenario the simulator leaves almost nothing to predict about the next 24 hours, so this comparison says little about the architecture. Separately, 17 preregistered trials of 16 simple rules on real cryptocurrency data (development data, assumed costs) found no credible edge; the best-looking one, a hedged carry, earned 2.41% a year when Treasury bills paid 4.08%. An exploratory search for an execution task that favours a hierarchy ended without a confirmation attempt; its one apparent advantage was sensitive to the time scale of the advantage estimator. This version corrects the first version (SSRN 5458097).
+We propose a two-level hierarchical reinforcement learning architecture for trading, in which a multi-task LSTM (ELTRA) informs a strategic and an execution agent, and report negative results. In a preregistered comparison on a synthetic regime-switching simulator, with costs and 20 paired seeds, no learned agent beat holding cash, and the two-level hierarchy did not differ significantly from a flat agent (+0.04 pp per 30 days, Holm-adjusted p = 0.053; +0.04 pp and p = 0.0095 in a later replication on repaired price bars, "materially different" by preset criteria and supporting no claim). It was non-inferior to a three-level variant within 0.25 pp, both near cash. It beat buy-and-hold by 0.17 pp, less than the prespecified relevant effect, with a bootstrap interval over market paths that contains zero. In an exploratory reading, the differences between arms largely follow exposure: the flat agent ended almost entirely in cash or almost fully invested, depending on the seed. Within a scenario the simulator leaves almost nothing to predict about the next 24 hours, so this comparison says little about the architecture. Separately, 17 preregistered trials of 16 simple rules on real cryptocurrency data (development data, assumed costs) found no credible edge; the best-looking, a hedged carry, earned 2.41% a year when Treasury bills paid 4.08%. An exploratory search for an execution task that favours a hierarchy ended without a confirmation attempt; its one apparent advantage was sensitive to the time scale of the advantage estimator. This version corrects the first version (SSRN 5458097).
 ```
 
 Every number in it is in the paper's abstract, except the SSRN number of v1, which the paper gives
 in "Use of AI Tools". Comments: page and figure count of the final build (2 figures; the local build has
-71 pages).
+72 pages).
 
 ## SSRN
 
