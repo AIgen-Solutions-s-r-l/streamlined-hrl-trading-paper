@@ -1,0 +1,11 @@
+NOT A RESULT: smoke rehearsal of the sealed confirmation (2 seeds, 3 environments, 5 arms, 2 updates of 4 episodes)
+ok    every job made its fits
+ok    C1 killed and resumed gives the straight run's records, bit for bit
+ok    the interrupted fit's restart is counted
+ok    a merge without one job is refused and writes nothing
+ok    the merge is a smoke file with every job complete
+ok    the analysis refuses it
+ok    after the merge the attempt is closed
+ok    no log holds a value of the merge
+ok    no log holds a failure flag
+all checks pass

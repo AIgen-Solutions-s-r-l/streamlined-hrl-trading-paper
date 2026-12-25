@@ -167,23 +167,44 @@ are the study's own. `--job` replaces `--env`: a job fixes its environment, arms
 - E2 and E1b start only with a selection record of this freeze whose `stop` is null.
 - **Tests:** `tests/test_exec_runner.py`. **Smoke:** `checks/exec_runner_smoke.py`, output beside it.
 
-## 7. Runner, sealed confirmation: `run_exec.py --stage {confirm,merge}`
+## 7. Runner, sealed confirmation: `run_exec.py --stage {open,confirm,abandon,merge}`
 
-- `confirm`: needs `ExecAuth`; fits a seed on its own pool, evaluates the final checkpoint on its own set,
-  evaluates the reference rules on the same set. Writes the results to files that `merge` is the first to
-  read, and prints only which jobs are complete. This guards against accidents: whoever holds the files can
-  open them.
-- The records of failures keep three fields apart: infrastructure, divergence, simulator flag.
-  `run_mandate.verify_fit` and `check_result` reject gross-scaled episodes; the study's versions count them.
-- One more evaluation per H and F fit of the positive control: the same sets with the signal of the negative
-  control.
-- `merge`: refuses until every planned artifact exists and verifies; then writes `per_seed.json` (schema: 8.2) and
-  `disclosures.json`.
-- Divergence and flags as in Section 6 of the protocol.
-- **Tests:** a missing seed blocks the merge; no log line holds an IS or a failure flag (a scan of a smoke
-  run); a forced divergence gives the immediate rule's IS; H and F of a seed saw the same tape digest, and a
-  changed one is refused.
-- **Smoke:** 2 seeds, 3 environments, all arms, 2 updates, test ledger and test root.
+Built. `open` and `abandon` were added to the plan's two stages: somebody has to write the opening row with its jobs, and
+the row of a job that the cap refuses, and both need checks.
+
+    run_exec.py --stage open    --plan PLAN --open-the-confirmation          # then merge the ledger on v2
+    run_exec.py --stage confirm --job C1 --plan PLAN --reservation ROW --out DIR      # one process per GPU
+    run_exec.py --stage status  --reservation ROW --out DIR                  # the closing outcome, as in tuning
+    run_exec.py --stage abandon --job C4 --plan PLAN                         # then merge the ledger on v2
+    run_exec.py --stage merge   --runs DIR [DIR ...]                         # results/exec-study/{per_seed,disclosures}.json
+
+- **Rehearsal:** the same commands with `--smoke --ledger FILE` (a ledger outside the study's directory) and explicit
+  `--freeze`, `--selection`, `--out`. The authorisation is then a `RehearsalAuth`, so every key is the test root's. A run
+  without `--smoke` takes the study's own files and `study_auth()` only. `World(fr, env, smoke, auth)` refuses a mixture.
+- **`open`** needs a current `before-opening` plan that can pay C1 and C2, and a selection of every tuning job that was
+  not cut, which `exec_analysis` would accept. The row's `config`: `jobs`, `not_opened` (`{C3: cut |
+  no_eligible_point}`), `dropped_arms`, `plan_sha256`.
+- **`confirm`** shares shards, leases, resume and tape digests with `tune` (`run_job`). The reference rules of every seed
+  come first (`raw/references_s<seed>.pkl`; none in C4, whose sets are C1's), then the fits, each on its seed's own pool
+  and set.
+- **Sealed.** A diverged fit goes on to the planned length with a stand-in, the seed's initial policy: same programs,
+  lines, checkpoints, fields and shapes. Its record says when it diverged; nothing after that is used. This guards
+  against accidents: whoever holds `raw/` can open it.
+- **Measures.** `exec_arms.make_measured_eval(arm, env, backend, pe, signal_of=None)` returns `(EpOut, {measure: [E]})`:
+  the notional executed in expensive hours, from fills and cycle and not from the booked surcharge, and the upper
+  level's chosen shares by b, over the asset-hours in which the choice counts. `signal_of` shows another environment's
+  signal under this one's surcharge; H and F of the positive control get a second evaluation with the negative control's.
+- **`abandon`** writes the 0 USD `abandoned` row only if the cap refuses the job's reservation and no other reservation is
+  open. A later reservation of the job takes it back.
+- **`merge`** first asks for every planned file by name, and only then reads a result. It works out every divergence again,
+  makes the accounting checks (flagged episodes are counted and kept), and compares orders and prices of a seed over all
+  arms, rules, environments and jobs. It writes both files, has `exec_analysis.validate` accept the first, and closes the
+  attempt with a `confirmation_result` row of status `merged`. For a study that stopped before the opening it writes the
+  record of the stop (`--plan` for `not_paid`).
+- **`disclosures.json`:** `fits` (each with `diverged`, `divergence`, `simulator`, `infrastructure_retries`, times; and
+  `values` if its job is not complete), `files` (digests of what was read), `unused_references`.
+- **Tests:** `tests/test_exec_confirm.py` (`tests/exec_confirm_driver.py` makes one fit diverge). **Smoke:**
+  `checks/exec_confirm_smoke.py`, output beside it.
 
 ## 8. Analysis: `xl/exec_analysis.py`, `xl/exec_report.py`, `xl/exec_freeze.py`, `checks/exec_results.py`
 

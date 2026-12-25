@@ -2028,3 +2028,28 @@ RESULT). No GPU job, nothing spent, no trained arm compared.
 | The rate of `bench` includes the market pass | the search's 6,987 and 6,501 hours per second, to which the budget script's overhead ratio refers, do (A2 of its protocol) |
 
 **Review** (Gemini Hydrogen, high; read-only, on the runner, its tests and the smoke script): SHIP, no findings.
+
+## 2026-12-25: execution study, step 7: runner, sealed confirmation (issues #95, #1)
+
+`experiments/xl/run_exec.py` (stages `open`, `confirm`, `abandon`, `merge`), `xl/exec_arms.py` (`signal_of`, `make_measured_eval`),
+`tests/test_exec_confirm.py`, smoke run `checks/exec_confirm_smoke.{py,out}` (two updates per fit, NOT A RESULT). No key of the
+study's confirmation was derived, `open_attempt` was not called, nothing was spent, no trained arm was compared.
+
+| Decision | Reason |
+|---|---|
+| A diverged fit goes on with the seed's initial policy as a stand-in, and its results are stored and marked, not used | dummy work must cost what real work costs: same programs and shapes, so lines, times, speed and file sizes do not differ. Sleeping would need an estimate of the time left |
+| `open` and `abandon` are stages of the runner | the opening row must hold the jobs that the analysis checks, and a job may be given up only because of the cap. By hand both would rest on the operator's care |
+| `abandon` refuses while a reservation is open | closing it may free enough for the job |
+| `merge` asks for all files by name before it reads any | a merge tried too early must not show anything of the finished jobs |
+| The reference rules of a job come before its fits | they are cheap, and a fault of the sets or the hardware then shows before the fits cost |
+| C4 evaluates no reference rules | its sets are C1's, and the analysis takes them from there. Orders and prices are compared between the two |
+| `expensive_share` comes from the fills and the cycle | the analysis checks it against the booked surcharge; taken from the surcharge the check would be empty |
+| `upper_share_b_*`: the shares H's upper level chose, mean over asset-hours with something left, without deadline hours | in the deadline hour the task hands everything down, whatever the level chose. It is the mask of that level's policy update |
+| A non-finite action in the second evaluation (the other signal) counts as a divergence | Section 6 names a non-finite raw action, without saying in which evaluation, and the analysis needs a number there |
+| `bad_price_episodes` and `gross_cap_episodes` of a seed add training and evaluation; `disclosures.json` has them apart | the protocol counts flagged episodes of any fit. A stand-in's episodes are not counted |
+| Digests of the training pools are compared between jobs only on the same kind of hardware and libraries; evaluations always, within 1e-5 | a digest has no tolerance for a last bit |
+| The merge closes the attempt with a row of status `merged`, new in `ledger.STATUSES` | `verify` closes on a result row, and nobody wrote one. pass, fail and invalid are the search's verdicts; here the analysis gives the verdict |
+| The reference rules' programs are compiled at the same time | one after the other they took 53 s of CPU smoke time |
+
+**Review** (Gemini Hydrogen, high; read-only, on the diff of the runner and `xl/` with the protocol's sections 6 and 10 and the plan's 8.2):
+SHIP, no findings. A second reviewer (Gemini Carbon, high) gave no answer within its time limit.
