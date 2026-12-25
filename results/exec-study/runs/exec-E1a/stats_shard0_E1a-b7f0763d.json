@@ -1,0 +1,57 @@
+{
+ "launch_id": "E1a-b7f0763d",
+ "reservation": "b7f0763d49de40fabedfeb08f2ae49c8",
+ "plan_sha256": "e273c869b0f26f4e0f42ecd35b3ffb90aa17dd53e76c729413eec15425ea3b73",
+ "started": "2026-12-25T16:21:21+00:00",
+ "job": "E1a",
+ "fits": [
+  {
+   "label": "positive_H_lr0.0001_T1.6_s2000000",
+   "sim_hours_per_s": 6667.325408134826
+  },
+  {
+   "label": "positive_H_lr0.0003_T1.6_s2000000",
+   "sim_hours_per_s": 6666.34535898763
+  },
+  {
+   "label": "positive_H_lr0.001_T1.6_s2000000",
+   "sim_hours_per_s": 6652.209406565531
+  },
+  {
+   "label": "positive_F_lr0.0001_T1.6_s2000000",
+   "sim_hours_per_s": 6068.5498822543095
+  },
+  {
+   "label": "positive_F_lr0.0003_T1.6_s2000000",
+   "sim_hours_per_s": 6070.839638536874
+  },
+  {
+   "label": "positive_F_lr0.001_T1.6_s2000000",
+   "sim_hours_per_s": 6072.091007147436
+  },
+  {
+   "label": "positive_H_lr0.0001_T1.6_s2000001",
+   "sim_hours_per_s": 6691.627784708148
+  },
+  {
+   "label": "positive_H_lr0.0003_T1.6_s2000001",
+   "sim_hours_per_s": 6691.601795556494
+  },
+  {
+   "label": "positive_H_lr0.001_T1.6_s2000001",
+   "sim_hours_per_s": 6678.9926464712835
+  },
+  {
+   "label": "positive_F_lr0.0001_T1.6_s2000001",
+   "sim_hours_per_s": 6075.723043357802
+  },
+  {
+   "label": "positive_F_lr0.0003_T1.6_s2000001",
+   "sim_hours_per_s": 6076.568831394165
+  },
+  {
+   "label": "positive_F_lr0.001_T1.6_s2000001",
+   "sim_hours_per_s": 6067.19288992077
+  }
+ ]
+}
