@@ -1,0 +1,98 @@
+EXECUTION STUDY: design numbers. Nothing trained; no outcome of a learned arm of this study exists.
+
+1. PARAMETERS with the study's signal added to the hourly inputs (one number; F-belief two)
+   inputs: upper level 1205, slice level 86, F 1288
+   H          142574 parameters (+0.0% of H)   1 hourly evaluation (64 units) + 12 x 20 slice evaluations (64 units); about 8.48M multiply-accumulates per simulated hour (forward)
+   F          141531 parameters (-0.7% of H)   12 x 20 slice evaluations (77 units); about 11.79M multiply-accumulates per simulated hour (forward)
+   H-fixed    107689 parameters (-24.5% of H)   1 hourly evaluation (64 units); slices follow passive-first's rule; about 0.11M multiply-accumulates per simulated hour (forward)
+   H-free     142574 parameters (+0.0% of H)   as H (no pace offsets); about 8.48M multiply-accumulates per simulated hour (forward)
+   F-belief   141608 parameters (-0.7% of H)   12 x 20 slice evaluations (77 units); about 11.79M multiply-accumulates per simulated hour (forward)
+
+2. WHAT MEMORY IS WORTH (no impact, no cap): share of an order executed in expensive hours; 0.5 for a rule
+   that ignores the signal. Memoryless: the best thresholds found, free in the deadline and the hours left
+   D =  2 h   memoryless 0.488   belief 0.471   true state 0.435
+   D =  6 h   memoryless 0.423   belief 0.305   true state 0.188
+   D = 12 h   memoryless 0.340   belief 0.134   true state 0.000
+   D = 24 h   memoryless 0.298   belief 0.095   true state 0.000
+   gain over 0.5, mean of the deadlines: memoryless 0.113, belief 0.249, state 0.344; memoryless / belief = 0.45
+   at kappa 80: memoryless 9.0 bp, belief 19.9 bp
+
+3. POWER (normal seed-level differences, simulated; n = seeds)
+   SD of D over training seeds in the closed search, on ONE common evaluation set (final checkpoints; 01
+   selected), and its one-sided 80 % upper bound:
+     cycle 01: n 5  SD 0.31  upper 0.48
+     cycle 02: n 5  SD 0.39  upper 0.61
+     cycle 03: n 5  SD 1.73  upper 2.69
+     cycle 04: n 4  SD 0.22  upper 0.38
+     cycle 05: n 5  SD 0.23  upper 0.36
+     cycle 06: n 5  SD 0.16  upper 0.25
+     cycle 07: n 5  SD 0.60  upper 0.93
+     cycle 08: n 5  SD 0.09  upper 0.14
+     cycle 09: n 5  SD 0.34  upper 0.53
+     cycle 10: n 5  SD 0.42  upper 0.65
+   largest upper bound among the two-level cycles 01-07: 2.69 bp; path part (two different competent
+   rules, one fresh set of 256 episodes per seed, exec_sizing): 0.99; planning SD 2.87 bp
+   The search never trained an arm on the positive control. Nothing above bounds the SD there, where a seed
+   may find the signal or miss it. So the table gives power against the SD, and the largest SD that keeps 0.80.
+   alpha/4 is the first step of the family of six (protocol, Section 7)
+                                                                       SD 1.00  SD 1.50  SD 2.00  SD 2.87  SD 4.00  SD 5.00  SD 6.00  largest SD for 0.80
+   n 12  primary: D = MRE, two-sided, alpha/4                             1.00     1.00     1.00     0.91     0.61     0.39     0.26    3.31
+   n 12  primary: D = MRE, two-sided, alpha                               1.00     1.00     1.00     0.98     0.84     0.65     0.50    4.21
+   n 12  no relevant difference: TOST +-3.73, D = 0, alpha/4              1.00     1.00     1.00     0.92     0.48     0.18     0.06    3.24
+   n 12  negative control: TOST +-1.865, D = 0, alpha/4                   1.00     0.88     0.48     0.08     0.01     0.00     0.00    1.61
+   n 12  negative control: TOST +-1.865, D = 0.5, alpha/4                 0.97     0.70     0.37     0.07     0.01     0.00     0.00    1.35
+   n 12  assay: true gain 75 % of the rule's 15.8, bar 50 %, alpha/2 one-sided   1.00     1.00     1.00     0.99     0.87     0.70     0.54    4.41
+   n 16  primary: D = MRE, two-sided, alpha/4                             1.00     1.00     1.00     0.98     0.80     0.57     0.39    3.99
+   n 16  primary: D = MRE, two-sided, alpha                               1.00     1.00     1.00     1.00     0.93     0.80     0.65    5.00
+   n 16  no relevant difference: TOST +-3.73, D = 0, alpha/4              1.00     1.00     1.00     0.99     0.76     0.40     0.15    3.87
+   n 16  negative control: TOST +-1.865, D = 0, alpha/4                   1.00     0.98     0.76     0.20     0.01     0.00     0.00    1.93
+   n 16  negative control: TOST +-1.865, D = 0.5, alpha/4                 1.00     0.86     0.58     0.16     0.01     0.00     0.00    1.61
+   n 16  assay: true gain 75 % of the rule's 15.8, bar 50 %, alpha/2 one-sided   1.00     1.00     1.00     1.00     0.96     0.84     0.69    5.24
+   n 20  primary: D = MRE, two-sided, alpha/4                             1.00     1.00     1.00     1.00     0.91     0.71     0.52    4.59
+   n 20  primary: D = MRE, two-sided, alpha                               1.00     1.00     1.00     1.00     0.98     0.89     0.75    5.61
+   n 20  no relevant difference: TOST +-3.73, D = 0, alpha/4              1.00     1.00     1.00     1.00     0.90     0.62     0.31    4.42
+   n 20  negative control: TOST +-1.865, D = 0, alpha/4                   1.00     1.00     0.90     0.38     0.03     0.00     0.00    2.20
+   n 20  negative control: TOST +-1.865, D = 0.5, alpha/4                 1.00     0.94     0.72     0.29     0.03     0.00     0.00    1.84
+   n 20  assay: true gain 75 % of the rule's 15.8, bar 50 %, alpha/2 one-sided   1.00     1.00     1.00     1.00     0.99     0.92     0.80    6.00
+   n 30  primary: D = MRE, two-sided, alpha/4                             1.00     1.00     1.00     1.00     0.99     0.91     0.77    5.78
+   n 30  primary: D = MRE, two-sided, alpha                               1.00     1.00     1.00     1.00     1.00     0.98     0.91    7.08
+   n 30  no relevant difference: TOST +-3.73, D = 0, alpha/4              1.00     1.00     1.00     1.00     0.99     0.90     0.69    5.54
+   n 30  negative control: TOST +-1.865, D = 0, alpha/4                   1.00     1.00     0.99     0.75     0.20     0.02     0.00    2.78
+   n 30  negative control: TOST +-1.865, D = 0.5, alpha/4                 1.00     0.99     0.91     0.58     0.16     0.02     0.00    2.32
+   n 30  assay: true gain 75 % of the rule's 15.8, bar 50 %, alpha/2 one-sided   1.00     1.00     1.00     1.00     1.00     0.99     0.94    7.45
+
+   Size of the two-sided t-test at a true mean of 0 when seeds are a mixture (share p shifted by 10 bp, SD 1):
+     p 0.05: SD 2.4, rejects 0.116 at level 0.0125, 0.201 at 0.05
+     p 0.10: SD 3.2, rejects 0.113 at level 0.0125, 0.123 at 0.05
+     p 0.20: SD 4.1, rejects 0.042 at level 0.0125, 0.076 at 0.05
+     p 0.50: SD 5.1, rejects 0.015 at level 0.0125, 0.051 at 0.05
+
+4. BUDGET. Rate: the search's cycles 02, 03, 05, 06 (16 fits of 10M simulated hours each, validation,
+   evaluation, controls, setup and rejected pods included): 0.506 GPU-h and 0.450 USD per fit
+   | Cycle | Arms | Fits | GPU-h | USD |
+   |---|---|---:|---:|---:|
+   | E1 tuning, positive control | H, F, H-fixed, F-belief | 72 | 36.4 | 32.4 |
+   | E2 tuning, default market | H, F | 36 | 18.2 | 16.2 |
+   | C1 confirmation, positive control | H, F | 40 | 20.2 | 18.0 |
+   | C2 confirmation, negative control | H, F | 40 | 20.2 | 18.0 |
+   | C3 confirmation, default market | H, F | 40 | 20.2 | 18.0 |
+   | C4 attribution, positive control | H-fixed, F-belief, H-free (10 seeds) | 30 | 15.2 | 13.5 |
+   | E0 GPU smoke, rates, one resumed pod | all | - | 4.5 | 4.0 |
+   | subtotal | | 258 | 135.0 | 120.2 |
+   | reserve for failed pods and rate error | | - | 33.5 | 29.8 |
+   | cap | | | 168.5 | 150.0 |
+   the reserve is 25% of the subtotal: the cap holds if a fit costs up to 0.566 USD, +26% of the measured rate
+   cuts, in this order: C4 with the tuning of H-fixed and F-belief (-29.7); C3 with E2 (-34.2)
+
+   Jobs in order; a reservation is 1.25 x its estimate, at most 25 USD. Peak = billed + reservation,
+   with every job billed at its estimate, and with every job billed at its whole reservation
+   | Job | Fits | Estimate | Reservation | Peak, as planned | Peak, all at the reservation |
+   |---|---:|---:|---:|---:|---:|
+   | E0 | - | 4.0 | 5.0 | 5.0 | 5.0 |
+   | E1a H, F positive | 36 | 16.2 | 20.3 | 24.3 | 25.3 |
+   | E2 H, F default | 36 | 16.2 | 20.3 | 40.5 | 45.5 |
+   | E1b H-fixed, F-belief | 36 | 16.2 | 20.3 | 56.7 | 65.8 |
+   | C1 | 40 | 18.0 | 22.5 | 75.2 | 88.3 |
+   | C2 | 40 | 18.0 | 22.5 | 93.2 | 110.8 |
+   | C3 | 40 | 18.0 | 22.5 | 111.2 | 133.4 |
+   | C4 | 30 | 13.5 | 16.9 | 123.6 | 150.2 |

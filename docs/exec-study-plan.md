@@ -1,0 +1,183 @@
+# Execution study: implementation plan
+
+For [`docs/exec-study-protocol.md`](exec-study-protocol.md) (draft). Steps are in dependency order. Each is
+one pull request of at most about 1,500 changed lines, tests included; the line counts are estimates. Nothing
+in steps 1 to 8 trains beyond smoke scale or compares trained arms. Step 9 is the freeze. Every path is under
+`experiments/xl/` unless it starts with `docs/`, `results/`, `checks/` or `tools/`.
+
+**Rules for every step.** The search's code paths keep their numbers: with the new options off, `run_episode`,
+the arms and the runner return what they return today, bit for bit (a golden test on two episodes and one PPO
+update, recorded in step 1 before any change). `results/hrl-search/`, `docs/hrl-search.md`, `xl/confirm.py`'s
+rules and `envs_xl` are not changed. Smoke outputs carry "NOT A RESULT", and a smoke run never prints a
+difference between trained arms.
+
+| Step | What | Depends on | Lines |
+|---:|---|---|---:|
+| 1 | streams, seeds, guard | - | 700 |
+| 2 | control environments and surcharge | 1 | 1,100 |
+| 3 | arms: signal, horizon, H-fixed, F-belief, H-free, masks | 2 | 1,400 |
+| 4 | pace calibration: common start, fallback, rule | 3 | 1,300 |
+| 5 | ledger, budget script, launcher | 1 | 800 |
+| 6 | runner: tuning and selection | 3, 4, 5 | 1,400 |
+| 7 | runner: sealed confirmation | 6 | 1,200 |
+| 8 | analysis and decision table | 1 | 1,300 |
+| 9 | GPU smoke, rates, rehearsal, freeze | 7, 8 | 500 |
+
+## 1. Streams, seeds, guard: `xl/exec_streams.py`
+
+- `ROOT = 20261224`, `STREAMS` and the seed ranges exactly as in Section 5 of the protocol.
+- `stream_key(name, sub, purpose, auth=None)`; `purpose` is one of `design`, `norm`, `pace`, `tune`, `smoke`,
+  `confirm`.
+- `check_seeds(purpose, seeds)`. `ExecAuth`, `open_attempt(...)`, `verify(auth)`: frozen-protocol digest,
+  selection record, opening row on `origin/v2`, clean tree, code digest equal to the opening's, one opening
+  ever. Follow `xl/confirm.py`; a test ledger uses another root.
+- Tests and rehearsals use a test root and a test ledger, with their own authorisation path that can never
+  yield a study key.
+- `ExecDataSet`, with the interface of `campaign.DataSet` (`block`, `n_blocks`, `key`), so that
+  `campaign.market` takes it.
+- **Tests** (`tests/test_exec_streams.py`): every purpose-stream pair allowed or refused as in the table;
+  episode keys of all streams pairwise distinct on a sample; `design_a` and `design_b` equal to the sizing
+  script's; no other module folds the root (a source scan), the sizing script included, which from this step
+  imports its keys; a second opening refused; a changed protocol file refused.
+- Golden records of the search's paths (`tests/golden_exec.json`), made at the commit before step 2.
+
+## 2. Control environments: `xl/exec_env.py`, `xl/mtask.py`
+
+- `cycle`, `signal`, `belief`, moved from `tools/exec_sizing.py`, which then imports them. `ExecEnv(name,
+  kappa, sigma)` for `positive`, `negative`, `default`, and `observe(env, ep_key, H) -> (z, y, b)`.
+- `mtask.run_episode(..., surcharge=None, signal=None)`: `surcharge` [H] in fractions of arrival notional. At
+  each slice `surcharge[h] |fill| B` is added, and the same on the settled remainder; a new field
+  `Parents.state` and a new part in `Steps`. `S = cost + timing + state`. Not in cash. `MHour.signal`.
+- `task_params(pe, max_gross=2.0)`: the study passes 100.
+- Host side: `PER_PARENT`, `parents_np`, `pooled_is(part="state")`, `summary`, and the accounting checks of
+  `run_mandate.check_result` (`S = cost + timing`, the cash reconciliation) take the new part; market, passive
+  and settlement charges are kept apart for the tests.
+- The reference rules (`two_level`, memoryless, state) with their constants read from
+  `tools/exec_sizing.json`.
+- **Tests** (`tests/test_exec_env.py`): options off, golden equality; `S(control) = S(default) + kappa x
+  expensive share` for fixed rules; cash, weights and fills equal with the surcharge on and off; signal law
+  equal in the two controls, correlation with z near 1 / sqrt(17) in one and 0 in the other; belief against
+  brute force on short sequences; no input of any arm depends on z in the negative control or on the phase,
+  except through y; the shares are the same in the reward and in the endpoint.
+- **Smoke:** the reference rules through this path, with the surcharge booked during the episode, at caps 2
+  and 100, buys and sells apart, give the numbers of the committed `exec_sizing.txt`, which adds the surcharge
+  afterwards at cap 2 (tolerance 1e-3 bp on the pooled IS, float64 denominators).
+
+## 3. Arms: `xl/marms.py`
+
+- `Shared.signal` in {0, 1, 2} (none, y, y and belief): a global hourly part `signal` in `upper_parts` and so
+  in F's hourly part. `Shared.horizon_h`: T of the sending level; H's upper level fixed at 19.496 h;
+  `level_lambda` reads them when set.
+- H's slice level gets `asset_id` and `signal` (option `lower_full`, on for the study), so that information is
+  equal at the level that sends orders.
+- H's upper level: a coordinate whose asset has nothing left, or no active parent, has its mean and log-std
+  fixed at 0 in the rollout and in PPO's re-evaluation (the device of `fix_passive`, per step), and an hour
+  with nothing left on any asset leaves the policy mask (option `mask_done`, on for the study).
+- `HCfg.lower = "learned" | "passive_first"`: H-fixed has only the `up0` level, and its slices call
+  `mtask.control("passive_first").slice`, without the learned arms' deadline floor. This needs changes in
+  `Arm.levels`, `policy_h`, `trajectories`, `make_arms`, `f_hidden` (no parameter match) and the pace lookup,
+  which all assume a learned slice level. It starts with H's upper offset. F-belief starts with no offsets, as
+  F.
+- `trajectories`: the reward includes the surcharge part.
+- F-belief: `FCfg.belief`. H-free: `init_pace = "default"`.
+- **Tests** (`tests/test_exec_arms.py`): the information test by input names; parameters within 5 %, and equal
+  to the numbers in the protocol; lambda per level for the three horizons; an untrained H-fixed equals the
+  rule fed the same shares; F-belief differs from F by one input; one PPO update finite for each arm in each
+  environment.
+- **Smoke:** two updates of every arm on CPU at 4 environments, a save and a restore.
+
+## 4. Pace calibration: `xl/pace.py`, `checks/exec_pace_calibration.py`
+
+- Streams and initialisation seeds as parameters, study streams, noise keys of the check different from the
+  calibration's. The acceptance is A3's.
+- One calibration, checked in the three environments; writes `xl/exec_pace.json` and
+  `checks/exec_pace_calibration.out`.
+- Reports the spread of H's starting hourly share.
+- The common moderate start of Section 4.3 of the protocol (first choice): a joint search on both arms' offsets
+  that targets the acceptance itself, with the non-degeneracy check of A5 as a condition; its record
+  `xl/exec_pace_common.json` and its check output are committed. The fallback (A3's match) is calibrated and
+  checked as well. A pure function `start_that_applies(records)` implements item 3 of Section 4.3 and is the
+  only source of `freeze.json`'s start. About 700 more lines; a pull request of its own if the step exceeds
+  1,500 lines.
+- **Tests:** a record with a tampered number, another configuration or a missing environment is refused.
+
+## 5. Ledger, budget, launcher: `xl/exec_ledger.py`, `tools/exec_budget.py`, `tools/runpod_job.py` (repository root)
+
+- `xl/ledger.py` gets a `Programme(path, cap, reserve_factor, max_reservation)` value; the search's constants
+  become its default one, so its behaviour and tests do not change. The study's:
+  `results/exec-study/ledger.jsonl`, 150, 1.25, 25. Today `check_launch` compares with the module's own cap
+  and `is_production` knows one path only; both must take the programme.
+- `tools/exec_budget.py`: rates, billed cost and open reservations in, plan out. Jobs, order and cuts as in
+  Section 10 of the protocol; work already done is not a cut. Writes the plan (fits per shard, estimate,
+  reservation, timeout) and its digest.
+- `runpod_job.py`: `--programme exec-study` selects the ledger, for reservation and price checks.
+- `results/.gitignore`: exceptions for `exec-study/ledger.jsonl` and the small files of its runs.
+- **Tests:** admission at the cap's edge; the planned sequence of reservations fits under 150, also with 25 %
+  overruns and one repeated job; each cut at each of the three checks; the search's ledger tests unchanged.
+
+## 6. Runner, tuning and selection: `run_exec.py`
+
+- `run_exec.py --stage {bench,tune,select} --env ... --plan plan.json --reservation ID`. Reuse
+  `run_mandate.fit`, `evaluate`, leases, barriers, manifests and `verify_fit` by import. Move what is needed
+  to `xl/fitting.py` if importing the script is not possible without side effects (a move only, in its own
+  commit).
+- `tune`: the 18 fits of an arm. `select`: Section 4.2 as a pure function of the fits' records
+  (`select_point(records)`), eligibility, ties and futility included; writes `selection.json` with the digest
+  of its inputs.
+- `load_freeze(path)`: every constant of the study from `freeze.json`, checked against the protocol's digest;
+  before the freeze the runner accepts a draft file only under the test root.
+- The parity table and the digests of q, B and y per seed (Section 3 of the protocol).
+- **Tests** (`tests/test_exec_runner.py`): `select_point` on constructed records (ties, divergence, no
+  eligible point, futility on each side of 25 %, evaluated after E1a only); an extra or a missing grid point
+  refused; a confirmation seed refused in `tune`.
+- **Smoke:** a tuning cycle with 2 points, 2 arms, 1 seed, 2 updates on CPU; a kill and a resume give the same
+  record.
+
+## 7. Runner, sealed confirmation: `run_exec.py --stage {confirm,merge}`
+
+- `confirm`: needs `ExecAuth`; fits a seed on its own pool, evaluates the final checkpoint on its own set,
+  evaluates the reference rules on the same set. Writes the results to files that `merge` is the first to
+  read, and prints only which jobs are complete. This guards against accidents: whoever holds the files can
+  open them.
+- The records of failures keep three fields apart: infrastructure, divergence, simulator flag.
+  `run_mandate.verify_fit` and `check_result` reject gross-scaled episodes; the study's versions count them.
+- One more evaluation per H and F fit of the positive control: the same sets with the signal of the negative
+  control.
+- `merge`: refuses until every planned artifact exists and verifies; then writes `per_seed.json` and
+  `disclosures.json`.
+- Divergence and flags as in Section 6 of the protocol.
+- **Tests:** a missing seed blocks the merge; no log line holds an IS or a failure flag (a scan of a smoke
+  run); a forced divergence gives the immediate rule's IS; H and F of a seed saw the same tape digest, and a
+  changed one is refused.
+- **Smoke:** 2 seeds, 3 environments, all arms, 2 updates, test ledger and test root.
+
+## 8. Analysis: `xl/exec_analysis.py`, `checks/exec_results.py`
+
+- `assay(per_seed)`, `family(per_seed, freeze)` (six p-values, or four without the default market; divisors
+  from `freeze.json`), `verdict(...)`: the row of Section 9 and its sentence, and `report.md`. Input:
+  `per_seed.json` only. Margins, levels, seeds and divisors come from `freeze.json`, never from the command
+  line.
+- **Tests** (`tests/test_exec_analysis.py`), on simulated values only: each p-value against SciPy; one
+  constructed data set for every row of the decision table; familywise error at most 0.05 (within Monte Carlo
+  error) at the corners: D = 0 everywhere, |D| at each margin, D+ = D- different from 0 with D0 = 0, and
+  mixtures; every case of Section 6; power equal to `tools/exec_design.txt` for three cells; NaN or 19 seeds
+  refused.
+- `tools/exec_power.py`: power and error of the whole procedure (gate, family, divergences, correlated
+  environments, skewed mixtures of seeds), with its output committed for the freeze.
+- This step can be written in parallel with steps 2 to 7.
+
+## 9. GPU smoke, rates, rehearsal, freeze
+
+1. Plan and reservation of E0 (4 USD) in the ledger, merged first.
+2. E0 on one GPU: `--stage bench` for each arm (simulated hours per second, memory at 128 environments), then
+   a two-update smoke of `tune`, `confirm` and `merge` on the smoke stream, with a kill and a resume. No IS is
+   printed.
+3. `tools/exec_budget.py` with the measured rates; the plan and its cuts are committed.
+4. Rehearsal: `merge` and `verdict` on simulated per-seed files: every row of the decision table, every
+   failure case, every cut.
+5. The freeze pull request: the checklist of Section 12 of the protocol.
+
+After the author's sign-off: E1a, `select` and the futility check, E2, E1b, the budget check, the opening, C1
+to C4, `merge`, results. Each cycle is planned and reserved in the ledger before it runs. A pod has three
+GPUs, as in the search. By the measured rates E1 and E2 take about 18 hours of such a pod, C1 to C4 about 25;
+several pods can run at once within the reservation rule.
