@@ -1,0 +1,11 @@
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+deployed {'id': 'x1ttuhv7otst22', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+shard 0: exit 0 in 17.3 min
+terminated 1 pods; pods left: 14; spent $-97.12; balance $197.97

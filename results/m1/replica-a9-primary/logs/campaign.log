@@ -1,0 +1,2 @@
+[2026-12-25T00:36:49] selection: {"hrl2": 0.001, "hrl3": 0.001, "flat": 0.0001, "hrl2_no_eltra": 0.0003, "hrl2_no_skb": 0.001}
+[2026-12-25T00:55:51] merged 20 shards -> /root/repo/results/m1/replica-a9-primary/summary.md

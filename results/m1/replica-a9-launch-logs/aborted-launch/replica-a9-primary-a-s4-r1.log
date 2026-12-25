@@ -1,0 +1,16 @@
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+terminated 0 pods; pods left: 3; spent $0.00; balance $117.63
+Traceback (most recent call last):
+  File "<operator>/frozen/tools/runpod_run.py", line 157, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<operator>/frozen/tools/runpod_run.py", line 140, in main
+    pods.append(deploy(f"m1-{i}", a.gpu_type, a.cloud, pub)); print("deployed", pods[-1], flush=True)
+                ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<operator>/frozen/tools/runpod_run.py", line 51, in deploy
+    time.sleep(20)
+    ~~~~~~~~~~^^^^
+KeyboardInterrupt

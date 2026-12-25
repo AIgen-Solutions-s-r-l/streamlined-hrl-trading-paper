@@ -1,0 +1,181 @@
+{
+  "scale": {
+    "name": "full",
+    "seeds": 20,
+    "n_envs": 128,
+    "env_steps": 20000000,
+    "lrs": [
+      0.0001,
+      0.0003,
+      0.001
+    ],
+    "eltra": {
+      "window": 24,
+      "n_features": 50,
+      "hidden": 64,
+      "layers": 2,
+      "dropout": 0.2,
+      "n_regimes": 5,
+      "target_horizon": 24,
+      "lr": 0.001,
+      "batch": 512,
+      "steps": 20000,
+      "conf_steps": 5000,
+      "train_paths": 2048,
+      "calib_paths": 512,
+      "alpha": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "env": {
+      "horizon": 720,
+      "warmup": 96,
+      "initial_capital": 1000000.0,
+      "max_leverage": 1.0,
+      "k_spa": 24,
+      "k_taa": 4,
+      "cvar_window": 168,
+      "cvar_beta": 0.95,
+      "lambda_risk": 0.1,
+      "lambda_dd": 0.01,
+      "lambda_fees": 1.0,
+      "lambda_impact": 0.0,
+      "lambda_speed": 0.0001,
+      "done_tol": 0.0001,
+      "min_trade_units": 0.01
+    },
+    "ppo": {
+      "gamma": 0.9995,
+      "gae_lambda": 0.95,
+      "clip": 0.2,
+      "vf_coef": 0.5,
+      "ent_coef": 0.0,
+      "max_grad_norm": 0.5,
+      "epochs": 4,
+      "minibatches": 4,
+      "hidden": 64,
+      "reward_scale_portfolio": 100.0,
+      "reward_scale_execution": 1000.0
+    },
+    "val_paths_per_scenario": 256,
+    "test_paths_per_scenario": 1024,
+    "latency_reps": 200
+  },
+  "git": {
+    "commit": "49dc92734c7d67ced2e1498c95d931338bb277cd",
+    "dirty": false,
+    "branch": null,
+    "source": "git archive"
+  },
+  "devices": {
+    "backend": "gpu",
+    "n_devices": 1,
+    "devices": [
+      "cuda:0"
+    ],
+    "device_kinds": [
+      "NVIDIA GeForce RTX 4090"
+    ],
+    "jax_version": "0.10.2"
+  },
+  "python": "3.11.10",
+  "host": "x86_64",
+  "started": "2026-12-25T02:26:10",
+  "campaign_seed": 20261217,
+  "arms": [
+    "hrl2",
+    "hrl3",
+    "flat",
+    "hrl2_no_eltra",
+    "hrl2_no_skb"
+  ],
+  "baselines": [
+    "buy_and_hold",
+    "ma_5_20",
+    "ma_10_50",
+    "mean_reversion_z2",
+    "momentum_12h",
+    "random",
+    "cash"
+  ],
+  "scenarios": [
+    {
+      "name": "base",
+      "transform": false,
+      "trend": 0.0,
+      "target_vol": 0.0
+    },
+    {
+      "name": "bull",
+      "transform": true,
+      "trend": 0.02,
+      "target_vol": 0.15
+    },
+    {
+      "name": "bear",
+      "transform": true,
+      "trend": -0.015,
+      "target_vol": 0.25
+    },
+    {
+      "name": "sideways",
+      "transform": true,
+      "trend": 0.001,
+      "target_vol": 0.12
+    },
+    {
+      "name": "high_vol",
+      "transform": true,
+      "trend": 0.005,
+      "target_vol": 0.35
+    }
+  ],
+  "cost": {
+    "half_spread": 0.0005,
+    "fee": 0.001,
+    "impact_coef": 1.0,
+    "impact_exp": 0.5,
+    "cost_multiplier": 0.5
+  },
+  "bars": "consistent",
+  "n_updates": 217,
+  "n_regimes": 5,
+  "phase": "merge",
+  "protocol": {
+    "primary": "net_return",
+    "min_relevant_effect": 0.005,
+    "ni_margin": 0.0025,
+    "family": [
+      [
+        "hrl2",
+        "flat",
+        "superiority"
+      ],
+      [
+        "hrl2",
+        "hrl3",
+        "noninferiority"
+      ],
+      [
+        "hrl2",
+        "hrl2_no_eltra",
+        "superiority"
+      ],
+      [
+        "hrl2",
+        "hrl2_no_skb",
+        "superiority"
+      ],
+      [
+        "hrl2",
+        "buy_and_hold",
+        "superiority"
+      ]
+    ],
+    "confirmatory": false,
+    "status": "see docs/protocol-m1.md (status and Freeze record)"
+  },
+  "finished": "2026-12-25T02:26:23"
+}

@@ -1,0 +1,12 @@
+error: cannot lock ref 'refs/remotes/origin/v2': is at b7950335a764ac3b6f3202d90ac1baa38fe04493 but expected 1ae9702ba6aaaea9efc6b6f8644fa8837003eff5
+Traceback (most recent call last):
+  File "<operator>/frozen/tools/runpod_run.py", line 157, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<operator>/frozen/tools/runpod_run.py", line 126, in main
+    subprocess.run(["git", "-C", clone, "fetch", "-q", "origin"], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', '-C', '<operator>/replica', 'fetch', '-q', 'origin']' returned non-zero exit status 1.

@@ -1,0 +1,3 @@
+deployed {'id': '2lrcjn63ia7zbo', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+shard 0: exit 0 in 18.2 min
+terminated 1 pods; pods left: 10; spent $4.33; balance $104.34

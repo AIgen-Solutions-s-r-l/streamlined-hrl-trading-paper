@@ -1,0 +1,4 @@
+deployed {'id': 'fmwjr4tnzy2jw3', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+terminate retry fmwjr4tnzy2jw3 [{'message': 'pod not found to terminate', 'path': ['podTerminate'], 'extensions': {'code': 'POD_NOT_FOUND', 'userId': 'user_3BdMxUuoWoSlMWI07jU2Burm34X', 'podId': 'fmwjr4tnzy2jw3'}}]
+terminate retry fmwjr4tnzy2jw3 [{'message': 'pod not found to terminate', 'path': ['podTerminate'], 'extensions': {'code': 'POD_NOT_FOUND', 'userId': 'user_3BdMxUuoWoSlMWI07jU2Burm34X', 'podId': 'fmwjr4tnzy2jw3'}}]
+terminate retry fmwjr4tnzy2jw3 [{'message': 'pod not found to terminate', 'path': ['podTerminate'], 'extensions': {'code': 'POD_NOT_FOUND', 'userId': 'user_3BdMxUuoWoSlMWI07jU2Burm34X', 'podId': 'fmwjr4tnzy2jw3'}}]

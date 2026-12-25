@@ -1,0 +1,6 @@
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+deployed {'id': 'qcscl4yu4r71h4', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+terminate retry qcscl4yu4r71h4 [{'message': 'pod not found to terminate', 'path': ['podTerminate'], 'extensions': {'code': 'POD_NOT_FOUND', 'userId': 'user_3BdMxUuoWoSlMWI07jU2Burm34X', 'podId': 'qcscl4yu4r71h4'}}]
+terminate retry qcscl4yu4r71h4 [{'message': 'pod not found to terminate', 'path': ['podTerminate'], 'extensions': {'code': 'POD_NOT_FOUND', 'userId': 'user_3BdMxUuoWoSlMWI07jU2Burm34X', 'podId': 'qcscl4yu4r71h4'}}]
+terminate retry qcscl4yu4r71h4 [{'message': 'pod not found to terminate', 'path': ['podTerminate'], 'extensions': {'code': 'POD_NOT_FOUND', 'userId': 'user_3BdMxUuoWoSlMWI07jU2Burm34X', 'podId': 'qcscl4yu4r71h4'}}]

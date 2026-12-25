@@ -1,0 +1,185 @@
+== [replica-a9-primary] 2026-12-24T23:05:45Z phase A, seeds to run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19  (max 15 pods)
+   seed 3 phase A attempt 1: ok
+   seed 11 phase A attempt 1: ok
+   seed 2 phase A attempt 1: ok
+   seed 10 phase A attempt 1: ok
+   seed 14 phase A attempt 1: ok
+   seed 1 phase A attempt 1: ok
+   seed 8 phase A attempt 1: ok
+   seed 7 phase A attempt 1: ok
+   seed 0 phase A attempt 1: ok
+   seed 13 phase A attempt 1: ok
+   seed 9 phase A attempt 1: ok
+   seed 5 phase A attempt 1: ok
+   seed 12 phase A attempt 1: ok
+   seed 6 phase A attempt 1: ok
+   seed 19 phase A attempt 1: ok
+   seed 18 phase A attempt 1: ok
+   seed 15 phase A attempt 1: ok
+   seed 17 phase A attempt 1: ok
+   seed 4 phase A attempt 1: no-result
+   seed 16 phase A attempt 1: no-result
+   seed 4 phase A attempt 2: ok
+   seed 16 phase A attempt 2: ok
+== [replica-a9-primary] phase A complete seeds: 20
+== [replica-a9-primary] 2026-12-25T00:36:47Z selection on validation (local CPU)
+Using CPython 3.13.18
+Creating virtual environment at: .venv
+Installed 18 packages in 16ms
+[2026-12-25T00:36:49] selection: {"hrl2": 0.001, "hrl3": 0.001, "flat": 0.0001, "hrl2_no_eltra": 0.0003, "hrl2_no_skb": 0.001}
+== [replica-a9-primary] 2026-12-25T00:36:49Z phase B (test) on up to 15 pods
+   seed 9 phase B attempt 1: no-result
+   seed 11 phase B attempt 1: no-result
+   seed 14 phase B attempt 1: no-result
+   seed 12 phase B attempt 1: no-result
+   seed 0 phase B attempt 1: no-result
+   seed 8 phase B attempt 1: no-result
+   seed 5 phase B attempt 1: no-result
+   seed 13 phase B attempt 1: no-result
+   seed 3 phase B attempt 1: no-result
+   seed 7 phase B attempt 1: no-result
+   seed 4 phase B attempt 1: no-result
+   seed 1 phase B attempt 1: no-result
+   seed 10 phase B attempt 1: no-result
+   seed 2 phase B attempt 1: no-result
+   seed 8 phase B attempt 2: ok
+   seed 13 phase B attempt 2: ok
+   seed 7 phase B attempt 2: ok
+   seed 5 phase B attempt 2: ok
+   seed 12 phase B attempt 2: ok
+   seed 4 phase B attempt 2: ok
+   seed 0 phase B attempt 2: ok
+   seed 6 phase B attempt 1: ok
+   seed 2 phase B attempt 2: ok
+   seed 11 phase B attempt 2: ok
+   seed 10 phase B attempt 2: ok
+   seed 9 phase B attempt 2: ok
+   seed 3 phase B attempt 2: ok
+   seed 1 phase B attempt 2: ok
+   seed 15 phase B attempt 1: ok
+   seed 17 phase B attempt 1: ok
+   seed 19 phase B attempt 1: ok
+   seed 18 phase B attempt 1: ok
+   seed 16 phase B attempt 1: ok
+   seed 14 phase B attempt 2: no-result
+   seed 14 phase B attempt 3: ok
+== [replica-a9-primary] phase B complete seeds: 20
+== [replica-a9-primary] 2026-12-25T00:54:31Z A9 item 4: integrity check on the rules and cash only
+seeds compared: 20 of 20; arrays compared: 1680; different: 0
+INTEGRITY OK: the seven rule methods are identical to the original, value by value
+== [replica-a9-primary] 2026-12-25T00:54:31Z merge on one GPU
+== [replica-a9-primary] 2026-12-25T00:58:27Z DONE -> results/m1/replica-a9-primary/summary.md
+== [replica-a9-cost0.5] 2026-12-25T00:58:27Z phase A, seeds to run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19  (max 15 pods)
+   seed 5 phase A attempt 1: no-result
+   seed 8 phase A attempt 1: no-result
+   seed 4 phase A attempt 1: ok
+   seed 1 phase A attempt 1: ok
+   seed 13 phase A attempt 1: ok
+   seed 11 phase A attempt 1: ok
+   seed 12 phase A attempt 1: ok
+   seed 7 phase A attempt 1: ok
+   seed 14 phase A attempt 1: ok
+   seed 6 phase A attempt 1: ok
+   seed 9 phase A attempt 1: ok
+   seed 8 phase A attempt 2: ok
+   seed 0 phase A attempt 1: ok
+   seed 2 phase A attempt 1: ok
+   seed 10 phase A attempt 1: ok
+   seed 5 phase A attempt 2: ok
+   seed 3 phase A attempt 1: ok
+   seed 15 phase A attempt 1: ok
+   seed 16 phase A attempt 1: ok
+   seed 19 phase A attempt 1: ok
+   seed 17 phase A attempt 1: ok
+   seed 18 phase A attempt 1: ok
+== [replica-a9-cost0.5] phase A complete seeds: 20
+== [replica-a9-cost0.5] 2026-12-25T01:44:38Z selection on validation (local CPU)
+[2026-12-25T01:44:39] selection: {"hrl2": 0.001, "hrl3": 0.001, "flat": 0.0001, "hrl2_no_eltra": 0.0001, "hrl2_no_skb": 0.001}
+== [replica-a9-cost0.5] 2026-12-25T01:44:39Z phase B (test) on up to 15 pods
+   seed 9 phase B attempt 1: ok
+   seed 6 phase B attempt 1: ok
+   seed 4 phase B attempt 1: ok
+   seed 13 phase B attempt 1: ok
+   seed 14 phase B attempt 1: ok
+   seed 7 phase B attempt 1: ok
+   seed 8 phase B attempt 1: ok
+   seed 11 phase B attempt 1: ok
+   seed 2 phase B attempt 1: ok
+   seed 0 phase B attempt 1: ok
+   seed 10 phase B attempt 1: ok
+   seed 5 phase B attempt 1: ok
+   seed 15 phase B attempt 1: ok
+   seed 17 phase B attempt 1: ok
+   seed 3 phase B attempt 1: ok
+   seed 16 phase B attempt 1: ok
+   seed 18 phase B attempt 1: ok
+   seed 19 phase B attempt 1: ok
+   seed 12 phase B attempt 1: no-result
+   seed 12 phase B attempt 2: ok
+   seed 1 phase B attempt 1: no-result
+   seed 1 phase B attempt 2: ok
+== [replica-a9-cost0.5] phase B complete seeds: 20
+== [replica-a9-cost0.5] 2026-12-25T02:22:56Z A9 item 4: integrity check on the rules and cash only
+seeds compared: 20 of 20; arrays compared: 1680; different: 0
+INTEGRITY OK: the seven rule methods are identical to the original, value by value
+== [replica-a9-cost0.5] 2026-12-25T02:22:56Z merge on one GPU
+== [replica-a9-cost0.5] 2026-12-25T02:26:51Z DONE -> results/m1/replica-a9-cost0.5/summary.md
+== [replica-a9-cost2] 2026-12-25T02:26:51Z phase A, seeds to run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19  (max 15 pods)
+   seed 14 phase A attempt 1: no-result
+   seed 2 phase A attempt 1: no-result
+   seed 12 phase A attempt 1: no-result
+   seed 10 phase A attempt 1: no-result
+   seed 9 phase A attempt 1: ok
+   seed 7 phase A attempt 1: ok
+   seed 11 phase A attempt 1: ok
+   seed 13 phase A attempt 1: ok
+   seed 6 phase A attempt 1: ok
+   seed 0 phase A attempt 1: ok
+   seed 3 phase A attempt 1: ok
+   seed 1 phase A attempt 1: ok
+   seed 5 phase A attempt 1: ok
+   seed 2 phase A attempt 2: ok
+   seed 14 phase A attempt 2: ok
+   seed 12 phase A attempt 2: ok
+   seed 10 phase A attempt 2: ok
+   seed 17 phase A attempt 1: ok
+   seed 16 phase A attempt 1: ok
+   seed 15 phase A attempt 1: ok
+   seed 18 phase A attempt 1: ok
+   seed 4 phase A attempt 1: no-result
+   seed 8 phase A attempt 1: no-result
+   seed 4 phase A attempt 2: ok
+   seed 19 phase A attempt 1: no-result
+   seed 8 phase A attempt 2: ok
+   seed 19 phase A attempt 2: ok
+== [replica-a9-cost2] phase A complete seeds: 20
+== [replica-a9-cost2] 2026-12-25T03:58:18Z selection on validation (local CPU)
+[2026-12-25T03:58:19] selection: {"hrl2": 0.0003, "hrl3": 0.0003, "flat": 0.0001, "hrl2_no_eltra": 0.0003, "hrl2_no_skb": 0.0003}
+== [replica-a9-cost2] 2026-12-25T03:58:19Z phase B (test) on up to 15 pods
+   seed 11 phase B attempt 1: ok
+   seed 9 phase B attempt 1: ok
+   seed 7 phase B attempt 1: ok
+   seed 3 phase B attempt 1: ok
+   seed 12 phase B attempt 1: ok
+   seed 5 phase B attempt 1: ok
+   seed 14 phase B attempt 1: ok
+   seed 4 phase B attempt 1: ok
+   seed 2 phase B attempt 1: ok
+   seed 0 phase B attempt 1: ok
+   seed 6 phase B attempt 1: ok
+   seed 17 phase B attempt 1: ok
+   seed 10 phase B attempt 1: ok
+   seed 15 phase B attempt 1: ok
+   seed 18 phase B attempt 1: ok
+   seed 1 phase B attempt 1: ok
+   seed 16 phase B attempt 1: ok
+   seed 19 phase B attempt 1: ok
+   seed 8 phase B attempt 1: ok
+   seed 13 phase B attempt 1: ok
+== [replica-a9-cost2] phase B complete seeds: 20
+== [replica-a9-cost2] 2026-12-25T04:10:39Z A9 item 4: integrity check on the rules and cash only
+seeds compared: 20 of 20; arrays compared: 1680; different: 0
+INTEGRITY OK: the seven rule methods are identical to the original, value by value
+== [replica-a9-cost2] 2026-12-25T04:10:39Z merge on one GPU
+== [replica-a9-cost2] 2026-12-25T04:14:31Z DONE -> results/m1/replica-a9-cost2/summary.md
+ALL THREE REPLICAS DONE
