@@ -1,25 +1,17 @@
-bench H: 6,746 simulated hours per second
-W1225 06:41:53.837273    2658 bfc_allocator.cc:603] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
-bench F: 6,092 simulated hours per second
-bench H-fixed: 75,978 simulated hours per second
-bench F-belief: 6,179 simulated hours per second
+W1225 07:03:09.024346    2140 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+bench H: 7,036 simulated hours per second
+W1225 07:04:07.546044    1494 bfc_allocator.cc:603] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+bench F: 6,332 simulated hours per second
+bench H-fixed: 78,693 simulated hours per second
+bench F-belief: 6,436 simulated hours per second
 
-E0: bench done, 232 s
-E0: tune done, 187 s
-a command failed (/root/repo/results/exec-study/runs/exec-E0/smoke/open.log):
-Traceback (most recent call last):
-  File "/root/repo/experiments/xl/run_exec.py", line 1481, in <module>
-    sys.exit(main())
-             ^^^^^^
-  File "/root/repo/experiments/xl/run_exec.py", line 1452, in main
-    open_confirmation(args, fr, freeze_sha, plan)
-  File "/root/repo/experiments/xl/run_exec.py", line 963, in open_confirmation
-    auth = XS.open_rehearsal(path, fr["seeds"]["confirmation"], [args.freeze, args.selection], config)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/root/repo/experiments/xl/xl/exec_streams.py", line 385, in open_rehearsal
-    path = _test_ledger(ledger)
-           ^^^^^^^^^^^^^^^^^^^^
-  File "/root/repo/experiments/xl/xl/exec_streams.py", line 378, in _test_ledger
-    raise PermissionError(f"a rehearsal's ledger is a file of its own, outside {STUDY}: {p}")
-PermissionError: a rehearsal's ledger is a file of its own, outside results/exec-study: /root/repo/results/exec-study/runs/exec-E0/smoke/ledger.jsonl
-
+E0: bench done, 197 s
+E0: tune done, 150 s
+E0: confirmation done, 523 s
+E0: merge done, 21 s
+ok    a rate of every tuned arm
+ok    tune: killed, resumed from its checkpoint
+ok    confirm: killed, resumed from its checkpoint
+ok    merge: every job complete, a smoke file
+ok    no log names an outcome or a failure flag
+E0: all checks pass
