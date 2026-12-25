@@ -1985,3 +1985,22 @@ the same numbers and are not three independent confirmations.
 what `check_record` accepts from a record changed consistently, digest included. Both applied, with tests: the cells' weights must
 be positive and add up to 1, and every candidate of the search must name all heads and carry its own upper offset. No number changed.
 The report and the two records came out byte for byte the same in a second run with 23 processes instead of 32.
+
+## 2026-12-25: execution study, step 5: ledger, budget script, launcher (issues #95, #1)
+
+`experiments/xl/xl/ledger.py` (`Programme`), `xl/exec_ledger.py`, `tools/exec_budget.py` (under `experiments/xl/`),
+`tools/runpod_job.py` (`--programme`, `--bundle`), `results/.gitignore`. No pod was launched, nothing was spent,
+nothing was trained.
+
+| Decision | Reason |
+|---|---|
+| A ledger's terms follow from its path: a programme's ledger is "production" (history on `origin/v2`), any other file has the search's terms unless a programme is passed | `append`, `close`, `correct` and the operator's CLI then serve the study's ledger without a flag that could be forgotten. The opening row of step 1 is now written under the same rule |
+| A reservation above 25 USD is cut to 25, not refused | the protocol says "at most 25 USD" and that a job which runs out resumes under a new reservation |
+| A job is `exec-<job>`; its closing row's outcome carries `fits_done`, the fits that run completed | the budget script needs what is left of a job that ran out, and the ledger is the only record it reads |
+| The measured rate is E0's throughput turned into USD per fit with the search's ratio of billed GPU-time to training time (0.506 GPU-hours against 9,999,360 simulated hours at the mean of 6,987 and 6,501 per second), then scaled by billed over predicted once fit jobs are billed | the protocol says "the measured rate" and E0 measures throughput, while its 0.450 USD per fit includes evaluation, setup and rejected pods |
+| A job's estimate is what is left of it at that rate, without the 1.10; the 1.10 is on the total only | the protocol's table of jobs and reservations (`tools/exec_design.txt`, part 4) |
+| An estimate is at least what makes 1.25 times it pay the launcher's 70 minutes of margins and the longest shard | the margins do not shrink with the job: without this, the pod of a remainder of a few fits could not be launched, or would end before its first fit |
+| A cut stays cut in later plans, so `after-E2` and `before-opening` need the previous plan | the protocol does not say whether a cheaper measurement may bring an arm back; this way none returns |
+| A fifth check, `after-opening`: same cuts, no new one, admission alone decides | a confirmation job that ran out needs a current plan to be reserved again, and after the opening nothing is cut |
+| `--programme exec-study` refuses to start a pod without a reservation | the protocol: a cycle is planned and its reservation merged before it runs |
+| `--bundle` builds the git bundle in a temporary bare repository that borrows the clone's objects, with two refs: `origin/v2` and the job's commit | the confirmation's `verify` reads `origin/v2`; nothing else of the clone (remotes, configuration, other refs) can enter, and the clone is not touched |
