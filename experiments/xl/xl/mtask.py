@@ -36,6 +36,12 @@ Shortfall of parent j (asset a, directive k), signed like q_j (positive = cost):
              C_settle.
 Each fill's cost and timing are computed from envs_xl's execution-price identity term by term
 (no difference of large balances), and tested against the account's cash.
+
+Surcharge (the execution study's control environments, `xl/exec_env.py`; off by default): with
+`surcharge` [H], a fraction of arrival notional per hour, every unit executed in hour h, by a market
+order, a passive order or the settlement, adds surcharge[h] B to `state_j`, and S = cost + timing +
+state. It is booked in the shortfall only: cash, weights and fills do not change. `signal` [H, d] is
+what an executor is shown at each hour start (`MHour.signal`). With both off no number changes.
 """
 from __future__ import annotations
 
@@ -87,10 +93,10 @@ def task_rc(preset: str = "m", n_envs: int = 128, horizon: int = EPISODE_HOURS,
                   m1env=M1Env(horizon=horizon, warmup=WARMUP), ppo=ppo or PPOConfig(), **kw)
 
 
-def task_params(pe: EnvParams) -> EnvParams:
-    """The execution account: funding line (envs_xl lets cash go negative), max_gross = 2, ruin
-    disabled."""
-    return pe._replace(max_gross=jnp.asarray(MAX_GROSS, F32), ruin_frac=jnp.asarray(RUIN_OFF, F32))
+def task_params(pe: EnvParams, max_gross: float = MAX_GROSS) -> EnvParams:
+    """The execution account: funding line (envs_xl lets cash go negative), the gross cap (2; the
+    execution study passes `exec_env.MAX_GROSS`), ruin disabled."""
+    return pe._replace(max_gross=jnp.asarray(max_gross, F32), ruin_frac=jnp.asarray(RUIN_OFF, F32))
 
 
 def cost_scale(pe: EnvParams, k: float) -> EnvParams:
@@ -135,6 +141,7 @@ class MHour(NamedTuple):
     sigma: jax.Array  # [N] trailing 24-bar volatility of hourly log returns
     ret: jax.Array  # [N] bar log return
     mkt: jax.Array  # [N, m] market inputs (M1's features, ELTRA outputs, or zeros)
+    signal: jax.Array | None = None  # [d] the hour's global signal (execution study; None: off)
 
 
 class MSlice(NamedTuple):
@@ -261,6 +268,11 @@ class Parents(NamedTuple):
     v_ref: jax.Array  # [K]
     issue: jax.Array  # [K] issue hour
     deadline: jax.Array  # [K] deadline (hours)
+    # the surcharge inside S and its three sources (None without a surcharge)
+    state: jax.Array | None = None  # surcharge on every unit executed (currency)
+    state_mkt: jax.Array | None = None  # ... by market orders
+    state_pas: jax.Array | None = None  # ... by passive orders
+    state_settle: jax.Array | None = None  # ... by the settlement
 
 
 class Steps(NamedTuple):
@@ -279,6 +291,7 @@ class Steps(NamedTuple):
     # the simulator's per-leg fills (the replay's task, `mtask_real`, has no legs: None there)
     mkt: jax.Array | None = None  # [H, L, N] units filled by the market leg (signed)
     pas: jax.Array | None = None  # [H, L, N] units filled by the passive leg (signed)
+    state: jax.Array | None = None  # [H, L, N] surcharge of the fills; the settlement's at its slice
 
 
 class EpOut(NamedTuple):
@@ -421,11 +434,13 @@ def settle(env, s, r, B, side, pe: EnvParams):
 
 
 def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvParams,
-                mkt: jax.Array | None = None, tape: str = "mandate", hx: HX | None = None):
+                mkt: jax.Array | None = None, tape: str = "mandate", hx: HX | None = None, *,
+                surcharge: jax.Array | None = None, signal: jax.Array | None = None):
     """One episode of the mandate task for one executor. `pe` must come from `task_params` (and
     `cost_scale` for the doubled-cost check). `mkt` [H, N, m] are the market inputs the policy
-    sees (zeros if None). Returns (EpOut, policy aux per hour [H, ...], policy aux per slice
-    [H, L, ...])."""
+    sees (zeros if None). `surcharge` [H] (fractions of arrival notional) and `signal` ([H] or
+    [H, d], shown to the policy) are the execution study's, off if None. Returns (EpOut, policy aux per
+    hour [H, ...], policy aux per slice [H, L, ...])."""
     if tape not in TAPES:
         raise ValueError(f"tape must be one of {TAPES}")
     rc, env, L = backend.rc, backend.env, backend.L
@@ -440,13 +455,23 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
     if mkt is None:
         mkt = jnp.zeros((H, N, 1), F32)
     hx = hours_of(ep, backend, mkt) if hx is None else hx
+    booked = surcharge is not None
+    if booked:
+        surcharge = jnp.asarray(surcharge, F32)
+        if surcharge.shape != (H,):
+            raise ValueError(f"surcharge has shape {surcharge.shape}, not ({H},)")
+    if signal is not None:
+        signal = jnp.asarray(signal, F32)
+        signal = signal[:, None] if signal.ndim == 1 else signal
+        if signal.ndim != 2 or signal.shape[0] != H:
+            raise ValueError(f"signal has shape {signal.shape}, not ({H},) or ({H}, d)")
     s0 = backend.start(ep, pe)
     dkey = M.directive_key_sim(ep.key)
     khat = pe.kappa_perm / pe.adv
     zN = jnp.zeros(N, F32)
     zK = jnp.zeros((Kd, N), F32)
     parents0 = Parents(**{f: zK for f in Parents._fields
-                          if f not in ("slices", "v_ref", "issue", "deadline")},
+                          if f not in PER_DIRECTIVE and (booked or f not in STATE_FIELDS)},
                        slices=jnp.zeros(Kd, F32), v_ref=jnp.zeros(Kd, F32),
                        issue=jnp.zeros(Kd, F32), deadline=jnp.zeros(Kd, F32))
     pc0 = pol.init(N)
@@ -457,6 +482,7 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             jnp.int32(0))
     # cost, timing, fee, filled, dev, market, passive, requeues, lowest price / B of the parents
     acc0 = (zN, zN, zN, zN, zN, zN, zN, zN, inf)
+    state0 = (zN, zN, zN) if booked else None  # surcharge: total, market, passive
     ref0 = (zN, jnp.asarray(pe.v0, F32), jnp.float32(0.0))  # u_ref, cash_ref (hi, lo)
     # gross_bound, bad, max gross, decisions, px_bad, scaled legs, near cap, active decisions,
     # settlement at the cap
@@ -464,8 +490,9 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
               jnp.bool_(False), jnp.float32(0.0), jnp.bool_(False), jnp.float32(0.0),
               jnp.bool_(False))
 
-    def hour(carry, x: HX):
-        s, pc, ref, drv, acc, par, flags, key = carry
+    def hour(carry, xs):
+        x, sur_h, sig_h = xs  # (HX, [] surcharge or None, [d] signal or None)
+        s, pc, ref, drv, acc, st_acc, par, flags, key = carry
         gross_bound, bad, gmax, ndec, px_bad, n_legs, near, nact, scap = flags
         h = x.h
         v0_, pf0 = env._value(s, pe)
@@ -489,6 +516,8 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
              (h + Dk - 1).astype(jnp.int32), v_ref_new, Dk.astype(jnp.int32)), drv)
         acc = tuple(jnp.where(issue_now, jnp.full_like(a, a0), a) for a, a0 in
                     zip(acc, (0.0,) * 8 + (jnp.inf,)))
+        if booked:
+            st_acc = tuple(jnp.where(issue_now, 0.0, a) for a in st_acc)
         k, q, B, rem, iss, dl_end, v_ref, D = drv
         in_win = (h >= iss) & (h <= dl_end)
         act = in_win & (q != 0)
@@ -501,7 +530,8 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
         mh = MHour(h=h, fresh=issue_now, hours_left=hours_left, is_dl=is_dl, active=act, q=q, B=B, rem=rem,
                    v_ref=v_ref, pos=pos0, px=pf0, mid=pf0 * (1.0 + s.d), value=v0_,
                    weights=obs_pre.weights, cash_w=obs_pre.cash_w, half_spread=obs_pre.half_spread,
-                   close=x.close, volume=x.volume, sigma=x.sigma, ret=x.ret, mkt=x.mkt)
+                   close=x.close, volume=x.volume, sigma=x.sigma, ret=x.ret, mkt=x.mkt,
+                   signal=sig_h)
         key, k_h, k_s = jax.random.split(key, 3)
         live = jnp.any(act & (jnp.abs(rem) > 0))  # something left to work at the hour's start
         share, pc, aux_h = pol.hour(pc, mh, k_h)
@@ -614,6 +644,12 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
         fl_acc = fl_acc + filled_h
         acc = (c_acc, t_acc, f_acc, fl_acc, dev, m_acc + mk_h, p_acc + ps_h, q_acc + rq_h, mpx)
         S = c_acc + t_acc
+        if booked:  # every unit executed in the hour, at its arrival price
+            rate = sur_h * B
+            st_s = rate * (jnp.abs(mk_s) + jnp.abs(ps_s)) + jnp.where(last, rate * jnp.abs(r), 0.0)
+            st_acc = (st_acc[0] + st_s.sum(0), st_acc[1] + rate * jnp.abs(mk_h),
+                      st_acc[2] + rate * jnp.abs(ps_h))
+            S = S + st_acc[0]
         vals = Parents(q=q, B=B, notional=jnp.abs(q) * B, S=S, cost=c_acc, timing=t_acc, fee=f_acc,
                        filled=fl_acc, settled=r, unfilled=jnp.abs(r) * B, c_settle=c_set,
                        adv=pe.adv * B, dev=dev, mkt_filled=acc[5], pas_filled=acc[6],
@@ -621,6 +657,9 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
                        min_px=jnp.where(jnp.isinf(mpx), 1.0, mpx), rv_settle=st["rv"],
                        slices=(D * L).astype(F32), v_ref=v_ref, issue=iss.astype(F32),
                        deadline=D.astype(F32))
+        if booked:
+            vals = vals._replace(state=st_acc[0], state_mkt=st_acc[1], state_pas=st_acc[2],
+                                 state_settle=rate * jnp.abs(r))
         kk = jnp.clip(k, 0, Kd - 1)
         par = jax.tree_util.tree_map(lambda P, v: P.at[kk].set(jnp.where(is_dl, v, P[kk])), par, vals)
         rem = jnp.where(is_dl | ~act, 0.0, rem_end)
@@ -630,12 +669,13 @@ def run_episode(pol: Policy, ep: MarketEp, key, backend: SimBackend, pe: EnvPara
             + (L * N if pol.slice_level else 0.0)
         nact = nact + sum((((h % c) == 0) & live).astype(F32) for c in pol.cadences)
         step = (cost_s, tim_s, rf_s, act_s, worked_s, rpos_s, done_s, is_dl, in_win, v_ref, mk_s,
-                ps_s)
-        return (s, pc, ref, drv, acc, par, (gross_bound, bad, gmax, ndec, px_bad, n_legs, near, nact,
-                                            scap), key), (step, aux_h, aux_s)
+                ps_s) + ((st_s,) if booked else ())
+        return (s, pc, ref, drv, acc, st_acc, par, (gross_bound, bad, gmax, ndec, px_bad, n_legs, near,
+                                                    nact, scap), key), (step, aux_h, aux_s)
 
-    carry0 = (s0, pc0, ref0, dir0, acc0, parents0, flags0, key)
-    (s, _, ref, _, _, par, flags, _), (steps, aux_h, aux_s) = jax.lax.scan(hour, carry0, hx)
+    carry0 = (s0, pc0, ref0, dir0, acc0, state0, parents0, flags0, key)
+    (s, _, ref, _, _, _, par, flags, _), (steps, aux_h, aux_s) = jax.lax.scan(
+        hour, carry0, (hx, surcharge, signal))
     gross_bound, bad, gmax, ndec, px_bad, n_legs, near, nact, scap = flags
     gross_bound = gross_bound | scap
     bad = bad | jnp.any(par.slices == 0)  # a directive that never settled
@@ -656,11 +696,10 @@ def parents_np(out) -> dict:
     `notional` is recomputed as |q| B in float64 from the tape's own q and B (review 3, finding 2):
     a stored denominator never enters a measure; it is kept as `notional_stored` for the checks."""
     p = out.parents if hasattr(out, "parents") else out
-    has = (lambda f: f in p) if isinstance(p, dict) else (lambda f: hasattr(p, f))  # noqa: E731
-    g = (lambda f: p[f]) if isinstance(p, dict) else (lambda f: getattr(p, f))  # noqa: E731
+    g = p.get if isinstance(p, dict) else (lambda f: getattr(p, f, None))
     q = np.asarray(g("q"), np.float64)
     E, K, N = q.shape
-    d = {f: np.asarray(g(f), np.float64).reshape(-1) for f in PER_PARENT if has(f)}
+    d = {f: np.asarray(g(f), np.float64).reshape(-1) for f in PER_PARENT if g(f) is not None}
     d["notional_stored"] = d["notional"]
     d["notional"] = np.abs(d["q"]) * d["B"]
     d["slices"] = np.repeat(np.asarray(g("slices"), np.float64).reshape(E, K, 1), N, 2).reshape(-1)
@@ -671,12 +710,17 @@ def parents_np(out) -> dict:
     return d
 
 
-PER_PARENT = tuple(f for f in Parents._fields if f not in ("slices", "v_ref", "issue", "deadline"))
+PER_DIRECTIVE = ("slices", "v_ref", "issue", "deadline")
+PER_PARENT = tuple(f for f in Parents._fields if f not in PER_DIRECTIVE)
+STATE_FIELDS = ("state", "state_mkt", "state_pas", "state_settle")  # only with a surcharge
 
 
 def pooled_is(d: dict, mask=None, ex_fee: bool = False, part: str = "S") -> float:
-    """IS(P) = 1e4 sum S_j / sum N_j over the scored parents (bp of arrival notional)."""
+    """IS(P) = 1e4 sum S_j / sum N_j over the scored parents (bp of arrival notional). `part`: a field
+    of S; "state" is 0 without a surcharge."""
     m = d["scored"] if mask is None else (d["scored"] & mask)
+    if part in STATE_FIELDS and part not in d:
+        return 0.0 if d["notional"][m].sum() > 0 else float("nan")
     num = d[part][m].sum() - (d["fee"][m].sum() if ex_fee else 0.0)
     den = d["notional"][m].sum()
     return float(1e4 * num / den) if den > 0 else float("nan")
@@ -726,12 +770,13 @@ def summary(d: dict) -> dict:
     """Every measure of one executor on one set (descriptive)."""
     m = d["scored"]
     di = directive_is(d)
+    extra = dict(is_state_bp=pooled_is(d, part="state")) if "state" in d else {}
     return dict(is_bp=pooled_is(d), is_ex_fee_bp=pooled_is(d, ex_fee=True),
                 is_cost_bp=pooled_is(d, part="cost"), is_timing_bp=pooled_is(d, part="timing"),
                 fee_bp=pooled_is(d, part="fee"), unfilled_frac=unfilled_frac(d),
                 cvar95_directive_bp=cvar95(di), n_parents=int(m.sum()), n_directives=int(di.size),
                 inventory_dev=float(d["dev"][m].sum() / max((d["notional"][m] * d["slices"][m]).sum(),
-                                                             TINY)))
+                                                             TINY)), **extra)
 
 
 def mre(is_ex_fee_twap_bp: float, floor: float = 1.0) -> float:
@@ -741,7 +786,7 @@ def mre(is_ex_fee_twap_bp: float, floor: float = 1.0) -> float:
     return float(max(floor, 0.10 * is_ex_fee_twap_bp))
 
 
-__all__ = ["EPISODE_HOURS", "MAX_GROSS", "TAPES", "CONTROLS", "FIXED_PACE", "task_rc", "task_params",
+__all__ = ["EPISODE_HOURS", "MAX_GROSS", "PER_DIRECTIVE", "PER_PARENT", "STATE_FIELDS", "TAPES", "CONTROLS", "FIXED_PACE", "task_rc", "task_params",
            "cost_scale", "n_directives", "MHour", "MSlice", "Policy", "control", "Parents", "Steps",
            "EpOut", "HX", "hours_of", "settle", "fixed_pace", "gross_legs", "gross_scaled", "positive_prices", "run_episode", "parents_np", "pooled_is", "directive_is",
            "cvar95", "unfilled_frac", "adv_terciles", "summary", "mre"]

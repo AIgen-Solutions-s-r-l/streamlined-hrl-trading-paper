@@ -311,7 +311,7 @@ def tape_for(ev: str) -> str:
 
 def _parents_np(out, i=None) -> dict:
     p = out.parents if i is None else jax.tree_util.tree_map(lambda a: a[i], out.parents)
-    return {f: np.asarray(getattr(p, f)) for f in T.Parents._fields}
+    return {f: np.asarray(getattr(p, f)) for f in T.Parents._fields if getattr(p, f) is not None}
 
 
 def _concat(parts: list[dict]) -> dict:
@@ -836,7 +836,7 @@ def _same_tape(a: dict, b: dict) -> bool:
 
 
 def check_result(x, keys: np.ndarray, K: int, N: int, L: int, what: str, v0: float | None = None,
-                 ident: dict | None = None) -> list[str]:
+                 ident: dict | None = None, surcharge: bool = False) -> list[str]:
     """Every check one evaluation result must pass before it enters a measure (review 3,
     findings 2 and 8, and the review of A3): its identity (executor, checkpoint, parameters,
     condition, tape, set); fields, shapes and dtypes; finiteness of every number; the planned
@@ -848,17 +848,20 @@ def check_result(x, keys: np.ndarray, K: int, N: int, L: int, what: str, v0: flo
     positive execution prices; per episode, the account (cash out = sum of q B + sum of S;
     holdings = the reference's), every comparison failing closed on a non-finite operand; and a
     positive scored denominator with finite derived measures. Tolerances are float32 accounting
-    (stated at each)."""
+    (stated at each). `surcharge`: the result is of a control environment of the execution study, so it
+    must hold the surcharge's fields (refused otherwise): S = cost + timing + state, state = market +
+    passive + settlement >= 0, and none of it in cash."""
     out = []
+    fields = [f for f in T.Parents._fields if surcharge or f not in T.STATE_FIELDS]
     E = keys.shape[0]
     if not isinstance(x, dict) or not isinstance(x.get("parents"), dict):
         return [f"{what}: no per-parent arrays"]
     if ident is not None and clean(x.get("ident")) != clean(ident):
         return [f"{what}: its identity {x.get('ident')} is not the planned {ident}"]
     p = x["parents"]
-    if set(p) != set(T.Parents._fields):
-        return [f"{what}: fields {sorted(set(p) ^ set(T.Parents._fields))} differ from the planned ones"]
-    for f in T.Parents._fields:
+    if set(p) != set(fields):
+        return [f"{what}: fields {sorted(set(p) ^ set(fields))} differ from the planned ones"]
+    for f in fields:
         want = (E, K) if f in PER_DIRECTIVE else (E, K, N)
         if np.shape(p[f]) != want or np.asarray(p[f]).dtype != np.float32:
             return [f"{what}: {f} has shape {np.shape(p[f])} and dtype {np.asarray(p[f]).dtype}, "
@@ -871,7 +874,7 @@ def check_result(x, keys: np.ndarray, K: int, N: int, L: int, what: str, v0: flo
         if np.shape(ep[f]) != want or (f in EP_BOOL) != (np.asarray(ep[f]).dtype == np.bool_):
             return [f"{what}: episode field {f} has shape {np.shape(ep[f])} and dtype "
                     f"{np.asarray(ep[f]).dtype}, planned {want}"]
-    bad = [f for f in T.Parents._fields if not np.isfinite(np.asarray(p[f], np.float64)).all()]
+    bad = [f for f in fields if not np.isfinite(np.asarray(p[f], np.float64)).all()]
     bad += [f"episode.{f}" for f in EP_FIELDS if not np.isfinite(np.asarray(ep[f], np.float64)).all()]
     if bad:
         out.append(f"{what}: non-finite values in {bad}")
@@ -891,7 +894,8 @@ def check_result(x, keys: np.ndarray, K: int, N: int, L: int, what: str, v0: flo
         out.append(f"{what}: its gross flags and scaled-leg counts disagree")
     if out:
         return out
-    g = {f: np.asarray(p[f], np.float64) for f in T.Parents._fields}
+    g = {f: np.asarray(p[f], np.float64) for f in fields}
+    state = g["state"] if surcharge else 0.0
     issue_ok = np.array_equal(g["issue"], np.broadcast_to(24.0 * np.arange(K), (E, K)))
     dl_ok = np.isin(g["deadline"], DEADLINES).all() and np.array_equal(g["slices"], g["deadline"] * L)
     if not (issue_ok and dl_ok):
@@ -905,19 +909,23 @@ def check_result(x, keys: np.ndarray, K: int, N: int, L: int, what: str, v0: flo
         side=~ok((sg * g["filled"] >= -tol_u) & (sg * g["settled"] >= -1e-3)
                  & (sg * g["mkt_filled"] >= -tol_u) & (sg * g["pas_filled"] >= -tol_u)),
         unfilled=~ok(np.abs(g["unfilled"] - np.abs(g["settled"]) * B) <= 1e-5 * aq * B + 1e-3),
-        parts=~ok(np.abs(g["S"] - g["cost"] - g["timing"])
-                  <= 1e-5 * (np.abs(g["cost"]) + np.abs(g["timing"])) + 1e-2),
+        parts=~ok(np.abs(g["S"] - g["cost"] - g["timing"] - state)
+                  <= 1e-5 * (np.abs(g["cost"]) + np.abs(g["timing"]) + state) + 1e-2),
         denominator=~ok(np.abs(g["notional"] - aq * B) <= 1e-6 * aq * B + 1e-6),
         legs=~ok(np.abs(g["mkt_filled"] + g["pas_filled"] - g["filled"]) <= tol_u),
         price=(q != 0) & ~ok(g["min_px"] > 0),
         counts=~ok((g["requeues"] >= 0) & (g["requeues"] == np.round(g["requeues"]))
                    & (g["rv_settle"] >= 0)))
+    if surcharge:
+        legs = [g[f] for f in T.STATE_FIELDS[1:]]
+        checks["state"] = ~ok((np.abs(state - sum(legs)) <= 1e-5 * state + 1e-2)
+                              & (np.minimum.reduce([state, *legs]) >= 0))
     for k, m in checks.items():
         if m.any():
             out.append(f"{what}: {int(m.sum())} parents fail the {k} check")
     qb = (q * B).reshape(E, -1)
     cash_out = float(x["v0"]) - np.asarray(ep["cash_end"], np.float64)
-    want = qb.sum(1) + g["S"].reshape(E, -1).sum(1)
+    want = qb.sum(1) + (g["S"] - state).reshape(E, -1).sum(1)  # the surcharge is never paid in cash
     tol = 4.0 + 2e-6 * np.abs(qb).sum(1)  # largest on the development set: 2.9e-7 of sum |q B|
     if not (np.abs(cash_out - want) <= tol).all():
         out.append(f"{what}: {int((~(np.abs(cash_out - want) <= tol)).sum())} episodes whose cash "

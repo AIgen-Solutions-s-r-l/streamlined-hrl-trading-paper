@@ -35,40 +35,16 @@ import numpy as np  # noqa: E402
 
 from xl import mtask as T  # noqa: E402
 from xl.backend import SimBackend  # noqa: E402
+from xl.exec_env import PERIOD, belief, signal, two_level  # noqa: E402
 from xl.exec_streams import stream_key  # noqa: E402
 from xl.market import Need, env_params, make_market  # noqa: E402
 
-TAG_PHASE, TAG_DECOY, TAG_NOISE = 0x50484153, 0x4445434F, 0x4E4F4953
-PERIOD = 16
 MRE = 3.73  # bp, the search's (docs/hrl-search-results.md)
 KAPPAS = (60.0, 80.0, 100.0, 120.0)
 WINDOWS = (2, 4, 8)
 B_FIRST = 256  # design_b's first episodes served the choice of SIGMA and KAPPA (exec_sizing_scan.txt)
 SET_EPISODES = 256  # one confirmation set (search, section 5.1)
-PARTICIPATION = 0.1  # envs_xl default: the most an order may take of a slice's volume
 F32 = jnp.float32
-
-
-# ---------------------------------------------------------------- the hidden cycle and its signal
-def cycle(phase, H):
-    return (((jnp.arange(H) + phase) % PERIOD) < PERIOD // 2).astype(F32)
-
-
-def signal(ep_key, H, sigma, informative: bool):
-    """(z [H] the true state, y [H] what every arm sees at the start of each hour)."""
-    ph = jax.random.randint(jax.random.fold_in(ep_key, TAG_PHASE), (), 0, PERIOD)
-    de = jax.random.randint(jax.random.fold_in(ep_key, TAG_DECOY), (), 0, PERIOD)
-    z = cycle(ph, H)
-    e = jax.random.normal(jax.random.fold_in(ep_key, TAG_NOISE), (H,))
-    return z, (z if informative else cycle(de, H)) - 0.5 + sigma * e
-
-
-def belief(y, sigma):
-    """P(expensive now | y_0..y_h): exact Bayes over the PERIOD phases (uniform prior)."""
-    H = y.shape[0]
-    zs = jax.vmap(lambda p: cycle(p, H))(jnp.arange(PERIOD))  # [P, H]
-    ll = jnp.cumsum(y[None] * (zs - 0.5) / sigma ** 2, 1)
-    return jnp.sum(jax.nn.softmax(ll, 0) * zs, 0)
 
 
 def channels(z, y, sigma):
@@ -85,28 +61,7 @@ def channels(z, y, sigma):
 CHANNELS = ("none", "last", *(f"mean{w}" for w in WINDOWS), "belief", "belief_4h", "belief_24h", "state")
 
 
-# ---------------------------------------------------------------- rules
-def two_level(ch, th0, th1, pace, slack, th_low, part, stop) -> T.Policy:
-    """Upper level, hourly, per asset: hand down nothing while score > th0 + th1 (hours left / 24) AND
-    the order can still afford to wait, i.e. the hours after this one are at least `slack` times those
-    the participation cap needs for the remainder at the last hour's volume (and at least one);
-    otherwise 1 / min(hours left, pace) of the remainder (pace 24 = passive-first's own R / h). The
-    deadline hour works everything (the task's rule). Lower level: passive-first's slices, unchanged.
-    `th_low, part, stop` make a rule without memory use the order's own remainder as one: while waiting,
-    a score at or below th_low sends the fraction `part`; once less than `stop` of the order is left, it is
-    sent. So the remainder counts the low readings seen so far. Off with part = 0, stop = 0."""
-    low = T.control("passive_first")
-
-    def hour(pc, mh, key):
-        left = jnp.maximum(mh.hours_left, 1).astype(F32)
-        need = jnp.abs(mh.rem) * mh.close / (PARTICIPATION * jnp.maximum(mh.volume, 1.0))
-        wait = (mh.mkt[0, ch] > th0 + th1 * left / 24.0) & (left - 1.0 >= jnp.maximum(slack * need, 1.0))
-        wait &= jnp.abs(mh.rem) >= stop * jnp.abs(mh.q)
-        slow = jnp.where(mh.mkt[0, ch] <= th_low, part, 0.0)
-        return jnp.where(wait, slow, 1.0 / jnp.minimum(left, pace)), pc, None
-    return T.Policy(lambda n: (), hour, low.slice)
-
-
+# ---------------------------------------------------------------- measures
 def reduce_ep(out, z):
     """Per directive [K]: notional, shortfall, cost part, notional executed in expensive hours."""
     p, st = out.parents, out.steps
@@ -153,7 +108,7 @@ def build(n_eps, chunk):
         f = jax.vmap(jax.vmap(one, (None, 0, None, None)), (0, None, None, None))
         return jax.jit(f)
 
-    return blocks, runner(lambda p: two_level(p[0].astype(jnp.int32), *p[1:])), \
+    return blocks, runner(lambda p: two_level(lambda mh: mh.mkt[0, p[0].astype(jnp.int32)], *p[1:])), \
         {c: runner(lambda p, c=c: T.control(c)) for c in T.CONTROLS}, \
         runner(lambda p: T.fixed_pace(p[0], p[1]))
 
