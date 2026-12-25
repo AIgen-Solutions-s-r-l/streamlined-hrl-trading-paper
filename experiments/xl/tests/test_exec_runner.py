@@ -190,7 +190,7 @@ def test_the_jobs_are_the_ledgers(draft):
 
 def bare_world(purpose="tune"):
     w = object.__new__(E.World)
-    w.purpose, w.smoke, w.n_updates, w.n_envs = purpose, purpose == "smoke", 465, 128
+    w.purpose, w.smoke, w.auth, w.n_updates, w.n_envs = purpose, purpose == "smoke", None, 465, 128
     return w
 
 
@@ -460,7 +460,8 @@ def test_a_fit_cut_short_goes_on_from_its_checkpoint(run, world, tmp_path, monke
 
 
 def test_parity(world):
-    rows = E.parity(world, "E1a")
+    fits = E.job_fits(world.fr, "E1a")
+    rows = E.parity(world, fits)
     E.check_parity(rows)
     assert {r["what"]: r["matched"] for r in rows}["parameters"] is True
     text = "\n".join(E.parity_lines(rows, HF))
@@ -470,7 +471,7 @@ def test_parity(world):
     w = copy.copy(world)
     w.fr = bad
     with pytest.raises(SystemExit, match="simulated hours"):
-        E.check_parity(E.parity(w, "E1a"))
+        E.check_parity(E.parity(w, fits))
 
 
 def test_bench_writes_what_the_budget_script_reads(run, tmp_path, monkeypatch, capsys):
