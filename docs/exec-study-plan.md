@@ -144,7 +144,7 @@ difference between trained arms.
   `run_mandate.verify_fit` and `check_result` reject gross-scaled episodes; the study's versions count them.
 - One more evaluation per H and F fit of the positive control: the same sets with the signal of the negative
   control.
-- `merge`: refuses until every planned artifact exists and verifies; then writes `per_seed.json` and
+- `merge`: refuses until every planned artifact exists and verifies; then writes `per_seed.json` (schema: 8.2) and
   `disclosures.json`.
 - Divergence and flags as in Section 6 of the protocol.
 - **Tests:** a missing seed blocks the merge; no log line holds an IS or a failure flag (a scan of a smoke
@@ -152,20 +152,82 @@ difference between trained arms.
   changed one is refused.
 - **Smoke:** 2 seeds, 3 environments, all arms, 2 updates, test ledger and test root.
 
-## 8. Analysis: `xl/exec_analysis.py`, `checks/exec_results.py`
+## 8. Analysis: `xl/exec_analysis.py`, `xl/exec_report.py`, `xl/exec_freeze.py`, `checks/exec_results.py`
 
-- `assay(per_seed)`, `family(per_seed, freeze)` (six p-values, or four without the default market; divisors
-  from `freeze.json`), `verdict(...)`: the row of Section 9 and its sentence, and `report.md`. Input:
-  `per_seed.json` only. Margins, levels, seeds and divisors come from `freeze.json`, never from the command
-  line.
-- **Tests** (`tests/test_exec_analysis.py`), on simulated values only: each p-value against SciPy; one
-  constructed data set for every row of the decision table; familywise error at most 0.05 (within Monte Carlo
-  error) at the corners: D = 0 everywhere, |D| at each margin, D+ = D- different from 0 with D0 = 0, and
-  mixtures; every case of Section 6; power equal to `tools/exec_design.txt` for three cells; NaN or 19 seeds
-  refused.
-- `tools/exec_power.py`: power and error of the whole procedure (gate, family, divergences, correlated
-  environments, skewed mixtures of seeds), with its output committed for the freeze.
-- This step can be written in parallel with steps 2 to 7.
+Built. `analyse(per_seed, freeze)` = `validate`, `assay` (Step 1), `family` (Step 2: six p-values, or four without
+the default market), `verdict` (the rows of Section 9 and their sentences), `describe`. Command, no other option:
+
+    python -m xl.exec_analysis PER_SEED FREEZE OUT_DIR    # analysis.json, report.md, per_seed.svg
+    python checks/exec_results.py [DIR]                   # independent recomputation (repository root)
+
+Margins, levels, seeds and divisors are read from `freeze.json`. A `smoke` per-seed file is refused, so a smoke
+run cannot print a difference between trained arms. `checks/exec_results.py` joins `checks/run_all.sh` when the
+results are published. `tools/exec_power.py` (output committed) gives power and error of the whole procedure;
+its `draft`, `draw`, `per_seed` and `tuning_record` make simulated inputs, for the rehearsal of step 9 too.
+
+### 8.1 `freeze.json` (for steps 6, 7 and 9)
+
+`xl/exec_freeze.py` defines it. `constants()` is the protocol in JSON types, `build(start, plan, status=)` adds the
+fields known only at the freeze, `load(path, test=False)` returns a checked file. `load` refuses constants that
+are not `constants()`, a draft unless `test=True`, and a protocol or code that is not the digests' one. A change
+of a default (Section 13) before the freeze changes the protocol and `constants()` in one pull request. Every
+user takes the values from the loaded file.
+
+| Key | Content |
+|---|---|
+| `schema`, `status` | 1; `draft` or `frozen` |
+| `protocol_sha256`, `code_sha256` | of `docs/exec-study-protocol.md`; `exec_streams.code_digest()` |
+| `start` | `{applies: "common" or "match", records: {repository path: sha256}}`: the start that applies under Section 4.3 (step 4's `start_that_applies`) and the calibration records it was decided on |
+| `plan` | `{sha256, usd_per_fit, cuts_made}`: digest of the committed budget plan, E0's measured rate, the cuts made by the freeze (`[]`, `["C4"]` or `["C4", "C3"]`) |
+| `root`, `streams`, `seeds` | as in `exec_streams`; `seeds` = `{tune, confirmation, attribution, smoke_from}` |
+| `environments` | `order`, `period_h`, `expensive_h`, `signal_noise_sd`, `max_gross`; per environment `kappa_bp` and `signal` (`own_cycle`, `independent_cycle`, `zero`) |
+| `arms` | `order`, `primary`, `attribution`, `parameters`, `parameter_tolerance` |
+| `references` | the reference rules evaluated on every confirmation set, per environment, by their names in `tools/exec_sizing.json`: `belief` is the hand-written rule, `last` the memoryless one, `state` perfect knowledge |
+| `fit`, `evaluation` | updates, episodes, epochs, minibatches, gamma, normaliser; set sizes, checkpoint, policy |
+| `tuning` | `learning_rates`, `horizons_h` (label -> exact hours), `upper_horizon_h`, `tuned` (environment -> arms), `takes_point_of`, `negative_takes_points_of`, `ties`, `futility_share` |
+| `analysis` | `alpha`, `interval_level`, `min_relevant_effect_bp`, `assay` (`share`, `rule`, `against`, `divisors`), `nulls` (name -> `env`, `kind`, `margin_bp`, `minus`), `divisors` (`with_default`, `without_default`), `max_diverged_seeds` (2: three make an environment uninformative), `diverged_seed_gets` |
+| `budget` | `cap_usd`, `reservation_factor`, `max_reservation_usd`, `forecast_factor`, planning rates, `order` (jobs, futility check and opening), `jobs` (environment, arms, fits), `checks`, `cuts` (ordered groups), `never_cut` |
+
+### 8.2 `per_seed.json` (written by step 7's `merge`)
+
+| Key | Content |
+|---|---|
+| `schema`, `kind` | 1; `confirmation`, `simulated` or `smoke` |
+| `freeze_sha256`, `selection_sha256` | digests of the two files the run used |
+| `stop` | null, or why the study ended before the opening: `futility`, `no_eligible_point` (H or F, positive control), `not_paid`. Then every job is `not_opened`, `environments` is `{}`, `attribution` null |
+| `jobs` | C1, C2: `complete`, `incomplete`; C3: also `cut`, `no_eligible_point`; C4: also `cut`. `cut` means before the opening, `incomplete` that the budget ran out after it |
+| `dropped_arms` | attribution arms without an eligible grid point |
+| `environments` | one entry per complete C1, C2, C3: `{seeds, arms: {H, F}, references: {rule: [IS per seed]}}` |
+| `attribution` | `{seeds, arms}` of a complete C4, else null |
+| `opening` | `{row_id, jobs}`: the opening row and the jobs it opened, in order; null after a stop. The command checks it, and the two digests, against the row on `origin/v2`. Step 7 passes `config={"jobs": [...]}` to `open_attempt`, and `merge` copies the list from the row on `origin/v2` |
+| `tuning` | `points`: `{env, arm, learning_rate, horizon (label), seed, is_bp, diverged}` for all 18 fits of every tuned arm; `selected`: `{env, arm, learning_rate, horizon}`; `validation` (null if the budget ended the study before E1a): `{passive_first, belief}`, their IS on the positive control's validation set (from `selection.json`; step 6 evaluates them for the futility check) |
+
+An arm's record holds one value per seed, in the order of `seeds`:
+
+- `is_bp`, `diverged`. A diverged seed carries, to the last bit, the immediate rule's IS on the same set, and
+  null in every other field below but the counts.
+- `cost_bp`, `timing_bp`, `surcharge_bp` (the part called `state` in section 2): they add up to `is_bp` within
+  1e-3 bp, and the surcharge is kappa times `expensive_share` within 0.01 bp (0 in the default market).
+  `by_deadline_bp`: `{"2", "6", "12", "24"}`.
+- `infrastructure_retries`, `bad_price_episodes`, `gross_cap_episodes`: counts.
+- `expensive_share` (the two controls): share of the arrival notional executed, or settled, in expensive hours. In the positive control `other_signal_is_bp` (H and F: the IS with the
+  negative control's signal), `upper_share_b_above` and `upper_share_b_below` (H: mean hourly share handed down
+  when b is above and below 0.5).
+
+`merge` waits for every planned artifact of a job, unless a ledger row closes the job as abandoned for lack of
+budget. Such a job is `incomplete`; its finished fits go to `disclosures.json`, never to `per_seed.json`. The
+merge is final. Without a complete C1, C4 is recorded as `incomplete` too, having nothing to be compared with.
+
+`validate` recomputes the selection (`best_point`, which step 6 can call) and the futility check, and refuses a
+file that disagrees. It also refuses NaN, a missing or extra seed, field, arm or rule, an incomplete tuning grid, a job that the
+freeze has cut, cuts out of order, and controls whose signal-blind rules differ by more than 0.01 bp (the two
+controls share paths, orders and surcharge).
+
+- **Tests** (`tests/test_exec_analysis.py`), on simulated values only: each p-value against SciPy; the divisors
+  by enumeration of the nulls; a constructed data set for every row of the decision table and every case of
+  Section 6 that reaches the analysis; familywise error at most 0.05 (within Monte Carlo error) at the corners:
+  D = 0 everywhere, |D| at each margin, D+ = D- different from 0 with D0 = 0, and mixtures of them; power equal
+  to `tools/exec_design.txt` for four cells; NaN or 19 seeds refused.
 
 ## 9. GPU smoke, rates, rehearsal, freeze
 
