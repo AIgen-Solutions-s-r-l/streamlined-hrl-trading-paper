@@ -1,0 +1,1746 @@
+{
+ "billed_usd": 0.271,
+ "cap_usd": 150.0,
+ "check": "initial",
+ "confirmation_payable": true,
+ "cuts": [],
+ "cuts_made": [],
+ "jobs": {
+  "C1": {
+   "arms": [
+    "H",
+    "F"
+   ],
+   "cost_usd": 18.0,
+   "env": "positive",
+   "estimate_usd": 18.0,
+   "fits": 40,
+   "fits_left": 40,
+   "gpus": 3,
+   "max_minutes": 435,
+   "pod_timeout_min": 505,
+   "reservation_capped": false,
+   "reservation_usd": 22.5,
+   "run_id": "exec-C1",
+   "shards": [
+    [
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100000
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100001
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100003
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100004
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100006
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100007
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100009
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100010
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100012
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100013
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100015
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100016
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100018
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100019
+     }
+    ],
+    [
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100000
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100002
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100003
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100005
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100006
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100008
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100009
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100011
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100012
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100014
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100015
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100017
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100018
+     }
+    ],
+    [
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100001
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100002
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100004
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100005
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100007
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100008
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100010
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100011
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100013
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100014
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100016
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "seed": 2100017
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "seed": 2100019
+     }
+    ]
+   ],
+   "status": "to run"
+  },
+  "C2": {
+   "arms": [
+    "H",
+    "F"
+   ],
+   "cost_usd": 18.0,
+   "env": "negative",
+   "estimate_usd": 18.0,
+   "fits": 40,
+   "fits_left": 40,
+   "gpus": 3,
+   "max_minutes": 435,
+   "pod_timeout_min": 505,
+   "reservation_capped": false,
+   "reservation_usd": 22.5,
+   "run_id": "exec-C2",
+   "shards": [
+    [
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100000
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100001
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100003
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100004
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100006
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100007
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100009
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100010
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100012
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100013
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100015
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100016
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100018
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100019
+     }
+    ],
+    [
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100000
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100002
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100003
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100005
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100006
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100008
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100009
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100011
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100012
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100014
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100015
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100017
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100018
+     }
+    ],
+    [
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100001
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100002
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100004
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100005
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100007
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100008
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100010
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100011
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100013
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100014
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100016
+     },
+     {
+      "arm": "F",
+      "env": "negative",
+      "seed": 2100017
+     },
+     {
+      "arm": "H",
+      "env": "negative",
+      "seed": 2100019
+     }
+    ]
+   ],
+   "status": "to run"
+  },
+  "C3": {
+   "arms": [
+    "H",
+    "F"
+   ],
+   "cost_usd": 18.0,
+   "env": "default",
+   "estimate_usd": 18.0,
+   "fits": 40,
+   "fits_left": 40,
+   "gpus": 3,
+   "max_minutes": 435,
+   "pod_timeout_min": 505,
+   "reservation_capped": false,
+   "reservation_usd": 22.5,
+   "run_id": "exec-C3",
+   "shards": [
+    [
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100000
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100001
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100003
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100004
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100006
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100007
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100009
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100010
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100012
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100013
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100015
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100016
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100018
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100019
+     }
+    ],
+    [
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100000
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100002
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100003
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100005
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100006
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100008
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100009
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100011
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100012
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100014
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100015
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100017
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100018
+     }
+    ],
+    [
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100001
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100002
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100004
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100005
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100007
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100008
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100010
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100011
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100013
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100014
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100016
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "seed": 2100017
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "seed": 2100019
+     }
+    ]
+   ],
+   "status": "to run"
+  },
+  "C4": {
+   "arms": [
+    "H-fixed",
+    "F-belief",
+    "H-free"
+   ],
+   "cost_usd": 13.5,
+   "env": "positive",
+   "estimate_usd": 13.5,
+   "fits": 30,
+   "fits_left": 30,
+   "gpus": 3,
+   "max_minutes": 309,
+   "pod_timeout_min": 379,
+   "reservation_capped": false,
+   "reservation_usd": 16.875,
+   "run_id": "exec-C4",
+   "shards": [
+    [
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "seed": 2100000
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "seed": 2100001
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "seed": 2100002
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "seed": 2100003
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "seed": 2100004
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "seed": 2100005
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "seed": 2100006
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "seed": 2100007
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "seed": 2100008
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "seed": 2100009
+     }
+    ],
+    [
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "seed": 2100000
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "seed": 2100001
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "seed": 2100002
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "seed": 2100003
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "seed": 2100004
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "seed": 2100005
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "seed": 2100006
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "seed": 2100007
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "seed": 2100008
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "seed": 2100009
+     }
+    ],
+    [
+     {
+      "arm": "H-free",
+      "env": "positive",
+      "seed": 2100000
+     },
+     {
+      "arm": "H-free",
+      "env": "positive",
+      "seed": 2100001
+     },
+     {
+      "arm": "H-free",
+      "env": "positive",
+      "seed": 2100002
+     },
+     {
+      "arm": "H-free",
+      "env": "positive",
+      "seed": 2100003
+     },
+     {
+      "arm": "H-free",
+      "env": "positive",
+      "seed": 2100004
+     },
+     {
+      "arm": "H-free",
+      "env": "positive",
+      "seed": 2100005
+     },
+     {
+      "arm": "H-free",
+      "env": "positive",
+      "seed": 2100006
+     },
+     {
+      "arm": "H-free",
+      "env": "positive",
+      "seed": 2100007
+     },
+     {
+      "arm": "H-free",
+      "env": "positive",
+      "seed": 2100008
+     },
+     {
+      "arm": "H-free",
+      "env": "positive",
+      "seed": 2100009
+     }
+    ]
+   ],
+   "status": "to run"
+  },
+  "E0": {
+   "arms": [],
+   "cost_usd": 4.0,
+   "env": null,
+   "estimate_usd": 4.0,
+   "fits": 0,
+   "fits_left": 0,
+   "gpus": 1,
+   "max_minutes": 267,
+   "pod_timeout_min": 337,
+   "reservation_capped": false,
+   "reservation_usd": 5.0,
+   "run_id": "exec-E0",
+   "shards": [],
+   "status": "to run"
+  },
+  "E1a": {
+   "arms": [
+    "H",
+    "F"
+   ],
+   "cost_usd": 16.2,
+   "env": "positive",
+   "estimate_usd": 16.2,
+   "fits": 36,
+   "fits_left": 36,
+   "gpus": 3,
+   "max_minutes": 385,
+   "pod_timeout_min": 455,
+   "reservation_capped": false,
+   "reservation_usd": 20.25,
+   "run_id": "exec-E1a",
+   "shards": [
+    [
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     }
+    ],
+    [
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     }
+    ],
+    [
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     }
+    ]
+   ],
+   "status": "to run"
+  },
+  "E1b": {
+   "arms": [
+    "H-fixed",
+    "F-belief"
+   ],
+   "cost_usd": 16.2,
+   "env": "positive",
+   "estimate_usd": 16.2,
+   "fits": 36,
+   "fits_left": 36,
+   "gpus": 3,
+   "max_minutes": 385,
+   "pod_timeout_min": 455,
+   "reservation_capped": false,
+   "reservation_usd": 20.25,
+   "run_id": "exec-E1b",
+   "shards": [
+    [
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     }
+    ],
+    [
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     }
+    ],
+    [
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "H-fixed",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "F-belief",
+      "env": "positive",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     }
+    ]
+   ],
+   "status": "to run"
+  },
+  "E2": {
+   "arms": [
+    "H",
+    "F"
+   ],
+   "cost_usd": 16.2,
+   "env": "default",
+   "estimate_usd": 16.2,
+   "fits": 36,
+   "fits_left": 36,
+   "gpus": 3,
+   "max_minutes": 385,
+   "pod_timeout_min": 455,
+   "reservation_capped": false,
+   "reservation_usd": 20.25,
+   "run_id": "exec-E2",
+   "shards": [
+    [
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "1.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     }
+    ],
+    [
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "5.6",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     }
+    ],
+    [
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000000
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000000
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "H",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.0001,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.0003,
+      "seed": 2000001
+     },
+     {
+      "arm": "F",
+      "env": "default",
+      "horizon": "19.5",
+      "learning_rate": 0.001,
+      "seed": 2000001
+     }
+    ]
+   ],
+   "status": "to run"
+  }
+ },
+ "not_admissible_at_margin": [],
+ "opening_level_usd": 45.271,
+ "order": [
+  "E0",
+  "E1a",
+  "E2",
+  "E1b",
+  "C1",
+  "C2",
+  "C3",
+  "C4"
+ ],
+ "previous_sha256": "cf364e28b545eaed0aa1a44125d4cab3470809238047237857cc012fccac730a",
+ "rate_calibration": 1.0,
+ "rates": {
+  "sim_hours_per_s": null,
+  "source": "planning: the search's cycles",
+  "usd_per_gpu_hour": 0.89
+ },
+ "reserved_usd": 0,
+ "sha256": "73d4943b0e63b91646eabba39b27b6c5527db8547059fb03b003382ba57bf4fb",
+ "total_before_cuts_usd": 131.981,
+ "total_usd": 131.981,
+ "usd_per_fit": 0.45,
+ "usd_per_fit_by_arm": {
+  "F": 0.45,
+  "F-belief": 0.45,
+  "H": 0.45,
+  "H-fixed": 0.45,
+  "H-free": 0.45
+ }
+}
