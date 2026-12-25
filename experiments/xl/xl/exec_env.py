@@ -64,7 +64,11 @@ def belief(y, sigma):
     """P(expensive now | y_0..y_h): exact Bayes over the PERIOD phases (uniform prior)."""
     H = y.shape[0]
     zs = jax.vmap(lambda p: cycle(p, H))(jnp.arange(PERIOD))  # [P, H]
-    ll = jnp.cumsum(y[None] * (zs - 0.5) / sigma ** 2, 1)
+    # running sums over the hours as a product with a triangular matrix, not jnp.cumsum: on a GPU XLA lowers a
+    # cumulative sum to a "tiled scan" and refuses a kernel that holds two of them (the market path has one), which
+    # stopped the first E0 ("Only one tiled scan per fusion is currently supported")
+    upto = (jnp.arange(H)[:, None] <= jnp.arange(H)[None, :]).astype(F32)  # [H, H]: hour i counts at hour j >= i
+    ll = (y[None] * (zs - 0.5) / sigma ** 2) @ upto
     return jnp.sum(jax.nn.softmax(ll, 0) * zs, 0)
 
 
