@@ -120,7 +120,7 @@ produced the numbers; a script in `checks/` is at the current commit.
 | Trial thresholds SR*(K) | `e5_prereg.py` → `.out` | `results/edge/trials.json` | – |
 | Table 14 (basis audit) | `basis_audit.py` → `.out` | `checks/basis_audit_manifest.json` | protocol `f5ac560`, report `0cb1772` |
 | §12, counts of the HRL search and the two pairs of cycles | `hrl_search_results.py` → `.out` (asserts the counts in the manuscript) | `results/hrl-search/ledger.jsonl`, `results/hrl-search/runs/*/summary.json` | each run's `SOURCE_COMMIT` (the ledger row names the reservation's commit) |
-| Table 15 and §13 (execution study) | `exec_paper.py` → `.out` (asserts every number of the section); verdict recomputed by `exec_results.py` → `.out` | `results/exec-study/`, `experiments/xl/tools/exec_sizing.json` | code digest in `results/exec-study/freeze.json`; E1a at `453c637` |
+| Table 15 and §13 (execution study) | `exec_paper.py` → `.out` (asserts every number of the section); verdict recomputed by `exec_results.py` → `.out` | `results/exec-study/`, `experiments/xl/tools/exec_sizing.json` | code digest in `results/exec-study/freeze.json`; E1a ran at `c5dfa52` (its `SOURCE_COMMIT`) |
 | Table 16 (TCA metrics) | definitions, no numbers | – | – |
 | Appendix A examples | `var_cvar_example.py` → `.out` | – | – |
 | Appendix B example | `execution_units.py` → `.out` | – | – |
