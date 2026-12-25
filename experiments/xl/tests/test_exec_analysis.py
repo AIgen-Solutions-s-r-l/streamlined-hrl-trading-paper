@@ -512,6 +512,41 @@ def test_the_opening_row_fixes_the_jobs(fr):
         EA.check_opening(ps, [row])
 
 
+def test_a_confirmation_is_read_under_its_freeze_or_its_repair(tmp_path, monkeypatch):
+    """The command on a confirmation (simulated values, a made-up ledger): the last merge's file, unchanged code or a repair."""
+    frozen = PW.draft(status="frozen")
+    fz, f = tmp_path / "freeze.json", tmp_path / "per_seed.json"
+    fz.write_text(json.dumps(frozen, indent=1))
+    old = dict(freeze_sha256=FZ.sha256(fz), **{k: frozen[k] for k in ("protocol_sha256", "code_sha256")})
+    ps = dict(study(frozen, (7.0, 0.0, 0.0)), kind="confirmation", freeze_sha256=old["freeze_sha256"])
+    f.write_text(json.dumps(ps))
+    rows = [dict(kind="confirmation_open", row_id="simulated", config=dict(jobs=["C1", "C2", "C3", "C4"]), selection_sha256=PW.SHA, **old)]
+    merged = lambda fix=None: dict(kind="confirmation_result", row_id=str(len(rows)), repair=fix, outcome=dict(per_seed_sha256=FZ.sha256(f)))  # noqa: E731
+    monkeypatch.setattr(XS, "_rows", lambda: list(rows))
+    monkeypatch.setattr(XS.LG, "budget_rows", lambda p=None: list(rows))
+    monkeypatch.setattr(XS, "study_repair", lambda r: None)  # tests/test_exec_streams.py
+    go = lambda: EA.main([str(f), str(fz), str(tmp_path)])  # noqa: E731
+    with pytest.raises(EA.PerSeedError, match="last merge"):
+        go()
+    rows.append(merged())
+    assert go() == 0
+    first = (tmp_path / "analysis.json").read_text()
+    monkeypatch.setattr(XS, "code_digest", lambda: "a" * 64)
+    with pytest.raises(PermissionError, match="repair row"):  # a changed analysis without its amendment
+        go()
+    fz.write_text(fz.read_text().replace(old["code_sha256"], "a" * 64))
+    with pytest.raises(EA.PerSeedError, match="another freeze"):
+        go()
+    rows.append(dict(kind="merge_repair", row_id="r" * 32, opens="simulated", replaced=old, files={"C1": {"a": "b"}},
+                     repaired=dict(old, code_sha256="a" * 64, freeze_sha256=FZ.sha256(fz))))
+    with pytest.raises(EA.PerSeedError, match="merge runs again first"):
+        go()
+    rows.append(merged("r" * 32))
+    assert go() == 0
+    assert json.loads((tmp_path / "analysis.json").read_text())["digests"]["repair"] == "r" * 32
+    assert (tmp_path / "analysis-before-rrrrrrrr.json").read_text() == first and (tmp_path / "report-before-rrrrrrrr.md").exists()
+
+
 def test_a_budget_stop_before_any_tuning(fr):
     ps = stopped(fr, "not_paid")
     ps["tuning"] = dict(points=[], selected=[], validation=None)

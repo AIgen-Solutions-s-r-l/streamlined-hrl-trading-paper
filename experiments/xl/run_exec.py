@@ -4,6 +4,8 @@ and 10; plan, steps 6 and 7).
 
     run_exec.py --stage draft  --plan <plan.json> --out <freeze-draft.json>
         # a draft freeze, for bench and smoke runs only
+    run_exec.py --stage freeze --plan <after-E0 plan.json>
+        # freeze.json itself, once the protocol's status line says FROZEN (section 12)
     run_exec.py --stage bench  --freeze <draft> --usd-per-gpu-hour P --reservation <E0's row> --out <dir>
         # rates.json for tools/exec_budget.py, bench.json. Untrained arms on the smoke stream, test root
     run_exec.py --stage tune   --job {E1a,E2,E1b} --plan <plan.json> --reservation <row> --out <dir>
@@ -18,6 +20,9 @@ and 10; plan, steps 6 and 7).
         # the job's fits and reference rules, one pool and one evaluation set per seed. Sealed: see below
     run_exec.py --stage abandon --job <job> --plan <after-opening plan>
         # after the opening: the ledger row of a job whose reservation the cap refuses. Merge it on v2
+    run_exec.py --stage repair  --runs <dir> [<dir> ...] --reason "..."
+        # after the opening, for a defect of the merge or of the report only (protocol, section 11): the ledger row that
+        # lets `merge` and the analysis, and nothing else, run with the repaired code. Part of the amendment
     run_exec.py --stage merge   --runs <dir> [<dir> ...] [--out <dir>]
         # once, after the last fit: per_seed.json, disclosures.json, and the ledger row that closes the attempt.
         # Without an opening (futility, no eligible point, or --plan that cannot pay): the record of that stop
@@ -92,6 +97,15 @@ RULES = {**{short: rule for rule, (short, *_) in X.SIGNAL_RULES.items()},  # the
 def draft_freeze(plan: dict) -> dict:
     """A draft for the protocol and the code as they are, with the calibrated start and this budget plan."""
     return XF.build(XP.freeze_start(), {k: plan[k] for k in ("sha256", "usd_per_fit", "cuts_made")})
+
+
+def frozen_freeze(plan: dict) -> dict:
+    """The study's freeze: the protocol says FROZEN, the plan is the one made with E0's rates."""
+    if b"**Status: FROZEN" not in (LG.REPO / XS.PROTOCOL).read_bytes():
+        raise SystemExit(f"{XS.PROTOCOL} has no line '**Status: FROZEN': the author's sign-off comes first")
+    if plan["check"] != "after-E0" or not plan["confirmation_payable"]:
+        raise SystemExit("the freeze takes the after-E0 plan, and one that can pay C1 and C2")
+    return XF.build(XP.freeze_start(), {k: plan[k] for k in ("sha256", "usd_per_fit", "cuts_made")}, status="frozen")
 
 
 def smoke_freeze(fr: dict) -> dict:
@@ -229,6 +243,8 @@ class World:
         return (self.env.name, "negative") if both else (self.env.name,)
 
     def block(self, ds: XS.ExecDataSet, b: int):
+        if self.sealed and self.auth.repair:
+            raise PermissionError("under a repair of the merge nothing is fitted or evaluated")
         return C.load_block(None, self.rc, self.pe, ds, b, Need(feats=True), None, self.norm)
 
     # arms
@@ -598,11 +614,11 @@ def take_over(raw: Path, lid: str, dead: str | None) -> None:
             f.rename(raw / f"lease_shard{old['shard']}_{old['launch_id']}.dead.json")
 
 
-def manifest_of(w: World, job: str, freeze_sha: str, fits: list[dict], **more) -> dict:
+def manifest_of(w: World, job: str, freeze_sha: str, fits: list[dict], code_sha: str | None = None, **more) -> dict:
     """What every file of a run directory depends on. Not the commit, the plan, the reservation or the shards: a
-    resumed job has others (config_<launch>.json holds them)."""
+    resumed job has others (config_<launch>.json holds them). `code_sha`: the opening's code, for a repaired merge."""
     return dict(schema=SCHEMA, kind="smoke" if w.smoke else "study", job=job, freeze_sha256=freeze_sha,
-                code_sha256=XS.code_digest(), fits=[label_of(f) for f in fits],
+                code_sha256=code_sha or XS.code_digest(), fits=[label_of(f) for f in fits],
                 fit=w.fr["fit"], evaluation=w.fr["evaluation"], start=w.start, normaliser=R.digest(w.norm),
                 environment=dict(R.environment_identity(), device=jax.devices()[0].device_kind), **more)
 
@@ -641,7 +657,7 @@ def run_job(args, fr: dict, freeze_sha: str, launch: dict, shard: int, nshards: 
                                                   note=NOTE if args.smoke else None, parity=rows))
         print("\n".join(parity_lines(rows, list(rows[0]["values"]))), flush=True)
         left = [f for f in fits if not (raw / f"fit_{label_of(f)}.pkl").exists()]
-        refs = [s for s in reference_seeds(w, job, fits) if not (raw / f"references_s{s}.pkl").exists()]
+        refs = [s for s in (reference_seeds(fr, fits) if w.sealed else []) if not (raw / f"references_s{s}.pkl").exists()]
         put_json(split, [dict(fits=left[k::nshards], references=refs[k::nshards]) for k in range(nshards)])
         ctx.log(f"{job}: {len(fits) - len(left)} of {len(fits)} fits are done, {len(left)} to run on {nshards} shards")
         if job == futility_job(fr):
@@ -662,21 +678,22 @@ def run_job(args, fr: dict, freeze_sha: str, launch: dict, shard: int, nshards: 
         ctx.log(f"{job}: all fits are done; close the run with --outcome '{json.dumps(status(out, launch['reservation']))}'")
 
 
-def reference_seeds(w: World, job: str, fits: list[dict]) -> list[int]:
+def reference_seeds(fr: dict, fits: list[dict]) -> list[int]:
     """The seeds on whose sets a sealed job evaluates the reference rules: all of C1 to C3's. C4's sets are C1's."""
-    if not w.sealed or not set(w.fr["arms"]["primary"]) <= {f["arm"] for f in fits}:
+    if not set(fr["arms"]["primary"]) <= {f["arm"] for f in fits}:
         return []
     return list(dict.fromkeys(f["seed"] for f in fits))
 
 
 def status(out: Path, reservation: str | None) -> dict:
     """The closing outcome of a reservation's run: the fits it completed, whatever ended it. The run that finished a
-    job also accounts for the planned fits of an arm without an eligible point, which nobody will run."""
+    job also accounts for the planned fits of an arm without an eligible point, which nobody will run. `files_sha256`
+    binds the files of the directory as they are at the close (protocol, section 11)."""
     man, end = json.loads((out / "manifest.json").read_text()), out / "raw" / "finished.json"
     n = sum(C.load(f)["meta"]["reservation"] == reservation for f in (out / "raw").glob("fit_*.pkl"))
     if end.exists() and json.loads(end.read_text())["reservation"] == reservation:
         n += man.get("fits_dropped", 0)
-    return dict(job=man["job"], fits_done=n)
+    return dict(job=man["job"], fits_done=n, files_sha256=XS.files_digest(XS.result_files(out)))
 
 
 # ------------------------------------------------------------------------------------------------
@@ -960,17 +977,17 @@ def check_paths(args) -> None:
             raise SystemExit(f"the confirmation reads {rel}, not {f}")
 
 
-def authorisation(args):
+def authorisation(args, reading: bool = False):
     """(authorisation, opening row), verified: the study's from origin/v2, a rehearsal's from its own ledger, bound to
-    the freeze and the selection of the command line."""
+    the freeze and the selection of the command line. `reading`: for the merge, which a repair row lets run again."""
     path = ledger_path(args)
     if args.smoke:
-        auth = XS.rehearsal_auth(path)
+        auth = XS.rehearsal_auth(path, reading=reading)
         if not {str(f.resolve()) for f in (args.freeze, args.selection)} <= {f for f, _ in auth.files}:
             raise SystemExit("the rehearsal was opened on another freeze or selection record")
     else:
         check_paths(args)
-        auth = XS.study_auth()
+        auth = XS.study_auth(reading=reading)
     return auth, XS.verify(auth)
 
 
@@ -994,17 +1011,18 @@ def given_up(rows: list[dict], job: str, opening: str) -> bool:
 
 
 def confirm(args, fr: dict, freeze_sha: str, launch: dict, shard: int, nshards: int) -> None:
-    job, selection = args.job, read_selection(args, freeze_sha)
-    points = points_of(selection, fr, job)
+    job, (auth, row) = args.job, authorisation(args)
+    points = points_of(read_selection(args, freeze_sha), fr, job)
     fits = confirm_fits(fr, job, points)
     who = [{k: f[k] for k in ("env", "arm", "seed")} for f in fits]
     if not args.smoke and who != [f for f in EL.BY_NAME[job].fits() if points[f["arm"]]]:
         raise SystemExit("the freeze's fits are not the ledger's")
-    auth, row = authorisation(args)
     if job not in row["config"]["jobs"]:
         raise SystemExit(f"{job} was not opened: {row['config'].get('not_opened')}")
     if given_up(merged_rows(args), job, auth.row_id):
         raise SystemExit(f"{job} was given up for lack of budget")
+    if EL.fits_left(merged_rows(args), job) == 0:
+        raise SystemExit(f"{job} is closed with all its fits: none is made again, a merge may have read them")
     XS.check_seeds("confirm", list(dict.fromkeys(f["seed"] for f in fits)), auth)
     run_job(args, fr, freeze_sha, launch, shard, nshards, fits,
             lambda: World(fr, fr["budget"]["jobs"][job]["env"], args.smoke, auth),
@@ -1023,6 +1041,8 @@ def abandon(args, fr: dict, plan: dict | None) -> None:
         if len(opened) != 1 or job not in opened[0]["config"]["jobs"]:
             raise SystemExit(f"{job} was not opened")
         check_plan_current(plan, rows)
+        if XS.repairs(rows):
+            raise SystemExit("a repair of the merge was recorded: no job changes its state any more")
         if LG.open_reservations(rows):
             raise SystemExit("a reservation is open: close its run first, it may leave enough")
         if given_up(rows, job, opened[0]["row_id"]) or plan["jobs"][job]["status"] != "to run":
@@ -1104,7 +1124,7 @@ def find_runs(args, fr: dict, freeze_sha: str, selection: dict, auth, jobs: list
             raise SystemExit(f"{d}: {job} was not opened, or is there twice")
         points = points_of(selection, fr, job)
         fits, w = confirm_fits(fr, job, points), world(fr["budget"]["jobs"][job]["env"])
-        want = manifest_of(w, job, freeze_sha, fits, **sealed_fields(fr, job, points, XF.sha256(args.selection), auth))
+        want = manifest_of(w, job, freeze_sha, fits, auth.code_sha256, **sealed_fields(fr, job, points, XF.sha256(args.selection), auth))
         want = json.loads(json.dumps(R.clean(want), default=str))
         # the normaliser's last bits depend on the hardware, which need not be this machine's
         if bad := [k for k in {*want, *man} - {"environment", "normaliser"} if man.get(k) != want.get(k)]:
@@ -1113,38 +1133,71 @@ def find_runs(args, fr: dict, freeze_sha: str, selection: dict, auth, jobs: list
     return out
 
 
+def missing_files(fr: dict, rows: list[dict], opened: dict, fits_of, runs: dict[str, Path]) -> list[str]:
+    """The planned files that are not there, by name, before any is read. `opened`: the opening row; `fits_of(job)`: its
+    planned fits; `runs`: {job: directory}. A job that was given up lacks nothing but its finished fits' directory.
+    Refused: a fit that was not planned."""
+    out = []
+    for j in opened["config"]["jobs"]:
+        stopped, fits = given_up(rows, j, opened["row_id"]), fits_of(j)
+        if j not in runs:
+            if not stopped:
+                out.append(f"{j}: no run")
+            elif EL.fits_left(rows, j) < len(EL.BY_NAME[j].fits()):
+                out.append(f"{j}: the ledger has finished fits of it, which are disclosed: pass its run")
+            continue
+        raw, names = runs[j] / "raw", {f"fit_{label_of(f)}.pkl" for f in fits}
+        if extra := {p.name for p in raw.glob("fit_*.pkl")} - names:
+            raise SystemExit(f"{runs[j]}: fits that were not planned: {sorted(extra)[:3]}")
+        if not stopped:
+            names |= {f"references_s{s}.pkl" for s in reference_seeds(fr, fits)}
+            out += [f"{j}: {n}" for n in sorted(names) if not (raw / n).is_file()]
+    return out
+
+
+def repair(args, fr: dict) -> None:
+    """The ledger row of a repaired merge or report (protocol, section 11), with the digests of every result file. After it
+    no fit runs any more, so every planned file must be there."""
+    rows, opened = merged_rows(args), XS._openings(merged_rows(args))
+    if len(opened) != 1 or not args.reason:
+        raise SystemExit("--stage repair needs the one opening, and --reason: what was wrong, and which numbers it changes")
+    if not args.smoke:
+        check_paths(args)
+    runs, selection = {}, json.loads(args.selection.read_text())
+    for d in args.runs:
+        job = json.loads((d / "manifest.json").read_text())["job"]
+        if job in runs or job not in opened[0]["config"]["jobs"]:
+            raise SystemExit(f"{d}: {job} was not opened, or is there twice")
+        runs[job] = d
+    if missing := missing_files(fr, rows, opened[0], lambda j: confirm_fits(fr, j, points_of(selection, fr, j)), runs):
+        raise SystemExit("\n".join([f"no repair: {len(missing)} planned files are missing, and nothing is fitted after it:", *missing[:10]]))
+    files = {j: XS.result_files(d) for j, d in runs.items()}
+    row = XS.write_repair(files, args.reason, *([ledger_path(args), args.freeze] if args.smoke else []))
+    print(f"repair {row['row_id']}: code {row['replaced']['code_sha256'][:12]} -> {row['repaired']['code_sha256'][:12]}, "
+          f"{sum(map(len, files.values()))} files unchanged" + ("" if args.smoke else ". It works once it is on v2, with the code"))
+
+
 def merge(args, fr: dict, freeze_sha: str, plan: dict | None) -> None:
     """One merge, after the last planned fit. First that every planned file is there, by name; only then is a result
-    read. Writes per_seed.json and disclosures.json, and the ledger row that closes the attempt."""
+    read. Writes per_seed.json and disclosures.json, and the ledger row that closes the attempt. Under a repair row it
+    runs again, on the same files; every record then names the freeze and the code of the opening."""
     rows, out = merged_rows(args), args.out
     if not XS._openings(rows):
         write_stop(args, fr, freeze_sha, plan)
         return
-    auth, row = authorisation(args)
+    auth, row = authorisation(args, reading=True)
+    freeze_sha = XS.opened_freeze(row, args.freeze)
     selection, opened = read_selection(args, freeze_sha), row["config"]
     jobs, primary = opened["jobs"], fr["arms"]["primary"]
     world = functools.lru_cache(maxsize=None)(lambda env: World(fr, env, args.smoke, auth))
     runs = find_runs(args, fr, freeze_sha, selection, auth, jobs, world)
     stopped = [j for j in jobs if given_up(rows, j, auth.row_id)]
-
-    missing = []
-    for j in jobs:
-        w = world(fr["budget"]["jobs"][j]["env"])
-        if j not in runs:
-            if j not in stopped:
-                missing.append(f"{j}: no run")
-            elif EL.fits_left(rows, j) < len(EL.BY_NAME[j].fits()):
-                missing.append(f"{j}: the ledger has finished fits of it, which are disclosed: pass its run")
-            continue
-        d, _, fits = runs[j]
-        names = {f"fit_{label_of(f)}.pkl" for f in fits}
-        if extra := {p.name for p in (d / "raw").glob("fit_*.pkl")} - names:
-            raise SystemExit(f"{d}: fits that were not planned: {sorted(extra)[:3]}")
-        if j not in stopped:
-            names |= {f"references_s{s}.pkl" for s in reference_seeds(w, j, fits)}
-            missing += [f"{j}: {n}" for n in sorted(names) if not (d / "raw" / n).is_file()]
-    if missing:
+    if missing := missing_files(fr, rows, row, lambda j: confirm_fits(fr, j, points_of(selection, fr, j)), {j: r[0] for j, r in runs.items()}):
         raise SystemExit("\n".join([f"no merge: {len(missing)} planned files are missing:", *missing[:10]]))
+    have = {j: XS.result_files(d) for j, (d, *_) in runs.items()}
+    if auth.repair and have != XS.repairs(rows)[-1]["files"]:
+        raise SystemExit("no merge: the files of the fits and evaluations are not those the repair names")
+    XS.check_files(rows, have, every=bool(auth.repair) or not args.smoke)
 
     reasons, tapes, pools, refs, values, fits_said, files = [], {}, {}, {}, {}, [], {}
 
@@ -1166,7 +1219,7 @@ def merge(args, fr: dict, freeze_sha: str, plan: dict | None) -> None:
         def read(name, d=d, j=j):
             files[j][name] = XF.sha256(d / "raw" / name)
             return C.load(d / "raw" / name)
-        for s in reference_seeds(w, j, fits):
+        for s in reference_seeds(fr, fits):
             if not (d / "raw" / f"references_s{s}.pkl").is_file():
                 continue  # of a job that was given up
             r, keys = read(f"references_s{s}.pkl"), R.planned_keys(w.evaluation_set(s))
@@ -1220,11 +1273,12 @@ def merge(args, fr: dict, freeze_sha: str, plan: dict | None) -> None:
     for x in fits_said:
         if states[x["job"]] != "complete":
             x["values"] = values[x["job"], x["arm"], x["seed"]]
-    said = disclosures(args, ps, files=files, fits=fits_said, unused_references={
+    said = disclosures(args, ps, files=files, fits=fits_said, repairs=[{k: r[k] for k in (
+        "row_id", "reason", "replaced", "repaired")} for r in XS.repairs(rows)], unused_references={
         j: {str(s): v for s, v in refs[j].items()} for j in refs if refs[j] and states[j] != "complete"})
-    write_merge(args, fr, ps, said)
+    write_merge(args, fr, ps, said, auth.repair)
     LG.append(dict(kind="confirmation_result", run_id=row["run_id"], commit="test" if args.smoke else R.commit_id(), config={},
-                   seeds=row["seeds"], data={}, gpu_hours=0.0, usd=0.0, status="merged", opens=auth.row_id, outcome=dict(
+                   seeds=row["seeds"], data={}, gpu_hours=0.0, usd=0.0, status="merged", opens=auth.row_id, repair=auth.repair, outcome=dict(
                        {f"{n}_sha256": XF.sha256(out / f"{n}.json") for n in ("per_seed", "disclosures")}, jobs=states)), ledger_path(args))
     print(f"{'NOT A RESULT: ' if args.smoke else ''}merged into {out}: " + ", ".join(f"{j} {v}" for j, v in states.items()))
 
@@ -1242,15 +1296,17 @@ def disclosures(args, ps: dict, **more) -> dict:
         "kind", "freeze_sha256", "selection_sha256", "stop", "jobs", "dropped_arms", "opening")}, **more)
 
 
-def write_merge(args, fr: dict, ps: dict, said: dict) -> None:
-    """Both files, once: a merge that was cut short may write the same again, nothing else. The analysis must accept
-    the first (a smoke file it always refuses)."""
+def write_merge(args, fr: dict, ps: dict, said: dict, repair: str | None = None) -> None:
+    """Both files, once: a merge that was cut short may write the same again, nothing else; a repaired merge keeps the
+    files before it beside the new ones. The analysis must accept the first (a smoke file it always refuses)."""
     if not args.smoke:
         EA.validate(ps, fr)
     new = {args.out / "per_seed.json": ps, args.out / "disclosures.json": said}
     for f, x in new.items():
         if f.exists() and json.loads(f.read_text()) != json.loads(json.dumps(x)):
-            raise SystemExit(f"{f} exists and differs: there is one merge")
+            if not repair:
+                raise SystemExit(f"{f} exists and differs: there is one merge")
+            XS.keep(f, repair)
     for f, x in new.items():
         put_json(f, x)
 
@@ -1329,7 +1385,7 @@ def bench(args, fr: dict, launch: dict) -> None:
 # ------------------------------------------------------------------------------------------------
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--stage", required=True, choices=("draft", "bench", "tune", "status", "select", "open", "confirm", "abandon", "merge"))
+    ap.add_argument("--stage", required=True, choices=("draft", "freeze", "bench", "tune", "status", "select", "open", "confirm", "abandon", "repair", "merge"))
     ap.add_argument("--out", type=Path, default=None, help="the run's directory; draft, select: the file to write")
     ap.add_argument("--freeze", type=Path, default=LG.REPO / XS.FREEZE)
     ap.add_argument("--smoke", action="store_true", help="smoke scale, test root; the only runs a draft allows")
@@ -1340,6 +1396,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dead-launch", default=None, help="tune, confirm: the LAUNCH_ID of a killed launch to take over from")
     ap.add_argument("--runs", type=Path, nargs="+", default=[], help="select: finished tuning runs; merge: the confirmation's")
     ap.add_argument("--ledger", type=Path, default=None, help="with --smoke: the ledger of a rehearsal of the confirmation")
+    ap.add_argument("--reason", default=None, help="repair: what was wrong, and which numbers it changes")
     ap.add_argument("--open-the-confirmation", action="store_true", help="open: there is one attempt, published whatever it gives")
     ap.add_argument("--usd-per-gpu-hour", type=float, default=None, help="bench: the pod's price per GPU")
     ap.add_argument("--bench-envs", type=int, default=None, help="bench: fewer environments (a CPU check)")
@@ -1356,8 +1413,8 @@ def main(argv=None) -> int:
     if nshards > 1 and "LAUNCH_ID" not in os.environ:
         raise SystemExit("NSHARDS > 1 needs LAUNCH_ID, one fresh value for every shard of a launch")
     if args.out is None:
-        own = dict(select=XS.SELECTION, merge=XS.STUDY)
-        if args.stage not in ("open", "abandon"):
+        own = dict(select=XS.SELECTION, merge=XS.STUDY, freeze=XS.FREEZE)
+        if args.stage not in ("open", "abandon", "repair"):
             if args.stage not in own or args.smoke:
                 raise SystemExit(f"--stage {args.stage} needs --out")
             args.out = LG.REPO / own[args.stage]
@@ -1366,6 +1423,11 @@ def main(argv=None) -> int:
         if plan is None:
             raise SystemExit("--stage draft needs --plan")
         put_json(args.out, draft_freeze(plan))
+        return 0
+    if args.stage == "freeze":
+        if plan is None:
+            raise SystemExit("--stage freeze needs --plan")
+        put_json(args.out, frozen_freeze(plan))
         return 0
     if args.stage == "status":
         print(json.dumps(status(args.out, args.reservation)))
@@ -1391,6 +1453,9 @@ def main(argv=None) -> int:
         return 0
     if args.stage == "abandon":
         abandon(args, fr, plan)
+        return 0
+    if args.stage == "repair":
+        repair(args, fr)
         return 0
     if args.stage == "merge":
         merge(args, fr, freeze_sha, plan)

@@ -272,6 +272,37 @@ def test_the_cuts(tmp_path, check, k, cuts):
     assert set(later["cuts"]) == set(cuts)
 
 
+def test_the_protocols_numbers_on_a_dearer_fit():
+    """Section 10: where the cuts of the after-E0 check begin, and where the 25 USD limit binds, in multiples of 0.450."""
+    e0 = [dict(kind="exploration", status="ok", run_id="exec-E0", row_id="e0", config=dict(job="E0"), outcome={}, usd=4.0)]
+    flat = dict(usd_per_gpu_hour=0.89, sim_hours_per_s=dict.fromkeys(BU.ARMS, 1.0))
+    unit = BU.predicted(flat)[1]["H"] / 0.450
+    first = BU.make_plan("initial", [])
+
+    def at(k):
+        return BU.make_plan("after-E0", e0, dict(flat, sim_hours_per_s=dict.fromkeys(BU.ARMS, unit / k)), first)
+    for k, below, above in ((1.143, [], ["E1b", "C4"]), (1.536, ["E1b", "C4"], ["E2", "E1b", "C3", "C4"])):
+        assert at(k - 0.002)["cuts"] == below and at(k + 0.002)["cuts"] == above
+    assert at(2.540)["confirmation_payable"] and not at(2.546)["confirmation_payable"]
+    assert not at(1.110)["jobs"]["C1"]["reservation_capped"] and at(1.113)["jobs"]["C1"]["reservation_capped"]
+
+
+def test_the_opening_needs_c1_and_c2_at_their_reservations(tmp_path):
+    """Section 10: just before the opening, billed + open + 1.25 times both estimates within the cap."""
+    p = tmp_path / "l.jsonl"
+    rates, first = _state(p, "before-opening", 1.0), BU.make_plan("initial", [])
+    need = 1.25 * sum(BU.make_plan("before-opening", LG.read(p), rates, first)["jobs"][j]["estimate_usd"] for j in ("C1", "C2"))
+    _enter(p, 150.0 - need - _billed(p) - 0.01, status="failed")
+    plan = BU.make_plan("before-opening", LG.read(p), rates, first)
+    assert plan["confirmation_payable"] and plan["opening_level_usd"] == pytest.approx(149.99)
+    _enter(p, 0.02, status="failed", run_id="more")
+    plan = BU.make_plan("before-opening", LG.read(p), rates, first)
+    assert plan["total_usd"] < 150 and set(plan["cuts"]) == {"C3", "C4"} and not plan["confirmation_payable"]
+    with pytest.raises(LG.BudgetExceeded, match="not run"):
+        EL.reserve_job(plan, "C1", commit="abc", path=p)
+    assert BU.make_plan("after-E2", LG.read(p), rates, first)["confirmation_payable"]  # the other checks: the total alone
+
+
 def test_later_checks_need_rates_and_the_previous_plan_and_nothing_is_cut_after_the_opening(tmp_path):
     first = BU.make_plan("initial", [])
     with pytest.raises(ValueError, match="previous"):
@@ -383,7 +414,8 @@ def test_what_the_results_gitignore_lets_through():
         return subprocess.run(["git", "-C", str(REPO), "check-ignore", "-q", "--no-index", rel]).returncode == 0
 
     for rel in ("ledger.jsonl", "freeze.json", "selection.json", "plan-initial.json", "rates.json",
-                "per_seed.json", "report.md", "runs/e1a/summary.json", "runs/e1a/spend.jsonl",
+                "per_seed.json", "report.md", "analysis.json", "per_seed.svg", "disclosures.json",
+                "per_seed-before-0123abcd.json", "report-before-0123abcd.md", "runs/e1a/summary.json", "runs/e1a/spend.jsonl",
                 "runs/e1a/job.log", "runs/e1a/shard0.out", "runs/e1a/logs/shard0.log"):
         assert not ignored(f"results/exec-study/{rel}"), rel
     for rel in ("ledger.jsonl.lock", "raw/fit.pkl", "runs/e1a/raw/fit.pkl", "runs/e1a/repo-x.bundle",

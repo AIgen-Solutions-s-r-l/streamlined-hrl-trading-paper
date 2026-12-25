@@ -120,6 +120,12 @@ exec-study/*
 !exec-study/per_seed.json
 !exec-study/disclosures.json
 !exec-study/report.md
+!exec-study/analysis.json
+!exec-study/per_seed.svg
+# what a repaired merge or analysis replaced (protocol, section 11)
+!exec-study/*-before-*.json
+!exec-study/report-before-*.md
+!exec-study/per_seed-before-*.svg
 !exec-study/runs/
 exec-study/runs/*
 !exec-study/runs/*/
