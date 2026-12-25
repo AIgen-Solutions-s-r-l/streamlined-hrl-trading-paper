@@ -2026,3 +2026,5 @@ RESULT). No GPU job, nothing spent, no trained arm compared.
 | The two rules of the check are evaluated in E1a's run, not by `select` | same device and same programs' precision as the arms |
 | Smoke runs and bench use the `smoke` stream under the test root, and may use a draft freeze | E0 comes before the freeze; a draft must not reach the study's streams |
 | The rate of `bench` includes the market pass | the search's 6,987 and 6,501 hours per second, to which the budget script's overhead ratio refers, do (A2 of its protocol) |
+
+**Review** (Gemini Hydrogen, high; read-only, on the runner, its tests and the smoke script): SHIP, no findings.

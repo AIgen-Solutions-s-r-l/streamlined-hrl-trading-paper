@@ -630,8 +630,14 @@ def point_of(selection: dict, fr: dict, env: str, arm: str) -> dict | None:
 # From a run's files to records
 # ------------------------------------------------------------------------------------------------
 def _same_tape(a: dict, b: dict) -> bool:
-    """One tape in two evaluations, up to the rounding of two programs."""
-    return all(np.allclose(a["parents"][k], b["parents"][k], rtol=1e-5, atol=1e-6) for k in R.TAPE_FIELDS)
+    """One tape in two evaluations, up to the rounding of two programs: 1e-5 of the value, and for q, a difference
+    of holdings that can be near 0, of the asset's largest order in the episode."""
+    a, b = a["parents"], b["parents"]
+    if any(np.shape(a[k]) != np.shape(b[k]) for k in R.TAPE_FIELDS):
+        return False
+    tol = {k: np.abs(a[k]) for k in R.TAPE_FIELDS}
+    tol["q"] = tol["q"].max(1, keepdims=True)
+    return all((np.abs(a[k] - b[k]) <= 1e-5 * tol[k]).all() for k in R.TAPE_FIELDS)
 
 
 def read_run(out: Path, fr: dict, freeze_sha: str, smoke: bool) -> tuple[str, list[dict], dict | None, dict]:

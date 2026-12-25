@@ -376,6 +376,10 @@ def test_the_digested_tape_is_the_one_the_arms_trade(run, world):
         p = r["evaluation"]["parents"]
         np.testing.assert_allclose(q, p["q"], rtol=1e-5, atol=1e-6)
         np.testing.assert_allclose(B, p["B"], rtol=1e-6)
+        near = dict(parents=dict(p, q=p["q"] * np.float32(1 + 2e-6)))
+        assert E._same_tape(dict(parents=p), near)
+        assert not E._same_tape(dict(parents=p), dict(parents=dict(p, q=p["q"][::-1])))
+        assert not E._same_tape(dict(parents=p), dict(parents=dict(p, B=p["B"] * np.float32(1.001))))
     H = world.rc.horizon
     for i, k in enumerate(val.block(0)[0]):
         arm = world.arm("H", "1.6")
