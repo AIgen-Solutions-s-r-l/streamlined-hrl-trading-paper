@@ -1912,3 +1912,76 @@ Options in `experiments/xl/xl/marms.py`, the five arms in `xl/exec_arms.py`, `te
 | `cfg_to_dict` leaves out the study's fields where they are off | the digests in the search's committed records stay valid |
 | The study's update and evaluation refuse a gross cap other than 100 | the search's default of 2 would pass unnoticed |
 | The horizons are the protocol's rounded values 1.625, 5.628 and 19.496 h | one source; lambda per hour of the upper level is 0.9500007, not 0.95 |
+
+## 2026-12-25: execution study, step 4: pace calibration (issues #95, #1)
+
+### Fixed before anything was run (this subsection was committed first)
+
+**The moderate target.** Two numbers, the shares of the arrival notional that an arm fills in a directive's first hour with market
+orders and with passive orders, pooled over the parents of the 128 episodes of `pace_calib`:
+
+> target = the midpoint, leg by leg, of TWAP's and passive-first's first-hour fills on those episodes.
+
+Both rules are fixed (`mtask.control`), both send about 1 / D of an order with a D-hour deadline in the first hour, and they differ in the
+leg: TWAP uses market orders only, passive-first mostly passive ones. The midpoint is between them by construction, has no constant
+to choose, and uses no arm. The numbers come out of the calibration run. The target only sets the level: a start's offset is one number
+for all deadlines, so no arm can follow 1 / D, and the protocol's acceptance compares H with F, not with the target.
+
+**The common start.** Offsets: H's upper level u, H's slices (market, passive), F (market, passive).
+
+1. For each u in {0, 0.5, ..., 3} (A5's range) the other four are fitted jointly by damped least squares, with common random numbers.
+   The residuals are the H - F gaps in A3's units: 24 cells / 1 pp, two pooled legs / 0.25 pp; and, for the level, the mean of
+   the two arms' pooled legs minus the target, / 1 pp. Start: slices of H -4, F -5. Jacobian by forward differences of 0.125, at most
+   20 steps, stop when a step is below 1/64, offsets within [-8, 8].
+2. The *load* of a candidate is the largest of: every |gap| over its tolerance, and 1 pp over the spread of every action head (A5's
+   non-degeneracy measure). The acceptance and the condition hold exactly when the load is at most 1.
+3. The start is the smallest u whose load on `pace_calib` is at most 0.5, which leaves half of every tolerance to the change of sample.
+   If there is none, it is the u with the smallest load. The check is run once, on that start, whatever the load.
+
+**The fallback.** A3's procedure as it was (`checks/hrl_pace_calibration.py`): F without offsets; coarse scan of H's upper offset 0 to 8,
+then a pattern search on H's three offsets from 0.25 to 1/32, on the cell-weighted squared gaps. Its non-degeneracy is reported and is not
+a condition (protocol, 4.3, item 3).
+
+**H-fixed**, in each of the two records: one offset u, by a scan of -8, -7, ..., 8 and the same pattern search, against F at that
+start's offsets. Its slices are passive-first's, so one offset cannot match two legs. Objective and acceptance (0.25 pp pooled, 1 pp per
+cell) are therefore on the *sum* of the legs, and the gaps by leg are reported. Conditions: the acceptance and the non-degeneracy of its share
+head, in each environment. If one fails, H-fixed starts without offset and the record says so.
+
+**Both.** Calibration in the positive control: 128 episodes of `pace_calib`, 4 initialisations of 32 episodes. Check in each environment: 128
+episodes of `pace_check`, 4 other initialisations. Stochastic policies. Non-degeneracy: 16 noise draws on the first 8 episodes of each
+initialisation. Acceptance, sizes and threshold are A3's and A5's constants in `xl/pace.py`. Initialisations: seeds 2,800,000 to
+2,800,003 (calibration) and 2,800,100 to 2,800,103 (check) of the `policy` stream; exploration noise from the same keys, so the check's
+differs. Only faults of the code are repaired after the first run on the study's streams; any such repair is listed below.
+Trials of the script use the test root.
+
+### What was built, and what the calibrations show
+
+`experiments/xl/xl/exec_pace.py`, `checks/exec_pace_calibration.{py,out}`, the records `xl/exec_pace_common.json` and `xl/exec_pace.json`,
+`tests/test_exec_pace.py`. Untrained policies and fixed rules only. The procedure above was not changed after the first run on the
+study's streams. Before it, the script was tried at small sizes under the test root.
+
+- **Target:** 9.445 % of the notional by market orders and 8.810 % by passive ones (TWAP 18.107 and 0, passive-first 0.783 and 17.620).
+- **Common start: passes** in the three environments, with u = 0. H - F on the check: pooled -0.018 and +0.032 pp, largest cell 0.334 and
+  0.534 pp; lowest head 4.10 pp. H's hourly share starts at a median of 0.50 (16th to 84th percentile 0.27 to 0.73).
+- **Match: fails** in the three environments. Pooled -0.310 and +0.251 pp against 0.25, largest cell 1.225 and 1.150 pp against 1. H's upper
+  offset is 7.5625 and its hourly share 0.9986 to 0.9998. The cause was not investigated.
+- **H-fixed's own offset fails** under both. Under the common start (u = -1.656) by one tolerance: largest cell 1.149 pp against 1, pooled
+  +0.029. Under the match also by non-degeneracy (0.039 pp). It therefore starts with no offset.
+- **The common start applies.** The match is no longer available as a fallback: if the common start were given up, no start would be left.
+
+| Decision | Reason |
+|---|---|
+| A module of its own, `xl/exec_pace.py`; `xl/pace.py` stays as it is | the plan named `xl/pace.py`. Its streams, seeds and rollouts are the search's, and its records and tests stay valid |
+| A start names H-fixed's offset (`exec_arms.offsets`) | settled for this step: its slices are passive-first's, so H's offset does not give it the pace |
+| `pace` may use the `policy` stream, with seeds 2,800,000 to 2,800,999 only | untrained initialisations need keys, and no other purpose may share them |
+| An unsound record raises, a sound one that fails gives reasons | otherwise a damaged record of the common start would silently bring in the fallback |
+| Every verdict is computed again from the stored fills, next to a digest of the content | a flag cannot be trusted alone (review of A5, finding 9) |
+| The noise of H and of F comes from each arm's own key, where A3 used one key for both | it is how the arms are trained. The gaps of the check then include the noise of both |
+
+The three checks share paths, orders, initialisations and noise. Untrained policies hardly react to the signal, so the three results are almost
+the same numbers and are not three independent confirmations.
+
+**Review** (Gemini 4 Hydrogen, high; read-only, on the code, the tests and this section; the results were in it). Two MAJOR findings, both on
+what `check_record` accepts from a record changed consistently, digest included. Both applied, with tests: the cells' weights must
+be positive and add up to 1, and every candidate of the search must name all heads and carry its own upper offset. No number changed.
+The report and the two records came out byte for byte the same in a second run with 23 processes instead of 32.

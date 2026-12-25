@@ -1,0 +1,103 @@
+EXECUTION STUDY, pace calibrations. Untrained policies and fixed rules: NOT A RESULT on any arm
+calibration: pace_calib, 128 episodes, initialisations (2800000, 2800001, 2800002, 2800003), positive control
+check: pace_check, 128 episodes, initialisations (2800100, 2800101, 2800102, 2800103), each environment
+acceptance: per leg, pooled 0.25 pp, every cell 1 pp; non-degeneracy: 16 draws on 32 episodes, every head at least 1 pp
+
+## common: a common moderate start
+
+First-hour fills on pace_calib, % of arrival notional (market, passive): twap 18.107, 0.000; passive_first 0.783, 17.620; TARGET 9.445, 8.810
+
+ u    H slices          F                 H fills         F fills         gap/tol  lowest spread (pp)     load
+0.0  -4.2919 -4.0400   -5.1465 -4.9393    9.413  8.761    9.413  8.768    0.373   3.966 H:lo.market      0.373
+0.5  -4.5339 -4.2969   -5.1450 -4.9378    9.425  8.774    9.424  8.778    0.337   4.267 H:lo.market      0.337
+1.0  -4.7167 -4.4887   -5.1449 -4.9376    9.425  8.780    9.424  8.779    0.342   4.433 H:lo.market      0.342
+1.5  -4.8509 -4.6292   -5.1445 -4.9375    9.429  8.782    9.427  8.779    0.337   4.277 H:up0.share      0.337
+2.0  -4.9477 -4.7295   -5.1447 -4.9377    9.428  8.782    9.426  8.778    0.325   2.893 H:up0.share      0.346
+2.5  -5.0150 -4.7992   -5.1447 -4.9379    9.428  8.781    9.426  8.777    0.313   1.892 H:up0.share      0.528
+3.0  -5.0607 -4.8460   -5.1448 -4.9378    9.428  8.782    9.426  8.778    0.303   1.207 H:up0.share      0.828
+taken: u = 0.0 (the smallest with load <= 0.5, else the smallest load)
+calibrated offsets: {"H": {"up0": [0.0], "lo": [-4.291865384047865, -4.040011987414895]}, "F": {"f": [-5.14645557072763, -4.9392728937687025]}, "H-fixed": {"up0": [-1.65625]}}
+
+[common, positive] check on pace_check
+  H        first hour: market 9.457 %, passive 8.852 %; first slice 0.960, 0.886; failed episodes 0
+  F        first hour: market 9.475 %, passive 8.820 %; first slice 0.846, 0.787; failed episodes 0
+  H-fixed  first hour: market 0.660 %, passive 17.663 %; first slice 0.000, 7.774; failed episodes 0
+  H - F, pp (market, passive): pooled -0.018, +0.032; largest cell 0.334, 0.534: PASSED
+  spread by head, pp: H:up0.share 10.842, H:lo.market 4.099, H:lo.passive 4.473, F:f.market 4.548, F:f.passive 4.943, H-fixed:up0.share 21.964
+  non-degeneracy of H and F (1 pp): PASSED
+  H-fixed - F, both legs together: pooled +0.029, largest cell 1.149: FAILED; non-degeneracy PASSED; by leg (no condition), pooled -8.815, +8.843
+  hourly share handed down by untrained H: q2.5 0.1244, q16 0.2725, q50 0.5036, q84 0.7337, q97.5 0.8790, sd 0.2085
+  hourly share handed down by untrained H-fixed: q2.5 0.0272, q16 0.0668, q50 0.1610, q84 0.3429, q97.5 0.5719, sd 0.1457
+
+[common, negative] check on pace_check
+  H        first hour: market 9.457 %, passive 8.852 %; first slice 0.960, 0.886; failed episodes 0
+  F        first hour: market 9.475 %, passive 8.820 %; first slice 0.846, 0.787; failed episodes 0
+  H-fixed  first hour: market 0.660 %, passive 17.663 %; first slice 0.000, 7.774; failed episodes 0
+  H - F, pp (market, passive): pooled -0.018, +0.032; largest cell 0.334, 0.534: PASSED
+  spread by head, pp: H:up0.share 10.842, H:lo.market 4.099, H:lo.passive 4.473, F:f.market 4.548, F:f.passive 4.943, H-fixed:up0.share 21.964
+  non-degeneracy of H and F (1 pp): PASSED
+  H-fixed - F, both legs together: pooled +0.029, largest cell 1.149: FAILED; non-degeneracy PASSED; by leg (no condition), pooled -8.814, +8.843
+  hourly share handed down by untrained H: q2.5 0.1244, q16 0.2725, q50 0.5036, q84 0.7337, q97.5 0.8790, sd 0.2085
+  hourly share handed down by untrained H-fixed: q2.5 0.0272, q16 0.0668, q50 0.1610, q84 0.3429, q97.5 0.5719, sd 0.1457
+
+[common, default] check on pace_check
+  H        first hour: market 9.457 %, passive 8.852 %; first slice 0.960, 0.886; failed episodes 0
+  F        first hour: market 9.475 %, passive 8.820 %; first slice 0.846, 0.787; failed episodes 0
+  H-fixed  first hour: market 0.660 %, passive 17.663 %; first slice 0.000, 7.774; failed episodes 0
+  H - F, pp (market, passive): pooled -0.018, +0.032; largest cell 0.333, 0.534: PASSED
+  spread by head, pp: H:up0.share 10.842, H:lo.market 4.099, H:lo.passive 4.473, F:f.market 4.548, F:f.passive 4.943, H-fixed:up0.share 21.964
+  non-degeneracy of H and F (1 pp): PASSED
+  H-fixed - F, both legs together: pooled +0.029, largest cell 1.149: FAILED; non-degeneracy PASSED; by leg (no condition), pooled -8.815, +8.843
+  hourly share handed down by untrained H: q2.5 0.1245, q16 0.2725, q50 0.5036, q84 0.7337, q97.5 0.8790, sd 0.2085
+  hourly share handed down by untrained H-fixed: q2.5 0.0272, q16 0.0668, q50 0.1610, q84 0.3429, q97.5 0.5719, sd 0.1457
+
+[common] PASSED in the three environments together; H-fixed's own offset FAILED: H-fixed starts with no offset under this start
+start: {"H": {"up0": [0.0], "lo": [-4.291865384047865, -4.040011987414895]}, "F": {"f": [-5.14645557072763, -4.9392728937687025]}, "H-fixed": {"up0": [0.0]}}
+
+## match: the search's match (A3)
+
+objective 2.124e-05 after 189 candidates
+calibrated offsets: {"H": {"up0": [7.5625], "lo": [0.0, 0.0625]}, "F": {"f": [0.0, 0.0]}, "H-fixed": {"up0": [8.0]}}
+
+[match, positive] check on pace_check
+  H        first hour: market 63.322 %, passive 9.641 %; first slice 15.678, 2.839; failed episodes 0
+  F        first hour: market 63.632 %, passive 9.390 %; first slice 15.684, 2.767; failed episodes 0
+  H-fixed  first hour: market 6.022 %, passive 66.650 %; first slice 0.000, 17.432; failed episodes 0
+  H - F, pp (market, passive): pooled -0.310, +0.251; largest cell 1.225, 1.150: FAILED
+  spread by head, pp: H:up0.share 0.060, H:lo.market 0.065, H:lo.passive 0.063, F:f.market 0.069, F:f.passive 0.065, H-fixed:up0.share 0.039
+  non-degeneracy of H and F (1 pp): FAILED (reported, no condition for the match)
+  H-fixed - F, both legs together: pooled -0.350, largest cell 0.534: FAILED; non-degeneracy FAILED; by leg (no condition), pooled -57.610, +57.260
+  hourly share handed down by untrained H: q2.5 0.9964, q16 0.9986, q50 0.9995, q84 0.9998, q97.5 0.9999, sd 0.0011
+  hourly share handed down by untrained H-fixed: q2.5 0.9977, q16 0.9991, q50 0.9997, q84 0.9999, q97.5 1.0000, sd 0.0007
+
+[match, negative] check on pace_check
+  H        first hour: market 63.322 %, passive 9.641 %; first slice 15.678, 2.839; failed episodes 0
+  F        first hour: market 63.632 %, passive 9.390 %; first slice 15.684, 2.767; failed episodes 0
+  H-fixed  first hour: market 6.022 %, passive 66.650 %; first slice 0.000, 17.432; failed episodes 0
+  H - F, pp (market, passive): pooled -0.310, +0.251; largest cell 1.225, 1.150: FAILED
+  spread by head, pp: H:up0.share 0.060, H:lo.market 0.065, H:lo.passive 0.063, F:f.market 0.069, F:f.passive 0.065, H-fixed:up0.share 0.039
+  non-degeneracy of H and F (1 pp): FAILED (reported, no condition for the match)
+  H-fixed - F, both legs together: pooled -0.350, largest cell 0.534: FAILED; non-degeneracy FAILED; by leg (no condition), pooled -57.610, +57.260
+  hourly share handed down by untrained H: q2.5 0.9964, q16 0.9986, q50 0.9995, q84 0.9998, q97.5 0.9999, sd 0.0011
+  hourly share handed down by untrained H-fixed: q2.5 0.9977, q16 0.9991, q50 0.9997, q84 0.9999, q97.5 1.0000, sd 0.0007
+
+[match, default] check on pace_check
+  H        first hour: market 63.321 %, passive 9.642 %; first slice 15.678, 2.839; failed episodes 0
+  F        first hour: market 63.632 %, passive 9.390 %; first slice 15.684, 2.767; failed episodes 0
+  H-fixed  first hour: market 6.022 %, passive 66.650 %; first slice 0.000, 17.432; failed episodes 0
+  H - F, pp (market, passive): pooled -0.310, +0.252; largest cell 1.226, 1.151: FAILED
+  spread by head, pp: H:up0.share 0.060, H:lo.market 0.065, H:lo.passive 0.063, F:f.market 0.069, F:f.passive 0.065, H-fixed:up0.share 0.039
+  non-degeneracy of H and F (1 pp): FAILED (reported, no condition for the match)
+  H-fixed - F, both legs together: pooled -0.350, largest cell 0.534: FAILED; non-degeneracy FAILED; by leg (no condition), pooled -57.610, +57.260
+  hourly share handed down by untrained H: q2.5 0.9964, q16 0.9986, q50 0.9995, q84 0.9998, q97.5 0.9999, sd 0.0011
+  hourly share handed down by untrained H-fixed: q2.5 0.9977, q16 0.9991, q50 0.9997, q84 0.9999, q97.5 1.0000, sd 0.0007
+
+[match] FAILED in the three environments together; H-fixed's own offset FAILED: H-fixed starts with no offset under this start
+start: {"H": {"up0": [7.5625], "lo": [0.0, 0.0625]}, "F": {"f": [0.0, 0.0]}, "H-fixed": {"up0": [0.0]}}
+
+## Section 4.3, item 3
+
+applies: common
+start: {"H": {"up0": [0.0], "lo": [-4.291865384047865, -4.040011987414895]}, "F": {"f": [-5.14645557072763, -4.9392728937687025]}, "H-fixed": {"up0": [0.0]}}
+common: passes
+match: positive: H and F do not start at the same pace; negative: H and F do not start at the same pace; default: H and F do not start at the same pace

@@ -21,7 +21,7 @@ from xl.config import SPLITS, split_key
 
 XL = Path(__file__).resolve().parents[1]
 REPO = XL.parents[1]
-S0, SMOKE, TUNE = ES.CONFIRM_SEEDS[0], ES.SMOKE_SEED_LO, ES.TUNE_SEEDS[0]
+S0, SMOKE, TUNE, PACE = ES.CONFIRM_SEEDS[0], ES.SMOKE_SEED_LO, ES.TUNE_SEEDS[0], ES.PACE_SEED_LO
 A = np.asarray
 
 
@@ -45,17 +45,19 @@ def test_the_constants_are_the_protocols():
     assert ES.TUNE_SEEDS == (2_000_000, 2_000_001)
     assert (ES.CONFIRM_SEEDS[0], ES.CONFIRM_SEEDS[-1], len(ES.CONFIRM_SEEDS)) == (2_100_000, 2_100_019, 20)
     assert ES.ATTRIBUTION_SEEDS == tuple(range(2_100_000, 2_100_010)) and ES.SMOKE_SEED_LO == 2_900_000
+    assert (ES.PACE_SEED_LO, ES.PACE_SEED_HI) == (2_800_000, 2_800_999)
+    assert "2,800,000 to 2,800,999" in " ".join(text.split())
 
 
 OK = {("design", "design_a"), ("design", "design_b"), ("norm", "norm"), ("pace", "pace_calib"),
-      ("pace", "pace_check"), ("tune", "tune_train"), ("tune", "validation"), ("tune", "policy"),
+      ("pace", "pace_check"), ("pace", "policy"), ("tune", "tune_train"), ("tune", "validation"), ("tune", "policy"),
       ("smoke", "smoke"), ("smoke", "policy"), ("confirm", "confirm_train"), ("confirm", "confirm_eval"),
       ("confirm", "policy")}
 
 
 def sub_of(stream, purpose):
     """A sub-stream that is right for the stream, with a seed of the purpose (if it has any)."""
-    seed = {"tune": TUNE, "confirm": S0}.get(purpose, SMOKE)
+    seed = {"tune": TUNE, "confirm": S0, "pace": PACE}.get(purpose, SMOKE)
     return {"policy": (seed, "H"), "smoke": 3, "tune_train": seed, "confirm_train": seed,
             "confirm_eval": seed}.get(stream)
 
@@ -90,9 +92,10 @@ def test_malformed_requests_are_refused():
 def test_seeds_of_each_purpose(rehearsal):
     assert ES.check_seeds("tune", ES.TUNE_SEEDS) == list(ES.TUNE_SEEDS)
     assert ES.check_seeds("smoke", [SMOKE, np.int64(SMOKE + 5)]) == [SMOKE, SMOKE + 5]
+    assert ES.check_seeds("pace", [PACE, PACE + 999]) == [PACE, PACE + 999]
     assert ES.check_seeds("confirm", ES.CONFIRM_SEEDS, rehearsal) == list(ES.CONFIRM_SEEDS)
-    foreign = [0, 900, CF.CONFIRM_SEED_LO, TUNE, TUNE + 2, S0, S0 + 20, SMOKE - 1, SMOKE]
-    own = {"tune": {TUNE}, "smoke": {SMOKE}, "confirm": {S0}}
+    foreign = [0, 900, CF.CONFIRM_SEED_LO, TUNE, TUNE + 2, S0, S0 + 20, PACE - 1, PACE, PACE + 1000, SMOKE - 1, SMOKE]
+    own = {"tune": {TUNE}, "smoke": {SMOKE}, "confirm": {S0}, "pace": {PACE}}
     for p in ES.PURPOSES:
         auth = rehearsal if p == "confirm" else None
         for s in foreign:
@@ -105,8 +108,9 @@ def test_seeds_of_each_purpose(rehearsal):
     for sub, p in ((S0, "tune"), (SMOKE, "tune")):
         with pytest.raises(PermissionError):
             ES.stream_key("tune_train", sub, p)
-    with pytest.raises(PermissionError):
-        ES.stream_key("policy", (S0, "H"), "smoke")
+    for seed, p in ((S0, "smoke"), (PACE, "smoke"), (PACE, "tune"), (TUNE, "pace"), (SMOKE, "pace"), (S0, "pace")):
+        with pytest.raises(PermissionError):  # untrained initialisations have seeds of their own
+            ES.stream_key("policy", (seed, "H"), p)
 
 
 def test_the_policy_streams_arms(rehearsal):
@@ -164,7 +168,7 @@ def test_episode_keys_of_all_streams_are_pairwise_distinct(rehearsal):
                  if n in ("design_a", "design_b", "norm", "pace_calib", "pace_check", "validation")]
         sets += [ES.ExecDataSet("t", "tune_train", s, "tune", 256, 128, test=test) for s in ES.TUNE_SEEDS]
         sets += [ES.ExecDataSet("s", "smoke", s, "smoke", 256, 128, test=test) for s in (0, 1, 2, SMOKE)]
-        bare += [ES.stream_key("policy", (s, a), p, test=test) for p, s in (("tune", TUNE), ("smoke", SMOKE))
+        bare += [ES.stream_key("policy", (s, a), p, test=test) for p, s in (("tune", TUNE), ("smoke", SMOKE), ("pace", PACE))
                  for a in ES.ARMS if a != "H-free"]  # H-free has H's
     sets += [ES.ExecDataSet("c", n, s, "confirm", 256, 128, rehearsal) for n in ("confirm_train", "confirm_eval")
              for s in ES.CONFIRM_SEEDS]

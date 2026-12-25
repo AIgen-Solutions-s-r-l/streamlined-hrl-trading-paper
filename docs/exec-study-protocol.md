@@ -221,6 +221,15 @@ Section 5). In the positive control that level has to learn to hand down *nothin
 control can therefore handicap H exactly where the study looks for its benefit, and every claim then says "a
 hierarchy started at the matched pace" (Section 9).
 
+**The moderate pace** (fixed on 2026-12-25 before any calibration ran; `docs/decisions/XL.md`, step 4): leg by leg,
+the midpoint of TWAP's and passive-first's market and passive first-hour fills on `pace_calib`, pooled over the
+parents.
+
+**The attribution arms' starts.** F-belief takes F's offsets, H-free none. H-fixed gets an upper offset of its own
+from the same calibration: its slices are passive-first's, so H's offset would not give it the matched pace. One
+offset cannot match two legs, so its acceptance is on their sum, with the same tolerances. The non-degeneracy
+condition holds for it too. If either fails, H-fixed starts with no offset, and the calibration's record says so.
+
 **In both cases** *H-free* (no offsets) describes how much the start matters; it inherits H's selected point,
 so a small difference does not clear the start.
 
@@ -255,7 +264,8 @@ One key root for the study, `20261224`. The search's root is 20261218 and M1's i
 The idealised numbers of `exec_design.py` and `exec_signal_forms.py` use NumPy generators and no market path.
 
 - **Seeds.** Tuning 2,000,000 and 2,000,001. Confirmation 2,100,000 to 2,100,019 (the attribution arms use the
-  first ten). Smoke from 2,900,000. The search used seeds below 1,000,000 and reserved 1,000,000 to 1,999,999.
+  first ten). Untrained initialisations of the pace calibrations 2,800,000 to 2,800,999. Smoke from 2,900,000.
+  The search used seeds below 1,000,000 and reserved 1,000,000 to 1,999,999.
 - **Enforced in code** (`xl/exec_streams.py`). A run declares its purpose, and each purpose can derive only
   its own streams and seeds. The confirmation keys exist only through an authorisation. It needs a frozen
   protocol whose digest matches, the committed selection record, and an opening row on `origin/v2`. A test

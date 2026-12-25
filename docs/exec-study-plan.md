@@ -95,20 +95,25 @@ difference between trained arms.
 - **Smoke** (`checks/exec_arms_smoke.py`): two updates of every arm on CPU at 4 environments, a save and a
   restore.
 
-## 4. Pace calibration: `xl/pace.py`, `checks/exec_pace_calibration.py`
+## 4. Pace calibration: `xl/exec_pace.py`, `checks/exec_pace_calibration.py`
 
-- Streams and initialisation seeds as parameters, study streams, noise keys of the check different from the
-  calibration's. The acceptance is A3's.
-- One calibration, checked in the three environments; writes `xl/exec_pace.json` and
-  `checks/exec_pace_calibration.out`.
-- Reports the spread of H's starting hourly share.
-- The common moderate start of Section 4.3 of the protocol (first choice): a joint search on both arms' offsets
-  that targets the acceptance itself, with the non-degeneracy check of A5 as a condition; its record
-  `xl/exec_pace_common.json` and its check output are committed. The fallback (A3's match) is calibrated and
-  checked as well. A pure function `start_that_applies(records)` implements item 3 of Section 4.3 and is the
-  only source of `freeze.json`'s start. About 700 more lines; a pull request of its own if the step exceeds
-  1,500 lines.
-- **Tests:** a record with a tampered number, another configuration or a missing environment is refused.
+Built. Both calibrations of Section 4.3 of the protocol, each checked in the three environments on `pace_check`
+with other initialisations, paths and noise keys. The measures, the acceptance (A3) and the non-degeneracy
+condition (A5) come from `xl/pace.py`, which is unchanged. The target and the searches were written down before
+the first run (`docs/decisions/XL.md`).
+
+    python ../../checks/exec_pace_calibration.py [--trial]    # from experiments/xl; 4 minutes on 96 cores
+
+- It writes `xl/exec_pace_common.json` (the common start), `xl/exec_pace.json` (the fallback) and
+  `checks/exec_pace_calibration.out`, whatever they show. `--trial`: small sizes, test root, no record.
+- `start_that_applies(records)` implements item 3 of Section 4.3: `{applies, start, why}`. A record that was changed,
+  is incomplete or was made with another setup raises an error; it never counts as a calibration that failed.
+- `freeze_start()` gives the field `start` of `freeze.json`. `start_of(freeze["start"])` gives the runner the
+  offsets for `exec_arms.make_arm`, and refuses files other than those the freeze names.
+- A start now has a third entry, `"H-fixed": {"up0": [u]}`.
+- **Tests** (`tests/test_exec_pace.py`): the rollouts against an episode made by hand; the searches on a toy arm;
+  the rule; every environment and every fault; a record with a tampered number, another configuration or a missing
+  environment is refused, also when its digest is made again.
 
 ## 5. Ledger, budget, launcher: `xl/exec_ledger.py`, `tools/exec_budget.py`, `tools/runpod_job.py` (repository root)
 
