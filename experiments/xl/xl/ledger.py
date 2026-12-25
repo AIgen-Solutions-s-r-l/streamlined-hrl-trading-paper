@@ -9,10 +9,16 @@ Required fields of every row: `kind`, `run_id`, `commit`, `config`, `seeds`, `da
 `gpu_hours`, `outcome`, `status`. `ts` (UTC, ISO 8601) and `row_id` are added on append.
 `outcome` may be null (a failed, abandoned or still running run), but the key must be present,
 so a missing outcome is visible rather than silently absent.
+
+The same discipline serves more than one programme. A `Programme` is a ledger with its terms
+(cap, reservation factor, largest reservation). The HRL search's constants are the default one;
+the execution study (docs/exec-study-protocol.md, section 10) is the other. A ledger is
+"production" (its history is origin/v2's) if it is a programme's; its terms follow from its path.
 """
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import datetime as dt
 import fcntl
 import json
@@ -74,9 +80,11 @@ def code_changed_since(commit: str) -> list[str]:
     return [x for x in out.splitlines() if x.strip()]
 
 
-def committed_rows(ref: str) -> list[dict]:
-    """Rows of the production ledger as committed at `ref` (e.g. origin/v2); [] if absent."""
-    rel = DEFAULT_LEDGER.relative_to(REPO).as_posix()
+def committed_rows(ref: str, path: Path | str | None = None) -> list[dict]:
+    """Rows of a production ledger (default: the search's) as committed at `ref` (e.g. origin/v2);
+    [] if absent."""
+    p = Path(path) if path is not None else DEFAULT_LEDGER
+    rel = p.resolve().relative_to(REPO.resolve()).as_posix()
     try:
         text = _git("show", f"{ref}:{rel}")
     except subprocess.CalledProcessError:
@@ -289,6 +297,36 @@ def open_reservations(rows: list[dict]) -> list[dict]:
     return out
 
 
+@dataclasses.dataclass(frozen=True)
+class Programme:
+    """A ledger and the terms its reservations are admitted on."""
+
+    path: Path
+    cap: float  # USD, billed spend and open reservations together
+    reserve_factor: float  # a reservation is this times its estimate ...
+    max_reservation: float | None = None  # ... and at most this
+
+
+SEARCH, EXEC_STUDY = "hrl-search", "exec-study"
+
+
+def programmes() -> dict[str, Programme]:
+    """Every programme by name. Made at each call: the paths follow REPO and DEFAULT_LEDGER."""
+    return {SEARCH: Programme(DEFAULT_LEDGER, CAP_USD, RESERVE_FACTOR),
+            EXEC_STUDY: Programme(REPO / "results" / "exec-study" / "ledger.jsonl", 150.0, 1.25, 25.0)}
+
+
+def programme_of(path) -> Programme | None:
+    """The programme whose ledger `path` is (None: the search's); None for any other file."""
+    p = (Path(path) if path is not None else DEFAULT_LEDGER).resolve()
+    return next((g for g in programmes().values() if g.path.resolve() == p), None)
+
+
+def terms(path=None) -> Programme:
+    """The terms of a ledger: its programme's; any other file (a test's) has the search's."""
+    return programme_of(path) or programmes()[SEARCH]
+
+
 def budget(rows: list[dict], cap: float = CAP_USD) -> dict:
     billed, priced = 0.0, 0
     for r in rows:
@@ -302,8 +340,7 @@ def budget(rows: list[dict], cap: float = CAP_USD) -> dict:
 
 
 def is_production(path) -> bool:
-    p = Path(path) if path is not None else DEFAULT_LEDGER
-    return p.resolve() == DEFAULT_LEDGER.resolve()
+    return programme_of(path) is not None
 
 
 def budget_rows(path: Path | str | None = None) -> list[dict]:
@@ -316,7 +353,7 @@ def budget_rows(path: Path | str | None = None) -> list[dict]:
         return local
     try:
         _git("rev-parse", "--verify", "origin/v2")
-        hist = committed_rows("origin/v2")
+        hist = committed_rows("origin/v2", p)
     except subprocess.CalledProcessError as e:
         raise PermissionError("the authoritative ledger (origin/v2) cannot be read: fetch first; "
                               "no admission without it") from e
@@ -331,7 +368,7 @@ def _require_synced(p: Path) -> None:
     if is_production(p):
         try:
             _git("rev-parse", "--verify", "origin/v2")
-            hist = committed_rows("origin/v2")
+            hist = committed_rows("origin/v2", p)
         except subprocess.CalledProcessError as e:
             raise PermissionError("the authoritative ledger (origin/v2) cannot be read: fetch "
                                   "first; no admission without it") from e
@@ -341,13 +378,17 @@ def _require_synced(p: Path) -> None:
                                   "fetch) before reserving")
 
 
-def admit(rows: list[dict], estimate_usd: float, cap: float = CAP_USD) -> dict:
+def admit(rows: list[dict], estimate_usd: float, cap: float = CAP_USD,
+          reserve_factor: float = RESERVE_FACTOR, max_reservation: float | None = None) -> dict:
     """Admission (section 6): billed spend + open reservations + this run's reservation (twice its
-    estimate) within the cap. Raises BudgetExceeded otherwise."""
+    estimate; a programme's own factor and largest reservation) within the cap. Raises
+    BudgetExceeded otherwise."""
     if not _num(estimate_usd):
         raise ValueError("estimate_usd must be a finite non-negative number")
     b = budget(rows, cap)
-    need = RESERVE_FACTOR * float(estimate_usd)
+    need = reserve_factor * float(estimate_usd)
+    if max_reservation is not None:
+        need = min(need, max_reservation)
     if not math.isfinite(b["billed_usd"]) or b["billed_usd"] < 0:
         raise BudgetExceeded("the ledger's billed spend is not a finite non-negative number")
     if b["billed_usd"] + b["reserved_usd"] + need > cap + 1e-9:
@@ -371,8 +412,9 @@ def pod_minutes(reserve_usd: float, gpus: int, usd_per_gpu_hour: float) -> dict:
 def reserve(run_id: str, cycle: str, estimate_usd: float, *, config: dict, seeds: list[int],
             data: dict, commit: str, path: Path | str | None = None, gpus: int | None = None,
             usd_per_gpu_hour: float = PLANNING_USD_PER_GPU_H, note: str | None = None,
-            cap: float = CAP_USD) -> dict:
-    """Write a `running` row that reserves twice the estimate, after the admission check, under
+            cap: float | None = None, programme: Programme | None = None) -> dict:
+    """Write a `running` row that reserves the programme's multiple of the estimate (the search's:
+    twice; `programme` defaults to the one of the ledger's path), after the admission check, under
     the ledger's lock. With `gpus`, the row carries the pod time the reservation pays for and the
     launcher's `--max-minutes` (setup, rejected pods and watchdog margins deducted)."""
     if not isinstance(run_id, str) or not run_id.strip():
@@ -380,13 +422,17 @@ def reserve(run_id: str, cycle: str, estimate_usd: float, *, config: dict, seeds
     if is_mandate_cycle(config) and (not seeds or any(k not in config for k in PLAN_KEYS)):
         raise ValueError(f"a mandate cycle's reservation names its plan: seeds and {PLAN_KEYS} in "
                          "its config (amendment A3); a bench or controls run names its stage")
+    if programme is not None and path is None:
+        path = programme.path
+    g = programme or terms(path)
+    cap = g.cap if cap is None else cap
     with locked(path) as p:
         if float(estimate_usd) > 0:  # a zero reservation (local CPU run) cannot move the cap
             _require_synced(p)
         rows = budget_rows(p)
         if any(r.get("run_id") == run_id for r in open_reservations(rows)):
             raise PermissionError(f"run {run_id!r} already has an open reservation")
-        a = admit(rows, estimate_usd, cap)
+        a = admit(rows, estimate_usd, cap, g.reserve_factor, g.max_reservation)
         row = dict(kind="exploration", run_id=run_id, cycle=cycle, commit=commit, config=config,
                    seeds=[int(s) for s in seeds], data=data, gpu_hours=None, outcome=None,
                    status="running", estimate_usd=float(estimate_usd), reserve_usd=a["reserve_usd"],
@@ -400,14 +446,18 @@ def reserve(run_id: str, cycle: str, estimate_usd: float, *, config: dict, seeds
         return append(row, p)
 
 
-def check_launch(reservation: str, path: Path | str | None = None) -> dict:
+def check_launch(reservation: str, path: Path | str | None = None,
+                 programme: Programme | None = None) -> dict:
     """Before a pod starts: the reservation is open and, for the production ledger, merged on
     origin/v2 (so that no other machine admitted against a history without it)."""
+    if programme is not None and path is None:
+        path = programme.path
+    g = programme or terms(path)
     p = Path(path) if path is not None else DEFAULT_LEDGER
     rows = budget_rows(p) if not is_production(p) else None
     if rows is None:
         budget_rows(p)  # raises without origin/v2
-        rows = committed_rows("origin/v2")
+        rows = committed_rows("origin/v2", p)
     opened = open_reservations(rows)
     run = [r for r in opened if r["row_id"] == reservation]
     if not run:
@@ -417,11 +467,14 @@ def check_launch(reservation: str, path: Path | str | None = None) -> dict:
     if not (r.get("gpus") and float(r.get("reserve_usd") or 0) > 0 and r.get("max_minutes")):
         raise PermissionError(f"{reservation} reserves no pod time (gpus, a positive amount and "
                               "the launcher's --max-minutes are required)")
+    if g.max_reservation is not None and float(r["reserve_usd"]) > g.max_reservation + 1e-9:
+        raise BudgetExceeded(f"{reservation} reserves {float(r['reserve_usd']):.2f} USD, above the "
+                             f"{g.max_reservation:.2f} USD a reservation may hold")
     # the merged history may hold reservations admitted on different machines: this one may
     # launch only if it fits under the cap after the billed spend and every reservation before it
     billed = budget(rows)["billed_usd"]
     before = sum(float(x["reserve_usd"]) for x in opened[:opened.index(r) + 1])
-    if billed + before > CAP_USD + 1e-9:
+    if billed + before > g.cap + 1e-9:
         raise BudgetExceeded(f"the history on origin/v2 is over the cap at {reservation}: billed "
                              f"{billed:.2f} + reservations up to it {before:.2f} USD")
     return r
@@ -603,4 +656,5 @@ __all__ = ["DEFAULT_LEDGER", "REQUIRED", "KINDS", "STATUSES", "append", "read", 
            "git_commit", "code_changed_since", "committed_rows", "locked", "CAP_USD",
            "RESERVE_FACTOR", "BudgetExceeded", "budget", "admit", "reserve", "check_launch",
            "close", "cancel", "enter_billed", "correct", "open_reservations", "budget_rows",
-           "row_usd", "spend_rows", "billed_from_spend", "pod_minutes", "is_production"]
+           "row_usd", "spend_rows", "billed_from_spend", "pod_minutes", "is_production", "Programme",
+           "programmes", "programme_of", "terms", "SEARCH", "EXEC_STUDY"]

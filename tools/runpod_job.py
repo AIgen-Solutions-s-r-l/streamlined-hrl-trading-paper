@@ -5,7 +5,7 @@ usage: tools/runpod_job.py --name <run> --ref <git ref> --gpu-count G --cmd '<sh
            --fetch <dir in the repo> [--fetch ...] --out <local dir> --max-minutes M
            [--gpu-type "NVIDIA GeForce RTX 4090" ...] [--disk-gb 80] [--sync-minutes 15]
            [--exclude <rsync pattern> ...] [--upload <local dir>:<dir in the repo or /abs> ...]
-           [--ledger <jsonl>] [--attach]
+           [--ledger <jsonl>] [--attach] [--programme hrl-search|exec-study] [--bundle]
 
 `tools/runpod_run.py` starts N one-GPU pods and holds the command in an ssh session. This launcher
 is for jobs of hours whose processes share a filesystem (experiments/xl: one process per GPU and
@@ -36,9 +36,15 @@ one --out directory):
   reservation merged on origin/v2 and present in the code sent to the pod, for this run, this
   number of GPUs, at most its minutes and its price; a reservation starts one launch only (a claim
   file created with O_EXCL under --claims-dir on this host, the only one holding the provider key).
+- --programme selects the ledger the reservation is checked against (default hrl-search). exec-study
+  (docs/exec-study-protocol.md, section 10) is results/exec-study/ledger.jsonl with its own cap and largest
+  reservation, and no pod of it starts without --reservation;
+- by default the pod gets an archive of --ref, without .git. With --bundle it gets a git bundle of --ref and
+  origin/v2 and checks --ref out, so that code which reads origin/v2 works there (the execution study's
+  confirmation). A bundle holds commits and two ref names: no remote, no configuration, no credential.
 The command sees NGPUS=G and SOURCE_COMMIT=<sha>. The pod never gets a GitHub credential.
 """
-import argparse, json, os, subprocess, sys, time
+import argparse, json, os, shlex, subprocess, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import runpod_run as R  # gql, wait_ssh, terminate, SSH options, CUDA check, SIGTERM -> finally
 
@@ -55,11 +61,47 @@ def deadline_cmd(seconds):
     return f"bash -c '(sleep {int(seconds)}; runpodctl remove pod $RUNPOD_POD_ID) > /root/deadline.log 2>&1 & exec /start.sh'"
 
 
+PROGRAMMES = ("hrl-search", "exec-study")  # xl/ledger.py's `programmes()`
+BUNDLE_REF = "refs/remotes/origin/v2"
+JOB_REF = "refs/heads/runpod-job"  # --ref's commit in the bundle
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def make_bundle(clone, sha, path):
+    """A bundle of commit `sha` and the clone's origin/v2, with their history. It is made in a bare repository
+    of its own that borrows the clone's objects, so that the clone is not touched and nothing else of it (refs,
+    remotes, configuration) can enter."""
+    if git(clone, "rev-parse", "--is-shallow-repository") != "false":
+        raise RuntimeError(f"{clone} is a shallow clone: its bundle would not be complete (git fetch --unshallow)")
+    v2 = git(clone, "rev-parse", "--verify", BUNDLE_REF + "^{commit}")
+    objects = git(clone, "rev-parse", "--path-format=absolute", "--git-path", "objects")
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(["git", "init", "-q", "--bare", d], check=True, capture_output=True)
+        with open(os.path.join(d, "objects", "info", "alternates"), "w") as f:
+            f.write(objects + "\n")
+        git(d, "update-ref", BUNDLE_REF, v2)
+        git(d, "update-ref", JOB_REF, sha)
+        git(d, "bundle", "create", os.path.abspath(path), BUNDLE_REF, JOB_REF)
+
+
+def checkout_cmd(sha, bundle="/root/repo.bundle", repo="/root/repo"):
+    """Shell command that makes `repo` a git checkout of `sha`, detached, with origin/v2, from the bundle."""
+    b, r = shlex.quote(bundle), shlex.quote(repo)
+    return (f"(command -v git >/dev/null || (apt-get update -qq && apt-get install -y -qq git) >/dev/null 2>&1) && "
+            f"git init -q {r} && git -C {r} fetch -q {b} '+{BUNDLE_REF}:{BUNDLE_REF}' '+{JOB_REF}:{JOB_REF}' && "
+            f"git -C {r} checkout -q --detach {shlex.quote(sha)}")
+
+
 def load_ledger(clone):
     """experiments/xl/xl/ledger.py of the clone, loaded by path (it needs the standard library only)."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("hrl_ledger", os.path.join(clone, "experiments", "xl", "xl", "ledger.py"))
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    spec = importlib.util.spec_from_file_location("runpod_ledger", os.path.join(clone, "experiments", "xl", "xl", "ledger.py"))
+    m = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = m  # a dataclass looks its own module up
+    spec.loader.exec_module(m)
     return m
 
 
@@ -210,8 +252,10 @@ def start(a, pod, ssh, ip, port):
     n = sh(ssh, "nvidia-smi -L | wc -l").stdout.strip()
     if n != str(a.gpu_count):
         raise RuntimeError(f"pod {pod['id']} shows {n!r} GPUs, expected {a.gpu_count}")
-    subprocess.run(["scp", *R.SSH, "-P", str(port), a.tarball, f"root@{ip}:/root/repo.tar"], check=True, capture_output=True, timeout=1800)
-    r = sh(ssh, "mkdir -p /root/repo && tar -xf /root/repo.tar -C /root/repo && (command -v rsync >/dev/null || "
+    remote, unpack = (("/root/repo.bundle", checkout_cmd(a.sha)) if a.bundle else
+                      ("/root/repo.tar", "mkdir -p /root/repo && tar -xf /root/repo.tar -C /root/repo"))
+    subprocess.run(["scp", *R.SSH, "-P", str(port), a.tarball, f"root@{ip}:{remote}"], check=True, capture_output=True, timeout=1800)
+    r = sh(ssh, f"{unpack} && (command -v rsync >/dev/null || "
                 "(apt-get update -qq && apt-get install -y -qq rsync) >/dev/null 2>&1); command -v rsync", timeout=900)
     if r.returncode != 0:
         raise RuntimeError(f"pod setup failed: {r.stderr[-400:]}")
@@ -267,12 +311,16 @@ def main():
     ap.add_argument("--terminate-margin", type=int, default=20, help="minutes after --max-minutes at which the pod removes itself")
     ap.add_argument("--unreachable-minutes", type=int, default=30, help="terminate a pod that has not answered for this long")
     ap.add_argument("--reservation", default=None, help="ledger row id of the run's reservation (docs/hrl-search.md, section 6)")
+    ap.add_argument("--programme", choices=PROGRAMMES, default="hrl-search", help="whose ledger holds the reservation")
+    ap.add_argument("--bundle", action="store_true", help="ship a git bundle (--ref and origin/v2) and check it out on the pod")
     ap.add_argument("--claims-dir", default=os.path.expanduser("~/.local/state/hrl-search/claims"))
     ap.add_argument("--state-dir", default=os.path.expanduser("~/.local/state/hrl-search"), help="rejected machines are remembered here")
     ap.add_argument("--data-center", action="append", default=[], help="data centre ids tried first, in order (then anywhere)")
     ap.add_argument("--attempts", type=int, default=10, help="pods tried until one passes the CUDA and network checks")
     ap.add_argument("--retry-wait", type=int, default=45, help="seconds between a rejected pod and the next")
     a = ap.parse_args(); a.out = os.path.abspath(a.out); os.makedirs(a.out, exist_ok=True)
+    if a.programme == "exec-study" and not (a.reservation or a.attach):
+        ap.error("--programme exec-study needs --reservation: no pod of the study starts without one")
     a.gpu_type = a.gpu_type or ["NVIDIA GeForce RTX 4090"]
     clone = os.environ.get("PAPER_REPO", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     state_f = os.path.join(a.out, "pod.json")
@@ -288,12 +336,19 @@ def main():
         else:
             subprocess.run(["git", "-C", clone, "fetch", "-q", "origin"], check=True)
             a.sha = subprocess.run(["git", "-C", clone, "rev-parse", a.ref + "^{commit}"], capture_output=True, text=True, check=True).stdout.strip()
-            a.tarball = os.path.join(a.out, f"repo-{a.sha[:8]}.tar")
-            subprocess.run(["git", "-C", clone, "archive", "-o", a.tarball, a.sha], check=True)
+            a.tarball = os.path.join(a.out, f"repo-{a.sha[:8]}." + ("bundle" if a.bundle else "tar"))
+            if a.bundle:
+                make_bundle(clone, a.sha, a.tarball)
+            else:
+                subprocess.run(["git", "-C", clone, "archive", "-o", a.tarball, a.sha], check=True)
             res = None
             if a.reservation:
-                res = load_ledger(clone).check_launch(a.reservation)  # open, and merged on origin/v2
-                shipped = subprocess.run(["git", "-C", clone, "show", f"{a.sha}:results/hrl-search/ledger.jsonl"],
+                L = load_ledger(clone)  # check_launch: the reservation is open, and merged on origin/v2
+                if a.programme == "hrl-search":
+                    res = L.check_launch(a.reservation)
+                else:
+                    res = L.check_launch(a.reservation, programme=L.programmes()[a.programme])
+                shipped = subprocess.run(["git", "-C", clone, "show", f"{a.sha}:results/{a.programme}/ledger.jsonl"],
                                          capture_output=True, text=True).stdout
                 bad = reservation_problems(res, shipped, a.name, a.gpu_count, a.max_minutes)
                 if bad:

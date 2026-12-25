@@ -21,8 +21,11 @@
     uv run python tools/hrl_ledger.py correct --corrects <row_id> --usd-delta <x> --reason "..."
         # reconciliation with the provider's billing
 
-`--ledger` defaults to the production ledger (results/hrl-search/ledger.jsonl). Rows are appended,
-never edited; the authoritative copy is the one merged on v2.
+`--ledger` defaults to the search's production ledger (results/hrl-search/ledger.jsonl). With
+`--ledger ../../results/exec-study/ledger.jsonl` the same commands serve the execution study, on its
+terms (150 USD, reservations of 1.25 times the estimate, at most 25 USD); its reservations are made
+from a budget plan with tools/exec_budget.py. Rows are appended, never edited; the authoritative
+copy is the one merged on v2.
 """
 from __future__ import annotations
 
@@ -103,7 +106,7 @@ def main(argv=None) -> int:
     path = a.ledger
 
     if a.cmd == "status":
-        print(json.dumps(LG.budget(LG.budget_rows(path)), indent=1))
+        print(json.dumps(LG.budget(LG.budget_rows(path), LG.terms(path).cap), indent=1))
         return 0
     if a.cmd == "reserve":
         row = LG.reserve(a.run_id, a.cycle, a.estimate_usd, config=_json(a.config, {}),
