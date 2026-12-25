@@ -1,0 +1,79 @@
+NOT A RESULT: rehearsal of the execution study under the test root (docs/exec-study-protocol.md, section 12, item 6)
+
+PART 1. SIMULATED OUTCOMES: merge's last step, analysis, report, independent recomputation
+
+Rows are (positive control, negative control, default market), or (study, reason) where nothing is said of D.
+
+| Section | Case | Expected | Obtained | |
+|---|---|---|---|---|
+| 9 | uninformative: futility stop | uninformative, futility | uninformative, futility | ok |
+| 9 | uninformative: H or F without an eligible point | uninformative, no_eligible_point | uninformative, no_eligible_point | ok |
+| 9 | uninformative: three diverged seeds | uninformative, diverged_seeds | uninformative, diverged_seeds | ok |
+| 9 | uninformative: no arm passes the assay | uninformative, assay_failed | uninformative, assay_failed | ok |
+| 9 | hierarchy better, no contrast | hierarchy_better, equivalence_not_found, no_relevant_difference | hierarchy_better, equivalence_not_found, no_relevant_difference | ok |
+| 9 | hierarchy better, with the contrast | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 9 | hierarchy better, F misses the bar | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 9 | flat better, H misses the bar, with the contrast | flat_better, equivalent, flat_better | flat_better, equivalent, flat_better | ok |
+| 9 | no relevant difference | no_relevant_difference, equivalent, no_relevant_difference | no_relevant_difference, equivalent, no_relevant_difference | ok |
+| 9 | no relevant difference, D+ = 0 rejected too | no_relevant_difference, equivalent, no_relevant_difference | no_relevant_difference, equivalent, no_relevant_difference | ok |
+| 9 | inconclusive | inconclusive, equivalence_not_found, inconclusive | inconclusive, equivalence_not_found, inconclusive | ok |
+| 9 | default market: hierarchy better | hierarchy_better, equivalent, hierarchy_better | hierarchy_better, equivalent, hierarchy_better | ok |
+| 9 | default market: both dearer than the passive rule | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 6 | infrastructure: a fit run again | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 6 | divergence in tuning: that point is not eligible | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 6 | divergence in the confirmation, two seeds: the immediate rule's IS | hierarchy_better, equivalence_not_found, no_relevant_difference | hierarchy_better, equivalence_not_found, no_relevant_difference | ok |
+| 6 | no eligible point: H or F, default market | hierarchy_better, equivalent, not_run | hierarchy_better, equivalent, not_run | ok |
+| 6 | no eligible point: an attribution arm | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 6 | three diverged seeds: negative control | hierarchy_better, uninformative, no_relevant_difference | hierarchy_better, uninformative, no_relevant_difference | ok |
+| 6 | three diverged seeds: default market | hierarchy_better, equivalent, uninformative | hierarchy_better, equivalent, uninformative | ok |
+| 6 | three diverged seeds: an attribution arm | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 6 | non-positive price: counted and kept | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 6 | binding gross cap: counted and kept | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 6 | a bad but finite policy counts with its own IS | hierarchy_better, equivalent, inconclusive | hierarchy_better, equivalent, inconclusive | ok |
+| 10 | cut at the freeze: C4 with E1b | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 10 | cut at the freeze: also C3 with E2 | hierarchy_better, equivalent, not_run | hierarchy_better, equivalent, not_run | ok |
+| 10 | cut later: C4, E1b already spent | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+| 10 | cut later: C4 and C3, E1b and E2 already spent | hierarchy_better, equivalent, not_run | hierarchy_better, equivalent, not_run | ok |
+| 10 | C1 and C2 cannot be paid, before E1a | not_run, not_paid | not_run, not_paid | ok |
+| 10 | C1 and C2 cannot be paid, just before the opening | not_run, not_paid | not_run, not_paid | ok |
+| 10 | after the opening: C1 incomplete | uninformative, incomplete | uninformative, incomplete | ok |
+| 10 | after the opening: C2 incomplete | uninformative, incomplete | uninformative, incomplete | ok |
+| 10 | after the opening: C3 incomplete | hierarchy_better, equivalent, not_run | hierarchy_better, equivalent, not_run | ok |
+| 10 | after the opening: C4 incomplete | hierarchy_better, equivalent, no_relevant_difference | hierarchy_better, equivalent, no_relevant_difference | ok |
+
+ok    every row of the table was obtained: flat_better, hierarchy_better, inconclusive, no_relevant_difference, uninformative
+
+PART 2. THE PIPELINE AT SMOKE SCALE, CPU, TEST ROOT, TEST LEDGER, MADE-UP COSTS
+
+ok    budget, after E0: no cut, C1 and C2 payable
+ok    select: E1a alone, the futility check made (its answer after two updates is not shown)
+ok    budget, after E2: the rate is scaled by what was billed
+ok    bench: four arms, and no rates file from a CPU
+ok    select: E2 and E1b added, the futility check left as it was
+ok    budget, before the opening: no cut, C1 and C2 admissible at their reservations
+ok    open: one row, C1 to C4
+ok    a second opening is refused
+ok    futility check: a gain of exactly 25 % of the rule's goes on
+ok    before the opening, C1 and C2 not admissible at their reservations: exit status 2, not payable
+ok    open is refused after the stop futility
+ok    merge writes the record of the stop futility
+ok    open is refused after the stop no_eligible_point
+ok    merge writes the record of the stop no_eligible_point
+ok    merge writes the record of the stop not_paid
+ok    opening under the cut of C4: C1, C2, C3
+ok    opening under the cut of C4 with E1b: C1, C2, C3
+ok    opening under the cut of C4 with E1b, C3 with E2: C1, C2
+ok    opening under the cut of C4 and C3: C1, C2
+ok    C1: killed after a checkpoint, resumed from it
+ok    C4: killed for good, some of its fits done
+ok    the cap refuses a new reservation of C4
+ok    merge before C4 is given up: refused, nothing written
+ok    merge: C1 to C3 complete, C4 incomplete, its finished fits only disclosed
+ok    the restart of C1 is counted
+ok    after the merge the attempt is closed
+ok    the analysis refuses the smoke merge: it compares no trained arms
+ok    the analysis and the report on a simulated file with the same job states
+ok    no log holds a value of a trained arm or a rule
+ok    no log names an outcome or a failure flag
+
+all checks pass
