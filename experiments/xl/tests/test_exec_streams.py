@@ -506,6 +506,110 @@ def test_the_authorisation_fails_when_anything_changes_after_the_opening(study_r
         ES.verify(a)
 
 
+def repaired(r, tmp_path, *, amend=True, code="experiments/xl/run_exec.py"):
+    """An amendment that repairs the merge, in the working tree: code, protocol, freeze and the ledger row."""
+    r.write(code, f"x = {len((r.path / ES.LEDGER).read_text())}\n")
+    if amend:
+        with open(r.path / ES.PROTOCOL, "a") as h:
+            h.write("Amendment: the merge is repaired.\n")
+    r.freeze()
+    run = tmp_path / "C1"
+    return ES.write_repair({"C1": ES.result_files(run)}, "a test's")
+
+
+@pytest.fixture
+def opened(study_repo, tmp_path):
+    """The study's repository after the opening, with one closed job."""
+    study_repo.write("experiments/xl/run_exec.py", "x = 0\n")
+    study_repo.freeze()
+    study_repo.commit()
+    a, run = _open(), tmp_path / "C1"
+    (run / "raw").mkdir(parents=True)
+    for n in ("manifest.json", "raw/fit_a.pkl", "raw/references_s1.pkl"):
+        (run / n).write_text(n)
+    study_repo.commit()
+    p = study_repo.path / ES.LEDGER
+    row = LG.reserve("exec-C1", "C1", 0.0, config=dict(job="C1"), seeds=[], data={}, commit="c", path=p)
+    LG.close(row["row_id"], "ok", gpu_hours=0.0, usd=0.0, path=p, outcome=dict(
+        job="C1", fits_done=40, files_sha256=ES.files_digest(ES.result_files(run))))
+    study_repo.commit()
+    return a
+
+
+def test_a_repair_of_the_study_is_read_only_and_works_once_merged(study_repo, opened, tmp_path):
+    r, a = study_repo, opened
+    LG.append(_result(a), r.path / ES.LEDGER)
+    r.commit()
+    with pytest.raises(PermissionError, match="closed"):
+        ES.study_auth(reading=True)
+    row = repaired(r, tmp_path)
+    assert row["replaced"]["code_sha256"] == a.code_sha256 and row["repaired"]["code_sha256"] == ES.code_digest()
+    r.commit(merge=False)
+    with pytest.raises(PermissionError):  # on a branch it authorises nothing
+        ES.study_auth(reading=True)
+    r.git("update-ref", "refs/remotes/origin/v2", "HEAD")
+    b = ES.study_auth(reading=True)
+    assert b == dataclasses.replace(a, repair=row["row_id"]) and ES.verify(b)["row_id"] == a.row_id
+    ES.stream_key("confirm_eval", S0, "confirm", b)
+    for f in (ES.study_auth, lambda: ES.verify(a), lambda: ES.stream_key("policy", (S0, "H"), "confirm", b)):
+        with pytest.raises(PermissionError):
+            f()
+    LG.append(_result(a), r.path / ES.LEDGER)  # the first merge's row, merged late: it is not the repaired one's
+    ES.verify(b)
+    LG.append(dict(_result(a), repair=b.repair), r.path / ES.LEDGER)  # that one closes the attempt again, at once
+    with pytest.raises(PermissionError, match="closed"):
+        ES.verify(b)
+
+
+def test_a_repair_that_is_no_amendment_or_changes_other_code_is_refused(study_repo, opened, tmp_path):
+    r, base = study_repo, study_repo.git("rev-parse", "HEAD").strip()
+    for kw, why in ((dict(amend=False), "amendment"), (dict(code="experiments/xl/xl/code.py"), "merge and the report only"),
+                    (dict(code="experiments/xl/xl/new_module.py"), "merge and the report only")):
+        with pytest.raises(PermissionError, match=why):
+            repaired(r, tmp_path, **kw)
+        r.git("reset", "-q", "--hard", base)
+        r.git("clean", "-qfd")
+    (tmp_path / "C1" / "raw" / "fit_a.pkl").write_text("another")
+    with pytest.raises(PermissionError, match="files of its fits"):
+        repaired(r, tmp_path)
+    r.git("reset", "-q", "--hard", base)
+    p = r.path / ES.LEDGER  # a job closed again after a result was read binds nothing
+    LG.append(_result(opened), p)
+    row = LG.reserve("exec-C1", "C1", 0.0, config=dict(job="C1"), seeds=[], data={}, commit="c", path=p)
+    LG.close(row["row_id"], "ok", gpu_hours=0.0, usd=0.0, path=p, outcome=dict(
+        job="C1", files_sha256=ES.files_digest(ES.result_files(tmp_path / "C1"))))
+    with pytest.raises(PermissionError, match="files of its fits"):
+        repaired(r, tmp_path)
+    r.git("reset", "-q", "--hard", base)
+    (tmp_path / "C1" / "raw" / "fit_a.pkl").write_text("raw/fit_a.pkl")
+    repaired(r, tmp_path)
+    with open(r.path / ES.PROTOCOL, "a") as h:  # the review rewords the amendment: a second row follows, the code as it is
+        h.write("In other words.\n")
+    r.freeze()
+    ES.write_repair({"C1": ES.result_files(tmp_path / "C1")}, "reworded")
+    with pytest.raises(PermissionError, match="nothing to repair"):
+        ES.write_repair({"C1": ES.result_files(tmp_path / "C1")}, "again")
+    r.commit()
+    good = ES.study_auth(reading=True)
+    ES.study_repair(ES._rows())
+    r.write("experiments/xl/xl/code.py", "x = 9\n")  # more code changes, with a freeze to match, after the row
+    r.freeze()
+    r.commit()
+    for f in (lambda: ES.verify(good), lambda: ES.study_auth(reading=True), lambda: ES.study_repair(ES._rows())):
+        with pytest.raises(PermissionError):
+            f()
+
+
+def test_a_row_by_hand_that_does_not_follow_is_no_repair(rehearsal):
+    row = dict(kind="merge_repair", run_id="r", commit="test", config={}, seeds=[], data={}, gpu_hours=0.0, outcome=None,
+               status="authorised", opens=rehearsal.row_id, files={"C1": {}}, replaced={k: "0" for k in ES.CHANGES},
+               repaired={k: "1" for k in ES.CHANGES})
+    LG.append(row, rehearsal.ledger)
+    for reading in (True, False):
+        with pytest.raises(PermissionError, match="does not follow"):
+            ES.rehearsal_auth(rehearsal.ledger, reading=reading)
+
+
 def test_the_study_is_not_open():
     """This repository: a draft protocol cannot be opened (nothing is written)."""
     if b"**Status: FROZEN" in (REPO / ES.PROTOCOL).read_bytes():

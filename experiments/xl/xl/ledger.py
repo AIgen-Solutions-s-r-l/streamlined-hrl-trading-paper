@@ -40,13 +40,14 @@ def _num(x) -> bool:
 
 
 REQUIRED = ("kind", "run_id", "commit", "config", "seeds", "data", "gpu_hours", "outcome", "status")
-KINDS = ("exploration", "confirmation_open", "confirmation_result", "real_data_seal", "correction")
+KINDS = ("exploration", "confirmation_open", "confirmation_result", "real_data_seal", "correction", "merge_repair")
 STATUSES = {
     "exploration": ("running", "ok", "failed", "abandoned"),
     "confirmation_open": ("opened",),
     "confirmation_result": ("pass", "fail", "invalid", "merged"),  # merged: the execution study's, no verdict
     "real_data_seal": ("sealed",),
     "correction": ("ok",),
+    "merge_repair": ("authorised",),  # the execution study's (exec_streams.write_repair)
 }
 
 

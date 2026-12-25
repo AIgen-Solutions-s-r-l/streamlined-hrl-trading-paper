@@ -14,7 +14,8 @@
 
 In: the rates of E0, the billed cost and the open reservations of the study's ledger, the previous plan.
 Out: for every job, in the protocol's order, its fits per shard, estimate, reservation and pod time, the
-cuts, and the plan's digest. Exit status 2 if C1 and C2 cannot be paid.
+cuts, and the plan's digest. Exit status 2 if C1 and C2 cannot be paid: the total after the cuts is above the
+cap or, just before the opening, billed cost + open reservations + 1.25 times the estimates of C1 and C2 is.
 
 rates.json: {"usd_per_gpu_hour": 0.89, "sim_hours_per_s": {"H": .., "F": .., "H-fixed": .., "F-belief": ..,
 "H-free": ..}} (training throughput of `run_exec.py --stage bench`; "H-free" defaults to H's).
@@ -186,6 +187,12 @@ def make_plan(check: str, rows: list[dict], rates: dict | None = None, previous:
             tight.append(j.name)
         acc += margin(j.name)
 
+    # just before the opening C1 and C2 must both be admissible, one after the other, if each costs its reservation: 1.25
+    # times its estimate, also where one reservation holds less (at most 25 USD)
+    level = b["billed_usd"] + b["reserved_usd"] + sum(
+        g.reserve_factor * jobs[n]["estimate_usd"] for n in EL.NEVER_CUT if jobs[n]["status"] == "to run")
+    payable = opened or (after <= g.cap + 1e-9 and (check != "before-opening" or level <= g.cap + 1e-9))
+
     all_fits = [f for j in EL.JOBS for f in j.fits()]
     plan = dict(check=check, cap_usd=g.cap, billed_usd=round(b["billed_usd"], 6),
                 reserved_usd=round(b["reserved_usd"], 6), rates=rec, rate_calibration=round(factor, 9),
@@ -194,7 +201,7 @@ def make_plan(check: str, rows: list[dict], rates: dict | None = None, previous:
                 usd_per_fit_by_arm={a: round(v, 6) for a, v in fit_usd.items()},
                 cuts_made=[group[0] for group in EL.CUTS if group[0] in cuts],
                 total_before_cuts_usd=round(before, 6), total_usd=round(after, 6), cuts=cuts,
-                confirmation_payable=bool(opened or after <= g.cap + 1e-9), not_admissible_at_margin=tight,
+                confirmation_payable=bool(payable), opening_level_usd=round(level, 6), not_admissible_at_margin=tight,
                 order=[j.name for j in EL.JOBS], jobs=jobs,
                 previous_sha256=(previous or {}).get("sha256"))
     plan["sha256"] = EL.plan_digest(plan)
@@ -213,6 +220,8 @@ def show(plan: dict) -> None:
     print(f"cuts: {plan['cuts'] or 'none'}")
     if plan["not_admissible_at_margin"]:
         print(f"WARNING: at 1.10 times the rate the reservation of {plan['not_admissible_at_margin']} would be refused")
+    if plan["check"] == "before-opening":
+        print(f"C1 and C2 at their reservations, with what is billed and reserved: {plan['opening_level_usd']:.2f} USD")
     if not plan["confirmation_payable"]:
         print("C1 and C2 CANNOT BE PAID: the confirmation is not opened; the study is reported as not run")
     print(f"plan sha256 {plan['sha256']}")

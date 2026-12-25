@@ -2053,3 +2053,57 @@ study's confirmation was derived, `open_attempt` was not called, nothing was spe
 
 **Review** (Gemini Hydrogen, high; read-only, on the diff of the runner and `xl/` with the protocol's sections 6 and 10 and the plan's 8.2):
 SHIP, no findings. A second reviewer (Gemini Carbon, high) gave no answer within its time limit.
+
+## 2026-12-25: execution study, step 9a: last protocol points, rehearsal, E0's plan and runbook (issues #95, #1)
+
+`docs/exec-study-protocol.md` (sections 4.2, 5, 6, 7, 10, 11), `docs/exec-study-runbook.md`, `xl/exec_streams.py`, `run_exec.py`
+(stages `freeze`, `repair`), `xl/exec_analysis.py`, `tools/exec_budget.py`, `tools/exec_e0.py`, `checks/exec_rehearsal.{py,out}`, E0's
+reservation in `results/exec-study/ledger.jsonl`. No GPU job, nothing spent, the protocol is still a draft.
+
+The operator decided the points that steps 5 to 7 had listed; the protocol has them. What the implementation added:
+
+| Decision | Reason |
+|---|---|
+| A closing row's outcome carries `files_sha256`, one digest of every file the fits and evaluations wrote | "the files are unchanged" could not be shown for a merge that never finished: only a finished merge's `disclosures.json` had digests, and it is written by the code that is being repaired |
+| The repair row also names the old and new digests of the protocol and of `freeze.json` | a repair is an amendment, which changes both; a guard that accepted the new code alone would refuse the amended protocol |
+| `freeze.json` may differ in its two digests only, checked by putting the old digests back and comparing with the opening's digest | otherwise a repair could change a margin |
+| Code may change in `run_exec.py`, `exec_analysis.py` and `exec_report.py` only, checked with git against the opening's commit | the merge and the report are there. The runner is one file, so the guard cannot tell its merge from its fits; the stages that fit are refused, and review of the diff is the rest |
+| After a repair row every authorisation that is not for reading is refused, with the old code too | fits made after the merge was read would no longer be blind |
+| After a repair the merge always runs again, also if only the report was at fault, and the analysis accepts only the file of the last merge row | one path, nothing to choose. The analysis used to accept changed code and only say so |
+| Repaired files name the opening's freeze | the fits ran on it, and the opening row binds it |
+| Before the opening, C1 and C2 are asked for together: billed + open + 1.25 times both estimates, without the 25 USD limit | asked one by one, C2 could be refused after C1 had cost its whole reservation. A reservation cut to 25 USD does not make the job cheaper |
+| The rate is priced at 0.89 USD per GPU-hour, whatever E0's pod cost | it is the most the launcher accepts for a reservation made at that price, and what the search's 0.450 USD per fit rests on. With the pod's own price the operator's luck would enter the cuts |
+| C1 to C4 run one at a time | each is reserved from a plan written after the last close, so there is one order and one plan for each |
+| `tools/exec_budget.py` joins the code digest | it holds the rule of the cuts |
+| `--stage freeze` writes the frozen `freeze.json` | it calls `exec_freeze.build` with the calibrated start and refuses a protocol without its frozen status line or a plan that is not `after-E0` |
+| E0 is one script, `tools/exec_e0.py` | the pod's command has nothing to type, and the same script was run on a CPU |
+| E0's plan is not committed as a file here; the row has its digest, and the pod makes it again from an empty ledger | the plan is a function of its inputs; the runner refuses another digest. It is committed with E0's rates |
+| In the rehearsal the futility check's two reference values are replaced after the real `select` | two updates teach nothing, and a study that stops there cannot rehearse the rest. The stops are rehearsed apart |
+| The analysis and the report are rehearsed on simulated files, not on the smoke merge | the analysis refuses a smoke merge by design (step 8): it would compare trained arms before the freeze |
+| The operator's commands are functions in `tools/exec_ops.sh` | the first runbook had the operator carry plan names, tries and row ids from step to step, and the review found six ways to pass the wrong one. The functions read them from the ledger and the files |
+| A launcher directory is named by the reservation | a pod that never started is launched again under the same reservation, and its rejected pods must be billed with the one that ran |
+
+**Review** (different models, read-only, on the protocol's diff and sections, the runbook, and the guard's code). Gemini Hydrogen (high) on protocol
+and runbook, two rounds; Claude Sonnet 5.6 (high) on the guard, two rounds. The fixes of the last round were tested, not reviewed again. Gemini Carbon and Neon gave no answer within their time limits, and neither did
+Gemini Hydrogen on the guard.
+
+| Finding | Answer |
+|---|---|
+| Runbook: a study that cannot be paid before the freeze was sent to a merge that needs `freeze.json` | fixed: nothing is frozen, no merge, the shipped plan is the record |
+| Runbook: E0 was closed before its checks were read | fixed: `close_job` reads `summary.json` first |
+| Runbook: old plan names after a job that ran out, in `abandon` and as `--previous` | fixed: `current_plan` follows the chain of digests, and refuses two ends |
+| Runbook: a job without `manifest.json` could not be closed or started afresh | fixed in `close_job`; `launch` resumes only from files that exist |
+| Runbook: a pod that never started left a choice between launching and cancelling | fixed: launch again, the only way on; `close_job` refuses without a claim |
+| Runbook: a second reservation of E0 was not found; `tee` hid a refused reservation; `;` before `ship` | fixed |
+| Runbook: an unshipped merge would be lost or block `sync_v2` before a repair | fixed: results are shipped before anybody looks for a defect; `sync_v2` refuses |
+| Runbook: a branch name used twice | fixed: `ship` numbers it |
+| Protocol, section 6: not clear what a divergence with the other signal alone replaces | fixed: the whole fit counts as diverged, as the code has it |
+| `budget after-opening` might end with status 2 and stop the line | no change: after the opening the plan is always payable, and admission alone decides |
+| The opening might refuse what `budget before-opening` accepts | no change: that check has the reservation-level condition, ends with status 2, and `open` reads the same field |
+| Guard: a repair row written while a job was unfinished would make the merge impossible | fixed: `repair` first asks for every planned file |
+| Guard: the first merge's result row, merged on `v2` after the repair, would close the repaired attempt | fixed: a result names the repair it was made under |
+| Guard: a stopped study's record could not be analysed after a change of the report | fixed: it compares nothing, so the change is reported as before |
+| Guard: an unrepaired merge accepted files changed after the close | fixed: every merge of the study compares them with the closing rows |
+| Guard: fits could be made again after a merge that read them and failed without a row | fixed: `confirm` refuses a job that is closed with all its fits |
+| Guard: a repair row could not be followed by one for a reworded amendment; a new untracked module or a lost status line was accepted | fixed |
+| Guard: a job reserved and closed again after a result could bind changed files | fixed: only closing rows before the first result or repair count |

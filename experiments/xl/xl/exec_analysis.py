@@ -614,6 +614,28 @@ def check_opening(ps: dict, rows: list[dict]) -> None:
         _need(r.get(k) == ps[k], f"{k} is not the opening row's")
 
 
+def check_merge(ps: dict, per_seed_sha: str, freeze_sha: str, changed: list[str]) -> str | None:
+    """A confirmation's file against the ledger, repairs included (protocol, section 11). Returns the repair's row under
+    which it is read, or None. The freeze and the code are the opening's, or the last repair's on origin/v2; then the
+    file is the one that the repaired merge wrote."""
+    rows = XS._rows()  # as committed on origin/v2
+    check_opening(ps, rows)
+    fixes = XS.repairs(rows)
+    _need(freeze_sha == (fixes[-1]["repaired"]["freeze_sha256"] if fixes else ps["freeze_sha256"]),
+          "the per-seed file was made under another freeze.json")
+    if ps["opening"] is None:  # a study that stopped before the opening compares nothing: `changed` is reported
+        return None
+    if changed:
+        raise PermissionError(f"changed since the freeze: {changed}. A changed analysis needs an amendment and its repair row")
+    XS.study_repair(rows)
+    rows = XS.LG.budget_rows(XS.LG.REPO / XS.LEDGER)  # the merge's row may not be merged yet
+    last = fixes[-1]["row_id"] if fixes else None
+    said = [r["outcome"]["per_seed_sha256"] for r in rows if r.get("kind") == "confirmation_result" and r.get("repair") == last]
+    _need(bool(said) and said[-1] == per_seed_sha, "the per-seed file is not the one the last merge wrote"
+          + (": after a repair the merge runs again first" if fixes else ""))
+    return last
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 3:
@@ -622,12 +644,18 @@ def main(argv=None) -> int:
     from . import exec_report as RP  # noqa: PLC0415
     ps = json.loads(Path(argv[0]).read_text())
     fr = FZ.load(argv[1], test=ps.get("kind") != "confirmation", allow_changed=True)
-    _need(ps.get("freeze_sha256") == FZ.sha256(argv[1]), "the per-seed file was made under another freeze.json")
+    repair, sha = None, FZ.sha256(argv[1])
+    if ps.get("kind") == "confirmation":
+        repair = check_merge(ps, FZ.sha256(argv[0]), sha, FZ.changed(fr))
+    else:
+        _need(ps.get("freeze_sha256") == sha, "the per-seed file was made under another freeze.json")
     res = analyse(ps, fr)
-    if ps["kind"] == "confirmation":
-        check_opening(ps, XS._rows())  # as committed on origin/v2
     res["digests"] = dict(per_seed_sha256=FZ.sha256(argv[0]), freeze_sha256=ps["freeze_sha256"],
                           selection_sha256=ps["selection_sha256"], changed_since_freeze=FZ.changed(fr))
+    if repair:
+        res["digests"]["repair"] = repair
+        for f in ("analysis.json", "report.md", "per_seed.svg"):
+            XS.keep(Path(argv[2]) / f, repair)
     RP.write(res, ps, fr, Path(argv[2]))
     print(f"{ps['kind']}: wrote analysis.json, report.md, per_seed.svg in {argv[2]}")
     return 0

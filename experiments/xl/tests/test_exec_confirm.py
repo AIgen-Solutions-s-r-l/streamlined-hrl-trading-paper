@@ -303,7 +303,7 @@ def test_no_log_holds_an_outcome_or_a_flag(runs, merge):
 def test_a_diverged_fit_looks_like_any_other_from_outside(runs):
     def lines(name):
         t = (runs.d / f"{name}.log").read_text() + (runs.d / name / "logs" / "xl_shard0.log").read_text()
-        return re.sub(r"\[\d{4}-[^\]]*\]|[\d,]+(?= simulated)", "#", t).splitlines()
+        return re.sub(r"\[\d{4}-[^\]]*\]|[\d,]+(?= simulated)|[0-9a-f]{64}", "#", t).splitlines()
     assert lines("C1") == lines("plain") and len(lines("C1")) > 12
     stats = [json.loads((runs.d / n / "stats_shard0_one.json").read_text())["fits"] for n in ("C1", "plain")]
     assert [set(a) for a in stats[0]] == [set(b) for b in stats[1]] and all(f["sim_hours_per_s"] > 0 for f in stats[0])
@@ -421,6 +421,188 @@ def test_a_job_the_budget_ended_is_incomplete_and_its_fits_are_disclosed(runs, m
     assert set(said["unused_references"]["C3"]) == {str(S0), str(S1)}
 
 
+# ------------------------------------------------------------------------------------------------
+# A repair of the merge (protocol, section 11)
+# ------------------------------------------------------------------------------------------------
+def repair_setup(runs, merge, tmp_path, monkeypatch, worlds, closed=JOBS):
+    """The rehearsal's ledger with closed runs, and the freeze of a repaired code at the place of the old one. Returns
+    (args of a stage, a function that makes the code another one)."""
+    auth = XS.rehearsal_auth(merge.ledger)
+    freeze, sel = tmp_path / "freeze.json", tmp_path / "selection.json"
+    shutil.copy(runs.freeze, freeze)
+    shutil.copy(runs.sel, sel)
+    text = merge.ledger.read_text().replace(str(runs.freeze.resolve()), str(freeze.resolve())).replace(
+        str(runs.sel.resolve()), str(sel.resolve()))
+    merge.ledger.write_text(text)
+    for j in closed:
+        r = LG.reserve(f"exec-{j}", j, 0.1, config=dict(job=j), seeds=[], data={}, commit="x", path=merge.ledger)
+        LG.close(r["row_id"], "ok", gpu_hours=0.0, usd=0.0, outcome=dict(E.status(runs.d / j, None), fits_done=len(EL.BY_NAME[j].fits())),
+                 path=merge.ledger)
+    old = auth.code_sha256
+    monkeypatch.setattr(E, "World", lambda fr, env, smoke, auth: (setattr(worlds[env], "auth", auth), worlds[env])[1])
+
+    def change(code):
+        monkeypatch.setattr(XS, "code_digest", lambda: code)
+        freeze.write_text(re.sub(r'("code_sha256": ")[0-9a-f]{64}', rf"\g<1>{code}", freeze.read_text()))
+    args = SimpleNamespace(smoke=True, ledger=merge.ledger, freeze=freeze, selection=sel, out=merge.out, reason="a test's",
+                           runs=[runs.d / j for j in JOBS])
+    return args, change, old
+
+
+def files_of(args):
+    return {n: json.loads((args.out / f"{n}.json").read_text()) for n in ("per_seed", "disclosures")}
+
+
+@pytest.fixture
+def restored(worlds):
+    auths = {e: w.auth for e, w in worlds.items()}
+    yield
+    for e, w in worlds.items():
+        w.auth = auths[e]
+
+
+def test_a_repair_row_lets_the_merge_run_again_on_unchanged_files(runs, merge, worlds, tmp_path, monkeypatch, restored):
+    args, change, old = repair_setup(runs, merge, tmp_path, monkeypatch, worlds)
+
+    def again():
+        E.merge(args, runs.fr, E.XF.sha256(args.freeze), None)
+    again()
+    first, freeze0 = files_of(args), E.XF.sha256(args.freeze)
+    change("a" * 64)
+    with pytest.raises(PermissionError, match="closed"):  # a repaired code without its row
+        again()
+    E.repair(args, runs.fr)
+    row = LG.read(args.ledger)[-1]
+    assert row["kind"] == "merge_repair" and set(row["files"]) == set(JOBS) and numbers(row) == set()
+    assert (row["replaced"]["code_sha256"], row["repaired"]["code_sha256"]) == (old, "a" * 64)
+    with pytest.raises(SystemExit, match="repair of the merge was recorded"):
+        monkeypatch.setattr(E, "check_plan_current", lambda *a: None)
+        E.abandon(SimpleNamespace(**dict(vars(args), job="C4")), runs.fr, dict(jobs={}))
+    again()
+    second = files_of(args)
+    assert second["per_seed"] == first["per_seed"] and second["per_seed"]["freeze_sha256"] == freeze0
+    assert [r["row_id"] for r in second["disclosures"]["repairs"]] == [row["row_id"]] and first["disclosures"]["repairs"] == []
+    kept = args.out / f"disclosures-before-{row['row_id'][:8]}.json"
+    assert json.loads(kept.read_text()) == first["disclosures"]
+    with pytest.raises(PermissionError, match="closed"):  # the repaired merge closes the attempt again
+        again()
+    change("b" * 64)  # and a second repair follows from the first
+    E.repair(args, runs.fr)
+    again()
+    assert [r["repaired"]["code_sha256"][0] for r in XS.repairs(LG.read(args.ledger))] == ["a", "b"]
+
+
+def test_no_fit_is_made_again_in_a_closed_job(runs, merge, worlds, tmp_path, monkeypatch, restored):
+    """A merge that failed may have read them, and leaves no row."""
+    args, *_ = repair_setup(runs, merge, tmp_path, monkeypatch, worlds)
+    late = SimpleNamespace(**dict(vars(args), job="C1", out=tmp_path / "late"))
+    with pytest.raises(SystemExit, match="closed with all its fits"):
+        E.confirm(late, runs.fr, E.XF.sha256(args.freeze), dict(launch_id="late", reservation=None), 0, 1)
+    assert not late.out.exists()
+
+
+def test_a_repair_before_the_merge_has_finished(runs, merge, worlds, tmp_path, monkeypatch, restored):
+    args, change, _ = repair_setup(runs, merge, tmp_path, monkeypatch, worlds)
+    change("a" * 64)
+    with pytest.raises(PermissionError, match="changed since the opening"):
+        E.merge(args, runs.fr, E.XF.sha256(args.freeze), None)
+    E.repair(args, runs.fr)
+    E.merge(args, runs.fr, E.XF.sha256(args.freeze), None)
+    assert set(files_of(args)["per_seed"]["jobs"].values()) == {"complete"}
+
+
+def test_no_repair_while_a_job_is_open(runs, merge, worlds, tmp_path, monkeypatch, restored):
+    """After the row nothing is fitted, so a job that still lacks a fit could never be merged."""
+    args, change, _ = repair_setup(runs, merge, tmp_path, monkeypatch, worlds)
+    change("a" * 64)
+    part = tmp_path / "C3"
+    shutil.copytree(runs.d / "C3", part)
+    fit_file(part, S1, "F").unlink()
+    args.runs[2] = part
+    with pytest.raises(SystemExit, match="C3: fit_default_F"):
+        E.repair(args, runs.fr)
+    assert LG.read(args.ledger)[-1]["kind"] != "merge_repair"
+
+
+def test_a_file_that_changed_after_the_close_is_not_merged(runs, merge, worlds, tmp_path, monkeypatch, restored):
+    args, *_ = repair_setup(runs, merge, tmp_path, monkeypatch, worlds)
+    bad = tmp_path / "C2"
+    shutil.copytree(runs.d / "C2", bad)
+    f = fit_file(bad, S1, "H")
+    x = C.load(f)
+    x["meta"]["train_s"] += 1.0
+    C.save(x, f)
+    args.runs[1] = bad
+    with pytest.raises(PermissionError, match="C2: the files"):
+        E.merge(args, runs.fr, E.XF.sha256(args.freeze), None)
+    assert not args.out.exists()
+
+
+def test_after_a_repair_nothing_is_fitted_or_evaluated(runs, merge, worlds, tmp_path, monkeypatch, restored):
+    args, change, old = repair_setup(runs, merge, tmp_path, monkeypatch, worlds)
+    change("a" * 64)
+    E.repair(args, runs.fr)
+    sha = E.XF.sha256(args.freeze)
+    late = SimpleNamespace(**dict(vars(args), job="C1", out=tmp_path / "late"))
+    with pytest.raises(PermissionError, match="only the stages that read results"):
+        E.confirm(late, runs.fr, sha, dict(launch_id="late", reservation=None), 0, 1)
+    assert not late.out.exists()
+    auth = XS.rehearsal_auth(args.ledger, reading=True)
+    ds = XS.ExecDataSet("e", "confirm_eval", S0, "confirm", 4, 2, auth)
+    ds.block(0)  # the merge compares episode keys
+    with pytest.raises(PermissionError, match="no training path"):
+        XS.ExecDataSet("t", "confirm_train", S0, "confirm", 4, 2, auth).block(0)
+    with pytest.raises(PermissionError, match="no policy"):
+        XS.stream_key("policy", (S0, "H"), "confirm", auth)
+    w = E.World(runs.fr, "positive", True, auth)
+    with pytest.raises(PermissionError, match="nothing is fitted"):
+        w.block(ds, 0)
+    with pytest.raises(PermissionError):
+        E.fit(w, C.Ctx(out=tmp_path / "f", scale=None), E.confirm_fits(runs.fr, "C1", E.points_of(
+            json.loads(args.selection.read_text()), runs.fr, "C1"))[0], "m", dict(launch_id="a", reservation=None))
+    change(old)  # with the opening's code back, too
+    with pytest.raises(PermissionError, match="only the stages that read results"):
+        XS.rehearsal_auth(args.ledger)
+
+
+def test_a_repair_is_refused_on_changed_files_or_another_freeze(runs, merge, worlds, tmp_path, monkeypatch, restored):
+    args, change, _ = repair_setup(runs, merge, tmp_path, monkeypatch, worlds, closed=("C1", "C2", "C3"))
+    n = len(LG.read(args.ledger))
+    with pytest.raises(PermissionError, match="nothing to repair"):
+        E.repair(args, runs.fr)
+    change("a" * 64)
+    with pytest.raises(PermissionError, match="C4: no closing row"):
+        E.repair(args, runs.fr)
+    r = LG.reserve("exec-C4", "C4", 0.1, config=dict(job="C4"), seeds=[], data={}, commit="x", path=args.ledger)
+    LG.close(r["row_id"], "ok", gpu_hours=0.0, usd=0.0, outcome=dict(E.status(runs.d / "C4", None), fits_done=30), path=args.ledger)
+    n = len(LG.read(args.ledger))
+    with pytest.raises(SystemExit, match="C4: no run"):
+        E.repair(SimpleNamespace(**dict(vars(args), runs=args.runs[:3])), runs.fr)
+    bad = tmp_path / "C2"
+    shutil.copytree(runs.d / "C2", bad)
+    f = fit_file(bad, S1, "H")
+    x = C.load(f)
+    x["meta"]["train_s"] += 1.0
+    C.save(x, f)
+    changed = [bad if d.name == "C2" else d for d in args.runs]
+    with pytest.raises(PermissionError, match="C2: the files"):
+        E.repair(SimpleNamespace(**dict(vars(args), runs=changed)), runs.fr)
+    good = args.freeze.read_text()
+    args.freeze.write_text(good.replace('"alpha": 0.05', '"alpha": 0.10'))
+    with pytest.raises(PermissionError, match="more than its two digests"):
+        E.repair(args, runs.fr)
+    args.freeze.write_text(good)
+    assert len(LG.read(args.ledger)) == n
+    E.repair(args, runs.fr)
+    sha = E.XF.sha256(args.freeze)
+    with pytest.raises(SystemExit, match="not those the repair names"):  # a fit file that changed after the row
+        E.merge(SimpleNamespace(**dict(vars(args), runs=changed)), runs.fr, sha, None)
+    change("c" * 64)  # a third code
+    with pytest.raises(PermissionError):
+        E.merge(args, runs.fr, E.XF.sha256(args.freeze), None)
+    assert not args.out.exists()
+
+
 def test_without_c1_the_attribution_arms_have_no_comparison(runs, merge, monkeypatch):
     give_up(merge.ledger, "C1")
     ps, said = merge(C1=None)
@@ -460,7 +642,8 @@ def test_a_policy_that_fails_in_the_evaluation_has_diverged(worlds, monkeypatch)
 
 
 def test_the_closing_outcome_counts_the_fits_of_a_dropped_arm_once(runs, tmp_path):
-    assert E.status(runs.d / "C4", None) == dict(job="C4", fits_done=6)
+    s = E.status(runs.d / "C4", None)
+    assert (s["job"], s["fits_done"]) == ("C4", 6) and s["files_sha256"] == XS.files_digest(XS.result_files(runs.d / "C4"))
     t = tmp_path / "C4"
     shutil.copytree(runs.d / "C4", t)
     man = json.loads((t / "manifest.json").read_text())

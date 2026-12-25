@@ -304,7 +304,8 @@ def test_a_run_makes_the_planned_fits_and_says_nothing_of_their_outcome(run):
             assert not re.search(rf"(?<![\d.]){re.escape(x)}(?!\d)", printed + small), "an outcome is in a log"
     words = (printed + "".join(p.read_text() for p in (d / "logs").glob("*"))).lower()
     assert not any(w in words for w in ("diverg", " bp", "is_bp", "nonfinite", "flag"))
-    assert E.status(d, None) == dict(job="E1a", fits_done=4) and E.status(d, "row")["fits_done"] == 0
+    s = E.status(d, None)
+    assert s == dict(job="E1a", fits_done=4, files_sha256=XS.files_digest(XS.result_files(d))) and E.status(d, "row")["fits_done"] == 0
 
 
 def test_a_finished_run_can_be_started_again_and_does_nothing(run, monkeypatch):
