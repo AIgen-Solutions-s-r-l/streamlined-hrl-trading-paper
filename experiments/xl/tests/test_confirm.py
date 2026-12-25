@@ -458,7 +458,10 @@ def test_cache_namespace_separates_attempts_and_keeps_exploration_hashes(tmp_pat
 
 def test_only_the_guard_names_the_confirmation_stream():
     root = Path(__file__).resolve().parents[1]
-    allowed = {"xl/config.py", "xl/confirm.py", "xl/campaign.py"}
+    # xl/exec_streams.py: "confirm" is a purpose of the execution study, which has a root of its own
+    allowed = {"xl/config.py", "xl/confirm.py", "xl/campaign.py", "xl/exec_streams.py"}
+    study = (root / "xl/exec_streams.py").read_text()
+    assert not re.search(r"\b161\b|CONFIRM_SPLIT|SPLITS|split_key|XL_SEED|from \.config|from \.confirm", study)
     files = [*root.glob("xl/*.py"), root / "run_xl.py", root / "run_mandate.py", *root.glob("tools/*.py")]
     pat = re.compile(r"""["']confirm["']|\b161\b|CONFIRM_SPLIT""")
     hits = [str(f.relative_to(root)) for f in files
