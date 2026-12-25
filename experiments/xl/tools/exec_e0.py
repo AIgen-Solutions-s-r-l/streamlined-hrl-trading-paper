@@ -5,7 +5,8 @@ arm on one GPU, then a two-update smoke of tune, confirm and merge with a kill a
     python tools/exec_e0.py --reservation <E0's row> --out ../../results/exec-study/runs/exec-E0      # on the pod
     python tools/exec_e0.py --cpu --out <dir>                                                         # its check on a CPU
 
-Every key is the test root's, every ledger row but the reservation a test ledger's in --out. Writes in --out:
+Every key is the test root's, every ledger row but the reservation a test ledger's, kept in a temporary directory
+and copied to smoke/ at the end. Writes in --out:
 plan-initial.json (the plan of the reservation, made again: same inputs, same digest), bench.json and rates.json
 (for tools/exec_budget.py), summary.json (the checks) and smoke/. No shortfall is printed or put into summary.json;
 smoke/ holds some, and stays out of git. With --cpu the bench has 4 environments and writes no rates.json.
@@ -19,6 +20,7 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -108,7 +110,10 @@ def main(argv=None) -> int:
     def lap(what):
         times[what] = round(time.time() - t0 - sum(times.values()), 1)
         print(f"E0: {what} done, {times[what]:.0f} s", flush=True)
-    plan, freeze, sel, ledger = out / "plan-initial.json", smoke / "freeze-draft.json", smoke / "selection.json", smoke / "ledger.jsonl"
+    plan, freeze, sel = out / "plan-initial.json", smoke / "freeze-draft.json", smoke / "selection.json"
+    # the test ledger: a rehearsal's ledger is refused inside results/exec-study/, where the pod's --out is (the second
+    # E0 stopped there). It lives in a temporary directory and is copied into smoke/ at the end, for the record
+    ledger = Path(tempfile.mkdtemp(prefix="exec-e0-ledger-")) / "ledger.jsonl"
     if a.plan:
         plan.write_bytes(a.plan.read_bytes())
     else:
@@ -144,6 +149,7 @@ def main(argv=None) -> int:
     checks["no log names an outcome or a failure flag"] = not leaks("".join(f.read_text() for f in [
         *smoke.glob("*.log"), *smoke.glob("*/logs/*")]))
     lap("merge")
+    (smoke / "test-ledger.copy.jsonl").write_bytes(ledger.read_bytes())
     ok = all(checks.values())
     E.put_json(out / "summary.json", dict(note="NOT A RESULT", job="E0", device=bench["device"], peak_gib=bench["peak_gib"],
                                           sim_hours_per_s={k: v["sim_hours_per_s"] for k, v in bench["arms"].items()},

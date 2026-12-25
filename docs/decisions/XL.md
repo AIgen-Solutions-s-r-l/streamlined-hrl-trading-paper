@@ -2120,3 +2120,14 @@ Gemini Hydrogen on the guard.
   changes by at most 1.4e-6 and crosses the two-level rule's threshold of 0.3 in the same hours (0 of 67,200
   differ). `checks/exec_reference_rules.out` is unchanged, and the study's tests and the search's golden test pass.
 - **Not shown yet.** That the program now compiles on a GPU: the second E0 is the test.
+
+## 2026-12-25: execution study, second E0 failed in its own script; the test ledger moved (issues #95, #1)
+
+- **What the second E0 showed (reservation `c9f351cd`, 0.128 USD).** The belief's repair works: the bench and the
+  smoke `tune` of E1a, with its kill and resume, ran on the GPU. It then stopped at the smoke `open`: E0's script
+  kept its test ledger in `--out`, which on the pod is inside `results/exec-study/`, where the guard refuses a
+  rehearsal's ledger. The script's CPU check had run with `--out` elsewhere.
+- **Repair.** The test ledger lives in a temporary directory and is copied into `smoke/` at the end. The guard is
+  unchanged. `exec_e0.py --cpu` now passes with `--out results/exec-study/runs/...`, the pod's path.
+- **Rates.** Both failed runs measured them (H 6,752 and 6,746 simulated hours per second, F 6,134 and 6,092);
+  neither is used: the rates of the freeze are those of the E0 that passes.
