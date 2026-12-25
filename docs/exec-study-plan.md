@@ -44,15 +44,17 @@ difference between trained arms.
 
 ## 2. Control environments: `xl/exec_env.py`, `xl/mtask.py`
 
-- `cycle`, `signal`, `belief`, moved from `tools/exec_sizing.py`, which then imports them. `ExecEnv(name,
-  kappa, sigma)` for `positive`, `negative`, `default`, and `observe(env, ep_key, H) -> (z, y, b)`.
+- `cycle`, `signal`, `belief` and `two_level`, moved from `tools/exec_sizing.py`, which then imports them.
+  `ExecEnv(name, kappa, sigma)` for `positive`, `negative`, `default` (`ENVS`), and `observe(env, ep_key, H) ->
+  (z, y, b, surcharge)`; `surcharge` is None in the default market.
 - `mtask.run_episode(..., surcharge=None, signal=None)`: `surcharge` [H] in fractions of arrival notional. At
   each slice `surcharge[h] |fill| B` is added, and the same on the settled remainder; a new field
-  `Parents.state` and a new part in `Steps`. `S = cost + timing + state`. Not in cash. `MHour.signal`.
+  `Parents.state` (with its sources `state_mkt`, `state_pas`, `state_settle`) and a new part `Steps.state`, None
+  without a surcharge. `S = cost + timing + state`. Not in cash. `MHour.signal` [d].
 - `task_params(pe, max_gross=2.0)`: the study passes 100.
 - Host side: `PER_PARENT`, `parents_np`, `pooled_is(part="state")`, `summary`, and the accounting checks of
   `run_mandate.check_result` (`S = cost + timing`, the cash reconciliation) take the new part; market, passive
-  and settlement charges are kept apart for the tests.
+  and settlement charges are kept apart for the tests. `check_result(..., surcharge=True)` for the controls.
 - The reference rules (`two_level`, memoryless, state) with their constants read from
   `tools/exec_sizing.json`.
 - **Tests** (`tests/test_exec_env.py`): options off, golden equality; `S(control) = S(default) + kappa x
@@ -62,7 +64,8 @@ difference between trained arms.
   except through y; the shares are the same in the reward and in the endpoint.
 - **Smoke:** the reference rules through this path, with the surcharge booked during the episode, at caps 2
   and 100, buys and sells apart, give the numbers of the committed `exec_sizing.txt`, which adds the surcharge
-  afterwards at cap 2 (tolerance 1e-3 bp on the pooled IS, float64 denominators).
+  afterwards at cap 2 (tolerance 1e-3 bp on the pooled IS, float64 denominators):
+  `checks/exec_reference_rules.py`, output beside it.
 
 ## 3. Arms: `xl/marms.py`
 
