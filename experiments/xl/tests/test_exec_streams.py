@@ -221,9 +221,10 @@ def _root_uses(src: str) -> list[str]:
 
 def test_no_other_module_derives_a_key_from_the_root():
     # NumPy generators of the idealised numbers (section 5), and M1's simulator with the review's key,
-    # through `split`: neither is a stream of the study
+    # through `split`: neither is a stream of the study. `freeze.json`'s writer records the number
     known = {"experiments/xl/tools/exec_design.py": ["rng = np.random.default_rng(20261224)"],
              "experiments/xl/tools/exec_signal_forms.py": ["rng = np.random.default_rng(20261224)"],
+             "experiments/xl/xl/exec_freeze.py": ["root=XS.ROOT,  # written down only: no key is derived here"],
              "checks/m1_eltra_by_scenario.py":
                  ["pred, cls, y, reg, scen, hist = sample(jax.random.PRNGKey(20261224))"]}
     own = {"experiments/xl/xl/exec_streams.py", "experiments/xl/tests/test_exec_streams.py"}

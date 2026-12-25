@@ -1869,6 +1869,31 @@ confirmation streams was derived. Nothing was trained beyond one golden PPO upda
 | The two-level rule moved from the sizing script to `exec_env.py` with the cycle, the signal and the belief; the script imports all four | one implementation. The script's `--quick` output is the same before and after |
 | The smoke run compares with the committed numbers rule by rule, and buys and sells with the surcharge added afterwards | the committed file has no numbers by side |
 
+## 2026-12-25: execution study, step 8: analysis and decision table (issues #95, #1)
+
+`experiments/xl/xl/exec_freeze.py`, `exec_analysis.py`, `exec_report.py`, `checks/exec_results.py`, `experiments/xl/tools/exec_power.py` and
+its output. Simulated values only; nothing trained, no trained arm compared.
+
+| Decision | Reason |
+|---|---|
+| The constants of `freeze.json` are also in code (`exec_freeze.constants`), and `load` refuses a file that differs | the file is what every script reads; the comparison makes a slip in either one visible. A changed default changes both in one pull request |
+| "Three or more diverged seeds of H or F" counts distinct seeds at which either arm diverged | the text allows a count per arm as well. This one triggers at least as often, and an uninformative environment only removes rejections |
+| When D+ = 0 is rejected and equivalence is found, the row is "no relevant difference", with sign and size | Section 9 covers the joint case in that row; "hierarchy better" would match too |
+| A contrast found without a better recipe, or with the opposite sign, is reported in the table and gets no sentence | Section 9 has no sentence for it |
+| The assay's failure reads "neither agent was shown to reach half the gain", with the shares, where Section 9 has "neither agent reached half the gain" | a missed test does not show that an arm stayed below the bar: an arm at 60 % with a wide spread fails it |
+| A t-test on values that do not differ between seeds gives p = 1 | it is undefined, and the protocol does not name the case. The study must not lose its report over it, and p = 1 never adds a rejection |
+| The analysis recomputes the selected points and the futility check, and takes the opened jobs from the opening row | a wrong selection, a missed stop, or a C3 relabelled as cut after the opening (which would shrink the family) must not pass. Found by the review |
+| An equivalence test that was never reached is shown with the interval at the level of the step where the procedure stopped | the interval then lies inside the margins exactly when the null is rejected |
+| The analysis accepts code or protocol that changed after the freeze, and prints which; the runner's `load` does not | the report must stay reproducible while the repository moves on; Section 11 asks for an amendment, which a script cannot judge |
+| Equal IS of the signal-blind rules in the two controls is required (0.01 bp) | they have the same paths, orders and surcharge, so a difference means swapped or wrong sets |
+| `checks/exec_results.py` imports nothing of the study and uses SciPy's tests | an independent recomputation finds errors that shared code hides |
+| The plot is an SVG written by hand | no plotting package is in the locked environment |
+
+What `exec_power.txt` shows (simulated, not a result): with normal differences the Step 2 error stays at 0.05 within Monte Carlo error at
+every corner tried. If one seed in ten or twenty differs by 10 bp from the rest it does not (0.13 to 0.20 with the mixture in the positive control,
+0.22 to 0.40 in all three environments). A 2 % chance that a fit diverges lowers the chance of the row "hierarchy better" at D+ = 3.73 bp from 0.98
+to 0.64 at SD 2.87: a diverged F costs about 27 bp more than one at 75 % of the rule's gain. Both are listed for the author before the freeze.
+
 ## 2026-12-25: execution study, step 3: arms (issues #95, #1)
 
 Options in `experiments/xl/xl/marms.py`, the five arms in `xl/exec_arms.py`, `tests/test_exec_arms.py`, smoke run
