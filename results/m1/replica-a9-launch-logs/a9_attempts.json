@@ -1,0 +1,226 @@
+[
+ [
+  "replica-a9-primary",
+  "A",
+  4,
+  1,
+  "pod hung during set-up, before the program started; stopped by the time limit",
+  1
+ ],
+ [
+  "replica-a9-primary",
+  "A",
+  16,
+  1,
+  "pod hung during set-up, before the program started; stopped by the time limit",
+  1
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  9,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  11,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  14,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  12,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  0,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  8,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  5,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  13,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  3,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  7,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  4,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  1,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  10,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  2,
+  1,
+  "launcher: concurrent `git fetch` failed on the operator machine; no pod was created",
+  0
+ ],
+ [
+  "replica-a9-primary",
+  "B",
+  14,
+  2,
+  "pod never answered on ssh (10 minutes), removed",
+  1
+ ],
+ [
+  "replica-a9-cost0.5",
+  "A",
+  5,
+  1,
+  "pod without a usable GPU (CUDA initialisation failed); stopped by the backend check before the program started",
+  1
+ ],
+ [
+  "replica-a9-cost0.5",
+  "A",
+  8,
+  1,
+  "pod without a usable GPU (CUDA initialisation failed); stopped by the backend check before the program started",
+  1
+ ],
+ [
+  "replica-a9-cost0.5",
+  "B",
+  12,
+  1,
+  "pod without a usable GPU (CUDA initialisation failed); stopped by the backend check before the program started",
+  1
+ ],
+ [
+  "replica-a9-cost0.5",
+  "B",
+  1,
+  1,
+  "pod hung during set-up, before the program started; stopped by the time limit",
+  1
+ ],
+ [
+  "replica-a9-cost2",
+  "A",
+  14,
+  1,
+  "pod without a usable GPU (CUDA initialisation failed); stopped by the backend check before the program started",
+  1
+ ],
+ [
+  "replica-a9-cost2",
+  "A",
+  2,
+  1,
+  "pod without a usable GPU (CUDA initialisation failed); stopped by the backend check before the program started",
+  1
+ ],
+ [
+  "replica-a9-cost2",
+  "A",
+  12,
+  1,
+  "pod without a usable GPU (CUDA initialisation failed); stopped by the backend check before the program started",
+  1
+ ],
+ [
+  "replica-a9-cost2",
+  "A",
+  10,
+  1,
+  "pod without a usable GPU (CUDA initialisation failed); stopped by the backend check before the program started",
+  1
+ ],
+ [
+  "replica-a9-cost2",
+  "A",
+  4,
+  1,
+  "pod hung during set-up, before the program started; stopped by the time limit",
+  1
+ ],
+ [
+  "replica-a9-cost2",
+  "A",
+  8,
+  1,
+  "pod hung during set-up, before the program started; stopped by the time limit",
+  1
+ ],
+ [
+  "replica-a9-cost2",
+  "A",
+  19,
+  1,
+  "pod hung during set-up, before the program started; stopped by the time limit",
+  1
+ ]
+]

@@ -1,0 +1,13 @@
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on SECURE, retrying
+m1-0: no NVIDIA GeForce RTX 4090 on COMMUNITY, retrying
+deployed {'id': 'ilrjc7wq4l42td', 'costPerHr': 0.89, 'cloud': 'SECURE'}
+shard 0: FAILED TimeoutError: pod ilrjc7wq4l42td has no ssh after 600s
+terminated 1 pods; pods left: 0; spent $1.20; balance $109.06

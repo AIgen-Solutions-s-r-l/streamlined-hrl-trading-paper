@@ -1,0 +1,12 @@
+[2026-12-24T23:08:05] ELTRA: 12800000 samples in 57.2s (223,645/s), compile 9.3s, banks 3.6s
+[2026-12-24T23:11:18] hrl2: 59,996,160 env-steps in 171.2s (350,499/s), compile 11.8s
+[2026-12-24T23:15:03] hrl3: 59,996,160 env-steps in 210.6s (284,870/s), compile 9.7s
+[2026-12-24T23:17:40] flat: 59,996,160 env-steps in 149.2s (402,004/s), compile 4.7s
+[2026-12-24T23:20:24] hrl2_no_eltra: 59,996,160 env-steps in 155.0s (387,174/s), compile 6.7s
+[2026-12-24T23:23:23] hrl2_no_skb: 59,996,160 env-steps in 170.1s (352,740/s), compile 7.0s
+[2026-12-25T00:40:49] test hrl2: done
+[2026-12-25T00:40:57] test hrl3: done
+[2026-12-25T00:41:03] test flat: done
+[2026-12-25T00:41:09] test hrl2_no_eltra: done
+[2026-12-25T00:41:16] test hrl2_no_skb: done
+[2026-12-25T00:41:36] test baselines: done

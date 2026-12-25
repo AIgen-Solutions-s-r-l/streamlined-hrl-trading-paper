@@ -1,0 +1,2 @@
+seeds compared: 20 of 20; arrays compared: 1680; different: 0
+INTEGRITY OK: the seven rule methods are identical to the original, value by value
