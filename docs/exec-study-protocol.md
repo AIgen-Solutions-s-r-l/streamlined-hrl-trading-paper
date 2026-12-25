@@ -191,7 +191,8 @@ them. The study therefore compares recipes, and does not isolate the hierarchy f
 - **Order.** H and F on the positive control first (E1a), then the futility check, then the rest.
 - **Futility stop, checked once, right after E1a.** If on the positive control's validation set neither H nor
   F, at its selected point, gains at least 25 % of the hand-written rule's gain over passive-first, the study
-  stops there. It is declared uninformative, and the confirmation streams are never opened.
+  stops there. It is declared uninformative, and the confirmation streams are never opened. "At least" is
+  literal: an arm that gains exactly 25 % lets the study go on.
 
 ### 4.3 Starting pace
 
@@ -279,7 +280,7 @@ One key root for the study, `20261224`. The search's root is 20261218 and M1's i
 | `pace_calib`, `pace_check` | 221, 222 | - | untrained policies only |
 | `tune_train` | 231 | tuning seed | training pools of the tuning fits |
 | `validation` | 241 | - | selection (Section 4.2) |
-| `smoke` | 251 | any | smoke runs; tests use another root |
+| `smoke` | 251 | any | smoke runs and rehearsals, under the test root |
 | `confirm_train`, `confirm_eval` | 261, 262 | seed | confirmation: pool and evaluation set of a seed |
 | `policy` | 271 | seed, arm | initialisation and exploration noise |
 
@@ -292,6 +293,10 @@ The idealised numbers of `exec_design.py` and `exec_signal_forms.py` use NumPy g
   its own streams and seeds. The confirmation keys exist only through an authorisation. It needs a frozen
   protocol whose digest matches, the committed selection record, and an opening row on `origin/v2`. A test
   checks that no other module derives a key from the root.
+- **Before the freeze** nothing is drawn under the study's root except the `design`, `norm` and `pace` streams
+  already drawn. E0's smoke runs, its rate measurements and every rehearsal use the `smoke` stream under the test
+  root, and a rehearsal of the confirmation the confirmation's stream names under that root. (Some unit tests
+  compare key values of the tuning streams under the study's root. They draw no episode and no policy with them.)
 - **The search's streams are not used at all**, its reserved confirmation stream included.
 - `freeze.json` and `selection.json` are in `results/exec-study/`. The number 20261224 also appears as an
   unrelated key in `checks/m1_eltra_by_scenario.py`, on M1's simulator; it draws none of this study's streams.
@@ -303,7 +308,7 @@ The idealised numbers of `exec_design.py` and `exec_signal_forms.py` use NumPy g
 | What | Where | Consequence |
 |---|---|---|
 | infrastructure: a lost pod, a crash without a result | any fit | the same fit again, same seed; never because of an outcome |
-| divergence: a non-finite loss, parameter or raw action | tuning | that grid point is not eligible |
+| divergence: a non-finite loss, parameter, optimiser state, raw action, account value or shortfall, in training or in either evaluation of the fit | tuning | that grid point is not eligible |
 | | confirmation | it is the recipe's outcome: the seed's IS for that arm is that of the **immediate** rule on the same set, the dearest reference and the same for every arm |
 | no eligible grid point | H or F, positive control | study uninformative, stops |
 | | H or F, default market | C3 is not run; its two hypotheses leave the family |
@@ -312,6 +317,10 @@ The idealised numbers of `exec_design.py` and `exec_signal_forms.py` use NumPy g
 | | an attribution arm | reported, no comparison |
 | a non-positive execution price or a binding gross cap | any | the episode is counted, reported per arm and kept |
 | a bad but finite policy | any | counts with its own IS |
+
+A fit has one evaluation; H and F of C1 have two, the second with the negative control's signal (Section 7). A
+divergence in either makes the whole fit a diverged one: the seed's IS for that arm is the immediate rule's, and none
+of its other values is reported.
 
 The three causes (infrastructure, divergence, simulator flag) are separate fields of a fit's record. The code
 of the search merges some of them in one flag, and that check is not reused. No seed is excluded.
@@ -365,6 +374,11 @@ on ten seeds (paired differences with 95 % intervals), every reference rule, the
 of G and next to the memoryless rule's, whether any arm beats passive-first in the negative control, results
 by deadline, the cost, timing and surcharge parts, the share of notional executed in expensive hours, H's mean
 hourly share when b is above and below 0.5, seeds that diverged, tuning results of all grid points.
+
+- **H's mean hourly share** is the share its upper level chose, averaged over the asset-hours with something left
+  to trade. Deadline hours are left out: the task hands everything down there, whatever the level chose.
+- **Flagged episodes.** A seed's counts in `per_seed.json` (non-positive prices, binding gross cap) add training
+  and evaluation. `disclosures.json` keeps them apart.
 
 ## 8. Number of seeds and power
 
@@ -455,24 +469,43 @@ fit** of 10M simulated hours, everything included.
 | **Planned** | | | **258** | **135.0** | **120.2** |
 | Reserve | | | | 33.5 | 29.8 |
 
-The cap holds if a fit costs up to 26 % more than measured.
+**What a dearer fit does** (`tools/exec_budget.py`, all arms at the same rate, E0 at its 4 USD). At the check
+after E0, whose total has a margin of 1.10, the first cut comes when a fit costs more than 1.14 times the
+planning rate (0.514 USD) and the second above 1.53 times (0.691 USD). Above 2.54 times (1.14 USD) C1 and C2
+cannot be paid. The limit of 25 USD per reservation binds for the jobs of 40 fits above 1.11 times the planning
+rate (0.500 USD): such a job then reserves less than 1.25 times its estimate, and may need a second reservation.
 
+- **The measured rate** of an arm is, per fit, its simulated hours at E0's training throughput, times the
+  search's overhead ratio (0.506 billed GPU-hours per fit over the training time at the mean of 6,987 and 6,501
+  simulated hours per second), at 0.89 USD per GPU-hour, the most a pod of the study may cost. As soon as a run
+  of a fit job has closed with finished fits, all arms' rates are multiplied by billed cost over predicted cost,
+  summed over all such runs.
 - **Order and jobs.** E0, E1a, futility check, E2, E1b, opening, C1, C2, C3, C4: seven jobs of 30 to 40 fits
   after E0, each with its own reservation, on one pod with three GPUs. The peak of billed cost plus
   reservation is 123.6 USD if jobs cost their estimate (`exec_design.txt`, part 4).
 - **Cuts.** The budget script recomputes the total from billed cost, open reservations and what is left to
   run, at the measured rate times 1.10. It runs after E0, after E2 and just before the opening. If the total
   exceeds the cap it cuts, in this order, what has not been spent: (1) C4 together with E1b (29.7 USD); (2) C3
-  together with E2 (34.2 USD). C1 and C2 are never cut or shortened. If they cannot be paid, the confirmation
-  is not opened, and the study is reported as not run. After the opening nothing is cut: a job that does not
-  fit under the cap any more is not started. If that leaves C1 or C2 incomplete, the attempt is reported as
-  uninformative. If it leaves C3 or C4 incomplete, that part is reported as not run and C3's two nulls keep
-  their place with p = 1.
+  together with E2 (34.2 USD). A cut stays cut in every later plan, also if a later measurement is cheaper. E1a
+  and E2 are reserved from the plan of the check after E0, E1b from the one after E2. If a tuning job runs out of
+  time, the last check is made again before the job is reserved again. C1 and C2 are never cut or shortened.
+- **What the opening needs.** If the total exceeds the cap after both cuts, at any check, C1 and C2 cannot be
+  paid. Just before the opening they must also be admissible at reservation level: billed cost, open
+  reservations and 1.25 times the estimates of both must stay within the cap. If either condition fails, the
+  confirmation is not opened, and the study is reported as not run.
+- **After the opening** no new cut is made. C1 to C4 are taken one at a time, in this order, each reserved from a
+  plan written after the last close. A job is given up only when no reservation is open and the cap still refuses
+  its own; the next job is then tried. If that leaves C1 or C2 incomplete, the attempt is reported as
+  uninformative. If it leaves C3 or C4 incomplete, that part is reported as not run and C3's two nulls keep their
+  place with p = 1. No fit is made again in a job that was closed with all its fits.
 - **Ledger.** `results/exec-study/ledger.jsonl`, append-only, with the search's discipline: a cycle is planned
   and its reservation merged before it runs; failed and abandoned runs have rows; billed cost, not estimates,
   counts. A reservation is 1.25 times its estimate (the search's factor of 2 would block the last jobs under
   this cap), and at most 25 USD. A pod's hard timeout is what its reservation pays for. A job that runs out
-  resumes from its checkpoints under a new reservation.
+  resumes from its checkpoints under a new reservation, unless a check before the opening cuts it or, after it,
+  the cap refuses it. It resumes on the same kind of GPU only, because another kind can change the last bits of
+  the paths. When few fits are left, the estimate is raised to what makes the reservation cover the launcher's
+  fixed margins (70 minutes) and the longest shard.
 - **One confirmation attempt.** C1 to C4 are one attempt with one opening row. There is no second one,
   whatever the result.
 - **Stops.** The futility stop, the cap, H or F without an eligible point on the positive control.
@@ -487,6 +520,21 @@ invalid, with one exception: the defect is in the merge or in the report, the fi
 evaluations are unchanged (same digests), and the repair makes the code do what this file says. The numbers
 before and after are both published. An amendment changes this file's digest: it also updates the protocol
 digest in `freeze.json`, in the same pull request, and states the digest it replaces.
+
+**How such a repair is authorised.** By a ledger row `merge_repair` on `origin/v2`, written by the pull request
+that is the amendment (`run_exec.py --stage repair`). The row names the digests it replaces and the new ones, of
+the code, of this file and of `freeze.json`, and the digest of every file that the fits and evaluations wrote.
+
+- The files must be those of each job's closing row, which binds them before any result is read (the merge itself
+  makes the same check, repaired or not). If one has changed, or cannot be shown to be unchanged, there is no
+  repair and the attempt is invalid. No row is written before every opened job is done or given up.
+- `freeze.json` may differ in its two digests only, and the code in `run_exec.py`, `xl/exec_analysis.py` and
+  `xl/exec_report.py` only.
+- With the row the guard accepts the new code for the two stages that read results, the merge and the analysis.
+  Every stage that fits or evaluates is refused from then on, and no job is given up any more.
+- If a finished merge had closed the attempt, the row reopens the merge and nothing else. The merge runs again,
+  then the analysis, also when only the report was at fault. The files they replace are kept beside the new ones.
+- Without such a row the analysis refuses an opened confirmation if this file or the code has changed.
 
 ## 12. Freeze
 
