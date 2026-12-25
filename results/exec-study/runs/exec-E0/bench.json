@@ -1,0 +1,43 @@
+{
+ "launch_id": "local-20261225T061153-1328",
+ "reservation": "9d76bd13fe2e400fa6ce94d1b6911968",
+ "plan_sha256": "8c27069988480a2276dd5a71ebf44ff7991950983ea4515a7a740ec229f65f6a",
+ "started": "2026-12-25T06:11:54+00:00",
+ "arms": {
+  "H": {
+   "compile_s": 41.92794633691665,
+   "update_s": 3.184900360996835,
+   "evaluation_block_s": 0.19153149193152785,
+   "program_gib": 7.235259849578142,
+   "sim_hours_per_s": 6751.859575685285
+  },
+  "F": {
+   "compile_s": 43.043187937000766,
+   "update_s": 3.5057993669761345,
+   "evaluation_block_s": 0.21179393399506807,
+   "program_gib": 10.57643449679017,
+   "sim_hours_per_s": 6133.836466103277
+  },
+  "H-fixed": {
+   "compile_s": 20.261496584047563,
+   "update_s": 0.2969524039654061,
+   "evaluation_block_s": 0.14236610603984445,
+   "program_gib": 0.2905244193971157,
+   "sim_hours_per_s": 72415.6454463495
+  },
+  "F-belief": {
+   "compile_s": 25.06185545003973,
+   "update_s": 3.4948688209988177,
+   "evaluation_block_s": 0.20778416004031897,
+   "program_gib": 10.578438933938742,
+   "sim_hours_per_s": 6153.020642947696
+  }
+ },
+ "n_envs": 128,
+ "horizon": "5.6",
+ "reps": 3,
+ "note": null,
+ "device": "NVIDIA GeForce RTX 4090",
+ "commit": "07e9c54cded250188d888d964c0914f491abfc3b",
+ "peak_gib": 10.586341381072998
+}

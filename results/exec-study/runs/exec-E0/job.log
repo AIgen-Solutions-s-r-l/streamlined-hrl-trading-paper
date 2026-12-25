@@ -1,0 +1,42 @@
+bench H: 6,752 simulated hours per second
+W1225 06:14:25.292811    1764 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+W1225 06:14:25.688181    1764 cuda_timer.cc:88] Delay kernel timed out: measured time has sub-optimal accuracy. There may be a missing warmup execution, please investigate in Nsight Systems.
+W1225 06:14:34.384531    1328 bfc_allocator.cc:603] Garbage collection: deallocate free memory regions (i.e., allocations) so that we can re-allocate a larger region to avoid OOM due to memory fragmentation. If you see this message frequently, you are running near the threshold of the available device memory and re-allocation may incur great performance overhead. You may try smaller batch sizes to observe the performance impact. Set TF_ENABLE_GPU_GARBAGE_COLLECTION=false if you'd like to disable this feature.
+bench F: 6,134 simulated hours per second
+bench H-fixed: 72,416 simulated hours per second
+bench F-belief: 6,153 simulated hours per second
+
+E0: bench done, 323 s
+it ended before the kill (/root/repo/results/exec-study/runs/exec-E0/smoke/E1a.killed.log):
+| what | H | F | matched |
+|---|---|---|---|
+| reward, discount, optimiser, networks, passive orders, signal (Shared), T = 1.6 h | "ce3c4fe89b031a29" | "ce3c4fe89b031a29" | yes |
+| lambda per 5-minute decision or per hour, T = 1.6 h | {"up0": 0.950001, "lo": 0.950011} | {"f": 0.950011} | reported only |
+| parameters | 142574 | 141531 | yes |
+| simulated hours per fit | 1344 | 1344 | yes |
+| environments | 4 | 4 | yes |
+| optimiser steps per update | {"up0": 2, "lo": 2} | {"f": 2} | reported only |
+| tuning points and seeds | [[0.0001, "1.6", 2900000], [0.0003, "1.6", 2900000]] | [[0.0001, "1.6", 2900000], [0.0003, "1.6", 2900000]] | yes |
+| training pool of each seed | sha256 dc904a8a74e9 | sha256 dc904a8a74e9 | yes |
+| validation set | sha256 c9c001dd28fe | sha256 c9c001dd28fe | yes |
+[2026-12-25T06:17:32] [shard 0] E1a: 0 of 4 fits are done, 4 to run on 1 shards
+Traceback (most recent call last):
+  File "/root/repo/experiments/xl/run_exec.py", line 1481, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/repo/experiments/xl/run_exec.py", line 1476, in main
+    tune(args, fr, freeze_sha, launch, shard, nshards)
+  File "/root/repo/experiments/xl/run_exec.py", line 632, in tune
+    run_job(args, fr, freeze_sha, launch, shard, nshards, fits, lambda: World(fr, fr["budget"]["jobs"][job]["env"], args.smoke))
+  File "/root/repo/experiments/xl/run_exec.py", line 664, in run_job
+    references(w, ctx, md)
+  File "/root/repo/experiments/xl/run_exec.py", line 476, in references
+    res = {r: evaluate(w, w.reference_fn(r), val) for r in (a["against"], a["rule"])}
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/repo/experiments/xl/run_exec.py", line 330, in evaluate
+    out = fn(ep)
+          ^^^^^^
+jax.errors.JaxRuntimeError: UNIMPLEMENTED: Only one tiled scan per fusion is currently supported.
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+
