@@ -7,7 +7,9 @@
 # Not run here, because they need a download: checks/m1_results.py (GitHub release, 430 MB),
 # checks/xl_results.py (GitHub release xl-2026-12-21, 347 MB; usage in its header) and
 # checks/basis_audit.py (Binance archive), and checks/m1_eltra_by_scenario.py (GitHub release
-# m1-campaign-2026-12-18, the primary archive only, 139 MB; usage in its header). See README.md.
+# m1-campaign-2026-12-18, the primary archive only, 139 MB; usage in its header), and
+# checks/m1_replica_a9_raw.py (GitHub releases m1-campaign-2026-12-18 and m1-replica-a9-2026-12-25,
+# 430 MB each; usage in its header). See README.md.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 case "$*" in ""|--strict) ;; *) echo "usage: checks/run_all.sh [--strict]"; exit 2 ;; esac
@@ -25,6 +27,7 @@ for c in almgren_chriss e1_stats e4_stats execution_units m6_theory power_units 
 done
 job edge_sharpe_sensitivity "${PY[@]}" python checks/edge_sharpe_sensitivity.py
 job m1_exposure_modes "${PY[@]}" python checks/m1_exposure_modes.py
+job m1_replica_a9 "${PY[@]}" python checks/m1_replica_a9.py
 job m1_regimes "${PY[@]}" python checks/m1_regimes.py
 job hrl_search_results "${PY[@]}" python checks/hrl_search_results.py
 job economics "${PY[@]}" --with pyyaml==6.0.5 python checks/economics.py

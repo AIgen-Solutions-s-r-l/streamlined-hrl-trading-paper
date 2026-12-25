@@ -1,0 +1,125 @@
+Amendment A9 item 5 from the raw episodes of the releases m1-campaign-2026-12-18 and m1-replica-a9-2026-12-25.
+Same status as checks/m1_replica_a9.out: a sensitivity analysis; the originals stay the confirmatory results.
+
+=== COST SCALE 1 (primary campaign): m1-campaign-2026-12-18 | replica-a9-primary
+   both archives match their committed SHA-256 sums
+   integrity (item 4): 1680 arrays of the seven methods without training compared value by value, 0 different: passed
+   learning rates selected again from the validation rows of both runs: those of the committed selection.json
+   original: imputed episodes 0 of 1228800, non-finite exposures or turnovers 0
+   original: per_seed.json (net return, exposure, turnover) and the bootstrap intervals agree with the episodes within 1e-10; the other statistics of analysis.json within 1e-6 relative
+   replica: imputed episodes 0 of 1228800, non-finite exposures or turnovers 0
+   replica: per_seed.json (net return, exposure, turnover) and the bootstrap intervals agree with the episodes within 1e-10; the other statistics of analysis.json within 1e-6 relative
+
+   CRITERIA (a) TO (d) OF A9 ITEM 5, original -> replica, unrounded episodes
+   (a) Holm decision at 0.05 changes for any of H1 to H5: yes
+       H1: adjusted p 0.0528 -> 0.0095; below 0.05: no -> yes   CHANGES
+       H2: adjusted p 1.17e-13 -> 3.72e-15; below 0.05: yes -> yes
+       H3: adjusted p 0.565 -> 0.871; below 0.05: no -> no
+       H4: adjusted p 0.0811 -> 0.871; below 0.05: no -> no
+       H5: adjusted p 5.04e-14 -> 3.77e-15; below 0.05: yes -> yes
+   (b) sign of the estimate changes for H2 or H5: no
+       H2: +0.0370 -> +0.0401 pp
+       H5: +0.1725 -> +0.1746 pp
+   (c) a learned arm of the replica has a positive mean net return: no
+       hrl2 -0.0309, hrl3 -0.0710, flat -0.0746, hrl2_no_eltra -0.0383, hrl2_no_skb -0.0285 pp
+   (d) for a learned arm, replica minus original is not shown to be inside +-0.25 pp: no
+       mean of the per-seed paired difference in net return and its 90% t-interval
+       hrl2          +0.0022 [-0.0045, +0.0089] pp, inside: yes
+       hrl3          -0.0009 [-0.0099, +0.0081] pp, inside: yes
+       flat          -0.0005 [-0.0015, +0.0004] pp, inside: yes
+       hrl2_no_eltra +0.0017 [-0.0039, +0.0073] pp, inside: yes
+       hrl2_no_skb   -0.0009 [-0.0071, +0.0053] pp, inside: yes
+   VERDICT (primary campaign): MATERIALLY DIFFERENT; criteria that hold: (a)
+
+   ELTRA ON THE 4,096 VALIDATION WINDOWS (same targets and regimes in both runs), mean over 20 encoders, original | replica
+   the 1160 diagnostics that the two runs stored (GPU) are reproduced on CPU within 0.005
+                n   R2 return         R2 volatility     R2 vol. >= 0      corr volatility   R2 vol. recal.    corr return       regime accuracy
+   base       805   -0.254 | -0.218   -0.033 | -0.027   0 | 1             +0.033 | +0.034   0.002 | 0.002     -0.004 | +0.012   0.432 | 0.434
+   bull       827   -0.010 | -0.011   -0.302 | -0.308   0 | 0             +0.015 | +0.014   0.000 | 0.000     -0.001 | -0.003   0.439 | 0.441
+   bear       865   -0.029 | -0.040   -0.237 | -0.248   0 | 0             +0.087 | +0.089   0.008 | 0.008     +0.009 | -0.008   0.434 | 0.438
+   sideways   775   -0.008 | -0.010   -0.105 | -0.109   0 | 0             +0.105 | +0.101   0.011 | 0.011     +0.009 | +0.001   0.474 | 0.472
+   high_vol   824   -0.094 | -0.087   -0.145 | -0.148   0 | 0             +0.015 | +0.008   0.001 | 0.001     -0.006 | -0.004   0.441 | 0.442
+   pooled    4096   -0.148 | -0.131   +0.691 | +0.691   20 | 20           +0.832 | +0.831   0.691 | 0.691     -0.003 | +0.005   0.443 | 0.445
+   R2 vol. >= 0: encoders of 20. recal.: squared correlation, the R2 after the best affine recalibration inside the group
+
+=== COST SCALE 0.5 (sensitivity, descriptive): m1-campaign-2026-12-18-cost0.5 | replica-a9-cost0.5
+   both archives match their committed SHA-256 sums
+   integrity (item 4): 1680 arrays of the seven methods without training compared value by value, 0 different: passed
+   learning rates selected again from the validation rows of both runs: those of the committed selection.json
+   original: imputed episodes 0 of 1228800, non-finite exposures or turnovers 0
+   original: per_seed.json (net return, exposure, turnover) and the bootstrap intervals agree with the episodes within 1e-10; the other statistics of analysis.json within 1e-6 relative
+   replica: imputed episodes 0 of 1228800, non-finite exposures or turnovers 0
+   replica: per_seed.json (net return, exposure, turnover) and the bootstrap intervals agree with the episodes within 1e-10; the other statistics of analysis.json within 1e-6 relative
+
+   CRITERIA (a) TO (d) OF A9 ITEM 5, original -> replica, unrounded episodes
+   (a) Holm decision at 0.05 changes for any of H1 to H5: no
+       H1: adjusted p 0.318 -> 0.187; below 0.05: no -> no
+       H2: adjusted p 6.66e-19 -> 5.99e-20; below 0.05: yes -> yes
+       H3: adjusted p 0.425 -> 0.187; below 0.05: no -> no
+       H4: adjusted p 0.93 -> 0.617; below 0.05: no -> no
+       H5: adjusted p 0.0217 -> 0.00591; below 0.05: yes -> yes
+   (b) sign of the estimate changes for H2 or H5: no
+       H2: +0.0074 -> +0.0057 pp
+       H5: -0.0112 -> -0.0136 pp
+   (c) a learned arm of the replica has a positive mean net return: no
+       hrl2 -0.0156, hrl3 -0.0213, flat -0.0016, hrl2_no_eltra -0.0073, hrl2_no_skb -0.0150 pp
+   (d) for a learned arm, replica minus original is not shown to be inside +-0.25 pp: no
+       mean of the per-seed paired difference in net return and its 90% t-interval
+       hrl2          -0.0024 [-0.0056, +0.0009] pp, inside: yes
+       hrl3          -0.0008 [-0.0048, +0.0033] pp, inside: yes
+       flat          -0.0002 [-0.0061, +0.0057] pp, inside: yes
+       hrl2_no_eltra +0.0002 [-0.0006, +0.0011] pp, inside: yes
+       hrl2_no_skb   -0.0016 [-0.0056, +0.0023] pp, inside: yes
+   Descriptive reading, outside the verdict; criteria that hold: none
+
+   ELTRA ON THE 4,096 VALIDATION WINDOWS (same targets and regimes in both runs), mean over 20 encoders, original | replica
+   the 1160 diagnostics that the two runs stored (GPU) are reproduced on CPU within 0.005
+                n   R2 return         R2 volatility     R2 vol. >= 0      corr volatility   R2 vol. recal.    corr return       regime accuracy
+   base       805   -0.253 | -0.233   -0.035 | -0.028   0 | 0             +0.029 | +0.033   0.001 | 0.002     -0.003 | +0.007   0.432 | 0.434
+   bull       827   -0.010 | -0.011   -0.297 | -0.302   0 | 0             +0.017 | +0.014   0.000 | 0.000     -0.005 | -0.004   0.440 | 0.440
+   bear       865   -0.032 | -0.044   -0.227 | -0.250   0 | 0             +0.091 | +0.089   0.008 | 0.008     +0.002 | -0.014   0.434 | 0.437
+   sideways   775   -0.008 | -0.009   -0.106 | -0.111   0 | 0             +0.105 | +0.103   0.011 | 0.011     +0.008 | +0.004   0.472 | 0.471
+   high_vol   824   -0.096 | -0.087   -0.147 | -0.147   0 | 0             +0.015 | +0.011   0.001 | 0.001     -0.005 | +0.001   0.442 | 0.443
+   pooled    4096   -0.148 | -0.138   +0.691 | +0.691   20 | 20           +0.832 | +0.831   0.692 | 0.691     -0.003 | +0.004   0.444 | 0.445
+   R2 vol. >= 0: encoders of 20. recal.: squared correlation, the R2 after the best affine recalibration inside the group
+
+=== COST SCALE 2 (sensitivity, descriptive): m1-campaign-2026-12-18-cost2 | replica-a9-cost2
+   both archives match their committed SHA-256 sums
+   integrity (item 4): 1680 arrays of the seven methods without training compared value by value, 0 different: passed
+   learning rates selected again from the validation rows of both runs: those of the committed selection.json
+   original: imputed episodes 0 of 1228800, non-finite exposures or turnovers 0
+   original: per_seed.json (net return, exposure, turnover) and the bootstrap intervals agree with the episodes within 1e-10; the other statistics of analysis.json within 1e-6 relative
+   replica: imputed episodes 0 of 1228800, non-finite exposures or turnovers 0
+   replica: per_seed.json (net return, exposure, turnover) and the bootstrap intervals agree with the episodes within 1e-10; the other statistics of analysis.json within 1e-6 relative
+
+   CRITERIA (a) TO (d) OF A9 ITEM 5, original -> replica, unrounded episodes
+   (a) Holm decision at 0.05 changes for any of H1 to H5: yes
+       H1: adjusted p 0.00653 -> 0.00306; below 0.05: yes -> yes
+       H2: adjusted p 2.82e-09 -> 3e-09; below 0.05: yes -> yes
+       H3: adjusted p 0.0189 -> 0.0103; below 0.05: yes -> yes
+       H4: adjusted p 0.0429 -> 0.143; below 0.05: yes -> no   CHANGES
+       H5: adjusted p 1.84e-46 -> 1.8e-49; below 0.05: yes -> yes
+   (b) sign of the estimate changes for H2 or H5: no
+       H2: +0.0499 -> +0.0502 pp
+       H5: +0.6118 -> +0.6119 pp
+   (c) a learned arm of the replica has a positive mean net return: no
+       hrl2 -0.0013, hrl3 -0.0515, flat -0.2365, hrl2_no_eltra -0.0138, hrl2_no_skb -0.0015 pp
+   (d) for a learned arm, replica minus original is not shown to be inside +-0.25 pp: no
+       mean of the per-seed paired difference in net return and its 90% t-interval
+       hrl2          +0.0002 [-0.0003, +0.0006] pp, inside: yes
+       hrl3          -0.0002 [-0.0008, +0.0005] pp, inside: yes
+       flat          -0.0274 [-0.0746, +0.0198] pp, inside: yes
+       hrl2_no_eltra -0.0006 [-0.0018, +0.0006] pp, inside: yes
+       hrl2_no_skb   -0.0003 [-0.0006, +0.0000] pp, inside: yes
+   Descriptive reading, outside the verdict; criteria that hold: (a)
+
+   ELTRA ON THE 4,096 VALIDATION WINDOWS (same targets and regimes in both runs), mean over 20 encoders, original | replica
+   the 1160 diagnostics that the two runs stored (GPU) are reproduced on CPU within 0.005
+                n   R2 return         R2 volatility     R2 vol. >= 0      corr volatility   R2 vol. recal.    corr return       regime accuracy
+   base       805   -0.252 | -0.233   -0.033 | -0.031   0 | 0             +0.034 | +0.025   0.002 | 0.002     -0.004 | +0.004   0.435 | 0.438
+   bull       827   -0.010 | -0.011   -0.301 | -0.310   0 | 0             +0.016 | +0.011   0.000 | 0.000     -0.004 | -0.006   0.439 | 0.438
+   bear       865   -0.031 | -0.041   -0.233 | -0.247   0 | 0             +0.090 | +0.091   0.008 | 0.008     +0.008 | -0.010   0.435 | 0.437
+   sideways   775   -0.008 | -0.010   -0.101 | -0.107   0 | 0             +0.106 | +0.105   0.012 | 0.011     +0.010 | -0.004   0.473 | 0.473
+   high_vol   824   -0.098 | -0.084   -0.146 | -0.147   0 | 0             +0.016 | +0.009   0.001 | 0.001     -0.012 | +0.001   0.440 | 0.443
+   pooled    4096   -0.148 | -0.137   +0.691 | +0.690   20 | 20           +0.832 | +0.831   0.692 | 0.691     -0.005 | +0.002   0.444 | 0.446
+   R2 vol. >= 0: encoders of 20. recal.: squared correlation, the R2 after the best affine recalibration inside the group
