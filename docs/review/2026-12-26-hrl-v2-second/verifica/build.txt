@@ -1,0 +1,51 @@
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on paper.pdf (74 pages, 698024 bytes).
+Transcript written on paper.log.
+Latexmk: Getting log file 'paper.log'
+Latexmk: Examining 'paper.fls'
+Latexmk: Examining 'paper.log'
+Latexmk: Log file says output to 'paper.pdf'
+Latexmk: Using bibtex to make bibliography file(s).
+Latexmk: All targets (paper.pdf) are up-to-date
+
+Pages:           74
+\newlabel{sec:m1-results}{{10}{44}{}{section.10}{}}
+\newlabel{tab:m1-confirmatory}{{7}{47}{}{table.7}{}}
+\newlabel{sec:m1-replica}{{10.5}{52}{}{subsection.10.5}{}}
+\newlabel{sec:real-data}{{11}{53}{}{section.11}{}}
+\newlabel{sec:hrl-search}{{12}{58}{}{section.12}{}}
+\newlabel{sec:exec-study}{{13}{60}{}{section.13}{}}
+\newlabel{sec:conclusion}{{14}{62}{}{section.14}{}}
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+Underfull \hbox (badness 10000) in paragraph at lines 1431--1431
+LaTeX Warning: `h' float specifier changed to `ht'.
+LaTeX Warning: `h' float specifier changed to `ht'.
+LaTeX Warning: `h' float specifier changed to `ht'.
+LaTeX Warning: `h' float specifier changed to `ht'.
+Underfull \hbox (badness 1442) in paragraph at lines 2036--2037
+Output written on paper.pdf (74 pages, 698024 bytes).
+ok    var_cvar_example
+ok    execution_units
+ok    m1_systems
+ok    m1_power
+ok    compare_outputs
+ok    v1_regime_shares
+ok    m1_replica_a9
+ok    edge_sharpe_sensitivity
+ok    m6_theory
+ok    economics
+ok    m1_bars
+ok    e4_stats
+ok    almgren_chriss
+ok    m1_regimes
+ok    leakage_audit
+ok    power_units
+ok    e5
+ok    regime_generator
+ok    m1_exposure_modes
+ok    hrl_search_results
+ok    exec_paper
+ok    exec_results
+ok    e1_stats
+ok    complexity
+outputs identical to the committed ones

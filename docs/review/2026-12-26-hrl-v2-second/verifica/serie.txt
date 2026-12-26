@@ -1,0 +1,20 @@
+C1 diagnostica E4 e D1 base E5 coincidono su tutti i 1.642 rendimenti giornalieri.
+Media aritmetica giornaliera x 365 per D1 e T-bill 2.4073% 4.0800%
+Sharpe scalato per frequenza, con deviazione standard campionaria
+C1 originario                  1.7731 al giorno x √365    2.4424 al mese x √12
+C1 con prezzi sostitutivi      6.2718 al giorno x √365    2.5216 al mese x √12
+D1 oltre i T-bill             -4.4197 al giorno x √365   -1.8907 al mese x √12
+C1 originario, quota della somma degli scarti quadratici negli 8 giorni 92.199%
+C1 con prezzi sostitutivi, quota della somma degli scarti quadratici negli 8 giorni 1.698%
+D1, 16 giorni ai confini tra blocchi, quota dei costi 60.721%
+Incidenza annualizzata 0.3905% su 0.6432%, quota degli scarti quadratici 33.153%
+SR0 per DSR a K=17, benchmark misto: 2.2788
+SR0 per DSR a K=17, benchmark T-bill: 3.1385
+Miglior Sharpe giornaliero scalato in eccesso sui T-bill, 16 regole: T09 0.40539
+Sharpe giornalieri scalati in eccesso sui T-bill, E4 con prezzi sostitutivi
+C1 -4.41968
+C2 -6.19536
+C3 -6.35826
+C4 -6.34012
+C5 -6.68493
+C6 0.22585

@@ -1,0 +1,307 @@
+899f261 2026-12-24T22:30:09Z Counter-review of the external review of 2026-12-24 (PR #93): report, two CPU scripts, outputs; the author's decision to proceed
+dc6d137 2026-12-24T22:32:42Z Merge pull request #94 from AIgen-Solutions-s-r-l/oracle-counter-review
+49dc927 2026-12-24T22:54:52Z M1: consistent bars behind --bars, ELTRA diagnostics by scenario, check
+aabc5c9 2026-12-24T22:55:54Z M1 protocol: amendment A9, replication on consistent bars
+5ea9da0 2026-12-24T23:00:43Z Merge pull request #96 from AIgen-Solutions-s-r-l/oracle/m1-consistent-bars-behind-an-option-eltr-efed7fe0
+44c3505 2026-12-25T00:04:18+01:00 Checks for the external review of 2026-12-24 (R2 to R7), a tolerant comparison in run_all.sh, and the paper's corrections
+3a66984 2026-12-25T00:04:18+01:00 Errata, decisions, README map, release checklist and arXiv abstract for the corrections R2 to R7
+b3e0fe9 2026-12-25T00:04:18+01:00 Answers to the model review (Codex gpt-6.3-astra): narrower claims on the regime's value and on H3/H4, exact completion and reward rows in Table 6, safer output comparison
+03ab6cc 2026-12-25T00:05:53+01:00 Bars from checks/m1_bars.out, code lines after the rebase, answers to the second model review
+ac5bcac 2026-12-24T23:08:50Z Merge pull request #97 from AIgen-Solutions-s-r-l/oracle/paper-corrections-after-the-external-rev-83100f4a
+04f7a39 2026-12-25T00:54:38+01:00 Execution study: draft protocol, implementation plan, sizing with fixed rules
+8943a28 2026-12-25T00:54:38+01:00 Execution study: apply the adversarial review to the draft, the plan and the sizing
+6aa107d 2026-12-25T00:55:07+01:00 Execution study: provenance of the noise scan
+9d85296 2026-12-24T23:57:43Z Execution study draft: the starting pace is a rule (common moderate start if its calibration passes, else the search's match), and the brief's wording is not attributed to the author
+1ae9702 2026-12-25T00:00:51Z Merge pull request #98 from AIgen-Solutions-s-r-l/oracle/execution-study-draft-protocol-and-imple-d7074d32
+1cf2d47 2026-12-25T00:22:54Z Execution study, step 1: golden records of the search's code paths
+bca7e88 2026-12-25T00:22:54Z Execution study, step 1: streams, seeds and confirmation guard
+b795033 2026-12-25T00:34:44Z Merge pull request #99 from AIgen-Solutions-s-r-l/oracle/execution-study-step-1-streams-seeds-gua-ba22f5d0
+da51886 2026-12-25T01:01:52Z Execution study, step 2: control environments and surcharge
+3cf3127 2026-12-25T02:08:18+01:00 Execution study, step 8: analysis and decision table
+fb2fb88 2026-12-25T01:08:42Z Merge pull request #100 from AIgen-Solutions-s-r-l/oracle/execution-study-step-2-control-environme-2360196c
+c4ab682 2026-12-25T01:32:14Z Execution study, step 3: arms, with their tests and smoke run
+a03da50 2026-12-25T01:47:50Z Merge remote-tracking branch 'origin/v2' into oracle/execution-study-step-8-analysis-and-deci-149f47b0
+26bcc83 2026-12-25T01:50:43Z Merge pull request #101 from AIgen-Solutions-s-r-l/oracle/execution-study-step-8-analysis-and-deci-149f47b0
+6bcb806 2026-12-25T01:53:04Z Merge remote-tracking branch 'origin/v2' into oracle/execution-study-step-3-arms-signal-horiz-78a4514f
+be3edd2 2026-12-25T01:58:43Z Merge pull request #102 from AIgen-Solutions-s-r-l/oracle/execution-study-step-3-arms-signal-horiz-78a4514f
+1d8bf12 2026-12-25T02:01:13Z Execution study, step 4: pace target and calibration procedure, fixed before any run
+9041043 2026-12-25T02:11:10Z Execution study, step 4: calibrations, records and the rule, as run
+5faa580 2026-12-25T02:27:15Z Execution study, step 4: calibration records, tests, plan and decisions
+6f3b567 2026-12-25T02:42:43Z Merge pull request #103 from AIgen-Solutions-s-r-l/oracle/execution-study-step-4-pace-calibration-e5fbe85d
+e3e9aec 2026-12-25T02:44:00Z Execution study draft: the points raised by steps 1 to 4 and 8 settled; the calibrations' outcome
+888903b 2026-12-25T02:46:43Z Merge pull request #104 from AIgen-Solutions-s-r-l/exec-protocol-points
+62c84df 2026-12-25T04:01:32+01:00 Execution study, step 5: a ledger's terms belong to its programme
+3cd199e 2026-12-25T04:01:32+01:00 Execution study, step 5: jobs, budget plan and cuts
+e8e43fb 2026-12-25T04:01:32+01:00 Launcher: --programme selects the ledger, --bundle ships a git checkout with origin/v2
+3480412 2026-12-25T04:01:37+01:00 Execution study, step 5: decisions
+f2c8087 2026-12-25T04:01:37+01:00 Execution study, step 5: take jobs and constants from the freeze's module
+7439cf2 2026-12-25T03:12:50Z Merge pull request #105 from AIgen-Solutions-s-r-l/oracle/execution-study-step-5-ledger-budget-scr-fbb10e32
+f1a3a92 2026-12-25T03:27:10Z Execution study, step 6: runner for rates, tuning and selection
+e4f23cb 2026-12-25T03:42:07Z Execution study, step 6: compare the tapes' orders on the asset's scale
+4aa7774 2026-12-25T04:00:51Z Merge pull request #106 from AIgen-Solutions-s-r-l/oracle/execution-study-step-6-runner-tuning-and-3963fd07
+1304ea1 2026-12-25T04:16:34Z M1: results of the three replications under amendment A9 (consistent bars), launch record, checksums of the raw files
+984efe4 2026-12-25T04:20:43Z Merge pull request #107 from AIgen-Solutions-s-r-l/data/m1-replica-a9
+2bda4e9 2026-12-25T05:39:11+01:00 M1: check that reads the replications of amendment A9 by its criteria
+6b30cdc 2026-12-25T05:39:11+01:00 M1: amendment A10 (record of the replications) and their reading in the results
+5261361 2026-12-25T05:39:11+01:00 Paper: replication on consistent bars (Section 10.5, Table 11), abstract, limitations, conclusion, README map
+72da7c7 2026-12-25T04:41:34Z checks/hrl_search_results.py: register the ledger module before executing it (a dataclass added to it needs that)
+08b9e6e 2026-12-25T04:44:51Z Merge pull request #108 from AIgen-Solutions-s-r-l/oracle/m1-the-replications-under-amendment-a9-r-943c7c4d
+905c5db 2026-12-25T04:46:50Z Merge pull request #109 from AIgen-Solutions-s-r-l/fix-check-ledger
+4586215 2026-12-25T04:50:47Z Execution study, step 7: runner for the sealed confirmation
+dd6cefe 2026-12-25T04:50:47Z Execution study, step 7: tests and smoke rehearsal
+c1d43e2 2026-12-25T04:50:47Z Execution study, step 7: plan and decisions
+0f244a6 2026-12-25T04:56:43Z Merge pull request #110 from AIgen-Solutions-s-r-l/oracle/execution-study-step-7-runner-sealed-con-f2c22997
+c6713a1 2026-12-25T06:02:11Z Execution study, step 9a: guard for a repaired merge, admission before the opening, freeze stage
+b5256a5 2026-12-25T06:02:11Z Execution study, step 9a: last protocol points
+3b919b5 2026-12-25T06:02:11Z Execution study, step 9a: E0 script, operator's commands and runbook
+cb3c744 2026-12-25T06:02:11Z Execution study, step 9a: rehearsal
+b14af64 2026-12-25T06:02:20Z Execution study: plan and reservation of E0 (GPU smoke and rates, 4 USD)
+07e9c54 2026-12-25T06:08:43Z Merge pull request #111 from AIgen-Solutions-s-r-l/oracle/execution-study-step-9a-last-protocol-po-7f9eec7f
+2cc6f7a 2026-12-25T06:19:53Z Execution study: E0 failed
+4ec1b36 2026-12-25T06:29:55Z Execution study: the belief without a cumulative sum, after E0 failed to compile on the GPU
+1966a15 2026-12-25T06:30:44Z Merge pull request #112 from AIgen-Solutions-s-r-l/exec-e0-failed
+23e1c89 2026-12-25T06:34:43Z Merge pull request #113 from AIgen-Solutions-s-r-l/exec-belief-gpu
+a7f50db 2026-12-25T06:35:00Z Execution study: reserve E0 again
+b5f8f68 2026-12-25T06:38:44Z Merge pull request #114 from AIgen-Solutions-s-r-l/exec-e0-reserve
+00c9980 2026-12-25T06:47:51Z Execution study: E0 failed (second run)
+711cee4 2026-12-25T06:52:05Z Execution study: E0 keeps its test ledger outside results/exec-study, where the guard refuses it
+07f10cb 2026-12-25T06:52:45Z Merge pull request #115 from AIgen-Solutions-s-r-l/exec-e0-failed-2
+c2b6e7e 2026-12-25T06:56:44Z Merge pull request #116 from AIgen-Solutions-s-r-l/exec-e0-ledger
+3faf9e3 2026-12-25T06:57:14Z Execution study: reserve E0, third run
+19326af 2026-12-25T07:00:44Z Merge pull request #117 from AIgen-Solutions-s-r-l/exec-e0-reserve-2
+9cecac0 2026-12-25T07:18:35Z Execution study: E0 closed, rates and plan
+a2280c7 2026-12-25T07:22:44Z Merge pull request #118 from AIgen-Solutions-s-r-l/exec-e0-close
+40e84d4 2026-12-25T16:07:16Z Execution study: freeze of the protocol (author's answers, E0's rates and plan, freeze.json)
+453c637 2026-12-25T16:11:30Z Merge pull request #119 from AIgen-Solutions-s-r-l/exec-study-freeze
+c7208ef 2026-12-25T16:12:16Z Execution study: reserve E1a
+c5dfa52 2026-12-25T16:15:32Z Merge pull request #120 from AIgen-Solutions-s-r-l/exec-e1a-reserve
+3dbd8bf 2026-12-25T21:44:35Z Execution study: E1a closed, selection and futility check
+58d71b7 2026-12-25T21:47:45Z Merge pull request #121 from AIgen-Solutions-s-r-l/exec-e1a-close
+60d67e6 2026-12-25T21:48:51Z Execution study: stopped for futility after E1a; merge, analysis, report
+e255759 2026-12-25T21:51:47Z Merge pull request #122 from AIgen-Solutions-s-r-l/exec-study-results
+501e8c1 2026-12-25T22:58:58+01:00 Paper: the execution study, stopped for futility; claims, reading guide, shorter 9.6
+e83f704 2026-12-25T23:08:29+01:00 Paper: apply the reviews of the execution study's section and of Section 9.6
+6645e21 2026-12-25T23:09:09+01:00 Decisions: reviews of the execution study's write-up
+1409da7 2026-12-25T23:09:13+01:00 README: commit at which E1a ran
+b1866e8 2026-12-25T22:13:45Z Merge pull request #123 from AIgen-Solutions-s-r-l/oracle/paper-the-execution-study-stopped-for-fu-5bd06f96
+A9 49dc92734c7d67ced2e1498c95d931338bb277cd 8b2ef8ae0654638ac9bf2fd0b89489a1d4c55ec0
+49dc927 antenato di 5ea9da0
+5ea9da0 antenato di 1304ea1
+453c637 antenato di c5dfa52
+c5dfa52 antenato di 3dbd8bf
+Interrotto 15 log, con deployed 3
+aborted launch at 23:01 UTC: stopped by me after about 3 minutes, before any pod had finished set-up, because the launch command carried a 10-minute limit; no file of any attempt was read; pods removed. Relaunched detached.
+== [replica-a9-primary] 2026-12-24T23:05:45Z phase A, seeds to run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19  (max 15 pods)
+replica-a9-primary-a-s4-r1 124 senza backend
+replica-a9-primary-a-s16-r1 124 senza backend
+== [replica-a9-primary] phase A complete seeds: 20
+== [replica-a9-primary] 2026-12-25T00:36:47Z selection on validation (local CPU)
+== [replica-a9-primary] 2026-12-25T00:36:49Z phase B (test) on up to 15 pods
+replica-a9-primary-b-s9-r1 git
+replica-a9-primary-b-s11-r1 git
+replica-a9-primary-b-s14-r1 git
+replica-a9-primary-b-s12-r1 git
+replica-a9-primary-b-s0-r1 git
+replica-a9-primary-b-s8-r1 git
+replica-a9-primary-b-s5-r1 git
+replica-a9-primary-b-s13-r1 git
+replica-a9-primary-b-s3-r1 git
+replica-a9-primary-b-s7-r1 git
+replica-a9-primary-b-s4-r1 git
+replica-a9-primary-b-s1-r1 git
+replica-a9-primary-b-s10-r1 git
+replica-a9-primary-b-s2-r1 git
+replica-a9-primary-b-s14-r2 ssh
+== [replica-a9-primary] phase B complete seeds: 20
+== [replica-a9-primary] 2026-12-25T00:54:31Z A9 item 4: integrity check on the rules and cash only
+INTEGRITY OK: the seven rule methods are identical to the original, value by value
+== [replica-a9-primary] 2026-12-25T00:54:31Z merge on one GPU
+== [replica-a9-primary] 2026-12-25T00:58:27Z DONE -> results/m1/replica-a9-primary/summary.md
+== [replica-a9-cost0.5] 2026-12-25T00:58:27Z phase A, seeds to run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19  (max 15 pods)
+replica-a9-cost0.5-a-s5-r1 CUDA
+replica-a9-cost0.5-a-s8-r1 CUDA
+== [replica-a9-cost0.5] phase A complete seeds: 20
+== [replica-a9-cost0.5] 2026-12-25T01:44:38Z selection on validation (local CPU)
+== [replica-a9-cost0.5] 2026-12-25T01:44:39Z phase B (test) on up to 15 pods
+replica-a9-cost0.5-b-s12-r1 CUDA
+replica-a9-cost0.5-b-s1-r1 124 senza backend
+== [replica-a9-cost0.5] phase B complete seeds: 20
+== [replica-a9-cost0.5] 2026-12-25T02:22:56Z A9 item 4: integrity check on the rules and cash only
+INTEGRITY OK: the seven rule methods are identical to the original, value by value
+== [replica-a9-cost0.5] 2026-12-25T02:22:56Z merge on one GPU
+== [replica-a9-cost0.5] 2026-12-25T02:26:51Z DONE -> results/m1/replica-a9-cost0.5/summary.md
+== [replica-a9-cost2] 2026-12-25T02:26:51Z phase A, seeds to run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19  (max 15 pods)
+replica-a9-cost2-a-s14-r1 CUDA
+replica-a9-cost2-a-s2-r1 CUDA
+replica-a9-cost2-a-s12-r1 CUDA
+replica-a9-cost2-a-s10-r1 CUDA
+replica-a9-cost2-a-s4-r1 124 senza backend
+replica-a9-cost2-a-s8-r1 124 senza backend
+replica-a9-cost2-a-s19-r1 124 senza backend
+== [replica-a9-cost2] phase A complete seeds: 20
+== [replica-a9-cost2] 2026-12-25T03:58:18Z selection on validation (local CPU)
+== [replica-a9-cost2] 2026-12-25T03:58:19Z phase B (test) on up to 15 pods
+== [replica-a9-cost2] phase B complete seeds: 20
+== [replica-a9-cost2] 2026-12-25T04:10:39Z A9 item 4: integrity check on the rules and cash only
+INTEGRITY OK: the seven rule methods are identical to the original, value by value
+== [replica-a9-cost2] 2026-12-25T04:10:39Z merge on one GPU
+== [replica-a9-cost2] 2026-12-25T04:14:31Z DONE -> results/m1/replica-a9-cost2/summary.md
+Gruppi campagna/fase/seed 120 tentativi per gruppo Counter({1: 93, 2: 26, 3: 1}) Counter({'git': 14, 'CUDA': 7, '124 senza backend': 6, 'ssh': 1})
+E1a c5dfa5221ecada19a104a35854fa4f325c64e3cc
+Differenze dopo il freeze nei file dello studio nessuna
+07e9c54 for u in range(args.bench_reps + 1):  # the first is not timed params, opt, lg = comp(params, opt, ep, key, jnp.int32(u), lr) ap.add_argument("--bench-reps", type=int, default=3)
+b5f8f68 for u in range(args.bench_reps + 1):  # the first is not timed params, opt, lg = comp(params, opt, ep, key, jnp.int32(u), lr) ap.add_argument("--bench-reps", type=int, default=3)
+19326af for u in range(args.bench_reps + 1):  # the first is not timed params, opt, lg = comp(params, opt, ep, key, jnp.int32(u), lr) ap.add_argument("--bench-reps", type=int, default=3)
+04f7a39 rules chosen on design_a (256 episodes), measured on design_b (2048 episodes)
+| **hand-written two-level rule (belief)** | **15.75 (0.31), 4.2 times the minimum relevant effect** | -0.21 (0.43) |   gains at least 25 % of the hand-written rule's gain over passive-first, the study stops there. It is declared
+8943a28 rules chosen on design_a (256 episodes), measured on design_b (2048 episodes, from its episode 256)
+| **hand-written two-level rule (belief)** | **15.78 (0.31), 4.2 times the minimum relevant effect** | -0.25 (0.43) |   F, at its selected point, gains at least 25 % of the hand-written rule's gain over passive-first, the study
+diff --git a/docs/exec-study-protocol.md b/docs/exec-study-protocol.md
+index 4b4efe2..9c73fef 100644
+--- a/docs/exec-study-protocol.md
++++ b/docs/exec-study-protocol.md
+@@ -1,9 +1,11 @@
+ # Protocol: does a hierarchy execute better than a flat agent, and when? (issues #95, #1)
+
+-**Status: DRAFT of 2026-12-25. NOT FROZEN.** No arm of this study has been trained. The only numbers in this
++**Status: FROZEN on 2026-12-25.** At the freeze no arm of this study had been trained beyond the two updates
++per arm of E0's smoke runs, under the test root. The only numbers in this
+ file that were computed for it come from fixed rules on a design stream
+-(`experiments/xl/tools/exec_sizing.txt`), and from arithmetic on committed records
+-(`experiments/xl/tools/exec_design.txt`). Until the freeze (Section 12) the draft may change freely. Design
++(`experiments/xl/tools/exec_sizing.txt`), from arithmetic on committed records
++(`experiments/xl/tools/exec_design.txt`), from the pace calibrations (Section 4.3) and from E0's rates
++(Section 10). From the freeze (Section 12) on, a change is an amendment (Section 11). Design
+ choices and reasons: `docs/decisions/XL.md`, section of 2026-12-25. Implementation: `docs/exec-study-plan.md`.
+
+ **This is a new study with its own ledger.** The HRL search (`docs/hrl-search.md`) is closed by its amendments
+@@ -480,6 +482,14 @@ rate (0.500 USD): such a job then reserves less than 1.25 times its estimate, an
+   simulated hours per second), at 0.89 USD per GPU-hour, the most a pod of the study may cost. As soon as a run
+   of a fit job has closed with finished fits, all arms' rates are multiplied by billed cost over predicted cost,
+   summed over all such runs.
++- **E0 and the plan of the freeze (2026-12-25).** E0 passed on its third run (reservation `c9f351cd` of the
++  third plan; 0.25 USD). Two earlier runs failed before any smoke confirmation and cost 0.27 USD: the first on a
++  program the GPU compiler refused, the second in E0's own script (`docs/decisions/XL.md`). The rates of the
++  run that passed are used, as `bench` wrote them (`results/exec-study/rates.json`): 7,036 simulated hours per
++  second for H, 6,332 for F, 6,436 for F-belief and 78,693 for H-fixed; H-free takes H's. The plan of the check
++  after E0 (`plan-04-after-E0.json`, digest `e273c869b0f2`) gives 0.411 USD per fit on average, a total of
++  117.23 USD with the margin against the cap of 150 USD, **no cut**, and C1 and C2 payable. Billed so far: 0.52
++  USD.
+ - **Order and jobs.** E0, E1a, futility check, E2, E1b, opening, C1, C2, C3, C4: seven jobs of 30 to 40 fits
+   after E0, each with its own reservation, on one pod with three GPUs. The peak of billed cost plus
+   reservation is 123.6 USD if jobs cost their estimate (`exec_design.txt`, part 4).
+@@ -559,6 +569,11 @@ plan.
+
+ The default is used if there is no answer by the freeze.
+
++**The author's answers, 2026-12-25, given to the operator before the freeze and after E0, when no arm had been
++trained beyond E0's two updates and no shortfall of a trained arm had been read:** the default in all five.
++(1) the common moderate start, with "moderate" as defined below; (2) 50 %; (3) 1.865 bp; (4) 20 seeds; (5) the
++attribution arms are run, ten seeds, first to be cut. Nothing in `xl/exec_freeze.py` changes.
++
+ 1. **Starting pace.** *Default (used without an answer): the common moderate start, which the rule of Section
+    4.3 selected because its calibration passed in the three environments.* "Moderate" is the midpoint of
+    TWAP's and passive-first's first-hour fills, a definition made by the implementation before any calibration
+commit 4ec1b364d11d8e99a92a981e75924061fc60bf66
+Author: Alessio Rocchi <a.rocchi@aigensolutions.it>
+Date:   Fri Dec 25 06:29:55 2026 +0000
+
+    Execution study: the belief without a cumulative sum, after E0 failed to compile on the GPU
+
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+
+diff --git a/experiments/xl/xl/exec_env.py b/experiments/xl/xl/exec_env.py
+index 43ed28c..e49a826 100644
+--- a/experiments/xl/xl/exec_env.py
++++ b/experiments/xl/xl/exec_env.py
+@@ -64,7 +64,11 @@ def belief(y, sigma):
+     """P(expensive now | y_0..y_h): exact Bayes over the PERIOD phases (uniform prior)."""
+     H = y.shape[0]
+     zs = jax.vmap(lambda p: cycle(p, H))(jnp.arange(PERIOD))  # [P, H]
+-    ll = jnp.cumsum(y[None] * (zs - 0.5) / sigma ** 2, 1)
++    # running sums over the hours as a product with a triangular matrix, not jnp.cumsum: on a GPU XLA lowers a
++    # cumulative sum to a "tiled scan" and refuses a kernel that holds two of them (the market path has one), which
++    # stopped the first E0 ("Only one tiled scan per fusion is currently supported")
++    upto = (jnp.arange(H)[:, None] <= jnp.arange(H)[None, :]).astype(F32)  # [H, H]: hour i counts at hour j >= i
++    ll = (y[None] * (zs - 0.5) / sigma ** 2) @ upto
+     return jnp.sum(jax.nn.softmax(ll, 0) * zs, 0)
+commit 711cee4a90d7ef613ad3ab87b9bbe1726502faab
+Author: Alessio Rocchi <a.rocchi@aigensolutions.it>
+Date:   Fri Dec 25 06:52:05 2026 +0000
+
+    Execution study: E0 keeps its test ledger outside results/exec-study, where the guard refuses it
+
+    Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+
+diff --git a/experiments/xl/tools/exec_e0.py b/experiments/xl/tools/exec_e0.py
+index 2ef7e90..e1fc3c2 100644
+--- a/experiments/xl/tools/exec_e0.py
++++ b/experiments/xl/tools/exec_e0.py
+@@ -5,7 +5,8 @@ arm on one GPU, then a two-update smoke of tune, confirm and merge with a kill a
+     python tools/exec_e0.py --reservation <E0's row> --out ../../results/exec-study/runs/exec-E0      # on the pod
+     python tools/exec_e0.py --cpu --out <dir>                                                         # its check on a CPU
+
+-Every key is the test root's, every ledger row but the reservation a test ledger's in --out. Writes in --out:
++Every key is the test root's, every ledger row but the reservation a test ledger's, kept in a temporary directory
++and copied to smoke/ at the end. Writes in --out:
+ plan-initial.json (the plan of the reservation, made again: same inputs, same digest), bench.json and rates.json
+ (for tools/exec_budget.py), summary.json (the checks) and smoke/. No shortfall is printed or put into summary.json;
+ smoke/ holds some, and stays out of git. With --cpu the bench has 4 environments and writes no rates.json.
+@@ -19,6 +20,7 @@ import re
+ import signal
+ import subprocess
+ import sys
++import tempfile
+ import time
+ from pathlib import Path
+
+@@ -108,7 +110,10 @@ def main(argv=None) -> int:
+     def lap(what):
+         times[what] = round(time.time() - t0 - sum(times.values()), 1)
+         print(f"E0: {what} done, {times[what]:.0f} s", flush=True)
+-    plan, freeze, sel, ledger = out / "plan-initial.json", smoke / "freeze-draft.json", smoke / "selection.json", smoke / "ledger.jsonl"
++    plan, freeze, sel = out / "plan-initial.json", smoke / "freeze-draft.json", smoke / "selection.json"
++    # the test ledger: a rehearsal's ledger is refused inside results/exec-study/, where the pod's --out is (the second
++    # E0 stopped there). It lives in a temporary directory and is copied into smoke/ at the end, for the record
++    ledger = Path(tempfile.mkdtemp(prefix="exec-e0-ledger-")) / "ledger.jsonl"
+     if a.plan:
+         plan.write_bytes(a.plan.read_bytes())
+     else:
+@@ -144,6 +149,7 @@ def main(argv=None) -> int:
+     checks["no log names an outcome or a failure flag"] = not leaks("".join(f.read_text() for f in [
+         *smoke.glob("*.log"), *smoke.glob("*/logs/*")]))
+     lap("merge")
++    (smoke / "test-ledger.copy.jsonl").write_bytes(ledger.read_bytes())
+     ok = all(checks.values())
+     E.put_json(out / "summary.json", dict(note="NOT A RESULT", job="E0", device=bench["device"], peak_gib=bench["peak_gib"],
+                                           sim_hours_per_s={k: v["sim_hours_per_s"] for k, v in bench["arms"].items()},
+Controlli sul testo
+Parole separate da spazi, abstract TeX e arXiv 255 267
+docs/hrl-search.md [(900, '### A1, 2026-12-21: real-data training infrastructur'), (924, '### A2, 2026-12-21: GPU rates of the mandate arms (c'), (957, '### A3, 2026-12-21: review 3 of the mandate implemen'), (1118, '### A4, 2026-12-21: the real-data venue is withdrawn'), (1162, '### A5, 2026-12-21: a common reference pace for both'), (1356, '### A6, 2026-12-22: the advantage clock is tuned for'), (1399, '### A7, 2026-12-22: a final targeted round, then the'), (1418, '### A8, 2026-12-22: a correction to A4, and the clos')]
+docs/protocol-m1.md [(252, '**A1, 2026-12-17: test split evaluated by a timing r'), (261, '**A2, 2026-12-17: validation pilot (Section 10) and '), (276, '**A3, 2026-12-17: recurrent EOA and repeated validat'), (305, "**A4, 2026-12-17: the author's decisions on Section "), (320, '**A5, 2026-12-18: 20 seeds, set at sign-off.** When '), (328, '**A6, 2026-12-18: infrastructure incidents of the th'), (382, '**A7, 2026-12-18: correction of A6 items 2 and 6 (re'), (436, "**A8, 2026-12-18: the failed attempts' logs exist; c"), (486, '**A9, 2026-12-24: replication of the three campaigns'), (640, '**A10, 2026-12-25: the three replications of A9 as t')]
+Ciclo 2 H F divario, passiva, soglia 32.41216907573218 36.32957880051987 3.9174097247876887 30.602247858664235 3.727911101423108
+Ciclo 3 H F divario, passiva, soglia 32.29480770126435 34.88344839450953 2.588640693245182 30.602247858664235 3.727911101423108
+Ciclo 5 H F divario, passiva, soglia 31.863032578820416 32.246820307395396 0.3837877285749798 30.602247858664235 3.727911101423108
+Ciclo 6 H F divario, passiva, soglia 31.776380722775176 32.27393433237637 0.4975536096011943 30.602247858664235 3.727911101423108
+Ciclo 7 H F divario, passiva, soglia 31.79632512319274 32.17809104248796 0.38176591929521564 30.602247858664235 3.727911101423108
+Scelte sul campione di progetto
+04f7a39
+| **memoryless: the current signal only** (best of 144) | **6.05 (0.27)** | -0.09 (0.28) |
+- **A memoryless hourly rule gets part of it: 38 %.** It waits for a low reading. To see how far that can
+- **So the bar of the assay is 50 %** (Section 7). An arm that passes has gained more than the best
+            yield mk(jax.vmap(lambda e: jax.random.fold_in(root, e))(s + jnp.arange(chunk)))
+| Assay bar 50 % of the rule's gain | above what a memoryless rule gets, 38 % in the market and 45 % in the idealisation |
+8943a28
+gains below were measured on 2,048 episodes of `design_b` that served no choice. Its first 256 episodes had
+| **memoryless: the current signal only** (best of 144) | **5.82 (0.27)** | -0.31 (0.29) |
+- **For memory, not entirely.** The best memoryless rule found gets 37 % of the gain, by waiting for a low
+B_FIRST = 256  # design_b's first episodes served the choice of SIGMA and KAPPA (exec_sizing_scan.txt)
+        first = B_FIRST if stream == "design_b" else 0
+            yield mk(jax.vmap(lambda e: jax.random.fold_in(root, e))(first + s + jnp.arange(chunk)))
+    say(f"rules chosen on design_a ({a.n_a} episodes), measured on design_b ({a.n_b} episodes, from its episode {B_FIRST})")
+| Assay bar 50 % of the rule's gain | above every memoryless rule tried (37 % in the market, 45 % in the idealisation). It is a performance bar: a memoryless policy that passes is not excluded |
+Avvio E1a
+2026-12-25T16:21:16Z started 3 shards: run_exec.py --stage tune --job E1a --plan ../../results/exec-study/plan-04-after-E0.json --reservation b7f0763d49de40fabedfeb08f2ae49c8
+16:25:46 [0] [2026-12-25T16:25:11] [shard 0] fit positive_H_lr0.0001_T1.6_s2000000: update 46/465
+16:25:46 [1] [2026-12-25T16:24:50] [shard 1] fit positive_H_lr0.0001_T5.6_s2000000: update 46/465
+16:25:46 [2] [2026-12-25T16:24:50] [shard 2] fit positive_H_lr0.0001_T19.5_s2000000: update 46/465

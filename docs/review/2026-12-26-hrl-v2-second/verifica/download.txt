@@ -1,0 +1,10 @@
+exec-study-E0-runs.tar.gz: OK
+exec-study-E1a-raw.tar.gz: OK
+a1be2087fd150ca57d3529ffa2c52d0fbbc27575d5f29322b0990db141f69aa2  exec-study-E0-runs.tar.gz
+b23fc8aba2837ab26a82a4f544055825342482a9122a4ebd591c0a4851be3e77  exec-study-E1a-raw.tar.gz
+m1-campaign-2026-12-18-cost0.5-raw.tar.gz: OK
+m1-campaign-2026-12-18-cost2-raw.tar.gz: OK
+m1-campaign-2026-12-18-raw.tar.gz: OK
+m1-replica-a9-cost0.5-raw.tar.gz: OK
+m1-replica-a9-cost2-raw.tar.gz: OK
+m1-replica-a9-primary-raw.tar.gz: OK

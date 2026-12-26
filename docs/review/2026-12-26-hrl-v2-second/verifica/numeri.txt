@@ -1,0 +1,41 @@
+1715 hrl2 net_return originale -0.03312448889160159 -0.0331
+1715 hrl2 net_return replica -0.030937786987304684 -0.0309
+1715 hrl2 mean_weight originale 0.06540242702988293 0.065
+1715 hrl2 mean_weight replica 0.061470675038256234 0.061
+1715 hrl2 turnover originale 0.20544887766825776 0.21
+1715 hrl2 turnover replica 0.19473936208880355 0.19
+1716 hrl3 net_return originale -0.07013732653808592 -0.0701
+1716 hrl3 net_return replica -0.07102096563720703 -0.0710
+1716 hrl3 mean_weight originale 0.1396819871791975 0.140
+1716 hrl3 mean_weight replica 0.14701212975140793 0.147
+1716 hrl3 turnover originale 0.4176502648992659 0.42
+1716 hrl3 turnover replica 0.4353792863875809 0.44
+1717 flat net_return originale -0.07403240020751953 -0.0740
+1717 flat net_return replica -0.07456129211425783 -0.0746
+1717 flat mean_weight originale 0.3490881802469463 0.349
+1717 flat mean_weight replica 0.3491749444864282 0.349
+1717 flat turnover originale 0.4288764546235082 0.43
+1717 flat turnover replica 0.43011449176337857 0.43
+1718 hrl2_no_eltra net_return originale -0.03999048211669922 -0.0400
+1718 hrl2_no_eltra net_return replica -0.038308066711425795 -0.0383
+1718 hrl2_no_eltra mean_weight originale 0.01955504794677246 0.020
+1718 hrl2_no_eltra mean_weight replica 0.016763494420973506 0.017
+1718 hrl2_no_eltra turnover originale 0.21330739362400875 0.21
+1718 hrl2_no_eltra turnover replica 0.19361878795393023 0.19
+1719 hrl2_no_skb net_return originale -0.027593275085449218 -0.0276
+1719 hrl2_no_skb net_return replica -0.028471192321777347 -0.0285
+1719 hrl2_no_skb mean_weight originale 0.05996284341320309 0.060
+1719 hrl2_no_skb mean_weight replica 0.05495700828620232 0.055
+1719 hrl2_no_skb turnover originale 0.17844306621103945 0.18
+1719 hrl2_no_skb turnover replica 0.1811471459686581 0.18
+30 celle numeriche verificate
+hrl2 parametri 140880 FLOP/passo 4198266.666666667 s/run 61.81860556766866
+flat parametri 32899 FLOP/passo 841984.0 s/run 54.445267876523154
+random deviazione standard pp 0.012114710197240494
+buy_and_hold deviazione standard pp 0.0
+Scelte implementative
+{'horizon': 720, 'warmup': 96, 'initial_capital': 1000000.0, 'max_leverage': 1.0, 'k_spa': 24, 'k_taa': 4, 'cvar_window': 168, 'cvar_beta': 0.95, 'lambda_risk': 0.1, 'lambda_dd': 0.01, 'lambda_fees': 1.0, 'lambda_impact': 0.0, 'lambda_speed': 0.0001, 'done_tol': 0.0001, 'min_trade_units': 0.01} {'gamma': 0.9995, 'gae_lambda': 0.95, 'clip': 0.2, 'vf_coef': 0.5, 'ent_coef': 0.0, 'max_grad_norm': 0.5, 'epochs': 4, 'minibatches': 4, 'hidden': 64, 'reward_scale_portfolio': 100.0, 'reward_scale_execution': 1000.0}
+Peso ultimo premio, perdita di peso % 0.9885630291773888 1.1436970822611192
+Stato del conto, esempio per il §9.3
+patrimonio 100, massimo 100 drawdown 0.0
+patrimonio 100, massimo 125 drawdown 0.19999999999999996
