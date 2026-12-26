@@ -1,0 +1,15 @@
+ELTRA su 4.096 finestre di validazione comuni, 20 encoder
+r2_return media, min, max, positivi: -0.14752641320228577 -0.2007836103439331 -0.08632934093475342 0
+r2_vol media, min, max, positivi: 0.6909565716981888 0.6855942010879517 0.6945618391036987 20
+regime_accuracy media, min, max, positivi: 0.44349365234375 0.4345703125 0.450927734375 20
+regime_majority_rate media, min, max, positivi: 0.321533203125 0.321533203125 0.321533203125 20
+2880 medie per metodo e seed ricostruite dagli episodi e verificate.
+Medie per metodo. Costi e rendimenti in punti base di capitale iniziale.
+Lordo contabile = netto + spread + impatto + commissioni sui medesimi ordini.
+hrl2                 netto   -3.3124   costi    4.0970   lordo    0.7845
+flat                 netto   -7.4032   costi   14.4082   lordo    7.0050
+hrl3                 netto   -7.0137   costi    8.0363   lordo    1.0226
+hrl2_no_eltra        netto   -3.9990   costi    4.8208   lordo    0.8218
+hrl2_no_skb          netto   -2.7593   costi    3.4841   lordo    0.7248
+buy_and_hold         netto  -20.5587   costi   40.7037   lordo   20.1450
+mean_reversion_z2    netto -377.7367   costi  377.4666   lordo   -0.2701

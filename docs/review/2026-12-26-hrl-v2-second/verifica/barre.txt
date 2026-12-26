@@ -1,0 +1,8 @@
+JAX 0.12.1 [CpuDevice(id=0)]
+scenario barre violazioni_v1 violazioni_A9 O(t+1)!=C(t) scarto>1ppm
+base 737280 0 0 737273 737148
+bull 737280 737263 0 0 0
+bear 737280 737279 0 0 0
+sideways 737280 737247 0 0 0
+high_vol 737280 737223 0 0 0
+Chiusure, aperture, regimi, salti e volumi invariati anche nel riscaldamento
