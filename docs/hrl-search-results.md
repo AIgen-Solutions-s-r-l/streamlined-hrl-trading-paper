@@ -1,6 +1,7 @@
 # HRL search: the record as it ended (2026-12-22)
 
-Part of issues #1, #8 and #13. The programme is `docs/hrl-search.md` with its amendments A1 to A7. The
+Part of issues #1, #8 and #13. The programme is `docs/hrl-search.md` with its amendments A1 to A8 (A1 to A7 during
+the search; A8 is a correction to A4 and the closure). The
 plans and as-run records of the cycles are in `docs/hrl-search-cycles.md`.
 
 **Outcome.** The search ended on 2026-12-22 without a candidate and without a confirmation attempt.
@@ -56,6 +57,7 @@ operator had seen exploration outcomes when proposing both**.
 | A5 | 12-21 | A common moderate starting pace for both arms, instead of matched pace, which would no longer have been compulsory | the author, on the operator's proposal | the operator: cycle 01's diagnostics. A3's author: none | repair, **failed its own predeclared acceptance, not adopted** |
 | A6 | 12-22 | The advantage clock is to be tuned for each arm, with **no freeze before that grid exists**; the flat champion ranks flat agents under either clock | the author, on the operator's proposal | every cycle up to 06 | symmetric change **adopted after outcomes**, not a pure tightening; motivated by the smaller D under the per-decision clock |
 | A7 | 12-22 | Four more cycles, then stop, whatever the result; replaces the stops at the spending cap and at five attempts. A cycle that reached the MRE below every rule would have gone back to the author, and nothing could be frozen without a new decision | the author, among three options | every cycle up to 06, and the operator's view that a pass was very unlikely | early stop |
+| A8 | 12-22 | No rule. Corrects A4's sentence on the smoke runs on the replay, and records the closure that A7 had decided | no decision of the author is recorded in it | every cycle | correction and closure |
 
 - **A3** was a tightening in intent and in form. The result of cycle 02 is sensitive to one of its defaults (Section 4).
 - **A4.** On the historical replay a parent's cost is charged on the dollars traded, so every rule that

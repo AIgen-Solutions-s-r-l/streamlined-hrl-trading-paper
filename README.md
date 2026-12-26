@@ -74,7 +74,7 @@ It trains nothing and backtests nothing. The steps below go further back towards
 
 | Step | Command | Needs | Last run |
 |---|---|---|---|
-| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-25, working copy: passes. Numbers are compared within 1e-9 relative or 1e-12 absolute and everything else exactly (`checks/compare_outputs.py`), so rounding residuals on another CPU do not fail the run; `--strict` compares byte for byte |
+| Statistics from committed files | `checks/run_all.sh` | nothing else | 2026-12-26, working copy: passes. Numbers are compared within 1e-9 relative or 1e-12 absolute and everything else exactly (`checks/compare_outputs.py`), so rounding residuals on another CPU do not fail the run; `--strict` compares byte for byte |
 | ELTRA by scenario (post hoc) | header of `checks/m1_eltra_by_scenario.py` | the primary archive of the release `m1-campaign-2026-12-18`, 139 MB; CPU, under a minute | 2026-12-24 |
 | M1 selection and tables from the raw test outputs | header of `checks/m1_results.py` | release [`m1-campaign-2026-12-18`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-campaign-2026-12-18), 430 MB, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` | 2026-12-18, clean clone: statistics identical |
 | M1, the replications of amendment A9 from the raw episodes | header of `checks/m1_replica_a9_raw.py` | releases `m1-campaign-2026-12-18` and [`m1-replica-a9-2026-12-25`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/m1-replica-a9-2026-12-25), 430 MB each, checksums in `results/m1/m1-campaign-raw-SHA256SUMS` and `results/m1/m1-replica-a9-raw-SHA256SUMS`; CPU, a few minutes | 2026-12-25 |
@@ -107,7 +107,7 @@ produced the numbers; a script in `checks/` is at the current commit.
 | Table 10 (ELTRA by scenario, post hoc) | `m1_eltra_by_scenario.py` → `.out` | primary archive of the release `m1-campaign-2026-12-18` | `a171847` |
 | Table 11 and §10.5 (replication on consistent bars, sensitivity analysis) | `m1_replica_a9.py` → `.out` (asserts the rows of the table in the manuscript); criteria from the single episodes, integrity check and ELTRA: `m1_replica_a9_raw.py` → `.out` | `results/m1/m1-campaign-2026-12-18*/`, `results/m1/replica-a9-*/`; raw files in two releases | `49dc927` (replicas), `a171847` (originals) |
 | §10.2 and §10.4, what the regime predicts (post hoc) | `m1_regimes.py` → `.out` | parameters in `experiments/m1/m1/config.py` | `a171847` |
-| §10.4, bars with the open outside the range | `m1_bars.py` → `.out` | simulator of the comparison | `a171847` |
+| §10.4, bars with the open outside the range; §10.1, next open against the close | `m1_bars.py` → `.out` | simulator of the comparison | `a171847` |
 | §10.1, round-trip costs | `experiments/m1/tools/round_trip_cost.txt` | simulator of the comparison | – |
 | §10.2, compute and latency | none: read from `accounting.json` and `throughput.json` | `results/m1/m1-campaign-2026-12-18*/` | `a171847` |
 | §6.2, power of the controlled comparison | `m1_power.py` → `m1_power_eoa_gru.out` | `results/m1/pilot-val-eoa-gru-2026-12-17/` | `c7a3a2b` |

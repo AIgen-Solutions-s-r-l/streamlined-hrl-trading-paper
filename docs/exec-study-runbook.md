@@ -125,8 +125,10 @@ What the pull request must contain, by Section 12 of the protocol:
 | 6. rehearsal | `checks/exec_rehearsal.out` |
 | 7. constants | `freeze.json` |
 
-Commit the protocol, `freeze.json` and the two outputs, push, open the pull request. **The author signs it off with an
-approving review. It is merged only then.** From the merge on, the protocol and every file of the code digest
+Commit the protocol, `freeze.json` and the two outputs, push, open the pull request. **The author signs it off. It is merged only then.**
+GitHub does not let the account that opened a pull request approve it, and the operator works through the author's account, so there can be no
+approving review. The operator asks the author in the working session and records the question, the answer in the author's words and the time in a
+comment on the pull request, before the merge. This is what was done for #119 (corrected on 2026-12-26; this page asked for an approving review). From the merge on, the protocol and every file of the code digest
 (`exec_streams.CODE`, `CODE_FILES`) stay as they are; a change is an amendment (Section 11).
 
 ## 4. The cycles

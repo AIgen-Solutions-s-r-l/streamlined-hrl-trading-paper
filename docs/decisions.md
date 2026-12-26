@@ -554,3 +554,14 @@ stay the confirmatory results and no claim changes. Details and reasons: `docs/d
 The preregistered execution study stopped at its futility check. The paper reports it in a new §13, without any statement on which agent executes
 better. §1 gets a statement of claims and a reading guide, §9.6 is shortened with its text kept in `docs/v1-baseline-supplement.md`, and §11 is not
 moved. Details and reasons: `docs/decisions/XL.md`, last entry; record: `docs/exec-study-results.md`.
+
+## 2026-12-26: answer to the second independent review (issue #95)
+
+The review (pull request #124, `docs/review/2026-12-26-hrl-v2-second/`) asks for a minor revision: N1 to N10, and what is left of R2, R4 and R7. Text and CPU checks
+only. All ten findings were checked against files and code, and all hold. The answers, one by one, are in `docs/review/2026-12-26-hrl-v2-second-oracle/RISPOSTA.md`.
+
+- **Two errors were the operator's:** the sentence on what had been trained before the freeze of the execution study, and the reservation named for E0. Both are rectified outside the
+  frozen protocol (`docs/exec-study-results.md`; `docs/decisions/XL.md`, last entry).
+- **M1:** `docs/decisions/M1.md`, last entry.
+- **Open, for the author:** the review would move the extended reconstruction of v1 and the infrastructure notes to an appendix. No section was moved. On 2026-12-26 the author
+  decided that §11 stays in the body; he has not been asked about v1's reconstruction.
