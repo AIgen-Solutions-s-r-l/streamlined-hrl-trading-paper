@@ -146,7 +146,8 @@ Per-seed and per-scenario values for every method are in `per_seed.json`. The tr
 for every method.
 
 **Rules (exploratory).** The v1 finding that mean reversion did best is not a hypothesis here
-(§1). With costs, every rule loses: `mean_reversion_z2` -3.78 pp per 30 days, behind
+(§1). With costs, every rule except the `cash` reference,
+which never trades and returns zero, loses: `mean_reversion_z2` -3.78 pp per 30 days, behind
 `momentum_12h` (-3.42), `random` (-0.67) and `buy_and_hold` (-0.21). This holds even though
 the simulator's mean-reversion term favours the rule (§2).
 
