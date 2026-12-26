@@ -101,6 +101,10 @@ FACTS = [
     ]),
     ("execution", [
         ("m1/execution.py", "p_exec = close * (1.0 + sgn * (hs + imp))", "market orders only"),
+        ("m1/execution.py", "part = notional / jnp.maximum(volume_next, 1.0)", "impact at the volume of the next hour"),
+        ("m1/execution.py", "value = cash + units * close_next", "marked at the next close"),
+        ("m1/simulator.py", "open_ = close * (1.0 + 0.001 * jax.random.normal(k_o, (n_steps,)))", "base scenario: an open is drawn around the close of its own bar"),
+        ("m1/simulator.py", "open=jnp.concatenate([c2[:1], c2[:-1]]),", "rescaled scenarios: an open is the previous close"),
         ("m1/arms.py", "order = jnp.where(dirv.active, jnp.where(forced, rem, frac * rem), 0.0)", "a fraction of the remainder; all of it at the deadline"),
         ("m1/arms.py", "active = jnp.abs(x) * close / port.value > env.done_tol", "smaller orders are not worked"),
         ("m1/arms.py", "complete = jnp.abs(rem2) * hx.close_next / port2.value < env.done_tol", "complete within the tolerance"),
