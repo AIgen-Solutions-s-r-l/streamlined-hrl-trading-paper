@@ -63,7 +63,7 @@ Before any outcome is produced:
 ## Costs and slippage
 
 Decision at the close of bar *t*, execution at the open of bar *t+1*. (This was the plan. M1's reference price is the close of bar *t*, which
-equals the next open only in the four rescaled scenarios: `docs/m1-results.md`, "Execution price".) Per order:
+is guaranteed to equal the next open only in the four rescaled scenarios: `docs/m1-results.md`, "Execution price".) Per order:
 
 cost = fee + half spread + c · σ_daily · sqrt(order size / daily volume), as a fraction of notional.
 

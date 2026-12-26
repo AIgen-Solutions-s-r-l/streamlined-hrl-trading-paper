@@ -565,3 +565,10 @@ only. All ten findings were checked against files and code, and all hold. The an
 - **M1:** `docs/decisions/M1.md`, last entry.
 - **Open, for the author:** the review would move the extended reconstruction of v1 and the infrastructure notes to an appendix. No section was moved. On 2026-12-26 the author
   decided that §11 stays in the body; he has not been asked about v1's reconstruction.
+- **Check of the changes:** Codex (`gpt-6.3-astra`, high), finding by finding against the review's text, two rounds. Its sandbox could not read files here, so the review, the
+  diff and the code excerpts were given to it in the prompt; it did not search the repository. The first round found no major defect and led to changes on N1, N4, N5, N6 and N7. The second left two
+  sentences on N5, now corrected. Not applied: a rewrite of the abstract's sentence on the carry, and "log price 0.10 below" for "price 10% below" in §10 (the difference is
+  below the printed rounding).
+- **Noted, not changed** (older text, outside the review's findings): §10.4 speaks of "the agents' convergence to near-cash policies", but `flat` is almost fully invested in 7 of 20 seeds; §14 says that
+  "every rule lost money", which leaves `cash` aside without saying so; §9.7 says that the repository becomes public with its releases, but the licence and the publication of the two releases of
+  2026-12-25 are not decided (`docs/release-checklist.md`, point 8).

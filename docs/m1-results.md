@@ -310,8 +310,8 @@ Descriptive, computed after the outcomes. They change no result above. The numbe
 
 **Execution price (second review, N5).** An order is decided on the data up to the close of bar t. That close is its reference price: a buy fills above
 it and a sale below it, by half spread and impact, and the fee is charged separately. The volume of bar t+1 enters the impact only, after the decision. The position is
-marked at the close of bar t+1 (`docs/protocol-m1.md` §2). The reference price equals the open of bar t+1 only in the four rescaled scenarios. In `base` the simulator draws each open around the close of its own bar, and the next open
-differs from the current close (`checks/m1_bars.out`). The header of `experiments/m1/m1/execution.py` (lines 3-6: "the simulator has no gaps") is
+marked at the close of bar t+1 (`docs/protocol-m1.md` §2). The reference price is guaranteed to equal the open of bar t+1 only in the four rescaled scenarios. In `base` the simulator draws each open around the close of its own bar, and 99.98 % of the next opens
+differ from the current close by more than one part per million (`checks/m1_bars.out`). The header of `experiments/m1/m1/execution.py` (lines 3-6: "the simulator has no gaps") is
 therefore wrong for `base`, and `experiments/m1/m1/baselines.py` and `experiments/m1/README.md` repeat its "next open". They are **left as they are**: amendment A9
 pins the git tree of `experiments/m1/` (`8b2ef8a`), the `config.json` files of the replicas name its commit, and the code digest of the execution study covers
 `experiments/m1/m1`. A changed comment would make that code look different from what ran. No result depends on the comment.
