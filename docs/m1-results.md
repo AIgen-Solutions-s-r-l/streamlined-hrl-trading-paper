@@ -21,11 +21,11 @@ files under `results/m1/<run>/` (Provenance, below). pp = percentage points of 3
   test episodes, contains 0) are supported. H1 (`hrl2` vs `flat`; p = 0.018,
   Holm-adjusted 0.053), H3 and H4 are not. No difference reaches the minimum relevant effect of
   0.5 pp, so none is practically relevant.
-- **Both supported hypotheses compare near-cash policies.** In H2, mean exposure is 0.065 for `hrl2`
+- **Of the two supported hypotheses, H2 compares two near-cash policies:** mean exposure is 0.065 for `hrl2`
   and 0.140 for `hrl3`. In H5, a near-cash `hrl2` (exposure 0.065) is compared with a fully invested
   rule that pays 0.41 pp of entry costs. Neither result is evidence that the hierarchy has skill.
 - **Cost sensitivity (secondary, descriptive):**
-  - At 0.5x costs the signs of H1, H3 and H5 reverse.
+  - At 0.5x costs the signs of H1, H3 and H5 reverse. So does that of H4, by a negligible amount (-0.0055 to +0.0002 pp).
   - At 2x costs `hrl2` is near cash (exposure 0.001, turnover 0.005 per episode). Its +0.61 pp
     over `buy_and_hold` is driven by the rule's doubled cost.
 - **Replication on consistent bars (sensitivity analysis, amendments A9 and A10):** "materially different" under
@@ -102,7 +102,7 @@ episode, both as the mean over seeds [range over seeds].
 | H1 | hrl2 vs flat | +0.041 | [+0.008, +0.074] | [-0.034, +0.132] | 0.018 | **0.053** | 0.065 [0.005, 0.402] / 0.349 [0.000, 0.997] | 0.21 [0.02, 0.82] / 0.43 [0.09, 1.04] |
 | H2 | hrl2 vs hrl3 (NI, δ = 0.25) | +0.037 | [+0.006, +0.068]; one-sided lower 95% +0.011 | [+0.005, +0.080] | 2.9e-14 | **1.2e-13** | 0.065 / 0.140 [0.025, 0.411] | 0.21 / 0.42 [0.06, 1.14] |
 | H3 | hrl2 vs hrl2_no_eltra | +0.007 | [-0.018, +0.031] | [-0.023, +0.032] | 0.565 | 0.565 | 0.065 / 0.020 [0.005, 0.138] | 0.21 / 0.21 [0.07, 0.78] |
-| H4 | hrl2 vs hrl2_no_skb | -0.006 | [-0.011, -0.000] | [-0.013, -0.000] | 0.041 | 0.081 | 0.065 / 0.060 [0.009, 0.369] | 0.21 / 0.18 [0.03, 0.75] |
+| H4 | hrl2 vs hrl2_no_skb | -0.006 | [-0.011, -0.0003] | [-0.013, -0.0003] | 0.041 | 0.081 | 0.065 / 0.060 [0.009, 0.369] | 0.21 / 0.18 [0.03, 0.75] |
 | H5 | hrl2 vs buy_and_hold | +0.172 | [+0.156, +0.189] | [-0.082, +0.410] | 1.0e-14 | **5.0e-14** | 0.065 / 1.004 [1.004, 1.004] | 0.21 / 1.01 [1.01, 1.01] |
 
 The §11 decision rules give the following.
@@ -205,7 +205,7 @@ in practical relevance:
   - With halved costs, buy-and-hold almost breaks even (-0.002 pp) and has the higher point
     estimate against the near-cash `hrl2`. The bootstrap interval of this difference, [-0.266,
     +0.224], contains 0.
-  - H4 moves from -0.006 to +0.000, a negligible change.
+  - H4 changes sign too, from -0.0055 to +0.0002 pp, a negligible change (`checks/m1_replica_a9.out`).
 - **Practical relevance.** At 2x costs, H5 is +0.612 pp, above the 0.5 pp threshold. It is driven
   by buy-and-hold's doubled entry cost: 81.5 bps of implementation shortfall against about +0.20 pp
   of gross gain, giving a net -0.613 pp. The comparison is with an `hrl2` that holds almost
@@ -262,13 +262,17 @@ Only H2 and H5 are supported. H1 is not, and is discussed here only to describe 
     slope +0.050 pp, r = +0.78).
   - H5 needs no regression. `buy_and_hold` earns about +0.20 pp gross and pays 0.41 pp of
     implementation shortfall to enter (40.70 bps). `hrl2` pays 0.04 pp.
-- **The seed-level t-test and the crossed bootstrap answer different questions.** The rules are
-  deterministic given the test episodes, so `buy_and_hold` has zero between-seed variance. The
+- **The seed-level t-test and the crossed bootstrap answer different questions.** `buy_and_hold` is
+  deterministic given the test episodes, so it has zero between-seed variance (`random` draws its orders from a key per
+  seed and has some, sd 0.012 pp). The
   t-interval of H5, [+0.156, +0.189], treats the 5,120 test episodes as fixed. The crossed
   bootstrap also resamples the episodes, and gives [-0.082, +0.410]: on a new draw of market paths
   the sign of H5 is not determined. H1's bootstrap interval also contains 0. The protocol's
   confirmatory statistic is the t-test, and the bootstrap is its sensitivity analysis (§8). Both
   are reported, and the claims are limited accordingly.
+- **Tests and intervals describe the selected configurations.** Each arm's learning rate was selected on validation results of the
+  same 20 seeds, and neither the t-test nor the bootstrap repeats the selection, so its variability is not in them. Seeds are
+  paired by the same initialization key; networks of different shapes do not start from equal weights.
 - **H2 is non-inferiority between two near-cash policies.** It is a statement about this
   synthetic setting, where trading does not pay. It does not show that a tactical level is
   unnecessary where it could add value.
@@ -299,8 +303,18 @@ Descriptive, computed after the outcomes. They change no result above. The numbe
 - **The flat agent's two modes** (13 seeds below 0.1% exposure, 7 above 99%), H1 inside each, H1 with one seed left out, and the
   accounting of gross return and costs: `checks/m1_exposure_modes.out`.
 - **ELTRA by scenario**: the R² of volatility is +0.691 on the pooled windows and negative inside every scenario: `checks/m1_eltra_by_scenario.out`.
-- **What the regime leaves to predict**: `checks/m1_regimes.out`. H3 and H4 could hardly show a benefit of ELTRA's 24-hour forecasts.
+- **What the regime leaves to predict**: `checks/m1_regimes.out`. Little signal in the regime for the return and the volatility of the next 24 hours. It is not a limit on every
+  forecaster: the joint distribution of the whole state is not covered. ELTRA's own forecasts were poor inside a scenario, so H3 and H4 are a weak test of what good
+  ones would be worth.
 - **Inconsistent bars** in the four rescaled scenarios: `checks/m1_bars.out`. The campaigns were replicated without the defect (next section).
+
+**Execution price (second review, N5).** An order is decided on the data up to the close of bar t. That close is its reference price: a buy fills above
+it and a sale below it, by half spread and impact, and the fee is charged separately. The volume of bar t+1 enters the impact only, after the decision. The position is
+marked at the close of bar t+1 (`docs/protocol-m1.md` §2). The reference price is guaranteed to equal the open of bar t+1 only in the four rescaled scenarios. In `base` the simulator draws each open around the close of its own bar, and 99.98 % of the next opens
+differ from the current close by more than one part per million (`checks/m1_bars.out`). The header of `experiments/m1/m1/execution.py` (lines 3-6: "the simulator has no gaps") is
+therefore wrong for `base`, and `experiments/m1/m1/baselines.py` and `experiments/m1/README.md` repeat its "next open". They are **left as they are**: amendment A9
+pins the git tree of `experiments/m1/` (`8b2ef8a`), the `config.json` files of the replicas name its commit, and the code digest of the execution study covers
+`experiments/m1/m1`. A changed comment would make that code look different from what ran. No result depends on the comment.
 
 ## Replication on consistent bars (amendments A9 and A10)
 

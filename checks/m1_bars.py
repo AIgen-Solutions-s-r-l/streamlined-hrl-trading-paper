@@ -14,6 +14,8 @@ of A9) and measures, on the 720 decision bars of each path:
         v1          log(H/C) = log(1 + a/2)                      log(C/L) = -log(1 - a/2)
         consistent  log(H/C) = -log(1 + r) if r < 0, else v1's   log(C/L) = log(1 + r) if r > 0,
                                                                  else v1's
+It also gives the share of bars whose next open differs from their close, the reference price of an order, by more than one part
+per million (second review of 2026-12-26, N5). The rescaled scenarios set the two equal by construction.
 It generates market paths only: no policy, learned or not, is run and no return is evaluated.
 Shares and errors are printed to the digits that do not depend on the CPU's float32 rounding; the
 raw count of bars outside the range, which can move by a few bars, goes to stderr only.
@@ -51,7 +53,7 @@ def main() -> None:
     feats = jax.jit(jax.vmap(compute_features))
 
     names = [s.name for s in RC.SCENARIOS]
-    acc = {(n, b): dict(open=0, close=0, bars=0, hl=0.0, err=0.0) for n in names
+    acc = {(n, b): dict(open=0, close=0, bars=0, gap=0, hl=0.0, err=0.0) for n in names
            for b in CONVENTIONS}
     differ = {n: np.zeros(50, bool) for n in names}
     same = True
@@ -67,6 +69,8 @@ def main() -> None:
             d["open"] += int(((O < L) | (O > H)).sum())
             d["close"] += int(((C < L) | (C > H)).sum())
             d["bars"] += O.size
+            after = np.asarray(q.open, np.float64)[:, env.warmup + 1: env.warmup + env.horizon + 1]
+            d["gap"] += int((np.abs(after / C.astype(np.float64) - 1.0) > 1e-6).sum())
             H, L, C = (x.astype(np.float64) for x in (H, L, C))
             d["hl"] += float(np.log(H / L).sum())
             prev = np.asarray(q.close, np.float64)[:, env.warmup - 1: env.warmup + env.horizon - 1]
@@ -93,6 +97,10 @@ def main() -> None:
                        f"{100 * d['close'] / d['bars']:12.3f}%  {d['hl'] / d['bars']:13.6f}  {err}")
     out += ["", "features (index, 0-49) that differ between the conventions"]
     out += [f"{n:9s}  {np.flatnonzero(differ[n]).tolist()}" for n in names]
+    out += ["", "bars whose next open differs from their close by more than 1e-6 (both conventions)"]
+    for n in names:
+        assert acc[n, "v1"]["gap"] == acc[n, "consistent"]["gap"]
+        out.append(f"{n:9s}  {100 * acc[n, 'v1']['gap'] / acc[n, 'v1']['bars']:7.2f}%")
     out += ["", f"open, close, volume and regime identical between the conventions: {same}"]
     text = "\n".join(out) + "\n"
     print(text, end="")

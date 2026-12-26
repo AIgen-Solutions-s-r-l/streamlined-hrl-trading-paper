@@ -20,4 +20,11 @@ bear       [1, 2, 3, 39, 40, 41, 42]
 sideways   [1, 2, 3, 39, 40, 41, 42]
 high_vol   [1, 2, 3, 39, 40, 41, 42]
 
+bars whose next open differs from their close by more than 1e-6 (both conventions)
+base         99.98%
+bull          0.00%
+bear          0.00%
+sideways      0.00%
+high_vol      0.00%
+
 open, close, volume and regime identical between the conventions: True

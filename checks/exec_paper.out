@@ -3,7 +3,7 @@ futility: passive rule 68.6783 bp, hand-written rule 53.4737, gain 15.2045, bar 
 gains at the selected points, not a comparison (protocol, Sections 4.2 and 9): H -1.3197, F -1.2861; futile
 fits: 36, diverged 0, cheaper than the passive rule 0
 ledger: 4 runs, 14.939 USD of 150, 16.7852 GPU-hours, no opening row
-phrases found in the paper's section: 24; no other digit in it
+phrases found in the paper's section: 25; no other digit in it
   in eight hours of every sixteen: each unit traded then costs 80~bp more
   On 2{,}048 design episodes of the positive control it cost 15.78~bp less
   142{,}574 parameters
@@ -18,6 +18,7 @@ phrases found in the paper's section: 24; no other digit in it
   exceed 50\% of that gain
   150~USD, failed runs included
   passed on its third run
+  smoke runs of two updates and in three speed measurements of four consecutive updates per arm
   on the positive control, 36 fits, none of which diverged
   the four confirmation jobs did not run
   billed 14.94~USD, the failed runs included, for 16.8 GPU-hours

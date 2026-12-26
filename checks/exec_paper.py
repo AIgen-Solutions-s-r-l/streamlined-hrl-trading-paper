@@ -8,7 +8,7 @@ fits, the ledger's totals, that the ledger opened no confirmation, the digest of
 sentences on the study in the paper's conclusion, and the table rows of docs/exec-study-results.md.
 It cannot check wording: whether a sentence suggests a comparison of the two agents is for a reader to judge.
 
-Records: results/exec-study/{freeze,selection,per_seed,analysis}.json, ledger.jsonl and runs/exec-E1a/manifest.json,
+Records: results/exec-study/{freeze,selection,per_seed,analysis}.json, ledger.jsonl, runs/exec-E0/bench.json and runs/exec-E1a/manifest.json,
 docs/exec-study-protocol.md (frozen), experiments/xl/tools/exec_sizing.json (the hand-written rule on the design stream).
 
 usage (repository root): python checks/exec_paper.py      (standard library; writes checks/exec_paper.out)
@@ -87,6 +87,10 @@ need([(r["config"]["job"], r["status"]) for r in closed]
 need({r["kind"] for r in rows} == {"exploration"} and closed[-1]["outcome"]["fits_done"] == len(fits), "no opening row")
 need(set(an["jobs"].values()) == {"not_opened"} and len(an["jobs"]) == 4, "four confirmation jobs, none opened")
 cap = rows[0]["admission"]["cap_usd"]
+# run_exec.py --stage bench makes reps + 1 consecutive updates (its median leaves out the first), in each run of E0. Only the
+# bench.json of the run that passed is committed
+bench = load("runs/exec-E0/bench.json")
+need(set(bench["arms"]) == {"H", "F", "H-fixed", "F-belief"} and bench["n_envs"] == fr["fit"]["episodes_per_update"], "E0's speed measurement")
 
 # --- phrases --------------------------------------------------------------------------------------
 E, A, T = fr["environments"], fr["arms"]["parameters"], fr["tuning"]
@@ -118,6 +122,7 @@ section = [
     rf"exceed {100 * fr['analysis']['assay']['share']:.0f}\% of that gain",
     f"{cap:.0f}~USD, failed runs included",
     f"passed on its {ORDINAL[len(e0)]} run",
+    f"smoke runs of two updates and in {WORD[len(e0)]} speed measurements of {WORD[bench['reps'] + 1]} consecutive updates per arm",
     f"on the positive control, {len(fits)} fits, none of which diverged",
     f"the {WORD[len(an['jobs'])]} confirmation jobs did not run",
     f"billed {usd:.2f}~USD, the failed runs included, for {hours:.1f} GPU-hours",

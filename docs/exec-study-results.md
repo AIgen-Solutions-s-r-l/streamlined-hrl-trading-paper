@@ -22,8 +22,8 @@ proposed for the paper. The study is new: the HRL search (`hrl-search-results.md
 
 | Step | State |
 |---|---|
-| E0, GPU smoke cycle (two updates per arm, test streams, no outcome read) | passed on its third run |
-| Freeze, with the author's sign-off | done, after E0 and before E1a |
+| E0, GPU smoke cycle (smoke runs of two updates; speed measurements of four updates per arm; test streams, no outcome read) | passed on its third run |
+| Freeze, with the author's sign-off, recorded in a comment | done, after E0 and before E1a |
 | E1a, tuning of H and F on the positive control: 9 grid points, 2 seeds, 36 fits | done, no fit diverged |
 | Futility check | **stop** |
 | E2 (tuning on the default market), E1b (tuning of two attribution arms) | not run |
@@ -54,7 +54,7 @@ are in `results/exec-study/report.md`, under the same warning. None of them is b
 
 - **Shown:** with this recipe and budget (PPO, the common moderate start, nine grid points, two seeds, 10M simulated hours per fit) neither agent's selected
   configuration had a lower shortfall on the validation set than a rule that ignores the signal, where a hand-written rule that uses it saves
-  about 15 bp (15.78 bp on 2,048 design episodes). This is about these trained configurations on this task.
+  about 15 bp (15.78 bp on 2,048 design episodes, a design value: rectification 3 below). This is about these trained configurations on this task.
 - **Not shown:** that the agents ignored the signal. The measurement for that, the change in their shortfall when the signal
   is replaced by an uninformative one, belonged to the confirmation.
 - **Open:** the review's question. Neither that one agent executes better nor that they are alike.
@@ -73,9 +73,32 @@ are in `results/exec-study/report.md`, under the same warning. None of them is b
 
 The cap was 150 USD. No reservation is open. Source: `results/exec-study/ledger.jsonl`.
 
-**A slip in the frozen protocol.** Section 10 calls the E0 run that passed "reservation `c9f351cd` of the third plan". By the ledger
+## Rectifications to the frozen protocol
+
+The protocol is frozen and is not edited. What is wrong in it is recorded here. None of it changes a rule, a number used by the study or the verdict.
+
+**1. The reservation of E0 (recorded on 2026-12-25).** Section 10 calls the E0 run that passed "reservation `c9f351cd` of the third plan". By the ledger
 `c9f351cd` is the second run, which failed; the one that passed is `b1164d38`. The rates and the costs that the protocol gives are those of
-the right runs. The protocol is frozen and is not edited; the slip is recorded here.
+the right runs.
+
+**2. What had been trained before the freeze (2026-12-26, second independent review, N1).** The status paragraph and Sections 12 and 13 say that no arm had been
+trained beyond the two updates per arm of E0's smoke runs. That is wrong, and the error is the operator's. E0 also measured the training speed:
+`run_exec.py --stage bench` makes `bench_reps + 1` = 4 consecutive updates of 128 episodes for each of four arms (H, F, H-fixed, F-belief), keeping
+parameters and optimiser state from one to the next. The median that gives the rate leaves out the first. E0 ran three times and each run made this measurement from
+a fresh start (`reps` 3 in the three `bench.json`: the last one is in `results/exec-study/runs/exec-E0/`, all three are in the release). It then evaluates the
+last block of episodes twice, for the time. All of it used the `smoke` stream under the test root. The code drops the outcomes of
+the updates and of the evaluations, and writes times, memory, rates and the run's metadata. The correct sentence is: before the freeze the arms had been trained only in smoke runs of two updates and in
+speed measurements of four, on test streams, and by the operator's record no shortfall of a trained arm had been read. The first fit of the study is E1a's, after the freeze.
+
+*The sign-off.* It is the author's answer in the working session, recorded by the operator, through the author's GitHub account, in a
+[comment on pull request #119](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/pull/119#issuecomment-8070762873) before the merge. It is not
+the approving review that the runbook asked for: GitHub does not let the account that opened a pull request approve it. The runbook now says so.
+
+**3. The design episodes (2026-12-26, second independent review, N10).** Section 2.1 says that the gains were measured on 2,048 episodes of `design_b` "that served no
+choice". They leave out the 256 episodes of the scan that fixed the noise and the surcharge, but they did inform the design. The first draft (`04f7a39`) measured on episodes 0 to 2047
+and gave the 38 % that the best memoryless rule reached there (6.05 of 15.75 bp) as a reason for the 50 % bar of the assay. The present numbers (episodes 256 to 2303; 37 %,
+5.82 of 15.78 bp) share 1,792 episodes with those. So 15.78 bp is a design value, not an independent check of the bar. The record does not show which number decided the bar.
+The 25 % share of the futility check was in the first draft already, and the episodes of E1a are others.
 
 ## Files
 

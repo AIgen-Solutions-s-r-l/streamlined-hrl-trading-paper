@@ -2166,3 +2166,19 @@ Sections 7 and 9 of the protocol): Codex (`gpt-6.3-astra`, high) twice, Claude F
 | The futility bar (25 %, tuning) was mixed up with the assay (50 %, confirmation) | fixed |
 | The start, the conditions of the estimand, what is matched, and the ten seeds of the attribution arms were left out or loose | fixed |
 | §9.6 had dropped consequences of some limitations (regime strategies overstated, dependence on parameters, effect of omitted costs) | restored |
+
+## 2026-12-26: execution study, rectifications after the second independent review (issue #95; N1, N10)
+
+Text only. The frozen protocol and `results/exec-study/` are unchanged. The full wording is in `docs/exec-study-results.md`, "Rectifications to the frozen protocol".
+
+- **What had been trained before the freeze (N1).** The protocol (status paragraph, Sections 12 and 13), the paper and the results page said "two updates per arm". This was the
+  operator's error. E0 also ran `run_exec.py --stage bench`: four consecutive updates of 128 episodes for each of H, F, H-fixed and F-belief, in each of its three runs, on
+  the smoke stream under the test root. The outcomes were dropped; times, memory, rates and the run's metadata were written. Checked in the code of the three commits (`07e9c54`, `b5f8f68`, `19326af`)
+  and in the three `bench.json` of the release. The protocol that the author signed contained the wrong sentence.
+- **The sign-off (N1).** It is a comment on pull request #119 that the operator wrote through the author's account, with the author's words, not an approving review. GitHub does not
+  allow one on a pull request opened from the same account. The runbook asked for the impossible and is corrected.
+- **The reservation of E0 (the review's chronology of the study; already recorded on 2026-12-25).** `b1164d38` passed, not `c9f351cd`.
+- **The design episodes (N10).** "Served no choice" (protocol, Section 2.1) is too strong. The first draft measured on episodes 0 to 2047 of `design_b` and used the 38 % of the best
+  memoryless rule as a reason for the 50 % bar; 1,792 of those episodes are among the 2,048 of the present numbers. 15.78 bp is a design value.
+- **No amendment.** Section 11 of the protocol is for changes of the study. The study is over and nothing in it changes, so these are corrections of the record, kept where the first slip was.
+- **`checks/exec_paper.py`** ties the paper's "three speed measurements of four consecutive updates per arm" to the ledger's three runs of E0 and to the one `bench.json` that is committed. The other two were read by hand from the release.

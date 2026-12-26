@@ -554,3 +554,21 @@ stay the confirmatory results and no claim changes. Details and reasons: `docs/d
 The preregistered execution study stopped at its futility check. The paper reports it in a new §13, without any statement on which agent executes
 better. §1 gets a statement of claims and a reading guide, §9.6 is shortened with its text kept in `docs/v1-baseline-supplement.md`, and §11 is not
 moved. Details and reasons: `docs/decisions/XL.md`, last entry; record: `docs/exec-study-results.md`.
+
+## 2026-12-26: answer to the second independent review (issue #95)
+
+The review (pull request #124, `docs/review/2026-12-26-hrl-v2-second/`) asks for a minor revision: N1 to N10, and what is left of R2, R4 and R7. Text and CPU checks
+only. All ten findings were checked against files and code, and all hold. The answers, one by one, are in `docs/review/2026-12-26-hrl-v2-second-oracle/RISPOSTA.md`.
+
+- **Two errors were the operator's:** the sentence on what had been trained before the freeze of the execution study, and the reservation named for E0. Both are rectified outside the
+  frozen protocol (`docs/exec-study-results.md`; `docs/decisions/XL.md`, last entry).
+- **M1:** `docs/decisions/M1.md`, last entry.
+- **Open, for the author:** the review would move the extended reconstruction of v1 and the infrastructure notes to an appendix. No section was moved. On 2026-12-26 the author
+  decided that §11 stays in the body; he has not been asked about v1's reconstruction.
+- **Check of the changes:** Codex (`gpt-6.3-astra`, high), finding by finding against the review's text, two rounds. Its sandbox could not read files here, so the review, the
+  diff and the code excerpts were given to it in the prompt; it did not search the repository. The first round found no major defect and led to changes on N1, N4, N5, N6 and N7. The second left two
+  sentences on N5, now corrected. Not applied: a rewrite of the abstract's sentence on the carry, and "log price 0.10 below" for "price 10% below" in §10 (the difference is
+  below the printed rounding).
+- **Noted, not changed** (older text, outside the review's findings): §10.4 speaks of "the agents' convergence to near-cash policies", but `flat` is almost fully invested in 7 of 20 seeds; §14 says that
+  "every rule lost money", which leaves `cash` aside without saying so; §9.7 says that the repository becomes public with its releases, but the licence and the publication of the two releases of
+  2026-12-25 are not decided (`docs/release-checklist.md`, point 8).
