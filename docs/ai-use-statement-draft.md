@@ -1,4 +1,8 @@
-# AI-use statement: draft, partly in the paper, approval pending
+# AI-use statement: record and text
+
+> **Status (2026-12-29): complete, in the paper.** The author read the whole manuscript and the errata and approved them on
+> 2026-12-29 (`docs/decisions.md`). The two sentences that waited for this are in the paper, and the sentence on human review is
+> corrected. Nothing is pending. The status below is the earlier one, kept as a record; its "pending" no longer holds.
 
 > **Status (2026-12-21).** The author answered the open questions on 2026-12-21 (below). The
 > statement is now in the paper as the unnumbered section "Use of AI Tools", without the sentences
@@ -86,6 +90,18 @@
   freeze, both of 2026-12-25 (protocol, Section 13; comment on pull request #119, written by the operator with the author's words).
 - **The write-up** is by Claude Opus 5.6, reviewed by other models. No human review of the study's code or text is on record.
 
+## Update of 2026-12-29: the author's approval
+
+- **Human reading on record.** The author's answer "Letto tutto, approvo", for the paper (75 pages) and the errata, on `v2` at commit
+  `a183a75` (`docs/decisions.md`, 2026-12-29). The author said nothing more specific, so the statement claims a reading and an
+  approval, not a check of the code, of the results or of the derivations.
+- **What has no human review on record:** the code, the result files, and an independent recomputation of the derivations. Checked in this file, the
+  decision log, the release checklist and the reviews and comments of all 112 pull requests: every review is by a model or a bot. The scripts in `checks/` that recompute
+  derivations were written by models.
+- **Pull requests #123 to #126** (write-up of the execution study, second review, answer to it, two sentences) name Claude Opus 5.6, Claude Sonnet 5.6, Claude Fable 5.2 and
+  Codex (`gpt-6.3-astra`). The second review (#124) is by Codex. All are already in the statement.
+- **This change** is by Claude Opus 5.6.
+
 ## The author's answers (2026-12-21)
 
 1. **v1.** AI tools were used extensively for v1, for the text and the code. The record does not
@@ -94,12 +110,12 @@
    precise on 2026-12-22: by the author himself (`docs/decisions.md`).
 3. **What the author personally does.** The author will read the whole manuscript and the errata
    before the release. Until that has happened, the statement does not say that they were read or
-   approved.
+   approved. *Happened on 2026-12-29.*
 4. **Venues.** SSRN and arXiv. arXiv asks authors to report significant use of generative AI tools
    in the work, says that such tools are not authors, and makes the authors responsible for all of
    the content (citations in `docs/arxiv-submission.md`). SSRN's own wording was not checked.
 
-## Text in the paper (since 2026-12-21, updated on 2026-12-22 and 2026-12-25)
+## Text in the paper (since 2026-12-21, updated on 2026-12-22, 2026-12-25 and 2026-12-29)
 
 > **Use of AI Tools.** AI tools were used extensively for the first version of this paper (v1, SSRN 5458097),
 > for its text and its code; the record does not show which tools. This version was prepared with extensive use
@@ -111,23 +127,11 @@
 > and proposed changes to the rules; the decisions recorded as the author's are in `docs/hrl-search.md`. The
 > study of Section 13 answers a review by Codex; AI agents wrote its protocol and code, ran it and wrote it up,
 > and the author answered the protocol's five open decisions and signed its freeze. The reviews of the changes
-> made for this version were by models; the record shows no human review of its mathematics, code or text. The
-> author wrote the plan of the revision, set its goals, approved the frozen protocols of the controlled
+> made for this version were by models. Apart from the author's reading stated at the end of this section, the
+> record shows no human review: none of the code or of the result files, and no independent recomputation of the
+> derivations by a person. The author wrote the plan of the revision, set its goals, approved the frozen protocols of the controlled
 > comparison and of the execution study, and took the decisions attributed to the author in the repository's
 > decision log (`docs/decisions.md`), among them the removal of the figures of v1 that had no source. No AI tool
-> is an author of this paper.
-
-## Pending: to be added only after the author's approval
-
-> **[pending, not in the paper]** The author read the whole manuscript and the errata
-> (`docs/errata.md`, `docs/errata/`) and approved them on **[date]**. The author takes full
-> responsibility for the content, including any error.
-
-These two sentences are a statement of fact and a commitment that only the author can make. They
-go into the paper, after the last sentence above, when the reading has happened and the approval is
-recorded (`docs/release-checklist.md`, DoD 6). If the author reviews less than the whole, the first
-sentence must say what was reviewed.
-
-When they go in, one sentence of the statement stops being true as written: "the record shows no human review of
-its mathematics, code or text". It must then say what the author read and what still has no human review (for example the
-code and the derivations, if the author did not check them).
+> is an author of this paper. The author read the whole manuscript and the errata (`docs/errata.md`,
+> `docs/errata/`) and approved them on 29 December 2026. The author takes full responsibility for the content,
+> including any error.

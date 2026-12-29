@@ -4,7 +4,8 @@ Checked on 2026-12-21 against arXiv's own pages (links below). Status words: **v
 on the cited page on that date; **unverified** = the page could not be read or does not say, so
 the point must be checked again at submission. The pages were read through a fetching tool that
 returns summaries, so quotes are as returned by that tool and should be re-read on the page itself.
-Nothing has been submitted.
+Nothing has been submitted. On 2026-12-29 the pages on endorsement, cross-lists and the cs category were read again,
+in their own text, and the category descriptions for the first time.
 
 ## arXiv requirements and the manuscript
 
@@ -21,23 +22,28 @@ Nothing has been submitted.
 | Layout: margins at least 1 inch, 10–14 pt type | [format requirements](https://info.arxiv.org/help/policies/format_requirements.html) | verified | `11pt`, `geometry` margin 1in |
 | No JavaScript; no copyright statement that impairs arXiv's licence | [submit_pdf](https://info.arxiv.org/help/submit_pdf.html) | verified | No JavaScript. §9.7 states the licences of the repository and of the results from Binance data; it does not limit arXiv's right to distribute the paper (judgement, not arXiv's) |
 | Size limit | [sizes](https://info.arxiv.org/help/sizes.html) gives no byte limit; warning for images over 34 megapixels | unverified (no current byte limit found) | The source is about 200 kB |
-| Generative AI: not an author; authors take full responsibility for all content "irrespective of how the contents were generated"; significant use of text-to-text generative AI must be reported in the work | [arXiv blog, 31 January 2023](https://blog.arxiv.org/2023/01/31/arxiv-announces-new-policy-on-chatgpt-and-similar-tools/); current text on [moderation](https://info.arxiv.org/help/moderation/index.html) | verified for the blog post; the moderation page could not be read separately | Section "Use of AI Tools" added on 2026-12-21. The author's responsibility and approval sentences are pending (`docs/ai-use-statement-draft.md`): arXiv's responsibility rule applies to the author at submission whatever the text says |
+| Generative AI: not an author; authors take full responsibility for all content "irrespective of how the contents were generated"; significant use of text-to-text generative AI must be reported in the work | [arXiv blog, 31 January 2023](https://blog.arxiv.org/2023/01/31/arxiv-announces-new-policy-on-chatgpt-and-similar-tools/); current text on [moderation](https://info.arxiv.org/help/moderation/index.html) | verified for the blog post; the moderation page could not be read separately | Section "Use of AI Tools" added on 2026-12-21. The author's responsibility and approval sentences were added on 2026-12-29 (`docs/ai-use-statement-draft.md`). arXiv's responsibility rule applies to the author at submission whatever the text says |
 | Licence: chosen at submission, **irrevocable** for that version: arXiv non-exclusive distribution licence 1.0, CC BY 4.0, CC BY-SA 4.0, CC BY-NC-SA 4.0, CC BY-NC-ND 4.0, CC0 | [licence](https://info.arxiv.org/help/license/index.html) | verified | **Decided on 2026-12-22: arXiv's non-exclusive distribution licence 1.0** (the basic one), all other rights reserved (`docs/decisions.md`) |
 | Metadata: ASCII only; abstract at most 1,920 characters; title not in capitals, no Unicode; authors as "Firstname Lastname"; comments give pages and figures; no copyright statement in comments | [prep](https://info.arxiv.org/help/prep.html) | verified | The paper's abstract is longer than 1,920 characters; a shorter ASCII abstract is below |
-| Endorsement before a first submission to arXiv or to a new category, also for some institutional accounts | [endorsement](https://info.arxiv.org/help/endorsement.html) | verified | Author's step |
-| Moderation may decline submissions without original or substantive research, naming "research proposals" among examples; arXiv may reclassify | [moderation](https://info.arxiv.org/help/moderation/index.html) | verified | Risk: the title calls the paper "An Architectural Proposal". The paper also reports two preregistered empirical studies; the abstract should lead with them if moderation is a concern (author's choice) |
-| cs category: review articles and position papers need prior peer review (since 31 October 2025) | [arXiv blog, 31 October 2025](https://blog.arxiv.org/2025/10/31/attention-authors-updated-practice-for-review-articles-and-position-papers-in-arxiv-cs-category/) | verified | Applies only if the paper is listed in cs and read as a position paper. It reports original experiments, so it is presumably a research paper (judgement, not arXiv's) |
+| Endorsement before a first submission to arXiv or to a new category, also for some institutional accounts | [endorsement](https://info.arxiv.org/help/endorsement.html) | verified, again on 2026-12-29 | Author's step: the author has none yet. Since 21 January 2026 an institutional address alone is not enough. Steps and a message: `docs/arxiv-endorsement-request.md` |
+| Moderation may decline submissions without original or substantive research, naming "research proposals" among examples; arXiv may reclassify | [moderation](https://info.arxiv.org/help/moderation/index.html) | verified | Risk: the title calls the paper "An Architectural Proposal". The paper also reports preregistered empirical work: the controlled comparison, the trials on real data and the execution study, stopped for futility. The abstract below opens with the architecture and gives the results from its first sentence on |
+| cs category: review articles and position papers need prior peer review (since 31 October 2025) | [arXiv blog, 31 October 2025](https://blog.arxiv.org/2025/10/31/attention-authors-updated-practice-for-review-articles-and-position-papers-in-arxiv-cs-category/) | verified | The author will ask for a cross-list in cs.LG (2026-12-29), so this may matter if a moderator reads it as a position paper; whether the rule is applied to cross-lists is not stated (unverified). It reports original experiments, so it is presumably a research paper (judgement, not arXiv's) |
 | Prior publication elsewhere does not guarantee acceptance | [moderation](https://info.arxiv.org/help/moderation/index.html) | verified | v1 is on SSRN (5458097). Nothing on arXiv's pages addresses SSRN specifically (unverified) |
 | Replacements: a corrected article replaces the original rather than being a new submission; at most about once a week; all versions stay public; announced articles cannot be removed | [replace](https://info.arxiv.org/help/replace.html), [withdraw](https://info.arxiv.org/help/withdraw.html) | verified | v2 would be the first arXiv version; later corrections are replacements |
 | Hand-typed bibliography (`enumerate`, no `thebibliography`) | [submit_tex](https://info.arxiv.org/help/submit_tex.html) speaks of `\begin{thebibliography}` "or similar" | unverified | The references are an `enumerate` list under `\section*{References}`; nothing on arXiv's pages forbids it |
 
-## Categories (author's choice)
+## Categories (decided on 2026-12-29)
 
-From the [taxonomy](https://arxiv.org/category_taxonomy): q-fin.TR (automated trading) fits the
-subject; cs.LG (machine learning, including reinforcement learning) and q-fin.PM (investment
-strategies, performance measurement) are possible cross-lists. arXiv advises "rarely ... more
-than one or two cross-lists" ([cross](https://info.arxiv.org/help/cross.html)). If cs.LG is chosen
-as primary or cross-list, the cs policy on position papers above applies.
+**Primary: q-fin.TR** (Trading and Market Microstructure). **Cross-list: cs.LG** (Machine Learning). The author's decision, `docs/decisions.md`.
+
+- From the [taxonomy](https://arxiv.org/category_taxonomy): q-fin.TR covers "automated trading", among others; cs.LG covers "all aspects of machine
+  learning research (supervised, unsupervised, reinforcement learning, ...)".
+- One cross-list is within arXiv's advice: "It is rarely appropriate to add more than one or two cross-lists", and "Bad cross-lists will be removed"
+  ([cross](https://info.arxiv.org/help/cross.html)).
+- **The cs rule on position papers** (table above) may apply because of cs.LG: position papers and reviews need documented peer review first, or "will be likely to be rejected". The title says "An
+  Architectural Proposal", which invites that reading. The abstract gives the preregistered comparisons and their negative results; the
+  comments field can say that the paper reports original experiments.
+- Not verified: whether the cross-list to cs.LG needs an endorsement of its own (`docs/arxiv-endorsement-request.md`).
 
 ## Metadata draft (ASCII, 1,761 characters)
 
@@ -64,27 +70,28 @@ the providers' pages". That only PDF files are accepted is still unverified.
   permanent". SSRN also offers no ShareAlike licence, which the Binance terms ask for on derived works. **Check first which licence v1 shows today**; that
   was not checked. If v1 has a Creative Commons licence, a revision may keep it, and option B below is then the way to have none on v2 (not verified).
 - **AI use:** SSRN wants material use of generative AI disclosed in the PDF. The section "Use of AI Tools" does it.
-- **How to post v2: open, the author chooses at upload**, before the arXiv abstract is final, because that abstract names v1's number.
+- **How to post v2: option B** (the author's decision of 2026-12-24). It matters for the arXiv abstract too, which names v1's number.
 
 | Option | What it does |
 |---|---|
 | A. "Revise" on 5458097 | The v2 PDF **replaces the v1 PDF** on SSRN: "Previous versions will not be saved." One paper, one page. v1 stays readable in this repository (`v1/paper_overleaf_safe.pdf`), not on SSRN. That the number 5458097 stays the same is not verified |
 | **B. A separate paper, grouped with v1** (chosen by the author on 2026-12-24) | v2 gets its own page and number, and **the v1 PDF stays on SSRN**. The author asks SSRN to put both in a "Version Group". Until that is done, a reader of v1 is not led to the corrected version |
 
-The abstract above calls v1 "the first version (SSRN 5458097)". Under option A that number may lead to v2: check the sentence then.
+The abstract above calls v1 "the first version (SSRN 5458097)". Under option B, the one chosen, that number keeps leading to v1.
 
 ## What the author must do at submission
 
-1. Approve the manuscript and the errata, then add the two pending sentences of
-   `docs/ai-use-statement-draft.md` to "Use of AI Tools".
-2. Set the date in `\date{...}` to the release date.
-3. Switch the repository to public **before** any upload: the released paper (§9.7, built with `\releasedtrue`) says that it is public and gives its address. The
-   order of the day is in `docs/release-checklist.md`, "The day of the release".
-4. On arXiv choose the **non-exclusive distribution licence 1.0** (irrevocable for the version).
-5. Look up the licence of v1 on SSRN and choose option A or B above, before the metadata of point 8 are final.
-6. Obtain arXiv endorsement for the chosen primary category if the account has none.
-7. Upload `manuscript/paper.tex` alone; check that arXiv's build has no error, no undefined
+Done on 2026-12-29: the approval of the manuscript and the errata, the two sentences in "Use of AI Tools", the choice of the categories.
+
+1. **Get the arXiv endorsement** for q-fin.TR (`docs/arxiv-endorsement-request.md`). It depends on other people, so start with it. The request starts from a
+   new submission on arXiv, which can stay unfinished until the endorsement is there (inference from the page's steps).
+2. Check that the repository is public, without logging in: the paper (§9.7) says that it is and gives its address. The operator switches the visibility
+   after the change of 2026-12-29 merges, on the author's authorisation (`docs/release-checklist.md`, step 5).
+3. Set the date in `\date{...}` to the day of the upload, then check, build and tag (`docs/release-checklist.md`, steps 3 and 4).
+4. Look up the licence of v1 on SSRN. v2 is posted there as a separate paper, grouped with v1 (option B, 2026-12-24).
+5. On arXiv choose **q-fin.TR** as primary category and **cs.LG** as cross-list, and the **non-exclusive distribution licence 1.0** (irrevocable for the version).
+6. Upload `manuscript/paper.tex` alone; check that arXiv's build has no error, no undefined
    reference and only Type 1 fonts (`pdffonts` on the preview).
-8. Paste the metadata above (title, author, abstract) and fill in the comments field.
-9. For SSRN: build the PDF with `lmodern` or `cm-super` installed (no Type 3 fonts), post it by the option chosen, and select **no
+7. Paste the metadata above (title, author, abstract) and fill in the comments field.
+8. For SSRN: build the PDF with `lmodern` or `cm-super` installed (no Type 3 fonts), post it as a separate paper, ask SSRN to group it with v1, and select **no
    Creative Commons licence**.

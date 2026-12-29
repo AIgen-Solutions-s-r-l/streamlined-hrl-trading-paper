@@ -106,5 +106,5 @@ The 25 % share of the futility check was in the first draft already, and the epi
 |---|---|
 | Report, analysis, per-seed file, selection, disclosures, ledger, freeze, plans, rates | `results/exec-study/` |
 | Manifests, logs and checksums of E0 and E1a | `results/exec-study/runs/` |
-| Raw files: E0's three runs; E1a's fits, checkpoints, validation evaluations and logs | GitHub release [`exec-study-2026-12-25`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/exec-study-2026-12-25), three files with their `SHA256SUMS`. Its licence is not decided (`release-checklist.md`) |
+| Raw files: E0's three runs; E1a's fits, checkpoints, validation evaluations and logs | GitHub release [`exec-study-2026-12-25`](https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper/releases/tag/exec-study-2026-12-25), three files with their `SHA256SUMS`. Licence: CC BY 4.0 (the author's decision of 2026-12-29, `decisions.md`) |
 | How to run the study | `exec-study-runbook.md`, `exec-study-plan.md` |
