@@ -1,0 +1,30 @@
+Rendimenti netti negativi per metodo e seed 100 su 100
+Differenze in punti percentuali e p corretti con Holm
+H1  +0.0409079   0.05278832
+H2  +0.0370128   1.170645e-13
+H3  +0.0068660   0.5652211
+H4  -0.0055312   0.08105428
+H5  +0.1724628   5.042705e-14
+H1 per esposizione media di flat, analisi descrittiva post hoc
+> 99% 7 seed 0.12179721086774556 pp
+< 0,1% 13 seed -0.002647865365835405 pp
+H1 escludendo a turno ciascun seed da tutti e cinque i confronti
+Intervallo delle differenze in pp 0.034359640342310815 0.046179024336965434
+Intervallo dei p con Holm 0.025433567732456225 0.1057800817180029 sotto 0,05 in 4 su 20
+Deviazione standard in pp per potenza 80%, 20 seed e soglia 0,01
+0.5 pp 2 code 0.5963420485630554
+0.25 pp 1 code 0.3273721306912708
+Peso nella GAE di un residuo temporale a distanza di 24 ore
+1 ore per decisione 0.2885052296096941
+4 ore per decisione 0.7263213237869235
+24 ore per decisione 0.9386653102796602
+JAX 0.10.2 [CpuDevice(id=0)]
+Apertura fuori da [minimo, massimo] | oltre 1 ppm | barre di decisione
+base 0 0 737280
+bull 737262 736536 737280
+bear 737280 736782 737280
+sideways 737250 736356 737280
+high_vol 737225 736962 737280
+Quattro scenari trasformati 2949017 2946636 2949120
+Ampiezza media log(H/L) negli scenari trasformati 0.0020764648189975157
+Con H=max(H,O) e L=min(L,O) 0.003114742288986842 variazione % 50.00217005798297

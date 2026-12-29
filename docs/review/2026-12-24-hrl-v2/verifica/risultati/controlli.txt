@@ -1,0 +1,21 @@
+ok    var_cvar_example
+ok    execution_units
+ok    m1_power
+ok    v1_regime_shares
+ok    m6_theory
+ok    economics
+ok    e4_stats
+ok    almgren_chriss
+ok    leakage_audit
+ok    power_units
+ok    e5
+ok    regime_generator
+ok    hrl_search_results
+ok    e1_stats
+ok    complexity
+DIFFERENT outputs:
+ checks/almgren_chriss.out   | 16 ++++++++--------
+ checks/m6_theory.out        |  4 ++--
+ checks/regime_generator.out |  6 +++---
+ checks/v1_regime_shares.out |  2 +-
+ 4 files changed, 14 insertions(+), 14 deletions(-)

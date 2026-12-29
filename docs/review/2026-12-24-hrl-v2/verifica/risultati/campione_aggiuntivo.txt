@@ -1,0 +1,24 @@
+Campione diagnostico supplementare della review, chiave 20261224
+JAX 0.10.2 cpu
+R² medio dei 20 modelli. La media del target è ricalcolata nel gruppo considerato.
+base 769 rendimento -0.25708483462881937 volatilità -0.030900589547962327
+bull 939 rendimento -0.008871476287609398 volatilità -0.2256966026982194
+bear 861 rendimento -0.028888164818090388 volatilità -0.2421541903133785
+sideways 676 rendimento -0.009037060998094338 volatilità -0.16011147741873213
+high_vol 851 rendimento -0.09379086522179798 volatilità -0.17063805264018597
+tutti 4096 rendimento -0.13918566514813446 volatilità 0.6740237747679416
+rendimento quota tra scenari 0.000659117637462403 R² con varianza entro scenari al denominatore -0.13993701774212086
+volatilità quota tra scenari 0.7095191088821433 R² con varianza entro scenari al denominatore -0.12219507444228417
+R² del rendimento previsto sempre nullo -7.226277213878696e-05
+R² volatilità con stima storica a 24 ore 0.42190843003735046
+R² volatilità con stima storica a 48 ore 0.5504667996658331
+N. di modelli con R² positivo entro scenario per la volatilità
+base 1
+bull 0
+bear 0
+sideways 0
+high_vol 0
+Sensibilità al solo ritocco di massimi e minimi a modelli congelati, campione aggregato
+R² medio rendimento e volatilità -0.2050663765853899 0.5641372883048171
+Accuratezza regime prima e dopo 0.4488525390625 0.43824462890625
+Quota classificazioni del regime modificate nei quattro scenari trasformati 0.18605350165314097

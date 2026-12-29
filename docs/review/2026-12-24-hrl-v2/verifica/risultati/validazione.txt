@@ -1,0 +1,25 @@
+JAX 0.10.2 cpu
+Scarto assoluto massimo rispetto ai log per R² rendimento, R² volatilità, accuratezza
+[1.21196136e-04 2.76044282e-05 4.88281250e-04]
+R² medio dei 20 modelli. La media del target è ricalcolata nel gruppo considerato.
+base 805 rendimento -0.2541063388186161 volatilità -0.03346780590450793
+bull 827 rendimento -0.009541165540915886 volatilità -0.30161854951286476
+bear 865 rendimento -0.02940896502555056 volatilità -0.2372823488415304
+sideways 775 rendimento -0.00803581081040584 volatilità -0.10478262205166158
+high_vol 824 rendimento -0.09409181350170293 volatilità -0.1447459816328654
+tutti 4096 rendimento -0.14751944801310385 volatilità 0.6909558882961677
+rendimento quota tra scenari 0.000372303774659688 R² con varianza entro scenari al denominatore -0.1479468329521183
+volatilità quota tra scenari 0.7239428385568211 R² con varianza entro scenari al denominatore -0.11949318788981422
+R² del rendimento previsto sempre nullo -0.00023583055354148286
+R² volatilità con stima storica a 24 ore 0.4499018557704244
+R² volatilità con stima storica a 48 ore 0.5764544155913209
+N. di modelli con R² positivo entro scenario per la volatilità
+base 0
+bull 0
+bear 0
+sideways 0
+high_vol 0
+Sensibilità al solo ritocco di massimi e minimi a modelli congelati, campione aggregato
+R² medio rendimento e volatilità -0.20882972596829266 0.586556226858512
+Accuratezza regime prima e dopo 0.44342041015625 0.4366943359375
+Quota classificazioni del regime modificate nei quattro scenari trasformati 0.1764053479185658

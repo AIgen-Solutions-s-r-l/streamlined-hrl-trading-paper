@@ -1,0 +1,106 @@
+diff --git a/checks/almgren_chriss.out b/checks/almgren_chriss.out
+index 3a0364f..87cf555 100644
+--- a/checks/almgren_chriss.out
++++ b/checks/almgren_chriss.out
+@@ -3,16 +3,16 @@ v1 parameters: X0 = 100,000, T = 5, sigma = 0.5, eta = 1e-06, kappa_p = 5e-07
+ declared tolerance: 1e-08 (relative, max-norm over the schedule)
+ 
+ 1. Identity sum x_t v_t = (X0^2 + sum v_t^2)/2 on random schedules
+-  worst relative error over 1000 schedules: 4.43e-16
++  worst relative error over 1000 schedules: 4.01e-16
+   [PASS] identity holds
+-  eq. (80) vs simplified form, worst relative error: 4.31e-16
++  eq. (80) vs simplified form, worst relative error: 4.24e-16
+   [PASS] eq. (80) equals kappa_p X0^2/2 + (eta + kappa_p/2) sum v^2 + phi sigma^2 sum x^2
+ 
+ 2. Case A (v1): kappa_p = 0, phi = 0
+   closed form vs recurrence (tridiagonal) : max|dx|/X0 = 1.46e-16
+   closed form vs scipy trust-constr QP    : max|dx|/X0 = 7.28e-17  (status 1)
+   closed form vs scipy KKT solve          : max|dx|/X0 = 7.28e-17
+-  J(closed form) = 2000.0000000000, J(QP) = 2000.0000000000, rel diff = 0.00e+00
++  J(closed form) = 2000.0000000000, J(QP) = 2000.0000000000, rel diff = 2.27e-16
+   [PASS] recurrence agrees with closed form within 1e-08
+   [PASS] trust-constr QP agrees with closed form within 1e-08
+   [PASS] KKT solve agrees with closed form within 1e-08
+@@ -85,15 +85,15 @@ declared tolerance: 1e-08 (relative, max-norm over the schedule)
+ 
+ 5. Risk-averse example: kappa_p = 0.5e-6, phi = 1e-06
+   a = eta + kappa_p/2 = 1.25e-06; theta = 1 + phi sigma^2/(2a) = 1.1000000000; k = arccosh(theta) = 0.4435682544
+-  closed form vs recurrence (tridiagonal) : max|dx|/X0 = 3.64e-16
+-  closed form vs scipy trust-constr QP    : max|dx|/X0 = 1.32e-09  (status 2)
+-  closed form vs scipy KKT solve          : max|dx|/X0 = 4.37e-16
++  closed form vs recurrence (tridiagonal) : max|dx|/X0 = 7.28e-17
++  closed form vs scipy trust-constr QP    : max|dx|/X0 = 1.07e-09  (status 2)
++  closed form vs scipy KKT solve          : max|dx|/X0 = 1.46e-16
+   J(closed form) = 9615.5709901470, J(QP) = 9615.5709901470, rel diff = 0.00e+00
+   [PASS] recurrence agrees with closed form within 1e-08
+   [PASS] trust-constr QP agrees with closed form within 1e-08
+   [PASS] KKT solve agrees with closed form within 1e-08
+   [PASS] objective values agree within 1e-08
+-  max interior |dJ/dx_t| * X0 / J = 9.46e-14
++  max interior |dJ/dx_t| * X0 / J = 0.00e+00
+   [PASS] interior gradient of J is zero at the closed form
+   [PASS] boundary conditions x_0 = X0, x_T = 0
+   [PASS] quantity conservation sum v_t = X0
+@@ -126,7 +126,7 @@ declared tolerance: 1e-08 (relative, max-norm over the schedule)
+   [PASS] phi = 1e-14 schedule within 1e-7 of uniform
+ 
+ 7. Convention remark: Almgren-Chriss (2001) charge permanent impact on post-trade holdings
+-  kappa_p sum x_(t+1) v_t = kappa_p X0^2/2 - (kappa_p/2) sum v^2, worst rel. error 2.93e-15
++  kappa_p sum x_(t+1) v_t = kappa_p X0^2/2 - (kappa_p/2) sum v^2, worst rel. error 1.29e-15
+   [PASS] post-trade convention gives a = eta - kappa_p/2 instead of eta + kappa_p/2
+ 
+ All checks passed.
+diff --git a/checks/m6_theory.out b/checks/m6_theory.out
+index f6bd476..fbed62f 100644
+--- a/checks/m6_theory.out
++++ b/checks/m6_theory.out
+@@ -11,11 +11,11 @@ B. Discounting bounds the objective, not the optimizer
+    Same discounted, bounded objective; with the larger step the iterates diverge.
+ 
+ C. Bellman equations on a random finite MDP (|S| = 5, |A| = 3, gamma = 0.9, seed 20261217)
+-   C1 tau = 3: max |RHS - V^pi| with sum t=0..tau-1: 4.44e-16; with sum t=0..tau (v1 eq. 51): 0.0680
++   C1 tau = 3: max |RHS - V^pi| with sum t=0..tau-1: 2.22e-16; with sum t=0..tau (v1 eq. 51): 0.0680
+    C2 V^pi with expectation over pi: residual 2.22e-16; V^pi with max over a (v1 eq. 54-55): residual 1.4099; V* with max: residual 0.00e+00
+       V^pi = [-1.0157 -0.3105 -1.7293 -1.0245 -0.5143]
+       V*   = [7.2154 8.9174 7.0069 7.7591 7.8329]
+-   C3 max |R_parent + C - V^pi| = 4.44e-16; max |V_child + C - V^pi| with r_child != r_parent = 1.4940
++   C3 max |R_parent + C - V^pi| = 2.22e-16; max |V_child + C - V^pi| with r_child != r_parent = 1.4940
+ 
+ D. Reddi, Kale, Kumar (2018), Theorem 1 sequence: f_t(x) = C x (t mod 3 = 1), -x otherwise, on [-1, 1]
+    C = 3.0, beta1 = 0.0, beta2 = 1/(1+C^2) = 0.1000, alpha_t = 0.1/sqrt(t), T = 300000, x_1 = 1; optimum x* = -1
+diff --git a/checks/regime_generator.out b/checks/regime_generator.out
+index ccb3d9b..8892367 100644
+--- a/checks/regime_generator.out
++++ b/checks/regime_generator.out
+@@ -6,8 +6,8 @@ Q_paper: row sums max |.| = 5.55e-17, all zero: True
+ Q_paper: dimension 6 vs regime state space of eq. (19)/§9.2/S_regime: 5 -> consistent: False
+ Q_paper, dt = 1 hour: expm(Q dt) stochastic True (min entry 9.121e-10, row err 1.1e-16); I + Q dt stochastic True (min entry 0.000e+00); max |expm - (I+Q dt)| = 1.186e-08
+ Q_paper, dt = 1 day: expm(Q dt) stochastic True (min entry 5.243e-07, row err 1.1e-16); I + Q dt stochastic True (min entry 0.000e+00); max |expm - (I+Q dt)| = 6.821e-06
+-Q_paper, dt = 1 year: expm(Q dt) stochastic True (min entry 3.466e-02, row err 4.4e-16); I + Q dt stochastic False (min entry -2.000e-01); max |expm - (I+Q dt)| = 5.754e-01
+-Q_paper: stationary distribution [0.152099, 0.193207, 0.165981, 0.196003, 0.162408, 0.130302] (pi Q max |.| = 2.5e-16)
++Q_paper, dt = 1 year: expm(Q dt) stochastic True (min entry 3.466e-02, row err 2.2e-16); I + Q dt stochastic False (min entry -2.000e-01); max |expm - (I+Q dt)| = 5.754e-01
++Q_paper: stationary distribution [0.152099, 0.193207, 0.165981, 0.196003, 0.162408, 0.130302] (pi Q max |.| = 2.0e-16)
+ Q_paper: mean holding times 1/|q_ii| (years) [0.8333, 0.9091, 1.1111, 1.0000, 0.9091, 1.2500]
+ Q_paper: mean holding times (hours) [7300.0, 7963.6, 9733.3, 8760.0, 7963.6, 10950.0]
+ Q_paper: expected regime changes per year, stationary: 1.0233
+@@ -24,7 +24,7 @@ P_code: first-order rates (P - I)/dt, per year, diagonal [-1314.0, -1314.0, -262
+ (P_code - I)/dt: diagonal [-1314.00, -1314.00, -2628.00, -2628.00, -3504.00], all <= 0: True
+ (P_code - I)/dt: min off-diagonal 175.20, all >= 0: True
+ (P_code - I)/dt: row sums max |.| = 4.55e-13, all zero: True
+-logm(P_code): real True, row sums max |.| 1.3e-15, min off-diagonal 0.023184, valid generator True
++logm(P_code): real True, row sums max |.| 2.9e-16, min off-diagonal 0.023184, valid generator True
+ logm(P_code)/dt diagonal, per year [-1488.9, -1498.7, -3318.2, -3214.4, -4605.4]
+ P_code is embeddable: expm(logm(P_code)) = P_code with a valid generator.
+ 
+diff --git a/checks/v1_regime_shares.out b/checks/v1_regime_shares.out
+index 9896ac0..5f0ccbf 100644
+--- a/checks/v1_regime_shares.out
++++ b/checks/v1_regime_shares.out
+@@ -1,5 +1,5 @@
+ regenerated runs: 12 (3 horizons x 4 market conditions), seed 42, one per scenario
+-provenance: market return of every run matches the result file within 1e-9 (worst gap 7.8e-16)
++provenance: market return of every run matches the result file within 1e-9 (worst gap 0.0e+00)
+ the 4 market conditions of a horizon have the same regime path (checked); so do the 3 horizons up to their length: the 7-day path is the start of the 30-day path, and that of the 90-day path
+ every path starts in the sideways state (the code's default)
+ 

@@ -26,6 +26,7 @@ hierarchical and a flat agent was made on real data.
 | `v1/` | The original material, unchanged: every manuscript variant, compiled PDFs, `.bak` files, fix scripts. Never edited. |
 | `manuscript/paper.tex` | The v2 source. It starts as a copy of `v1/paper_overleaf_safe.tex`, the source of the SSRN PDF. |
 | `docs/review/` | The adversarial reviews. The first is `2026-12-17-revision-plan-v2.md`. |
+| [Independent review of v2](docs/review/2026-12-24-hrl-v2/) | Italian review of `cbda581`, with [reproduction scripts](docs/review/2026-12-24-hrl-v2/verifica/LEGGIMI.md), exploratory diagnostics and a [prompt for ORACLE](docs/review/2026-12-24-hrl-v2/PROMPT-ORACLE.md). |
 | `docs/errata.md` | Every error found in v1 and how v2 resolves it. |
 | `docs/decisions.md` | Decisions, with date and reason. Protocol amendments go here too. |
 | `docs/release-checklist.md` | Release gates and Definition of Done, with status and evidence. |
