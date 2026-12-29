@@ -7,9 +7,9 @@ that is scientifically coherent, verifiable and reproducible. The aim is to fix 
 what the evidence supports, including null and negative results, not to make the results look better.
 
 **Status.** The state of the release, and what was checked for it, is in [`docs/release-checklist.md`](docs/release-checklist.md).
-The repository, <https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper>, becomes public, with its releases, when the paper is
-released. Until then it is available to reviewers on request. Not everything in it is free to
-reuse: see [Licences](#licences).
+The author read and approved the paper and the errata on 2026-12-29 ([`docs/decisions.md`](docs/decisions.md)).
+The repository, <https://github.com/AIgen-Solutions-s-r-l/streamlined-hrl-trading-paper>, is public, and so are its releases.
+Not everything in it is free to reuse: see [Licences](#licences).
 The first two empirical studies of v2 are negative: no learned agent beat cash on the synthetic simulator, and
 17 preregistered trials of simple rules on real data found no credible edge. A later exploratory search for
 an execution task on which the hierarchy beats a flat agent ended on 2026-12-22 without a candidate or a
@@ -29,8 +29,9 @@ hierarchical and a flat agent was made on real data.
 | `docs/errata.md` | Every error found in v1 and how v2 resolves it. |
 | `docs/decisions.md` | Decisions, with date and reason. Protocol amendments go here too. |
 | `docs/release-checklist.md` | Release gates and Definition of Done, with status and evidence. |
-| `docs/ai-use-statement-draft.md` | Record behind the paper's AI-use statement, and the sentences that wait for the author's approval. |
+| `docs/ai-use-statement-draft.md` | Record behind the paper's AI-use statement, and its text. |
 | `docs/arxiv-submission.md` | Requirements of arXiv and SSRN, and the author's steps at upload. |
+| `docs/arxiv-endorsement-request.md` | How to ask for an arXiv endorsement, and a message to a possible endorser. |
 | `docs/public-release-*.md` | What was checked before the repository was opened, and the author's decisions. |
 | `LICENSE`, `LICENSES/`, `NOTICE` | Licence texts, rights holder, sources and credits. The map of files to licences is [below](#licences). |
 | `checks/` | One script per derivation or table, with its expected output. `checks/run_all.sh` runs them. |
@@ -171,12 +172,13 @@ is missing from its source or from the manuscript. Not every number in the text 
   external figure quoted by a model's review and is not checked here; `checks/carry_variants.py`
   checks only the arithmetic. The oracle bound of +0.078 pp that a review derived is no longer
   cited (`docs/decisions/M1.md`).
-- **What stays private.** This repository and its releases become public when the paper is released. AlphaPulse and `research-papers` are not: links to
+- **What stays private.** This repository and its releases are public. AlphaPulse and `research-papers` are private: links to
   them, and commits cited from them (`7e29554d`, `548d622c`, `6d70d33`), cannot be opened from outside.
 
 ## Licences
 
-Decided by the author on 2026-12-22 (`docs/decisions.md`). **Rights holder for the code and the results: AIgen Solutions
+Decided by the author on 2026-12-22, and on 2026-12-29 for the execution study and the two releases of 2026-12-25
+(`docs/decisions.md`). **Rights holder for the code and the results: AIgen Solutions
 S.r.l.** The author remains the author of the paper. Sources, credits and terms are in [`NOTICE`](NOTICE).
 
 | Label | What it means |
@@ -216,6 +218,7 @@ is under the Binance row's conditions in every version, whatever its path.
 | `experiments/envs_carry/bench_cpu.json`, `experiments/envs_real/bench_cpu.json` | CC BY-NC-SA 4.0, Binance Vision | Timings measured on the Binance panel. Uncertain: stricter label |
 | `results/.gitignore` | Apache-2.0 | |
 | `results/m1/`, `results/xl/`, `results/hrl-search/` | CC BY 4.0 | Simulated results, configurations, logs, trained policies of the pilots |
+| `results/exec-study/` | CC BY 4.0 | Execution study: simulated results, configurations, logs. The policies trained in it are in the release `exec-study-2026-12-25`, same licence |
 | `results/m1/CAMPAIGN-2026-12-18.md`, `results/m1/**/PROVENANCE.md`, `results/m1/**/README.md` | No licence | Documents |
 | `results/edge/` | CC BY-NC-SA 4.0, Binance Vision | The four ledgers of E1, E4 and E5, run records, logs, trial index |
 | `results/hrl-search/cpu-real-*/` | CC BY-NC-SA 4.0, Binance Vision | Controls, smoke tests and timings on the replay of historical data |
@@ -224,8 +227,8 @@ is under the Binance row's conditions in every version, whatever its path.
 | `results/xl/xl3c-2026-12-21/README.md` | No licence | Document |
 | `**/BINANCE-NOTICE.md` | CC BY-NC-SA 4.0, Binance Vision | The notices travel with the results they credit |
 
-- **Releases.** The files attached to the twelve data releases (`m1-campaign-2026-12-18`, `xl-2026-12-21`,
-  `hrl-search-mandate-sim-*`) hold simulated results and policies trained on them: CC BY 4.0.
+- **Releases.** The files attached to the fourteen data releases (`m1-campaign-2026-12-18`, `m1-replica-a9-2026-12-25`,
+  `xl-2026-12-21`, `exec-study-2026-12-25` and the ten `hrl-search-mandate-sim-*`) hold simulated results and policies trained on them: CC BY 4.0.
 - **Scripts that quote results.** `checks/carry_variants.py` and `checks/e5_prereg.py` quote a few published figures
   computed from Binance data. Apache-2.0 covers the script. The figures are excluded from it and stay under the Binance row's conditions (`checks/BINANCE-NOTICE.md`).
 - **Running the code on Binance data** makes new results that Binance's terms govern, whatever the licence of the code.

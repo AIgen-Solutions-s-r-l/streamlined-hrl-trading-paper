@@ -16,8 +16,9 @@ experiments/m1/reference/alphapulse_baselines_7e29554d.py), and the code ported 
 2. SIMULATED RESULTS
 Licensed under CC BY 4.0 (LICENSES/CC-BY-4.0.txt, https://creativecommons.org/licenses/by/4.0/).
 Credit: "AIgen Solutions S.r.l., streamlined-hrl-trading-paper", with the address above. The files
-attached to the repository's twelve data releases (m1-campaign-2026-12-18, xl-2026-12-21 and
-hrl-search-mandate-sim-*) hold simulated results and policies trained on them, and are under the same licence.
+attached to the repository's fourteen data releases (m1-campaign-2026-12-18, m1-replica-a9-2026-12-25,
+xl-2026-12-21, exec-study-2026-12-25 and the ten hrl-search-mandate-sim-*) hold simulated results and
+policies trained on them, and are under the same licence.
 
 3. RESULTS COMPUTED FROM BINANCE DATA
 Licensed under CC BY-NC-SA 4.0 (LICENSES/CC-BY-NC-SA-4.0.txt,

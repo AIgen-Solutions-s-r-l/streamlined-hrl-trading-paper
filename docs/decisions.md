@@ -572,3 +572,32 @@ only. All ten findings were checked against files and code, and all hold. The an
 - **Noted, not changed** (older text, outside the review's findings): §10.4 speaks of "the agents' convergence to near-cash policies", but `flat` is almost fully invested in 7 of 20 seeds; §14 says that
   "every rule lost money", which leaves `cash` aside without saying so; §9.7 says that the repository becomes public with its releases, but the licence and the publication of the two releases of
   2026-12-25 are not decided (`docs/release-checklist.md`, point 8).
+
+## 2026-12-29: the author approves the paper and the errata; the repository is opened (issues #95, #13)
+
+Given by the author to the operator in the working session of 2026-12-29, in answer to interactive questions. The operator is an AI agent, and a model wrote this entry.
+The answers are quoted in Italian, as given. Where no question is quoted, the operator passed on the subject, not the wording.
+
+1. **Approval.** Question: "Paper HRL v2 (75 pagine, manuscript/paper.tex): lo approvi insieme agli errata?" Answer: **"Letto tutto, approvo"** ("I have read
+   everything, I approve"). The version read is `v2` at commit `a183a75`. *Implies:* Definition of Done 6 is met.
+2. **AI-use statement.** Asked which text the two pending sentences take: **"Testo intero"** ("full text"), that is, "The author read the whole manuscript and the errata
+   (...) and approved them on [date]. The author takes full responsibility for the content, including any error." The date is 29 December 2026.
+   *Implies:* both sentences are in "Use of AI Tools", and the sentence that found no human review on record is corrected.
+3. **The repository is opened now.** The author authorised the operator to make it public (**"Fallo tu ora"**, "do it yourself now") and chose **"Apri e aggiorna il testo"** ("open it and
+   update the text"). *Implies:* `\releasedtrue` in `manuscript/paper.tex`, and the README says the public state. `\date{}` stays "December 2026" and is set on the day
+   of the upload. This replaces "at release" in decision 8 of 2026-12-22. The operator switches the visibility and publishes the pre-releases after this change merges.
+4. **Licence of `m1-replica-a9-2026-12-25`, `exec-study-2026-12-25` and `results/exec-study/`: "CC BY 4.0 come le altre"** ("CC BY 4.0 like the others"). They are
+   published with the others, so there are fourteen data releases.
+5. **arXiv:** primary category **q-fin.TR**, cross-list cs.LG. The author has no endorsement yet and will ask for one (`docs/arxiv-endorsement-request.md`).
+
+**Not asked, so still open** (`docs/release-checklist.md`): the scope (point 5), the issues #1, #4, #5, #8, #12 and #13 (point 6), and moving the reconstruction of v1 to an
+appendix (point 10). The approval of the paper is not recorded as an answer to these.
+
+**What changed in the paper after the approved version.** The author did not read these changes in place:
+
+- "Use of AI Tools": the two sentences of decision 2, and the corrected sentence on human review. The latter says that, apart from the author's reading, the record shows none: none of the code or of
+  the result files, and no independent recomputation of the derivations by a person. Checked on 2026-12-29 in the repository's records, and in the reviews and comments of all 112 pull requests on
+  GitHub: the reviews there are by Codex and by GitHub's code-quality bot. The one comment from the author's account is the sign-off of the execution study's freeze, written by the operator.
+- §9.7: the public state of the repository; files that mix simulated results with results from Binance data are under the second licence; the README says also which files have no licence.
+
+No result, number, table or claim on the experiments changed. Two rows were added to the errata, and the status of two older ones was updated.
