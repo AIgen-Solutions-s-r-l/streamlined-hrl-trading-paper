@@ -10,7 +10,7 @@ performed (`docs/public-release-audit.md`). Updated on 2026-12-22: the HRL searc
 execution study stopped for futility. Updated on 2026-12-29: the author approved the paper and the errata (last amendment below).
 
 **Verdict: approved by the author, not released yet.** On 2026-12-29 the author approved the paper and the errata and authorised the
-operator to make the repository public. Still to do: the visibility switch and the publication of the pre-releases, by the operator (point 4 below). Still open: the scope, the issues, the date, the tag, the uploads, the question of the
+operator to make the repository public. The operator switched the visibility and published the pre-releases the same day (point 4 below). Still open: the scope, the issues, the date, the tag, the uploads, the question of the
 appendix and the arXiv endorsement (points 5, 6, 7, 10 and 11 below). Of the eight gates, none is met in full, 7 are partly met and 1 is not
 met. Of the six Definition of Done items, 3 are met and 3 are partly met.
 
@@ -28,9 +28,7 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 3. ~~Decide what to do with the unverified v1 figures.~~ Decided on 2026-12-21 (remove; recompute
    what committed files hold) and applied: table below, last column.
 4. **Make the evidence accessible.** Decided and authorised, not performed yet. The repository is opened as it is (2026-12-22), and on 2026-12-29 the author
-   authorised the operator to do it now. The licences and the notices are in place, and the paper and the README say the public state. **The
-   operator switches the visibility and publishes the fourteen pre-releases right after the pull request of 2026-12-29 merges** (steps 5 and 6
-   below). This file does not record that it has happened.
+   authorised the operator to do it now. The licences and the notices are in place, and the paper and the README say the public state. **Done on 2026-12-29, 21:40 UTC, by the operator:** the repository is public and the fourteen pre-releases are published as releases; the README, the paper's source and a release asset were then fetched without logging in (HTTP 200 each). Before the switch the operator scanned all refs (381 commits), the five archives of the two newest releases and the text of issues, pull requests, comments and releases for credentials: nothing but the known false positive.
    Scan for credentials, repeated on 2026-12-29 with gitleaks 8.30.1 because the last one (2026-12-22, `docs/public-release-audit.md`) came before
    pull requests #90 to #126 and the two releases of 2026-12-25: all refs of a fresh mirror clone (381 commits), the working tree and the five archives of
    those two releases. One hit, the false positive already known (a cache key in `experiments/xl/runs/real-smoke-2026-12-21/report.json`). Not
@@ -58,7 +56,7 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 ## The day of the release: the author's steps, in this order
 
 **Changed on 2026-12-29.** The repository is opened before the day of the uploads, so steps 5 and 6 come first. The paper (§9.7) and the README
-already say that the repository is public: from the merge of that change until step 5 they are ahead of the facts, for as long as the operator needs. Do not
+already say that the repository is public: step 5 was done the same day (2026-12-29, 21:40 UTC), so they say what is true. Do not
 circulate a PDF built from it before step 5.
 
 1. **Read and approve** the paper, the errata (`docs/errata.md`, `docs/errata/`) and the AI-use statement. *Done on 2026-12-29 for the paper and
@@ -74,11 +72,10 @@ circulate a PDF built from it before step 5.
    `latexmk -pdf` where `lmodern` or `cm-super` is installed (node s02 has `lmodern`: the build of 2026-12-29 gave 75 pages, Type 1 fonts only, no
    error, no undefined reference and no overfull box). Merge into `v2`.
 4. **Tag the release commit**, and keep its PDF for step 7.
-5. **Switch the visibility to public** (GitHub: Settings, General, Danger Zone). *To be done by the operator right after the change of 2026-12-29 merges, on the
-   author's authorisation of that day; not recorded here as done.* It cannot be undone in practice: others can copy everything
+5. **Switch the visibility to public** (GitHub: Settings, General, Danger Zone). *Done by the operator on 2026-12-29, 21:40 UTC, on the author's authorisation of that day.* It cannot be undone in practice: others can copy everything
    at once. The fourteen pre-releases become readable at this moment. Then open the README and one release asset in a private
    browser window, without logging in.
-6. **Publish the fourteen pre-releases as releases**, by the operator, after step 5: `m1-campaign-2026-12-18`, `m1-replica-a9-2026-12-25`,
+6. **Publish the fourteen pre-releases as releases** (*done by the operator on 2026-12-29, after step 5*): `m1-campaign-2026-12-18`, `m1-replica-a9-2026-12-25`,
    `xl-2026-12-21`, `exec-study-2026-12-25` and the ten `hrl-search-mandate-sim-*`. On
    each release page, "Edit", untick "Set as a pre-release"; or `gh release edit <tag> --prerelease=false`.
 7. **Upload** (`docs/arxiv-submission.md`). First look up which licence v1 has on SSRN; the arXiv abstract

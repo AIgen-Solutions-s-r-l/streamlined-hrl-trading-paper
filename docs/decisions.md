@@ -601,3 +601,13 @@ appendix (point 10). The approval of the paper is not recorded as an answer to t
 - §9.7: the public state of the repository; files that mix simulated results with results from Binance data are under CC BY-NC-SA 4.0; the notices on Binance data are the exception among the documents, which have no licence; the README also says which files have none.
 
 No result, number, table or claim on the experiments changed. Two rows were added to the errata, and the status of two older ones was updated.
+
+## 2026-12-29, later: the repository is public (issues #95, #13)
+
+Record of what the operator (an AI agent) did on the author's authorisation of the same day ("Fallo tu ora", "Apri e aggiorna il testo"), after pull request 127 merged.
+
+- **Credential scan before the switch:** all refs, pull-request heads included (381 commits); the five archives of the releases `m1-replica-a9-2026-12-25` and `exec-study-2026-12-25`; the text of issues, pull requests, comments and release notes. Searched for the three secrets the operator holds, exactly, and for the usual token and key patterns. One hit, a placeholder token in `tools/test_runpod_job.py`. The twelve older releases were not scanned again (`docs/public-release-audit.md`).
+- **21:40 UTC:** visibility switched to public; the fourteen pre-releases published as releases. Checked without logging in: the repository page, `README.md`, `manuscript/paper.tex` and a release asset answer 200.
+- **PDF:** built from `manuscript/paper.tex` at `b907987` on node s02 (`latexmk -pdf`): 75 pages, no overfull box, no undefined reference, 27 fonts, all Type 1. The author asked for it on the same day. Its date line is still "December 2026": the author sets the date on the day of the upload.
+- **Not done:** no tag for the release, no upload to arXiv or SSRN. Those are the author's.
+
