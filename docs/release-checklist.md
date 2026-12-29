@@ -10,7 +10,7 @@ performed (`docs/public-release-audit.md`). Updated on 2026-12-22: the HRL searc
 execution study stopped for futility. Updated on 2026-12-29: the author approved the paper and the errata (last amendment below).
 
 **Verdict: approved by the author, not released yet.** On 2026-12-29 the author approved the paper and the errata and authorised the
-operator to make the repository public. Still open: the scope, the issues, the date, the tag, the uploads, the question of the
+operator to make the repository public. Still to do: the visibility switch and the publication of the pre-releases, by the operator (point 4 below). Still open: the scope, the issues, the date, the tag, the uploads, the question of the
 appendix and the arXiv endorsement (points 5, 6, 7, 10 and 11 below). Of the eight gates, none is met in full, 7 are partly met and 1 is not
 met. Of the six Definition of Done items, 3 are met and 3 are partly met.
 
@@ -27,7 +27,7 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
    paper with the date, and the sentence on human review is corrected (`docs/ai-use-statement-draft.md`).
 3. ~~Decide what to do with the unverified v1 figures.~~ Decided on 2026-12-21 (remove; recompute
    what committed files hold) and applied: table below, last column.
-4. ~~Make the evidence accessible.~~ Decided and authorised. The repository is opened as it is (2026-12-22), and on 2026-12-29 the author
+4. **Make the evidence accessible.** Decided and authorised, not performed yet. The repository is opened as it is (2026-12-22), and on 2026-12-29 the author
    authorised the operator to do it now. The licences and the notices are in place, and the paper and the README say the public state. **The
    operator switches the visibility and publishes the fourteen pre-releases right after the pull request of 2026-12-29 merges** (steps 5 and 6
    below). This file does not record that it has happened.
@@ -47,8 +47,8 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
    the release date), commit, tag, PDF with scalable fonts, and the uploads to SSRN and arXiv: "The day of the release" below. *Open: the date is
    set on the day of the upload (the author's decision of 2026-12-29).*
 8. ~~Decide the licence of the two new releases and of `results/exec-study/`.~~ Decided on 2026-12-29: "CC BY 4.0 come le altre" ("CC BY 4.0 like the
-   others"), published with the others. `m1-replica-a9-2026-12-25`, `exec-study-2026-12-25` and `results/exec-study/` are in the README's map and in
-   `NOTICE`, which now count fourteen data releases. Every tracked file matches a row of the map.
+   others"), published with the others. `m1-replica-a9-2026-12-25`, `exec-study-2026-12-25` and `results/exec-study/` are in the README's map, and the two
+   releases in `NOTICE`. Both files now count fourteen data releases. Every tracked file matches a row of the map.
 9. ~~Decide whether §11 (the search on real data) moves to an appendix.~~ Decided on 2026-12-26: it stays in the body.
 10. **Decide whether the extended reconstruction of v1 and the infrastructure notes move to an appendix**, as the second review of 2026-12-26 proposed
    (pull request #124). They are where they were. *Open: not asked on 2026-12-29.*
@@ -61,8 +61,9 @@ Status words: **met** = evidence in the repository; **partly met** = the missing
 already say that the repository is public: from the merge of that change until step 5 they are ahead of the facts, for as long as the operator needs. Do not
 circulate a PDF built from it before step 5.
 
-1. **Read and approve** the paper, the errata (`docs/errata.md`, `docs/errata/`) and the AI-use statement. *Done on 2026-12-29 (`docs/decisions.md`).*
-   Not done: write there that you accept the scope (point 5 above), and close the issues of point 6, or say what is missing.
+1. **Read and approve** the paper, the errata (`docs/errata.md`, `docs/errata/`) and the AI-use statement. *Done on 2026-12-29 for the paper and
+   the errata at commit `a183a75`, and for the two sentences of the statement (`docs/decisions.md`).* The few sentences changed afterwards are listed there; no reading of them by the author
+   is on record, so look at them before the upload. Not done: write there that you accept the scope (point 5 above), and close the issues of point 6, or say what is missing.
 2. **Settle the one open point on Binance.** *Done on 2026-12-24: the author declared the use non-commercial on the three points below (`docs/decisions.md`).* Its terms, and the licence of the results, allow non-commercial use only. Write next to
    the approval: (a) which purpose permitted by the terms applies (§4.1: "academic research" or "non-commercial open-source data science
    evaluations", for example); (b) that the data and the results serve no product, client or sale; (c) that the places of publication are free,
@@ -73,18 +74,18 @@ circulate a PDF built from it before step 5.
    `latexmk -pdf` where `lmodern` or `cm-super` is installed (node s02 has `lmodern`: the build of 2026-12-29 gave 75 pages, Type 1 fonts only, no
    error, no undefined reference and no overfull box). Merge into `v2`.
 4. **Tag the release commit**, and keep its PDF for step 7.
-5. **Switch the visibility to public** (GitHub: Settings, General, Danger Zone). *Done by the operator right after the change of 2026-12-29 merges, on the
-   author's authorisation of that day.* It cannot be undone in practice: others can copy everything
+5. **Switch the visibility to public** (GitHub: Settings, General, Danger Zone). *To be done by the operator right after the change of 2026-12-29 merges, on the
+   author's authorisation of that day; not recorded here as done.* It cannot be undone in practice: others can copy everything
    at once. The fourteen pre-releases become readable at this moment. Then open the README and one release asset in a private
    browser window, without logging in.
 6. **Publish the fourteen pre-releases as releases**, by the operator, after step 5: `m1-campaign-2026-12-18`, `m1-replica-a9-2026-12-25`,
    `xl-2026-12-21`, `exec-study-2026-12-25` and the ten `hrl-search-mandate-sim-*`. On
    each release page, "Edit", untick "Set as a pre-release"; or `gh release edit <tag> --prerelease=false`.
-7. **Upload** (`docs/arxiv-submission.md`). First look up which licence v1 has on SSRN and choose between the two options below: the arXiv abstract
+7. **Upload** (`docs/arxiv-submission.md`). First look up which licence v1 has on SSRN; the arXiv abstract
    names v1's number.
    - *arXiv:* the TeX source, with the **non-exclusive distribution licence 1.0**. The choice is final for that version.
-   - *SSRN:* the PDF, with **no Creative Commons licence**. *Chosen on 2026-12-24: a separate paper, grouped with v1.* Choose there between two options: "Revise" replaces the v1 PDF, which SSRN then
-     no longer shows; a separate paper, grouped with v1 at your request, keeps both.
+   - *SSRN:* the PDF, with **no Creative Commons licence**. *Chosen on 2026-12-24:* a separate paper, grouped with v1 at your request, which keeps both PDFs
+     ("Revise" would replace the v1 PDF).
 8. **Record the release**: gate 8 and the verdict of this checklist, the SSRN and arXiv numbers in the README, and issue #13 (point 6 above).
 
 **Only a new experiment can do these** (none is needed if the author accepts the scope in point 5)
@@ -125,7 +126,7 @@ circulate a PDF built from it before step 5.
 
 | # | Item | Status | Evidence and gap |
 |---|---|---|---|
-| 1 | No open P0 that compromises a retained claim | **partly met** | On the evidence, every P0 claim is corrected, withdrawn or marked (table below). The author approved the paper and the errata, which hold these resolutions (2026-12-29). Issues #1, #4 and #5 are still open, and the author was not asked about closing them |
+| 1 | No open P0 that compromises a retained claim | **partly met** | On the evidence, every P0 claim is corrected, withdrawn or marked (table below). The author approved the paper and the errata on 2026-12-29. Issues #1, #4 and #5 are still open, and the author was not asked about them |
 | 2 | Every number and figure leads to a verifiable artifact | **partly met** | The map is in `README.md`. The figures listed below are removed or recomputed (2026-12-21). One external input remains, marked in the text: the staking yield of 2.98% behind one rejected carry variant (§11.4). Most M1 and real-data table cells trace to a check output but are not compared with the text by a script (gate 5) |
 | 3 | Every mathematical result has assumptions and a derivation or source | **partly met** | `docs/claims.md`, Appendix C, `checks/m6_theory.py`. Gaps: the capacity heuristic has no derivation (stated, not evaluated); the attention layer is assumed (stated). The oracle bound is no longer cited |
 | 4 | No equivalence, superiority or significance from absence of evidence; no exploratory endpoint promoted | **met** | H1, H3 and H4 reported as not supported; H2 limited to near-cash policies; the post-hoc 6.27 labelled as not a test; the basis audit not counted as a trial and disclosed; §12 reports the HRL search as counts and labelled exploration, with no estimate and no test; §13 reports the execution study as uninformative, with no estimate and no test |
@@ -227,7 +228,7 @@ and without a confirmation attempt. Record: `docs/hrl-search-results.md`; paper:
 
 **2026-12-29: the author approved the paper and the errata, and authorised the opening of the repository.** Record: `docs/decisions.md`.
 
-- Points 1, 2, 4 and 8 of "Only the author can do these" are done, and point 11 (arXiv endorsement) is new. Points 5, 6, 7 and 10 stay open; the author was
+- Points 1, 2 and 8 of "Only the author can do these" are done, point 4 is authorised and not performed, and point 11 (arXiv endorsement) is new. Points 5, 6, 7 and 10 stay open; the author was
   not asked about 5, 6 and 10.
 - Definition of Done 6 goes from "not met" to "met". No other status word changes. The verdict goes from "not ready for release" to "approved by the author,
   not released yet".

@@ -38,14 +38,15 @@ refused is not shown to you (verified).
 
 ## Message
 
-Fill in the square brackets. Send it only when the repository can be opened without logging in. Leave out the last sentence of the first paragraph if you know the person.
+Fill in the square brackets. Send it only when the repository can be opened without logging in. Attach the paper, or leave out the
+sentence that says so. If you know the person, change the sentence on their work.
 
 > Subject: Request for an arXiv endorsement in q-fin.TR
 >
 > Dear [NAME],
 >
-> I would like to submit a paper to arXiv in q-fin.TR (Trading and Market Microstructure), and as a new submitter in that category I need an
-> endorsement. I am writing to you because of your work on [PAPER OR TOPIC].
+> I would like to submit a paper to arXiv in q-fin.TR (Trading and Market Microstructure), and I need an endorsement for that
+> category. I am writing to you because of your work on [PAPER OR TOPIC].
 >
 > The paper is "Streamlined Hierarchical Reinforcement Learning for Algorithmic Trading: An Architectural Proposal and a Preliminary Synthetic
 > Study". It proposes a two-level reinforcement learning architecture for trading and reports negative results. In a preregistered comparison on a

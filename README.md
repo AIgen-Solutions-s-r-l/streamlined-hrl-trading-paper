@@ -218,7 +218,7 @@ is under the Binance row's conditions in every version, whatever its path.
 | `experiments/envs_carry/bench_cpu.json`, `experiments/envs_real/bench_cpu.json` | CC BY-NC-SA 4.0, Binance Vision | Timings measured on the Binance panel. Uncertain: stricter label |
 | `results/.gitignore` | Apache-2.0 | |
 | `results/m1/`, `results/xl/`, `results/hrl-search/` | CC BY 4.0 | Simulated results, configurations, logs, trained policies of the pilots |
-| `results/exec-study/` | CC BY 4.0 | Execution study: simulated results, configurations, logs. The policies trained in it are in the release `exec-study-2026-12-25`, same licence |
+| `results/exec-study/` | CC BY 4.0 | Execution study: simulated results with their generated report, configurations, logs. The policies trained in it are in the release `exec-study-2026-12-25`, same licence |
 | `results/m1/CAMPAIGN-2026-12-18.md`, `results/m1/**/PROVENANCE.md`, `results/m1/**/README.md` | No licence | Documents |
 | `results/edge/` | CC BY-NC-SA 4.0, Binance Vision | The four ledgers of E1, E4 and E5, run records, logs, trial index |
 | `results/hrl-search/cpu-real-*/` | CC BY-NC-SA 4.0, Binance Vision | Controls, smoke tests and timings on the replay of historical data |
